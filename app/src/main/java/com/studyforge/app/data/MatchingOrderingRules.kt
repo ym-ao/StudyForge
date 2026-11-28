@@ -29,6 +29,11 @@ object MatchingOrderingRules {
         pairs.forEach { put(it.left, it.right) }
     }.toString()
 
+    /** Encode an already-selected left-to-right map using the same canonical JSON representation. */
+    fun encodePairs(pairs: Map<String, String>): String = encodePairs(
+        pairs.map { (left, right) -> Pair(left, right) }
+    )
+
     /** Decode only string-to-string objects; malformed values fail closed instead of being coerced. */
     fun decodePairs(encoded: String): Map<String, String> = runCatching {
         val json = JSONObject(encoded)

@@ -1,3 +1,17 @@
+# Approved V4 product direction — planning only (2026-11-28)
+
+See [`V4_PRODUCT_ARCHITECTURE_SPEC.md`](V4_PRODUCT_ARCHITECTURE_SPEC.md) for the standalone approved specification. Confirmed requirements: separately installable plugins; offline processing plus optional cloud AI for AI Import; automatic Image Occlusion suggestions plus manual editing; and individual review/approval of every generated question. Roadmap: V4.0 Plugin Foundation, V4.1 Offline OCR Foundation, V4.2 Intelligent Image Occlusion, V4.3 AI Import Center, V4.4 Question Review Workspace, V4.5 Advanced Learning Plugins, V4.6 Plugin Ecosystem.
+
+**Sequencing:** finish V3 acceptance before starting V4. This is approved product direction, not implementation evidence. Keep `StudyForge_Plan.txt` unchanged and preserve the V3 compatibility invariants.
+
+---
+
+## V3.2 Batch 36 — Kotlin compile-error remediation (2026-11-28)
+
+- Fixed the source-level compiler issues reported after Batch 35 and refreshed two stale Compose source verifiers.
+- All 74 CI-wired Python checks pass locally. This does not prove Kotlin compilation.
+- Next acceptance gate: rerun GitHub Actions and confirm `:app:compileDebugKotlin` / `:app:lintDebug`; continue Android unit, Room instrumentation, APK and physical-device verification. V3 is not yet accepted.
+
 ## V3.2 Batch 35 — Image Occlusion and multipart accessibility parity (2026-11-28)
 
 - Study Image Occlusion per-region grading results now expose a descriptive screen-reader label and polite live-region semantics, in addition to the existing aggregate score announcement.

@@ -1,3 +1,10 @@
+## V3.2 Batch 36 — Android Kotlin compile-error remediation (2026-11-28)
+
+- Addressed the source causes identified by the user-reported `:app:compileDebugKotlin` failure: required `QuestionEntity.answer`, Compose heading/live-region/state-description/role imports, correct foundation `selectableGroup` import, missing backup validator imports, and a Matching encoder overload for the UI's map-shaped selections.
+- Updated the two stale static verifiers to assert the correct Compose extension imports and usage. All 74 Python commands wired into Android CI passed locally, including the synthetic 10k/50k scalability benchmark. Full transcript: `BUILD_BATCH36_STATIC_CHECKS.log`.
+- Android Gradle/Kotlin/Compose/KSP compilation and lint were not rerun because this environment lacks Gradle/Wrapper and Android SDK, and has JDK 21 rather than required JDK 17. The next GitHub Actions run must confirm `:app:compileDebugKotlin` and `:app:lintDebug` pass. V3 acceptance remains open.
+- No schema, app version, FSRS/scheduling, signing, package identity or original `StudyForge_Plan.txt` changes.
+
 ## V3.2 Batch 35 — Image Occlusion and multipart accessibility parity (2026-11-28)
 
 - Study Image Occlusion per-region grading results now expose a descriptive screen-reader label and polite live-region semantics, in addition to the existing aggregate score announcement.

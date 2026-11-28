@@ -1,6 +1,7 @@
 package com.studyforge.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,8 +53,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selectableGroup
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.role
 import com.studyforge.app.data.QuestionEntity
 import com.studyforge.app.data.ProgressCoreStats
 import com.studyforge.app.data.CollectionEntity

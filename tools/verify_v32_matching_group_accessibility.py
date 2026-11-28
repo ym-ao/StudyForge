@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 study = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
 checks = {
-    "Compose selectableGroup semantics is imported": "import androidx.compose.ui.semantics.selectableGroup" in study,
+    "Compose selectableGroup semantics is imported": "import androidx.compose.foundation.selection.selectableGroup" in study,
     "Study Matching groups each set of right-side choices": study.count("Column(Modifier.selectableGroup())") >= 2,
     "Study Matching identifies the prompt position": 'stateDescription = "Pair ${pairIndex + 1} of ${options.size}. "' in study,
     "Study Matching announces current selected pair": 'chosenPairs[left]?.let { "Matched with $it" }' in study,

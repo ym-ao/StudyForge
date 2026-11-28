@@ -1,3 +1,25 @@
+# Current continuation directive — V3.2 Batch 36 Kotlin compile-error remediation (2026-11-28)
+
+Continue from this cumulative Batch 36 ZIP. It includes the approved V4 product specification and the Batch 35 baseline, plus fixes for the user-reported CI `:app:compileDebugKotlin` errors. Batch 36 changes are documented in `V3.2_BATCH_36_ANDROID_COMPILE_FIXES.md`; the exact 74-command Python workflow transcript is `BUILD_BATCH36_STATIC_CHECKS.log`.
+
+All 74 CI Python checks passed locally after correcting the source and two stale verifier expectations. This is host/source verification only. The actual Android Gradle/Kotlin/Compose/KSP compile and lint were NOT rerun: no Gradle executable or wrapper is available, JDK 17 is absent (only JDK 21 exists), and Android SDK/ADB are absent. The next action is to rerun the real GitHub Actions workflow and confirm `:app:compileDebugKotlin` and `:app:lintDebug` pass. Do not claim the user-reported build failure is closed until this evidence exists.
+
+Continue V3 acceptance after the compile gate: JUnit, Room instrumentation, real backup/export/restore, APK/artifact/signing continuity, and physical-device/TalkBack tests. V3 is not release-ready.
+
+Preserve app 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling, package/signing identity, existing migration compatibility and original `StudyForge_Plan.txt`. No schema or scheduling change is authorized by this batch. Keep approved V4 requirements planning-only and finish V3 acceptance before V4.
+
+---
+
+# Current continuation directive — V4 product direction recorded (2026-11-28)
+
+The user explicitly approved the product direction in `V4_PRODUCT_ARCHITECTURE_SPEC.md`. Treat its four decisions as V4 product requirements: (1) separately installable plugins, (2) offline AI Import processing plus optional cloud AI, (3) automatic Image Occlusion suggestions plus manual editing, and (4) individual review/approval of every generated question before import into the active library. The spec also records the proposed Core/plugin boundaries, plugin lifecycle/security/data-preservation requirements, and V4.0–V4.6 roadmap.
+
+This is planning documentation only: do not claim these V4 capabilities are implemented. Preserve offline-first V3 behavior. Finish V3 acceptance before starting V4.0. Keep the original `StudyForge_Plan.txt` unchanged; this new spec is a separate planning reference.
+
+Continue to preserve app 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling, package/signing identity and existing V3 compatibility. No schema or scheduling change is authorized by this V4 plan.
+
+---
+
 # StudyForge V3.2 Batch 35 — Image Occlusion and multipart accessibility (2026-11-28)
 
 Continue from the cumulative Batch 35 source ZIP. Batch 35 adds accessible per-region Study Image Occlusion grading announcements, Exam Image Occlusion label-progress announcements and unanswered/answered field state, plus multipart Exam semantic part headings, radio-choice grouping, free-response state and polite answered-parts count. The Batch 35 verifier passes 12/12 and is wired into CI.

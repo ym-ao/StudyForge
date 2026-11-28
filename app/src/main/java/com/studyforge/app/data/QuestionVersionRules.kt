@@ -62,7 +62,7 @@ object QuestionVersionRules {
     /** Validate restored content before a saved version can replace a live question. */
     fun validateSnapshot(snapshotJson: String, questionId: String): String? {
         return try {
-            val restored = restore(snapshotJson, QuestionEntity(id = questionId, prompt = ""))
+            val restored = restore(snapshotJson, QuestionEntity(id = questionId, prompt = "", answer = ""))
             val question = restored.question
             QuestionAuthoringRules.validateImportedMultiSelect(question)?.let { return it }
             QuestionAuthoringRules.validateImportedMatchingOrdering(question)?.let { return it }

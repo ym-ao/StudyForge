@@ -117,6 +117,8 @@ import com.studyforge.app.data.QuestionVersionRules
 import com.studyforge.app.data.ReviewLogEntity
 import com.studyforge.app.data.StudySettingsEntity
 import com.studyforge.app.data.ExamAttemptEntity
+import com.studyforge.app.data.ExamAttemptSnapshotRules
+import com.studyforge.app.data.BackupAdvancedIntegrityRules
 import com.studyforge.app.data.recordGradedReview
 import com.studyforge.app.data.StudyDatabase
 import com.studyforge.app.data.HomeDashboardStats

@@ -1,3 +1,13 @@
+# Implementation status — V3.2 Batch 36
+
+- Current cumulative source baseline includes Batch 35, the approved V4 planning specification, and Batch 36 Kotlin compile-error source corrections.
+- The 74 Python commands wired into Android CI passed locally. This does not prove Android Kotlin compilation.
+- The actual `:app:compileDebugKotlin` / `:app:lintDebug` task must be rerun in GitHub Actions; this environment lacks Gradle/Wrapper, JDK 17 and Android SDK/ADB.
+- V3 remains incomplete. JUnit, Room instrumentation, actual backup/restore, APK/signing and physical-device acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing identity, package identity and original `StudyForge_Plan.txt`.
+
+---
+
 # Implementation status — V3.2 Batch 35
 
 - Current source baseline: Batch 35 cumulative (includes Batch 34 and all prior V3.2/V3.1 work).

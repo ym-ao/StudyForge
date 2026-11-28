@@ -676,7 +676,7 @@ The Cloze source implementation has been replaced with the bounded scanner descr
 
 - Extracted and inspected the supplied V3.0 Batch 9 project archive and its tooling/handoff instructions.
 - Ran current source/static readiness gates: V3 final acceptance preparation (11/11), Batch 8 (9/9), Batch 7 (9/9), Batch 6 (13/13), Batch 5 (10/10), Batch 4 (11/11), Batch 3 (7/7), Batch 2, Paging foundation, backup schema 15, and V2 source integrity. All reported PASS.
-- `python3 -m compileall -q tools` passed.
+- `python3 -m compileall -q tools` passed. `MatchingOrderingRules.kt` passed an isolated Kotlin 1.9.0 syntax compile against signature-compatible `org.json` stubs; this does not replace Gradle compilation.
 - ZIP integrity check passed.
 - Added `scripts/bootstrap_android_tools.sh`, a reproducible Debian/Ubuntu bootstrap for JDK 17, checksum-verified Gradle 8.13, Android command-line tools, SDK Platform 36, Build Tools 36.0.0, ADB, Gradle Wrapper generation and a debug-build smoke test. The Google command-line-tools ZIP URL is supplied explicitly to avoid guessing a changing package revision.
 
@@ -748,3 +748,14 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 - Attempted `scripts/bootstrap_android_tools.sh` using the documented official Android command-line-tools archive URL. The attempt stalled during `apt-get update` (`Ign` for Debian repositories) and was stopped after 35 seconds; no toolchain component was installed.
 - Android Gradle/Compose/KSP build, lint, JUnit execution, Room instrumentation, emulator, GitHub Actions, APK/signing and physical-device/TalkBack acceptance remain unrun. See `V3.2_BATCH_35_ANDROID_TEST_READINESS.md` for exact environment evidence and the next executable sequence.
 - `StudyForge_Plan.txt` remains byte-for-byte unchanged; SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. App remains 2.1.24/code 28, Room 16, backup schema 15; FSRS, scheduling, package/signing identity unchanged.
+
+
+# Build status addendum — V3.2 Batch 36 Kotlin compile-error remediation (2026-11-28)
+
+- Applied source fixes for every distinct root cause represented in the user-supplied compiler diagnostics: required QuestionEntity answer argument; imported Compose semantics extensions; corrected `selectableGroup` package and `role` property import; imported the two backup-integrity validator objects; and added canonical Map-to-pair Matching encoding.
+- Corrected two stale source-contract verifiers that had been asserting invalid/incorrect Compose import forms.
+- Re-ran the exact 74 Python commands in the current Android workflow: **74/74 passed**. This includes the host-only 10k/50k scalability benchmark (command 31). The two affected accessibility verifiers pass 16/16 and 10/10. See `BUILD_BATCH36_STATIC_CHECKS.log`.
+- `python3 -m compileall -q tools` passed. `MatchingOrderingRules.kt` passed an isolated Kotlin 1.9.0 syntax compile against signature-compatible `org.json` stubs; this does not replace Gradle compilation.
+- **Android compile remains unverified:** no Gradle executable or wrapper is available; JDK 17 is absent (only JDK 21 is installed); Android SDK/ADB are absent. Kotlin compiler 1.9.0 is present but has no Android/Compose dependency classpath. The user-reported GitHub Actions failure can only be closed after rerunning the real workflow and confirming `:app:compileDebugKotlin`/`:app:lintDebug`.
+- No Room schema migration, backup schema change, app version/versionCode, FSRS/scheduling, package/signing identity, or original blueprint change. App 2.1.24/code 28, Room schema 16, backup schema 15 remain. `StudyForge_Plan.txt` SHA-256 is unchanged at `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Batch 36 is a targeted source correction only. It does not constitute V3 acceptance, Android runtime testing, or release readiness.
