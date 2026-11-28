@@ -1,3 +1,13 @@
+# Current continuation directive — V3.2 Batch 37 unit-test Kotlin compile-error remediation (2026-11-28)
+
+Continue from this cumulative Batch 37 ZIP. Batch 37 fixes the three missing required `QuestionEntity.answer` constructor arguments in `app/src/test/java/com/studyforge/app/data/QuestionVersionRulesTest.kt` reported by GitHub Actions at `:app:compileDebugUnitTestKotlin`. Details are in `V3.2_BATCH_37_UNIT_TEST_COMPILE_FIXES.md`.
+
+Verification: all 73 non-benchmark Python checks wired into the Android workflow passed in bounded runs; the workflow's scalability benchmark (command 31) was not rerun in this batch. Python `compileall` passed and caches were removed. The actual Gradle unit-test compile and execution were NOT run locally because Gradle/Wrapper and Android SDK are unavailable and only JDK 21 is present. Push this cumulative source and rerun Actions; do not mark the unit-test failure fixed until `:app:compileDebugUnitTestKotlin` and `:app:testDebugUnitTest` pass.
+
+Preserve app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, package/signing identity, existing migrations and original `StudyForge_Plan.txt`. No production code or schema change in Batch 37. V3 acceptance remains open. Keep approved V4 architecture/specification planning-only and finish V3 acceptance before V4.
+
+---
+
 # Current continuation directive — V3.2 Batch 36 Kotlin compile-error remediation (2026-11-28)
 
 Continue from this cumulative Batch 36 ZIP. It includes the approved V4 product specification and the Batch 35 baseline, plus fixes for the user-reported CI `:app:compileDebugKotlin` errors. Batch 36 changes are documented in `V3.2_BATCH_36_ANDROID_COMPILE_FIXES.md`; the exact 74-command Python workflow transcript is `BUILD_BATCH36_STATIC_CHECKS.log`.

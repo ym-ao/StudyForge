@@ -1,3 +1,10 @@
+# Build and verification status — V3.2 Batch 37 (2026-11-28)
+
+- Fixed three missing required `QuestionEntity.answer` arguments in `QuestionVersionRulesTest.kt`, resolving the exact source omissions reported by the user for `:app:compileDebugUnitTestKotlin`. No production source was changed.
+- All **73/73 non-benchmark** Python checks wired into Android CI passed in bounded runs. Workflow command 31 (`benchmark_v3_scalability.py`) was not rerun in this batch. `python3 -m compileall -q tools` passed; caches removed. See `BUILD_BATCH37_STATIC_CHECKS.log`.
+- Android Gradle unit-test compilation/execution was not run locally. The environment lacks Gradle/Wrapper and Android SDK and has JDK 21 rather than required JDK 17. GitHub Actions must confirm `:app:compileDebugUnitTestKotlin` and `:app:testDebugUnitTest`.
+- V3 remains not release-ready. No production code, app version 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, migrations, signing/package identity or original `StudyForge_Plan.txt` changes.
+
 # Build and verification status — V3.2 Batch 35 (2026-11-28)
 
 - Batch 35 Image Occlusion/multipart accessibility verifier: 12/12 passed. The complete Android-workflow Python gate contains 74 checks; all 74 passed. The 10k/50k scalability benchmark completed successfully in a separate run. Stale Cloze, advanced-interaction and Matching group verifier expectations were updated to match the current supported source behavior and then passed.

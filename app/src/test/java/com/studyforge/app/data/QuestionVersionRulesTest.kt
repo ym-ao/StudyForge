@@ -51,7 +51,7 @@ class QuestionVersionRulesTest {
     }
 
     @Test fun derivationVersionSnapshotRestoresEveryFieldAndOriginalStepOrder() {
-        val question = QuestionEntity(id = "derivation-q", prompt = "Derive acceleration")
+        val question = QuestionEntity(id = "derivation-q", prompt = "Derive acceleration", answer = "")
         val encoded = DerivationRules.serialize(listOf(
             DerivationRules.Step("Start", "F=ma", "State the law", listOf("ma=F"), "Recall Newton's second law"),
             DerivationRules.Step("Rearrange", "a=F/m", "Divide by mass", hint = "Keep both sides balanced")
@@ -88,7 +88,7 @@ class QuestionVersionRulesTest {
     }
 
     @Test fun savedVersionValidationRejectsMalformedDerivationAndImageOcclusionContent() {
-        val question = QuestionEntity(id = "content-q", prompt = "Explain")
+        val question = QuestionEntity(id = "content-q", prompt = "Explain", answer = "")
         val malformedDerivation = QuestionContentBlockEntity("d", question.id, 0, "DERIVATION", "bad|only")
         val derivationSnapshot = QuestionVersionRules.createSnapshot(question, listOf(malformedDerivation), emptyList(), emptyList())
         assertTrue(QuestionVersionRules.validateSnapshot(derivationSnapshot, question.id) != null)
@@ -99,7 +99,7 @@ class QuestionVersionRulesTest {
     }
 
     @Test fun savedVersionIdentityMustMatchRequestedQuestion() {
-        val question = QuestionEntity(id = "version-owner", prompt = "Prompt")
+        val question = QuestionEntity(id = "version-owner", prompt = "Prompt", answer = "")
         val snapshot = QuestionVersionRules.createSnapshot(question, emptyList(), emptyList(), emptyList())
         assertTrue(QuestionVersionRules.validateSnapshot(snapshot, "different-question") != null)
     }

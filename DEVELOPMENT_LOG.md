@@ -1,3 +1,9 @@
+## V3.2 Batch 37 — Unit-test Kotlin compile-error remediation (2026-11-28)
+
+- Fixed the three missing `answer` constructor arguments in `QuestionVersionRulesTest.kt` reported by `:app:compileDebugUnitTestKotlin`. No production code or schema changed.
+- 73/73 non-benchmark Android-CI Python checks passed in bounded runs; workflow benchmark command 31 was not rerun. Python compileall passed.
+- Actual Gradle unit-test compile/run remains unverified; rerun GitHub Actions. See `V3.2_BATCH_37_UNIT_TEST_COMPILE_FIXES.md` and `BUILD_BATCH37_STATIC_CHECKS.log`.
+
 ## V3.2 Batch 35 — Image Occlusion and multipart accessibility parity (2026-11-28)
 
 - Study Image Occlusion per-region grading results now expose a descriptive screen-reader label and polite live-region semantics, in addition to the existing aggregate score announcement.

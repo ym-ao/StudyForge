@@ -1,3 +1,9 @@
+## V3.2 Batch 37 — Unit-test Kotlin compile-error remediation (2026-11-28)
+
+- Fixed the three missing `answer` constructor arguments in `QuestionVersionRulesTest.kt` reported by `:app:compileDebugUnitTestKotlin`. No production code or schema changed.
+- 73/73 non-benchmark Android-CI Python checks passed in bounded runs; workflow benchmark command 31 was not rerun. Python compileall passed.
+- Actual Gradle unit-test compile/run remains unverified; rerun GitHub Actions. See `V3.2_BATCH_37_UNIT_TEST_COMPILE_FIXES.md` and `BUILD_BATCH37_STATIC_CHECKS.log`.
+
 ## V3.2 Batch 36 — Android Kotlin compile-error remediation (2026-11-28)
 
 - Addressed the source causes identified by the user-reported `:app:compileDebugKotlin` failure: required `QuestionEntity.answer`, Compose heading/live-region/state-description/role imports, correct foundation `selectableGroup` import, missing backup validator imports, and a Matching encoder overload for the UI's map-shaped selections.
