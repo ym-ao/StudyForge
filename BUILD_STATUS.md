@@ -1,3 +1,18 @@
+# Batch 39 addendum — Unit-test fixture correction (2026-11-28)
+
+CI evidence: 245 unit tests completed, 1 failed. The failing test was `QuestionVersionRulesTest.savedVersionValidationRejectsMalformedDerivationAndImageOcclusionContent` at line 94. Its input `bad|only` is accepted by the existing parser as a title plus equation, so the test expectation was incorrect. Batch 39 changes only the test fixture to `malformed-without-an-equation`; production behavior is unchanged. See `V3.2_BATCH_39_UNIT_TEST_ASSERTION_FIX.md`.
+
+Local Android Gradle/JUnit execution remains unavailable. The actual unit-test task must be rerun in GitHub Actions before closing this failure.
+
+---
+
+# Build and verification status — V3.2 Batch 38 (2026-11-28)
+
+- User reports GitHub Actions fails at `:app:testDebugUnitTest`, but supplied log excerpt contains only the Gradle task-level failure and no failing test name, assertion, exception or stack trace. No source fix can be safely inferred. Request detailed failing-test output before changing code. See `V3.2_BATCH_38_TEST_FAILURE_DIAGNOSTICS.md`.
+- Batch 38 makes no source-code changes. Archive root folder renamed to `StudyForge/` at user request; all files retained. Checksums regenerated and verified; ZIP integrity passed.
+- Batch 37's 73/73 non-benchmark Python static checks remain the latest static evidence. They do not validate Android unit-test execution.
+- Android `:app:testDebugUnitTest` remains failed/unresolved pending detailed test output. Do not mark V3 acceptance complete.
+
 # Build and verification status — V3.2 Batch 37 (2026-11-28)
 
 - Fixed three missing required `QuestionEntity.answer` arguments in `QuestionVersionRulesTest.kt`, resolving the exact source omissions reported by the user for `:app:compileDebugUnitTestKotlin`. No production source was changed.

@@ -89,7 +89,7 @@ class QuestionVersionRulesTest {
 
     @Test fun savedVersionValidationRejectsMalformedDerivationAndImageOcclusionContent() {
         val question = QuestionEntity(id = "content-q", prompt = "Explain", answer = "")
-        val malformedDerivation = QuestionContentBlockEntity("d", question.id, 0, "DERIVATION", "bad|only")
+        val malformedDerivation = QuestionContentBlockEntity("d", question.id, 0, "DERIVATION", "malformed-without-an-equation")
         val derivationSnapshot = QuestionVersionRules.createSnapshot(question, listOf(malformedDerivation), emptyList(), emptyList())
         assertTrue(QuestionVersionRules.validateSnapshot(derivationSnapshot, question.id) != null)
 

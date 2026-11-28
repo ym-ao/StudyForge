@@ -1,3 +1,11 @@
+# Current continuation directive — V3.2 Batch 39 derivation validation unit-test fixture correction (2026-11-28)
+
+Continue from this cumulative ZIP; top-level directory remains `StudyForge/`. GitHub Actions reported 245 unit tests with one failure: `QuestionVersionRulesTest.savedVersionValidationRejectsMalformedDerivationAndImageOcclusionContent`, assertion at line 94. Root cause: the fixture `bad|only` is accepted by the current legacy-compatible derivation parser as a title plus nonblank equation, so it is not malformed. Batch 39 changes only that test fixture to `malformed-without-an-equation`, which parses to no steps and should be rejected. Production parser/validator is intentionally unchanged to preserve legacy derivation compatibility. Details: `V3.2_BATCH_39_UNIT_TEST_ASSERTION_FIX.md`.
+
+Static Python source checks and archive/checksum integrity are to be rerun for this batch. Gradle/JUnit execution is not available in this environment; do not claim `:app:testDebugUnitTest` passes until GitHub Actions confirms it. Preserve app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, package/signing identity, existing migrations, original `StudyForge_Plan.txt`, and approved V4 plan. V3 acceptance remains open.
+
+---
+
 # Current continuation directive — V3.2 Batch 37 unit-test Kotlin compile-error remediation (2026-11-28)
 
 Continue from this cumulative Batch 37 ZIP. Batch 37 fixes the three missing required `QuestionEntity.answer` constructor arguments in `app/src/test/java/com/studyforge/app/data/QuestionVersionRulesTest.kt` reported by GitHub Actions at `:app:compileDebugUnitTestKotlin`. Details are in `V3.2_BATCH_37_UNIT_TEST_COMPILE_FIXES.md`.
@@ -59,3 +67,8 @@ Continuation audit (2026-11-28): all 73 non-benchmark Python workflow scripts we
 - Preserve app 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling/signing, package identity, and original `StudyForge_Plan.txt`.
 - V3 remains source work in progress. V3.0 Android/Room/device performance and migration/backup acceptance, V3.1 numerical acceptance, V3.2 format/accessibility acceptance and V2→V3 transition gates remain open.
 - Continue grouped V3 development without requiring a new “next update” prompt. Save every completed batch as a cumulative source ZIP with logs, verifiers, checksums and this handoff. Do not claim background work continues after a response; resume when the user returns.
+
+
+# Current continuation directive — V3.2 Batch 38 (2026-11-28)
+
+Continue from this cumulative ZIP; its top-level directory is now `StudyForge/` (renamed from `StudyForge-B19/` at the user's request). User reports GitHub Actions failure at `:app:testDebugUnitTest`, but provided only the Gradle task-level summary, with no failing test, assertion, exception or stack trace. Do not guess or edit tests blindly. Ask for the expanded “Run unit tests” failure output or `app/build/reports/tests/testDebugUnitTest/index.html` / `app/build/test-results/testDebugUnitTest/`. The diagnostic request and instructions are in `V3.2_BATCH_38_TEST_FAILURE_DIAGNOSTICS.md`. No source code was changed in Batch 38. Preserve all protected V3 invariants and the approved V4 plan; V3 remains not release-ready.
