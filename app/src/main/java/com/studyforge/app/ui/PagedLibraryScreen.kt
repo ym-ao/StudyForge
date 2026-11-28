@@ -85,6 +85,7 @@ fun PagedLibraryScreen(
     var search by rememberSaveable { mutableStateOf(criteria.query) }
     var selectedIds by remember { mutableStateOf(setOf<String>()) }
     var selectionMode by rememberSaveable { mutableStateOf(false) }
+    var showBulkActions by rememberSaveable { mutableStateOf(false) }
     var showFilters by rememberSaveable { mutableStateOf(false) }
     var presetName by rememberSaveable { mutableStateOf("") }
     var showPresetEditor by rememberSaveable { mutableStateOf(false) }
@@ -138,7 +139,7 @@ fun PagedLibraryScreen(
         }
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             FilterChip(selected = showFilters, onClick = { showFilters = !showFilters }, label = { Text(if (showFilters) "Hide filters" else "More filters") })
-            TextButton(onClick = { selectionMode = !selectionMode; selectedIds = emptySet() }) { Text(if (selectionMode) "Done selecting" else "Select multiple") }
+            TextButton(onClick = { selectionMode = !selectionMode; selectedIds = emptySet(); showBulkActions = false }) { Text(if (selectionMode) "Done selecting" else "Select multiple") }
             TextButton(onClick = { presetName = ""; showPresetEditor = true }) { Text("Save filter") }
         }
         if (showFilters) {
@@ -199,24 +200,40 @@ fun PagedLibraryScreen(
                 TextButton(onClick = {
                     val visible = (0 until rows.itemCount).mapNotNull { rows.peek(it)?.id }.toSet()
                     selectedIds = if (visible.isNotEmpty() && visible.all { it in selectedIds }) selectedIds - visible else selectedIds + visible
-                }) { Text("Select loaded rows") }
-                TextButton(onClick = { selectedIds = emptySet() }) { Text("Clear") }
+                }) { Text("Select loaded") }
+                TextButton(onClick = { selectedIds = emptySet(); showBulkActions = false }) { Text("Clear") }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("Draft", "Verified", "Incorrect", "Archived").forEach { status ->
-                    TextButton(enabled = selectedIds.isNotEmpty(), onClick = { onBulkUpdate(selectedIds, status, null); selectedIds = emptySet() }) { Text(status) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = { showBulkActions = !showBulkActions }) {
+                    Text(if (showBulkActions) "Hide bulk actions" else "Bulk actions ▾")
                 }
+                Text("${selectedIds.size} selected for actions", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("Easy", "Medium", "Hard", "Unrated").forEach { difficulty ->
-                    TextButton(enabled = selectedIds.isNotEmpty(), onClick = { onBulkUpdate(selectedIds, null, difficulty); selectedIds = emptySet() }) { Text(difficulty) }
+            if (showBulkActions) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 176.dp).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text("Set status", style = MaterialTheme.typography.labelMedium)
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("Draft", "Verified", "Incorrect", "Archived").forEach { status ->
+                            TextButton(enabled = selectedIds.isNotEmpty(), onClick = { onBulkUpdate(selectedIds, status, null); selectedIds = emptySet(); showBulkActions = false }) { Text(status) }
+                        }
+                    }
+                    Text("Set difficulty", style = MaterialTheme.typography.labelMedium)
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf("Easy", "Medium", "Hard", "Unrated").forEach { difficulty ->
+                            TextButton(enabled = selectedIds.isNotEmpty(), onClick = { onBulkUpdate(selectedIds, null, difficulty); selectedIds = emptySet(); showBulkActions = false }) { Text(difficulty) }
+                        }
+                    }
+                    Text("Tags and collections", style = MaterialTheme.typography.labelMedium)
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(enabled = selectedIds.isNotEmpty(), onClick = { bulkTagAdd = true; bulkTagText = ""; showBulkTagDialog = true }) { Text("Add tag") }
+                        TextButton(enabled = selectedIds.isNotEmpty(), onClick = { bulkTagAdd = false; bulkTagText = ""; showBulkTagDialog = true }) { Text("Remove tag") }
+                        TextButton(enabled = selectedIds.isNotEmpty() && collections.isNotEmpty(), onClick = { bulkCollectionAdd = true; bulkCollectionId = ""; showBulkCollectionDialog = true }) { Text("Add collection") }
+                        TextButton(enabled = selectedIds.isNotEmpty() && collections.isNotEmpty(), onClick = { bulkCollectionAdd = false; bulkCollectionId = ""; showBulkCollectionDialog = true }) { Text("Remove collection") }
+                    }
                 }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(enabled = selectedIds.isNotEmpty(), onClick = { bulkTagAdd = true; bulkTagText = ""; showBulkTagDialog = true }) { Text("Add tag") }
-                TextButton(enabled = selectedIds.isNotEmpty(), onClick = { bulkTagAdd = false; bulkTagText = ""; showBulkTagDialog = true }) { Text("Remove tag") }
-                TextButton(enabled = selectedIds.isNotEmpty() && collections.isNotEmpty(), onClick = { bulkCollectionAdd = true; bulkCollectionId = ""; showBulkCollectionDialog = true }) { Text("Add collection") }
-                TextButton(enabled = selectedIds.isNotEmpty() && collections.isNotEmpty(), onClick = { bulkCollectionAdd = false; bulkCollectionId = ""; showBulkCollectionDialog = true }) { Text("Remove collection") }
             }
         }
         LazyColumn(
@@ -263,7 +280,7 @@ fun PagedLibraryScreen(
             onDismissRequest = { showBulkTagDialog = false },
             title = { Text(if (bulkTagAdd) "Add tag to selected" else "Remove tag from selected") },
             text = { OutlinedTextField(bulkTagText, { bulkTagText = it.filterNot { ch -> ch == ',' }.take(40) }, label = { Text("Tag") }, singleLine = true) },
-            confirmButton = { TextButton(enabled = bulkTagText.isNotBlank(), onClick = { onBulkTag(selectedIds, bulkTagText.trim(), bulkTagAdd); selectedIds = emptySet(); showBulkTagDialog = false }) { Text("Apply") } },
+            confirmButton = { TextButton(enabled = bulkTagText.isNotBlank(), onClick = { onBulkTag(selectedIds, bulkTagText.trim(), bulkTagAdd); selectedIds = emptySet(); showBulkActions = false; showBulkTagDialog = false }) { Text("Apply") } },
             dismissButton = { TextButton(onClick = { showBulkTagDialog = false }) { Text("Cancel") } }
         )
     }
@@ -272,7 +289,7 @@ fun PagedLibraryScreen(
             onDismissRequest = { showBulkCollectionDialog = false },
             title = { Text(if (bulkCollectionAdd) "Add selected to collection" else "Remove selected from collection") },
             text = { Column { collections.forEach { collection -> FilterChip(selected = bulkCollectionId == collection.id, onClick = { bulkCollectionId = collection.id }, label = { Text(collection.name) }) } } },
-            confirmButton = { TextButton(enabled = bulkCollectionId.isNotBlank(), onClick = { onBulkCollection(selectedIds, bulkCollectionId, bulkCollectionAdd); selectedIds = emptySet(); showBulkCollectionDialog = false }) { Text("Apply") } },
+            confirmButton = { TextButton(enabled = bulkCollectionId.isNotBlank(), onClick = { onBulkCollection(selectedIds, bulkCollectionId, bulkCollectionAdd); selectedIds = emptySet(); showBulkActions = false; showBulkCollectionDialog = false }) { Text("Apply") } },
             dismissButton = { TextButton(onClick = { showBulkCollectionDialog = false }) { Text("Cancel") } }
         )
     }

@@ -781,3 +781,11 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 - **Android compile remains unverified:** no Gradle executable or wrapper is available; JDK 17 is absent (only JDK 21 is installed); Android SDK/ADB are absent. Kotlin compiler 1.9.0 is present but has no Android/Compose dependency classpath. The user-reported GitHub Actions failure can only be closed after rerunning the real workflow and confirming `:app:compileDebugKotlin`/`:app:lintDebug`.
 - No Room schema migration, backup schema change, app version/versionCode, FSRS/scheduling, package/signing identity, or original blueprint change. App 2.1.24/code 28, Room schema 16, backup schema 15 remain. `StudyForge_Plan.txt` SHA-256 is unchanged at `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
 - Batch 36 is a targeted source correction only. It does not constitute V3 acceptance, Android runtime testing, or release readiness.
+
+## Build status addendum — V3.2 Batch 40 Library bulk-actions usability (2026-11-28)
+
+- Responded to first-device-test feedback: Library selection controls were permanently expanded and overflowed on a narrow phone screen. Bulk actions are now collapsed by default behind a `Bulk actions` toggle; the selection bar remains compact. Expanded status/difficulty/tag/collection groups scroll horizontally, and the panel is height-bounded with vertical scrolling.
+- Successful bulk actions clear selection and collapse the panel; clearing selection or exiting selection mode also collapses it.
+- Added `tools/verify_v3_library_bulk_actions_compact.py` and wired it into Android CI. This verifier checks source structure only; it does not replace Compose build or device verification.
+- No database/backup schema, app version/versionCode, FSRS/scheduling, package/signing identity, or original `StudyForge_Plan.txt` changes.
+- Awaiting GitHub Actions Android build and user device verification of all bulk actions and narrow-screen layout. V3 remains not release-ready.

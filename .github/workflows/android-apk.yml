@@ -48,6 +48,7 @@ jobs:
           python3 tools/verify_bulk_collection.py
           python3 tools/verify_live_smart_filters.py
           python3 tools/verify_bulk_selection.py
+          python3 tools/verify_v3_library_bulk_actions_compact.py
           python3 tools/verify_session_preset_edit.py
           python3 tools/verify_study_ui_performance.py
           python3 tools/verify_navigation_layout.py
