@@ -330,6 +330,21 @@ interface StudyDao {
     @Query("SELECT * FROM questions ORDER BY updatedAt DESC")
     fun observeQuestions(): Flow<List<QuestionEntity>>
 
+    /** Bounded catalogue for the dedicated generated-value Numerical Practice mode. */
+    @Query("""
+        SELECT q.* FROM questions q
+        WHERE lower(q.type) = 'numerical'
+          AND EXISTS (SELECT 1 FROM question_content_blocks b
+                      WHERE b.questionId = q.id AND b.kind = 'numerical_template'
+                        AND b.text LIKE '%"authoringStatus":"VERIFIED"%')
+        ORDER BY q.subject COLLATE NOCASE, q.chapter COLLATE NOCASE, q.topic COLLATE NOCASE, q.id
+        LIMIT :limit
+    """)
+    suspend fun getNumericalPracticeQuestions(limit: Int): List<QuestionEntity>
+
+    @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) ORDER BY questionId, position")
+    suspend fun getContentBlocksForQuestions(questionIds: List<String>): List<QuestionContentBlockEntity>
+
     /** Small dashboard projection: aggregate values are computed in SQLite, not from a full question list. */
     @Query("""
         SELECT
@@ -363,7 +378,7 @@ interface StudyDao {
     @Query("""SELECT CASE WHEN q.id IS NULL THEN 'Deleted question' ELSE COALESCE(NULLIF(trim(q.type), ''), 'Unspecified') END AS label,
         COUNT(*) AS scored, SUM(CASE WHEN l.wasCorrect = 1 THEN 1 ELSE 0 END) AS correct
         FROM review_logs l LEFT JOIN questions q ON q.id = l.questionId
-        WHERE l.wasCorrect IS NOT NULL GROUP BY label ORDER BY MAX(l.reviewedAt) DESC""")
+        WHERE l.wasCorrect IS NOT NULL GROUP BY label ORDER BY MAX(l.reviewedAt) DESC, label COLLATE NOCASE ASC""")
     fun observeProgressTypeAccuracy(): Flow<List<ProgressAccuracyRow>>
 
     @Query("""SELECT CASE WHEN q.id IS NULL THEN 'Deleted question'
@@ -515,7 +530,7 @@ interface StudyDao {
                OR (:performance = 'Unattempted' AND q.reviewCount = 0)
                OR (:performance = 'Weak' AND q.incorrectCount > q.correctCount)
                OR (:performance = 'Strong' AND q.correctCount > q.incorrectCount AND q.reviewCount > 0))
-          AND (:mode != 'Exam' OR q.type IN ('MCQ', 'True/False', 'Numerical')
+          AND (:mode != 'Exam' OR q.type IN ('MCQ', 'Multi-select', 'Matching', 'Ordering', 'Image Occlusion', 'True/False', 'Numerical')
                OR EXISTS (SELECT 1 FROM question_parts qp WHERE qp.questionId = q.id))
         ORDER BY
           CASE WHEN :mode IN ('Due', 'DueNew', 'DueReview') AND :reviewOrder != 'Random' AND :reviewOrder != 'Weakest' THEN CASE WHEN q.dueAt IS NULL THEN 0 ELSE 1 END END ASC,

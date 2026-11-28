@@ -1,3 +1,179 @@
+# Implementation status — V3.2 Batch 35
+
+- Current source baseline: Batch 35 cumulative (includes Batch 34 and all prior V3.2/V3.1 work).
+- Study Image Occlusion per-region results now announce individual status; Exam Image Occlusion announces region-label completion and field response state. Multipart Exam now exposes semantic part headings, radio-group boundaries, text-field response state and an answered-parts live summary.
+- Batch 35 targeted verifier passed 12/12. All 74 Python checks invoked by the Android workflow passed, including the separately executed scalability benchmark. Three stale verifier assertions were refreshed and revalidated.
+- V3 remains incomplete. Android build/runtime, JUnit, Room, backup/restore, actual GitHub Actions, APK and physical-device/TalkBack acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 34
+
+- Current source baseline: Batch 34 cumulative (includes Batch 33 and all earlier V3.2/V3.1 merged work).
+- Matching Study and timed Exam controls now expose radio-group semantics; prompt state announces pair position and selected/unanswered match.
+- Batch 34 targeted verifier passed 10/10 and is wired into Android CI. Full V3 verifier inventory passed **50/50 scripts**, with all 50 wired into CI. One older advanced-interaction verifier was refreshed for the stronger Matching semantics and passes 22/22.
+- V3 remains incomplete. Android build/runtime, JUnit, Room, backup/restore, CI, APK and physical-device acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+
+# Implementation status — V3.2 Batch 33
+
+- Current source baseline: Batch 33 cumulative (includes Batch 32, prior V3.2 accessibility batches and reconciled V3.1 numerical parser fixes).
+- Batch 33 adds dynamic current-position accessibility state to Ordering item labels in Study and timed Exam. Existing move action labels and boundary disabling are preserved.
+- Targeted verifier passed 10/10 and is wired into Android CI. Full V3 static inventory passed 49/49 (596 explicitly counted assertions across 47 scripts plus two additional pass gates); all 49 are wired into CI.
+- V3 remains incomplete. Android build/runtime, JUnit, Room, backup/restore, CI, APK and physical-device acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 32
+
+- Current source baseline: Batch 32 cumulative (includes Batch 31, Batch 30 and merged V3.1 numerical parser fixes).
+- Batch 32 improves Exam setup/results heading navigation and announces the complete score summary through a merged polite live region.
+- Batch 32 targeted static verifier: 10/10 passed; full V3 static verifier inventory passed 48/48; all 48 are wired into Android CI.
+- V3 remains incomplete. Android build/runtime, JUnit, Room, backup/restore, CI, APK and physical-device acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 31
+
+- Current source baseline: Batch 31 cumulative (includes Batch 30 and merged V3.1 numerical parser fixes).
+- Batch 31 adds polite Study feedback/reveal announcements and semantic Answer/Explanation headings.
+- Batch 31 targeted static verifier: 12/12 passed; full V3 static verifier inventory: 47/47 scripts passed, with all 47 wired into Android CI.
+- V3 remains incomplete. Android build/runtime, JUnit, Room, backup/restore, CI, APK and physical-device acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 30
+
+- Current source baseline: Batch 30 cumulative (includes Batch 29 and earlier V3.2 work).
+- Batch 30 adds explicit RadioButton roles to custom single-choice Study/Exam cards and Button/expanded-state semantics to Exam-history expanders.
+- Batch 30 targeted static verifier: 10/10 passed; verifier is wired into Android CI. Reconciled V3.1 numerical parser fixes (precedence and scientific notation) and their regression sources into this cumulative tree. Full V3 static verifier inventory: 46/46; standalone Kotlin parser smoke: 14/14.
+- V3 remains incomplete. Android build/runtime, JUnit, Room, backup/restore, CI, APK and physical-device acceptance gates remain open.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 29
+
+- Current source baseline: Batch 29 (cumulative; includes Batch 28).
+- Batch 29 adds accessible semantic headings and live preview announcements in numerical-template authoring, plus explicit Draft/Verified status semantics.
+- Batch 28 adds Library screen accessibility semantics, selection state, 48dp Edit/Delete targets and polite result/load announcements.
+- V3-specific static verifier sweep: 43/43 passed. Android build/runtime/device verification remains pending.
+- V3 is not complete; see `VERSION_3_DELIVERY_PLAN.md` for acceptance gates.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 28
+
+- Current source baseline: Batch 28.
+- Batch 28 adds Library accessibility semantics, selected-state feedback, 48dp Edit/Delete targets, and polite announcements for result counts/errors/empty results.
+- V3-specific static verifier sweep: 42/42 scripts passed, including Batch 28 10/10; two stale V3.1 verifier assertions were corrected and now pass. Android build/runtime/device verification remains pending.
+- V3 is not complete; see `VERSION_3_DELIVERY_PLAN.md` for acceptance gates.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing and original blueprint.
+
+# Implementation status — V3.2 Batch 21
+
+- Current source baseline: Batch 21.
+- Completed V3.2 work includes Derivation Practice/hints/progress/authoring/integrity; Multi-select; Matching/Ordering; Image Occlusion; payload strictness; response-state accuracy; advanced-format Exam history and shared Study/Exam grading; numerical attempt/regeneration/recovery safeguards; safe question-type transitions; and pre-transaction advanced backup integrity validation.
+- Static source verification: **18 V3.2 verifiers, 275/275 checks passed**.
+- Five JUnit source test methods were added for Batch 21 but not executed. Android Gradle/Compose build, lint, Room instrumentation, emulator, CI workflow, APK and physical-device verification remain deferred to the planned halfway checkpoint.
+- Protected unchanged: Room schema 16 and migrations, JSON backup schema 15, app version 2.1.24/versionCode 28, FSRS/scheduling, signing, and original StudyForge blueprint.
+
+---
+
+# Implementation status — V3.2 Batch 19
+
+- Current source baseline: Batch 19.
+- Completed V3.2 work: Derivation Practice/hints/progress/authoring/integrity; Multi-select; Matching/Ordering; Image Occlusion; payload strictness; response-state accuracy; advanced-format Exam history parity; shared Study/Exam grading; numerical attempt regression guards; reliable standalone Numerical Practice regeneration/recovery, and safe advanced question-type transitions.
+- Static source verification: **16 V3.2 verifiers, 254/254 checks passed**. The numerical engine/practice helper compiled independently and an isolated regeneration smoke harness passed; the type-switch helper syntax-compiled against dependency-signature stubs; neither is Android build/runtime verification.
+- JUnit regression sources are present but not executed. Android Gradle/Compose build, lint, Room instrumentation, emulator, CI workflow, APK and physical-device verification remain deferred to the planned halfway checkpoint.
+- Protected unchanged: FSRS/scheduling, Room schema/migrations, JSON backup schema, app version/versionCode, signing, and original StudyForge blueprint.
+
+---
+
+# V3.2 Batch 17 — Question-version snapshot integrity (2026-11-27)
+
+- Added `QuestionVersionRules.validateSnapshot`, which reconstructs a saved version and runs the same canonical validators used for live/imported content: Multi-select, Matching, Ordering, Image Occlusion geometry/media/alt text, Derivation blocks, all content blocks, and multipart fields.
+- JSON backup import now validates every imported question-version snapshot before entering the Room transaction. A malformed advanced snapshot aborts the import instead of being stored as a latent invalid version.
+- Manual version restore validates the saved snapshot before opening its database transaction, preventing invalid historical content from replacing a valid live question.
+- Added focused JUnit source cases for valid/invalid Multi-select snapshots, malformed Matching, malformed Derivation, missing Image Occlusion media, and question identity mismatch. Added `verify_v32_version_snapshot_integrity.py` (12 source-contract checks) to CI.
+- All thirteen V3.2 static verifiers pass **209/209 source-contract checks**. JUnit source is not executed. Android Gradle/Compose build, lint, emulator, CI, APK and physical-device checks remain deferred to the agreed halfway checkpoint.
+- No Room/database schema or migration, JSON backup schema, app version/versionCode, FSRS/scheduling, signing, or original StudyForge blueprint changes.
+
+# Implementation status — V3.2 Batch 19
+
+- Current source baseline: Batch 19.
+- Completed V3.2 work: Derivation Practice/hints/progress/authoring/integrity; Multi-select; Matching/Ordering; Image Occlusion; payload strictness; response-state accuracy; advanced-format Exam history status parity; shared Study/Exam grading, numerical attempt regression guards, and reliable standalone Numerical Practice regeneration.
+- Static source verification: 14 V3.2 verifiers, 227/227 checks passed. This is not Android runtime verification.
+- JUnit regression sources have been added but are not executed. Android Gradle/Compose build, lint, emulator, CI, APK and physical-device verification remain deferred to the planned halfway checkpoint.
+- Protected unchanged: FSRS/scheduling, Room schema/migrations, JSON backup schema, app version/versionCode, signing, original StudyForge blueprint.
+
+## V3.2 Batch 15 — 2026-11-27
+
+Corrected Exam answered-state handling for Matching and Ordering without changing grading. A valid partial Matching assignment counts as answered; unknown/duplicate mappings do not. An untouched Ordering question no longer counts as answered merely because its initial sequence is rendered; a saved sequence does count, including one restored to its initial arrangement. Added JUnit source regressions and a 12-check CI static verifier. All eleven V3.2 verifiers pass 182/182. Android/JUnit execution remains deferred to the agreed halfway checkpoint. No schema/version/FSRS/scheduling/signing changes.
+
+## Current update — 2026-11-27 (V3.2 Batch 10 — Image Occlusion accessibility and history review)
+
+- Added screen-reader descriptions to each diagram mask. Hidden masks announce their region number/ID and that the answer is hidden; revealed masks announce the correct label.
+- Clarified that diagram mask numbering matches the answer-field order in both Study and Exam, and added region-specific supporting guidance to each label field.
+- Improved Progress > Exam history for Image Occlusion: saved attempts now show each numbered region's submitted label, correct label, and Correct/Incorrect/Unanswered status from the existing encoded snapshots.
+- Expanded `ImageOcclusionRulesTest.kt` with unknown-ID, blank-response, duplicate-ID, 101-region-limit and malformed-JSON cases.
+- Expanded `verify_v32_image_occlusion.py` to 31 source-contract checks; it passes 31/31. All seven `verify_v32_*.py` scripts pass (137 checks total).
+- Android Gradle/Compose compilation, lint, JUnit execution, emulator, CI, APK and physical-device testing remain deferred to the agreed halfway checkpoint. Source-contract checks are not Android runtime evidence.
+- No Room/database schema or migration, JSON backup schema, app version/versionCode, FSRS, scheduling or signing changes. Existing exact all-regions scoring is unchanged.
+
+## Current update — 2026-11-27 (V3.2 Batch 6 — Transparent multipart grading)
+- Added a pure per-part grading result with explicit UNANSWERED, CORRECT, INCORRECT and MANUALLY_AWARDED states.
+- Multipart score summaries now separate automatically correct, automatically incorrect, manually marked and unanswered parts; manual marks count as answered and remain clamped to the configured part maximum.
+- Exam result review displays each part's status, automatic points and final awarded points. Saved exam snapshots now include a manual-mark flag and status while retaining all prior snapshot fields.
+- Added focused JUnit source cases for status distinctions, bounded manual awards and score outcome counts, plus `verify_v32_multipart_grading.py` (11/11) wired into CI.
+- Android Gradle/Compose build, JUnit, emulator, CI and physical-device testing remain deferred until the agreed halfway checkpoint. These source checks do not establish Android build/runtime success.
+- No Room/database migration, backup schema, app version/versionCode, FSRS, scheduling or signing changes.
+
+## Current update — 2026-11-27 (V3.2 Batch 5 — Derivation content integrity)
+- Backup import validates derivation blocks before starting the database transaction; invalid or oversized content fails safely with the affected question ID.
+- Legacy three-field and current five-field formats are checked using the canonical parser; backup export and version snapshots preserve raw block text and order.
+- Added import/version-restore regression cases and `verify_v32_derivation_integrity.py` (11/11). Existing editor verifier 15/15 and learner verifier 21/21.
+- Android build, JUnit, emulator, CI and physical-device tests remain deferred until the agreed halfway checkpoint.
+- No backup schema, Room schema/migration, app version, FSRS, scheduling or signing changes.
+
+## Current update — 2026-11-27 (V3.2 Batch 4 — Structured derivation authoring)
+
+- Added a structured step editor with title, equation/LaTeX preview, explanation, accepted alternatives and hint fields.
+- Added step add/remove/reorder controls, 1–40 step bounds, validation feedback and learner preview.
+- Serialization retains the existing five-field line format and legacy content compatibility.
+- Static source checks passed: editor 15/15 and derivation practice 21/21. JUnit cases were added but not executed.
+- Android/Compose build, lint, JUnit, emulator, CI and device verification remain deferred until the halfway checkpoint. No schema, backup, app version, FSRS or signing changes.
+
+## Current update — 2026-11-27 (V3.2 Batch 2 — Derivation hints)
+
+- Extended the derivation step format with an optional fifth field for a learner hint: `title | equation | explanation | accepted alternatives | hint`.
+- Added a Show/Hide hint control that does not reveal the expected equation; hint visibility resets when changing steps.
+- Added a derivation completion message after the final step is checked or revealed.
+- Preserved the legacy three-field and Batch 1 four-field formats. Hint text is bounded to 1,000 characters; equations/explanations and accepted alternatives retain existing limits.
+- Added parser/validation tests and expanded the CI source-contract verifier. Android build and device verification remain pending.
+- No database/schema, backup, app version, FSRS, or signing changes.
+
+## Latest V3.2 status — Batch 1 Interactive Derivation Practice (2026-11-27; source implemented, Android verification pending)
+
+- Replaced the passive DERIVATION reveal viewer with a step-by-step learner practice interaction: enter an equation, check it, or reveal the authored expected equation and explanation.
+- Learners must pass or reveal the current step before advancing. Previous/next navigation resets the attempt state.
+- Added optional authored accepted alternatives as a fourth pipe-delimited field; legacy three-field blocks remain compatible.
+- Matching uses conservative textual normalization only. It is not a symbolic algebra solver and does not detect general mathematical equivalence.
+- Added bounded alternative validation, four JUnit regression cases, and a 13-check CI source-contract verifier.
+- Source verifier: 13/13 passed. `DerivationRules.kt` standalone Kotlin compilation passed.
+- Android lint, full Compose/Kotlin compilation, JUnit, Room/emulator tests, APK build and device acceptance remain pending. No local Gradle wrapper/system Gradle is available.
+- No schema/migration, backup, app version, FSRS or signing changes.
+- Detailed notes: `V3.2_BATCH_1_DERIVATION_PRACTICE.md`.
+
+---
+
+## Latest V3.1 status — Batch 8 Numerical Practice (2026-11-27; source implemented, Android verification pending)
+
+- Added a learner-facing Study > Numerical Practice section, separate from ordinary Review.
+- Added subject and chapter filters with All subjects / All chapters pools; question order is shuffled per pool session.
+- Verified numerical templates are generated with fresh variable values. After checking, learners see correctness, the generated answer and substituted explanation, then can request New values for the same equation or advance to the Next equation.
+- Uses the existing unit/tolerance-aware numerical engine. Numerical practice does not record FSRS review logs or change scheduling.
+- Added bounded Room question lookup (maximum 1,000 template-bearing Numerical cards) and batched content-block loading (800 IDs per query).
+- No schema/migration, backup, app identity/version, FSRS or signing changes.
+- New source-contract gate passes 13/13; all 40 Python verifiers wired into Android CI pass locally. Kotlin numerical engine compiles standalone.
+- Not yet verified: Android lint, Compose/Kotlin app compilation, JUnit, Room emulator tests, APK build, or physical-device layout/workflow. Local runtime has no Gradle wrapper or system Gradle. Run GitHub Actions on this exact source before device testing.
+
+---
+
 ## Latest V3.0 status — Batch 9 CI reported successful; device acceptance pending (2026-11-26)
 
 - User reports the latest GitHub Actions build succeeded after fixing two Kotlin compilation errors and the Room PagingSource invalidation instrumentation-test race. The exact run URL/commit/artifact was not supplied for independent inspection.
@@ -40,6 +216,7 @@ Earlier FSRS mismatch notes below are historical and superseded by the latest st
 | Area | Status | Evidence / boundary |
 |---|---|---|
 | JSON export consistency | Improved in source | All 12 persisted record groups are captured in one Room transaction; static contract verifier passes. Android runtime export remains untested. |
+| Multi-select questions | Implemented in source (V3.2 Batch 7) | Structured correct-option authoring, exact-set Study/Exam grading, exam eligibility/results, type filters and CSV validation; source checks pass; Android/JUnit/device verification pending. |
 | Bulk Library tags | Implemented in source | Multi-select add/remove, normalized tag catalogue update, transactional pre-change version snapshots, and comma validation; standalone Kotlin rules/static contract pass. Android JUnit/UI remains untested. |
 | Bulk collection membership | Implemented in source | Multi-select add/remove for one chosen collection, transactional membership updates, pre-change version snapshots and target-ID validation; static contract passes. Android UI/Room runtime remains untested. |
 | Saved-filter live counts | Implemented in source | Each saved filter chip recalculates matching questions from current question and collection-link data; JUnit source and static contract added. This is not a separate dynamic-collection entity/background service. Android UI/JUnit remains untested. |

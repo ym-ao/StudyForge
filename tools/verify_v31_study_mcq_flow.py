@@ -11,8 +11,8 @@ checks = {
     'Study renders generated numerical choices as selectable cards': 'if (numericalMcq != null)' in ui and 'selectedAnswer = option.label' in ui,
     'Study requires an answer before checking': 'enabled = !selectedAnswer.isNullOrBlank()' in ui,
     'Study checks numerical answers with tolerance-aware engine': 'NumericalTemplateEngine.isCorrect(numericalTemplate, numericalVariant, response)' in ui,
-    'Study reveals generated answer after checking': 'RichContentText("Answer: $displayNumericalAnswer"' in ui,
-    'Study shows generated explanation after reveal/check': 'RichContentText(displayExplanation)' in ui,
+    'Study reveals generated answer after checking': 'RichContentText(\n                            "Answer: $displayNumericalAnswer"' in ui and 'modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }' in ui,
+    'Study shows generated explanation after reveal/check': 'RichContentText(displayExplanation, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })' in ui,
     'Study resets selected choice when queue changes': 'LaunchedEffect(mode, selectedTopic, activeSessionPresetId, queueFingerprint)' in ui and 'selectedAnswer = null' in ui,
     'MCQ distractors are rejected when within accepted tolerance': 'abs(it - question.answer) > tolerance' in engine,
 }

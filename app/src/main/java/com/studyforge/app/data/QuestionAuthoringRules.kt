@@ -1,7 +1,54 @@
 package com.studyforge.app.data
 
+import org.json.JSONArray
+
 /** Pure validation and ordering rules shared by the structured question editor. */
 object QuestionAuthoringRules {
+    /** Validate persisted multi-select fields before a backup can replace existing question content. */
+    fun validateImportedMultiSelect(question: QuestionEntity): String? {
+        if (!question.type.equals("Multi-select", ignoreCase = true)) return null
+        val options = runCatching {
+            val array = JSONArray(question.optionsJson)
+            (0 until array.length()).map { array.optString(it) }
+        }.getOrElse { return "Multi-select options are malformed JSON." }
+        return MultiSelectRules.validate(options, MultiSelectRules.decode(question.answer)).error
+    }
+
+    /** Validate matching/ordering payloads before a backup can replace existing question content. */
+    fun validateImportedMatchingOrdering(question: QuestionEntity): String? {
+        val items = runCatching {
+            val array = JSONArray(question.optionsJson)
+            (0 until array.length()).map { array.optString(it) }
+        }.getOrElse { return if (question.type in setOf("Matching", "Ordering")) "Advanced question options are malformed JSON." else null }
+        return when (question.type) {
+            "Matching" -> MatchingOrderingRules.validateMatching(items, question.answer)
+            "Ordering" -> MatchingOrderingRules.validateOrdering(items, question.answer)
+            else -> null
+        }
+    }
+
+    /** Validate imported derivation payloads before they can replace existing question content. */
+    fun validateImportedImageOcclusion(question: QuestionEntity, blocks: List<QuestionContentBlockEntity>): String? {
+        if (question.type != "Image Occlusion") return null
+        val issue = ImageOcclusionRules.validate(question.optionsJson, question.answer)
+        if (issue != null) return issue
+        val image = blocks.firstOrNull { it.kind.equals("IMAGE", ignoreCase = true) && it.mediaBase64.isNotBlank() }
+            ?: return "Image Occlusion question ${question.id} has no embedded diagram image."
+        if (MediaImportRules.sanitizeBase64Image(image.mediaBase64) == null) return "Image Occlusion question ${question.id} has an invalid or oversized diagram image."
+        if (image.altText.isBlank()) return "Image Occlusion question ${question.id} needs an accessible diagram description."
+        return null
+    }
+
+    fun validateImportedDerivations(blocks: List<QuestionContentBlockEntity>): String? {
+        blocks.forEachIndexed { index, block ->
+            if (block.kind.equals("DERIVATION", ignoreCase = true)) {
+                if (block.text.length > 20000) return "Derivation block ${index + 1} exceeds the 20,000-character limit."
+                val issue = DerivationRules.validate(DerivationRules.parse(block.text))
+                if (issue != null) return "Derivation block ${index + 1}: $issue"
+            }
+        }
+        return null
+    }
     fun validateBlocks(blocks: List<QuestionContentBlockEntity>): String? {
         blocks.forEachIndexed { index, block ->
             when (block.kind.uppercase()) {
@@ -15,6 +62,8 @@ object QuestionAuthoringRules {
                 "GRAPH" -> ContentBlockParsing.validateGraph(block.text)?.let {
                     return "Graph block ${index + 1}: $it"
                 }
+                "IMAGE" -> if (block.mediaBase64.isNotBlank() && MediaImportRules.sanitizeBase64Image(block.mediaBase64) == null) return "Image block ${index + 1} is invalid or exceeds the image-size limit."
+
             }
         }
         return null

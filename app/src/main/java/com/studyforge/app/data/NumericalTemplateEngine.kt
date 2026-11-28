@@ -236,23 +236,57 @@ object NumericalTemplateEngine {
                 while (true) { whitespace(); value = when { take('+') -> value + term(); take('-') -> value - term(); else -> return finite(value) } }
             }
             private fun term(): Double {
-                var value = power()
-                while (true) { whitespace(); value = when { take('*') -> value * power(); take('/') -> { val divisor = power(); require(divisor != 0.0) { "Division by zero." }; value / divisor }; else -> return finite(value) } }
+                var value = unary()
+                while (true) { whitespace(); value = when { take('*') -> value * unary(); take('/') -> { val divisor = unary(); require(divisor != 0.0) { "Division by zero." }; value / divisor }; else -> return finite(value) } }
+            }
+            // Exponentiation binds more tightly than a leading sign and remains right-associative:
+            // -2^2 = -(2^2), 2^-2 = 2^(-2), and 2^3^2 = 2^(3^2).
+            private fun unary(): Double {
+                whitespace()
+                return when {
+                    take('+') -> unary()
+                    take('-') -> -unary()
+                    else -> power()
+                }
             }
             private fun power(): Double {
-                var value = unary()
+                var value = primary()
                 whitespace()
-                if (take('^')) value = value.pow(power())
+                if (take('^')) value = value.pow(unary())
                 return finite(value)
             }
-            private fun unary(): Double { whitespace(); return when { take('+') -> unary(); take('-') -> -unary(); take('(') -> comparison().also { whitespace(); require(take(')')) { "Missing closing parenthesis." } }; else -> atom() } }
+            private fun primary(): Double {
+                whitespace()
+                return if (take('(')) comparison().also {
+                    whitespace()
+                    require(take(')')) { "Missing closing parenthesis." }
+                } else atom()
+            }
             private fun atom(): Double {
                 whitespace()
+                require(index < source.length) { "Expected a number or variable at position $index." }
+                val startsNumber = source[index].isDigit() || source[index] == '.'
+                if (startsNumber) {
+                    val start = index
+                    var digits = 0
+                    while (index < source.length && source[index].isDigit()) { index++; digits++ }
+                    if (take('.')) while (index < source.length && source[index].isDigit()) { index++; digits++ }
+                    require(digits > 0) { "Expected digits in numeric literal at position $start." }
+                    if (index < source.length && (source[index] == 'e' || source[index] == 'E')) {
+                        val exponentStart = index++
+                        if (index < source.length && (source[index] == '+' || source[index] == '-')) index++
+                        val exponentDigitsStart = index
+                        while (index < source.length && source[index].isDigit()) index++
+                        require(index > exponentDigitsStart) { "Scientific notation requires exponent digits at position $exponentStart." }
+                    }
+                    val number = source.substring(start, index).toDoubleOrNull()
+                        ?: throw IllegalArgumentException("Invalid numeric literal at position $start.")
+                    return finite(number)
+                }
                 val start = index
-                while (index < source.length && (source[index].isLetterOrDigit() || source[index] == '_' || source[index] == '.')) index++
+                while (index < source.length && (source[index].isLetterOrDigit() || source[index] == '_')) index++
                 require(index > start) { "Expected a number or variable at position $index." }
                 val token = source.substring(start, index)
-                token.toDoubleOrNull()?.let { return finite(it) }
                 return when (token) {
                     "pi" -> Math.PI
                     "e" -> Math.E
@@ -265,6 +299,6 @@ object NumericalTemplateEngine {
             private fun takePair(first: Char, second: Char): Boolean { if (index + 1 < source.length && source[index] == first && source[index + 1] == second) { index += 2; return true }; return false }
         }
         fun evaluate(expression: String, variables: Map<String, Double>, allowMissing: Boolean = false): Double = Parser(expression, variables, allowMissing).parse()
-        fun references(expression: String): Set<String> = Regex("[A-Za-z][A-Za-z0-9_]*").findAll(expression).map { it.value }.toSet()
+        fun references(expression: String): Set<String> = Regex("(?<![0-9.])[A-Za-z][A-Za-z0-9_]*").findAll(expression).map { it.value }.toSet()
     }
 }

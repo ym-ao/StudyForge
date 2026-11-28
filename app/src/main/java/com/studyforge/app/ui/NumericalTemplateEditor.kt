@@ -18,6 +18,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import com.studyforge.app.data.NumericalTemplateCodec
 import com.studyforge.app.data.NumericalTemplateEngine
 import java.util.UUID
@@ -60,7 +65,7 @@ fun NumericalTemplateEditor(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Numerical template", style = MaterialTheme.typography.titleMedium)
+        Text("Numerical template", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
         Text("Variables use one row each: name,min,max,decimals,unit. Leave unit blank for unitless values.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         OutlinedTextField(templatePrompt, { templatePrompt = it; runCatching { publish() }.onFailure { e -> onChange(null, e.message ?: "Invalid template") } }, Modifier.fillMaxWidth(), label = { Text("Question template (use {x})") }, minLines = 2)
         OutlinedTextField(explanation, { explanation = it; runCatching { publish() }.onFailure { e -> onChange(null, e.message ?: "Invalid template") } }, Modifier.fillMaxWidth(), label = { Text("Explanation template") }, minLines = 2)
@@ -72,8 +77,8 @@ fun NumericalTemplateEditor(
             OutlinedTextField(tolerance, { tolerance = it; runCatching { publish() }.onFailure { e -> onChange(null, e.message ?: "Invalid tolerance") } }, Modifier.weight(1f), label = { Text("Absolute tolerance") }, singleLine = true)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AssistChip(onClick = { status = "DRAFT"; runCatching { publish() }.onFailure { e -> onChange(null, e.message) } }, label = { Text(if (status == "DRAFT") "● Draft" else "Draft") })
-            AssistChip(onClick = { status = "VERIFIED"; runCatching { publish() }.onFailure { e -> onChange(null, e.message) } }, label = { Text(if (status == "VERIFIED") "● Verified" else "Verified") })
+            AssistChip(onClick = { status = "DRAFT"; runCatching { publish() }.onFailure { e -> onChange(null, e.message) } }, modifier = Modifier.semantics { stateDescription = if (status == "DRAFT") "Current authoring status: Draft" else "Set authoring status to Draft" }, label = { Text(if (status == "DRAFT") "● Draft" else "Draft") })
+            AssistChip(onClick = { status = "VERIFIED"; runCatching { publish() }.onFailure { e -> onChange(null, e.message) } }, modifier = Modifier.semantics { stateDescription = if (status == "VERIFIED") "Current authoring status: Verified" else "Set authoring status to Verified" }, label = { Text(if (status == "VERIFIED") "● Verified" else "Verified") })
         }
         OutlinedTextField(seedText, { seedText = it }, Modifier.fillMaxWidth(), label = { Text("Preview seed") }, singleLine = true)
         val preview = remember(templatePrompt, explanation, variables, constraints, expression, answerUnit, tolerance, seedText, status, initialPayload) {
@@ -93,8 +98,8 @@ fun NumericalTemplateEditor(
         }
         Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Seeded preview", style = MaterialTheme.typography.labelLarge)
-                Text(preview.getOrElse { it.message ?: "Complete the fields to preview." }, style = MaterialTheme.typography.bodySmall)
+                Text("Seeded preview", style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
+                Text(preview.getOrElse { it.message ?: "Complete the fields to preview." }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
         OutlinedButton(onClick = { runCatching { publish() }.onFailure { e -> onChange(null, e.message ?: "Template validation failed") } }, modifier = Modifier.fillMaxWidth()) { Text("Validate and save template draft") }

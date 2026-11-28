@@ -1,7 +1,9 @@
 package com.studyforge.app.data
 
+
 /** CSV and Anki TSV interchange for the simple, portable question fields.
- * Rich blocks, multipart grading, review state and collections remain in JSON backups.
+ * Rich blocks (including image-occlusion diagrams), multipart grading, review state and collections remain in JSON backups.
+ * Image Occlusion is deliberately excluded from CSV because CSV cannot carry its embedded diagram media or region geometry.
  */
 object QuestionInterchange {
     val headers = listOf("id", "type", "prompt", "answer", "explanation", "options", "subject", "chapter", "topic", "tags", "difficulty", "exam", "status", "latex", "sourceTitle", "sourceDetail")
@@ -41,7 +43,7 @@ object QuestionInterchange {
 
     fun exportCsv(questions: List<QuestionEntity>): String = buildString {
         append(headers.joinToString(",") { cell(it) }).append('\n')
-        questions.forEach { q ->
+        questions.filterNot { it.type == "Image Occlusion" }.forEach { q ->
             val row = Row(q.id, q.type, q.prompt, q.answer, q.explanation,
                 parseOptions(q.optionsJson).joinToString(" | "), q.subject, q.chapter,
                 q.topic, q.tagsCsv, q.difficulty, q.exam, q.status, q.latex, q.sourceTitle, q.sourceDetail)
@@ -94,7 +96,7 @@ object QuestionInterchange {
                 val prompt = field("prompt", "front", "question", fallback = 0).trim()
                 val answer = field("answer", "back", fallback = 1).trim()
                 val type = field("type", "questiontype").ifBlank { "Flashcard" }.trim()
-                if (prompt.isBlank() || (answer.isBlank() && type != "Cloze")) null else Row(
+                if (prompt.isBlank() || (answer.isBlank() && type !in setOf("Cloze", "Matching"))) null else Row(
                     id = field("id", "guid").trim(), type = type,
                     prompt = prompt, answer = answer, explanation = field("explanation", "notes"),
                     options = field("options", "choices"), subject = field("subject"), chapter = field("chapter"),
@@ -126,7 +128,11 @@ object QuestionInterchange {
                 issues += ImportIssue(rowNumber, "A metadata field exceeds its supported length limit")
                 return@forEachIndexed
             }
-            if (row.type !in setOf("Flashcard", "MCQ", "True/False", "Numerical", "Cloze")) {
+            if (row.type == "Image Occlusion") {
+                issues += ImportIssue(rowNumber, "Image Occlusion includes embedded image media and region geometry; use a JSON backup instead of CSV/Anki interchange")
+                return@forEachIndexed
+            }
+            if (row.type !in setOf("Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "True/False", "Numerical", "Cloze")) {
                 issues += ImportIssue(rowNumber, "Unsupported question type: ${row.type}")
                 return@forEachIndexed
             }
@@ -142,6 +148,28 @@ object QuestionInterchange {
                 val options = row.options.split('|').map { it.trim() }.filter { it.isNotBlank() }
                 if (options.size < 2 || options.none { it == row.answer.trim() }) {
                     issues += ImportIssue(rowNumber, "MCQ/True-False rows need at least two options and an answer matching one option")
+                    return@forEachIndexed
+                }
+            } else if (row.type == "Multi-select") {
+                val options = row.options.split('|').map { it.trim() }.filter { it.isNotBlank() }
+                val correct = MultiSelectRules.decode(row.answer)
+                val validation = MultiSelectRules.validate(options, correct)
+                if (validation.error != null) {
+                    issues += ImportIssue(rowNumber, "Invalid multi-select row: ${validation.error}. Exported multi-select answers must be a JSON array of correct option texts.")
+                    return@forEachIndexed
+                }
+            } else if (row.type == "Matching") {
+                val left = row.options.split('|').map { it.trim() }.filter { it.isNotBlank() }
+                val issue = MatchingOrderingRules.validateMatching(left, row.answer)
+                if (issue != null) {
+                    issues += ImportIssue(rowNumber, "Invalid matching row: $issue")
+                    return@forEachIndexed
+                }
+            } else if (row.type == "Ordering") {
+                val items = row.options.split('|').map { it.trim() }.filter { it.isNotBlank() }
+                val issue = MatchingOrderingRules.validateOrdering(items, row.answer)
+                if (issue != null) {
+                    issues += ImportIssue(rowNumber, "Invalid ordering row: $issue")
                     return@forEachIndexed
                 }
             }
@@ -194,7 +222,7 @@ object QuestionInterchange {
     }
 
     fun exportAnkiTsv(questions: List<QuestionEntity>): String = buildString {
-        questions.forEach { q ->
+        questions.filterNot { it.type == "Image Occlusion" }.forEach { q ->
             append(tsvCell(q.prompt)).append('\t').append(tsvCell(q.answer + if (q.explanation.isBlank()) "" else "\n\n${q.explanation}"))
                 .append('\t').append(tsvCell(q.tagsCsv.replace(',', ' '))).append('\n')
         }

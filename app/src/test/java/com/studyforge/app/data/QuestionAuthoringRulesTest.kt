@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class QuestionAuthoringRulesTest {
+    @Test fun importedMultiSelectRequiresValidOptionsAndCorrectSet() {
+        val valid = QuestionEntity(
+            id = "multi-valid", prompt = "Select all", answer = MultiSelectRules.encode(listOf("A", "C")),
+            type = "Multi-select", optionsJson = "[\"A\",\"B\",\"C\"]"
+        )
+        assertNull(QuestionAuthoringRules.validateImportedMultiSelect(valid))
+        assertNotNull(QuestionAuthoringRules.validateImportedMultiSelect(valid.copy(optionsJson = "not-json")))
+        assertNotNull(QuestionAuthoringRules.validateImportedMultiSelect(valid.copy(answer = "[]")))
+        assertNull(QuestionAuthoringRules.validateImportedMultiSelect(valid.copy(type = "MCQ")))
+    }
+
     @Test fun rejectsBlankPartPromptAndAnswer() {
         val part = QuestionPartEntity("p", "q", 0, " ", "answer")
         assertTrue(QuestionAuthoringRules.validateParts(listOf(part))!!.contains("prompt"))
@@ -50,5 +61,20 @@ class QuestionAuthoringRulesTest {
         assertEquals(listOf(0, 1), normalized.map { it.position })
         assertTrue(normalized.all { it.questionId == "q" })
         assertEquals("first", normalized.first().prompt)
+    }
+
+    @Test fun importedDerivationsAcceptLegacyAndCurrentFormatsWithoutRewritingPayload() {
+        val legacy = QuestionContentBlockEntity("b1", "q1", 0, "DERIVATION", "Start|F=ma|Use Newton's law")
+        val currentText = "Start|F=ma|Use Newton's law|F = ma|Identify force, mass and acceleration\nSolve|a=F/m|Rearrange|F/m|Divide by mass"
+        val current = QuestionContentBlockEntity("b2", "q1", 1, "derivation", currentText)
+        assertNull(QuestionAuthoringRules.validateImportedDerivations(listOf(legacy, current)))
+        assertEquals(currentText, current.text)
+    }
+
+    @Test fun importedDerivationsRejectMissingEquationsAndOversizedPayloads() {
+        val missingEquation = QuestionContentBlockEntity("b1", "q1", 0, "DERIVATION", "Start||No equation")
+        assertTrue(QuestionAuthoringRules.validateImportedDerivations(listOf(missingEquation))!!.contains("equation"))
+        val oversized = QuestionContentBlockEntity("b2", "q1", 0, "DERIVATION", "x".repeat(20001))
+        assertTrue(QuestionAuthoringRules.validateImportedDerivations(listOf(oversized))!!.contains("20,000"))
     }
 }

@@ -70,6 +70,32 @@ class MultipartExamRulesTest {
         assertEquals(0.0, MultipartExamRules.earnedPoints(p, "wrong", Double.POSITIVE_INFINITY), 0.0001)
     }
 
+    @Test fun partResultDistinguishesUnansweredIncorrectAndCorrect() {
+        val p = part("a", "42", 2.0)
+        assertEquals(MultipartExamRules.PartStatus.UNANSWERED, MultipartExamRules.result(p, "").status)
+        assertEquals(MultipartExamRules.PartStatus.INCORRECT, MultipartExamRules.result(p, "41").status)
+        assertEquals(MultipartExamRules.PartStatus.CORRECT, MultipartExamRules.result(p, "42").status)
+    }
+
+    @Test fun manualAwardHasExplicitStatusAndIsBounded() {
+        val p = part("a", "42", 3.0)
+        val partial = MultipartExamRules.result(p, "method shown", 1.5)
+        assertEquals(MultipartExamRules.PartStatus.MANUALLY_AWARDED, partial.status)
+        assertEquals(1.5, partial.awardedPoints, 0.0001)
+        assertEquals(3.0, MultipartExamRules.result(p, "", 8.0).awardedPoints, 0.0001)
+    }
+
+    @Test fun scoreSeparatesManualAndUnansweredPartCounts() {
+        val parts = listOf(part("a", "x", 2.0), part("b", "y", 2.0), part("c", "z", 2.0), part("d", "w", 2.0))
+        val score = MultipartExamRules.score(parts, mapOf("a" to "x", "b" to "wrong"), mapOf("b" to 1.0))
+        assertEquals(2, score.answeredParts)
+        assertEquals(1, score.correctParts)
+        assertEquals(1, score.manualMarkedParts)
+        assertEquals(2, score.unansweredParts)
+        assertEquals(0, score.incorrectParts)
+        assertEquals(3.0, score.earned, 0.0001)
+    }
+
     @Test fun invalidPointPartsAreExcludedFromTotal() {
         val score = MultipartExamRules.score(listOf(part("a", "x", 2.0), part("b", "y", -1.0)), mapOf("a" to "x", "b" to "y"))
         assertEquals(2.0, score.possible, 0.0001)

@@ -100,6 +100,7 @@ import com.studyforge.app.data.QuestionContentBlockEntity
 import com.studyforge.app.data.QuestionPartEntity
 import com.studyforge.app.data.NumericalTemplateCodec
 import com.studyforge.app.data.QuestionAuthoringRules
+import com.studyforge.app.data.QuestionTypeSwitchRules
 import com.studyforge.app.data.MediaImportRules
 import com.studyforge.app.data.StudySessionPresetEntity
 import com.studyforge.app.data.DerivationRules
@@ -107,6 +108,9 @@ import com.studyforge.app.data.TagText
 import com.studyforge.app.data.TextFormattingRules
 import com.studyforge.app.data.QuestionInterchange
 import com.studyforge.app.data.ClozeRules
+import com.studyforge.app.data.MultiSelectRules
+import com.studyforge.app.data.MatchingOrderingRules
+import com.studyforge.app.data.ImageOcclusionRules
 import com.studyforge.app.data.ManualScheduleRules
 import com.studyforge.app.data.QuestionVersionEntity
 import com.studyforge.app.data.QuestionVersionRules
@@ -221,9 +225,9 @@ fun StudyForgeApp(
                 try {
                 val currentQuestion = dao.getQuestion(version.questionId)
                 if (currentQuestion != null) {
+                    val validationIssue = QuestionVersionRules.validateSnapshot(version.snapshotJson, currentQuestion.id)
+                    require(validationIssue == null) { validationIssue ?: "This saved version is invalid" }
                     val snapshot = QuestionVersionRules.restore(version.snapshotJson, currentQuestion)
-                    require(QuestionAuthoringRules.validateBlocks(snapshot.contentBlocks) == null) { "This saved version has invalid content blocks" }
-                    require(QuestionAuthoringRules.validateParts(snapshot.parts) == null) { "This saved version has invalid question parts" }
                     database.withTransaction {
                         val currentBlocks = dao.getContentBlocks(currentQuestion.id)
                         val currentParts = dao.getQuestionParts(currentQuestion.id)
@@ -508,6 +512,16 @@ fun StudyForgeApp(
                     reviewsToday = dailyQuotaStats.reviewCount,
                     loadContentBlocks = { questionId -> dao.getContentBlocks(questionId) },
                     loadQuestionParts = { questionIds -> dao.getQuestionPartsForQuestions(questionIds) },
+                    loadNumericalPracticeItems = {
+                        val questions = dao.getNumericalPracticeQuestions(1000)
+                        val blocks = questions.chunked(800).flatMap { chunk -> dao.getContentBlocksForQuestions(chunk.map { it.id }) }
+                        val byQuestion = blocks.groupBy { it.questionId }
+                        questions.mapNotNull { question ->
+                            NumericalTemplateCodec.fromContentBlocks(question.id, byQuestion[question.id].orEmpty()).getOrNull()
+                                ?.takeIf { it.authoringStatus == "VERIFIED" }
+                                ?.let { NumericalPracticeItem(question, it) }
+                        }
+                    },
                     sessionPresets = studySessionPresets,
                     collections = collections,
                     settings = studySettings,
@@ -524,8 +538,8 @@ fun StudyForgeApp(
                         try { importBackup(appContext, database, uri); snackbar.showSnackbar("Backup imported") }
                         catch (e: Exception) { snackbar.showSnackbar("Import failed: ${e.message ?: "invalid backup"}") }
                     } },
-                    onExportCsv = { uri -> scope.launch { exportQuestionTable(appContext, dao.getAllQuestions(), uri, anki = false); snackbar.showSnackbar("CSV exported") } },
-                    onExportAnki = { uri -> scope.launch { exportQuestionTable(appContext, dao.getAllQuestions(), uri, anki = true); snackbar.showSnackbar("Anki TSV exported") } },
+                    onExportCsv = { uri -> scope.launch { val questions = dao.getAllQuestions(); exportQuestionTable(appContext, questions, uri, anki = false); val omitted = questions.count { it.type == "Image Occlusion" }; snackbar.showSnackbar(if (omitted > 0) "CSV exported; $omitted image-occlusion question(s) omitted (use JSON backup for diagrams)" else "CSV exported") } },
+                    onExportAnki = { uri -> scope.launch { val questions = dao.getAllQuestions(); exportQuestionTable(appContext, questions, uri, anki = true); val omitted = questions.count { it.type == "Image Occlusion" }; snackbar.showSnackbar(if (omitted > 0) "Anki TSV exported; $omitted image-occlusion question(s) omitted (use JSON backup for diagrams)" else "Anki TSV exported") } },
                     onImportCsv = { uri -> scope.launch {
                         try {
                             val preview = readQuestionTablePreview(appContext, dao.getAllQuestions(), uri, anki = false)
@@ -754,13 +768,23 @@ private fun QuestionEditor(
     onSave: (QuestionEntity, List<String>, List<QuestionContentBlockEntity>, List<QuestionPartEntity>) -> Unit
 ) {
     var prompt by remember(initial?.id) { mutableStateOf(initial?.prompt ?: "") }
-    var answer by remember(initial?.id) { mutableStateOf(initial?.answer ?: "") }
+    var answer by remember(initial?.id) { mutableStateOf(if (initial?.type == "Ordering") MatchingOrderingRules.decodeOrder(initial.answer).joinToString("\n") else initial?.answer ?: "") }
     var explanation by remember(initial?.id) { mutableStateOf(initial?.explanation ?: "") }
     var subject by remember(initial?.id) { mutableStateOf(initial?.subject ?: "") }
     var chapter by remember(initial?.id) { mutableStateOf(initial?.chapter ?: "") }
     var topic by remember(initial?.id) { mutableStateOf(initial?.topic ?: "") }
     var type by remember(initial?.id) { mutableStateOf(initial?.type ?: "Flashcard") }
-    var options by remember(initial?.id) { mutableStateOf(parseOptions(initial?.optionsJson ?: "[]").joinToString("\n")) }
+    var options by remember(initial?.id) { mutableStateOf(
+        when (initial?.type) {
+            "Matching" -> {
+                val mapping = MatchingOrderingRules.decodePairs(initial.answer)
+                parseOptions(initial.optionsJson).joinToString("\n") { left -> "$left => ${mapping[left].orEmpty()}" }
+            }
+            "Image Occlusion" -> ImageOcclusionRules.decodeRegions(initial.optionsJson).joinToString("\n") { "${it.id}|${it.x}|${it.y}|${it.width}|${it.height}|${it.label}" }
+            else -> parseOptions(initial?.optionsJson ?: "[]").joinToString("\n")
+        }
+    ) }
+    var multiCorrectOptions by remember(initial?.id) { mutableStateOf(MultiSelectRules.decode(initial?.answer.orEmpty())) }
     var latex by remember(initial?.id) { mutableStateOf(initial?.latex ?: "") }
     var tags by remember(initial?.id) { mutableStateOf(initial?.tagsCsv ?: "") }
     var exam by remember(initial?.id) { mutableStateOf(initial?.exam ?: "") }
@@ -806,21 +830,30 @@ private fun QuestionEditor(
                 actions = {
                     if (initial != null) TextButton(onClick = { showVersionHistory = true }) { Text("History (${versions.size})") }
                     TextButton(onClick = {
-                    if (prompt.isBlank() || (answer.isBlank() && type != "Cloze")) error = "Add both a question and an answer before saving."
+                    if (prompt.isBlank() || (answer.isBlank() && type !in setOf("Cloze", "Multi-select", "Matching", "Image Occlusion"))) error = "Add both a question and an answer before saving."
                     else if (type == "Numerical" && numericalTemplateError != null) error = numericalTemplateError
                     else if (type == "Cloze" && !ClozeRules.hasCloze(prompt)) error = "Add at least one cloze deletion using {{c1::hidden text}}."
                     else if ((type == "MCQ" || type == "True/False") && options.lines().map { it.trim() }.filter { it.isNotBlank() }.size < 2) error = "An MCQ needs at least two options."
                     else if ((type == "MCQ" || type == "True/False") && options.lines().map { it.trim() }.filter { it.isNotBlank() }.none { it == answer.trim() }) error = "The correct answer must exactly match one of the options."
+                    else if (type == "Multi-select" && MultiSelectRules.validate(options.lines(), multiCorrectOptions).error != null) error = MultiSelectRules.validate(options.lines(), multiCorrectOptions).error
+                    else if (type == "Matching" && MatchingOrderingRules.parsePairs(options.lines()).error != null) error = MatchingOrderingRules.parsePairs(options.lines()).error
+                    else if (type == "Ordering" && MatchingOrderingRules.validateOrdering(options.lines(), MatchingOrderingRules.encodeOrder(answer.lines())) != null) error = MatchingOrderingRules.validateOrdering(options.lines(), MatchingOrderingRules.encodeOrder(answer.lines()))
+                    else if (type == "Image Occlusion" && ImageOcclusionRules.parseRows(options.lines()).error != null) error = ImageOcclusionRules.parseRows(options.lines()).error
+                    else if (type == "Image Occlusion" && contentBlocks.none { it.kind.equals("IMAGE", true) && it.mediaBase64.isNotBlank() }) error = "Add an embedded diagram image in Structured content blocks."
+                    else if (type == "Image Occlusion" && contentBlocks.none { it.kind.equals("IMAGE", true) && it.altText.isNotBlank() }) error = "Add an accessible description to the diagram image."
                     else if (QuestionAuthoringRules.validateParts(questionParts) != null) error = QuestionAuthoringRules.validateParts(questionParts)
                     else if (QuestionAuthoringRules.validateBlocks(contentBlocks) != null) error = QuestionAuthoringRules.validateBlocks(contentBlocks)
                     else {
                         val now = System.currentTimeMillis()
-                        val parsed = options.lines().map { it.trim() }.filter { it.isNotBlank() }
+                        val parsed = when (type) {
+                            "Matching" -> MatchingOrderingRules.parsePairs(options.lines()).pairs.map { it.left }
+                            else -> options.lines().map { it.trim() }.filter { it.isNotBlank() }
+                        }
                         val entity = QuestionEntity(
                             id = initial?.id ?: UUID.randomUUID().toString(),
-                            prompt = prompt.trim(), answer = if (type == "Cloze") ClozeRules.answers(prompt).joinToString("; ") else answer.trim(), explanation = explanation.trim(),
+                            prompt = prompt.trim(), answer = when (type) { "Cloze" -> ClozeRules.answers(prompt).joinToString("; "); "Multi-select" -> MultiSelectRules.encode(MultiSelectRules.validate(options.lines(), multiCorrectOptions).correctAnswers); "Matching" -> MatchingOrderingRules.encodePairs(MatchingOrderingRules.parsePairs(options.lines()).pairs); "Ordering" -> MatchingOrderingRules.encodeOrder(answer.lines()); "Image Occlusion" -> ImageOcclusionRules.encodeResponse(ImageOcclusionRules.parseRows(options.lines()).regions.associate { it.id to it.label }); else -> answer.trim() }, explanation = explanation.trim(),
                             subject = subject.trim(), chapter = chapter.trim(), topic = topic.trim(), type = type,
-                            optionsJson = JSONArray(parsed).toString(), latex = latex.trim(), tagsCsv = tags.trim(), status = status,
+                            optionsJson = if (type == "Image Occlusion") ImageOcclusionRules.encodeRegions(ImageOcclusionRules.parseRows(options.lines()).regions) else JSONArray(parsed).toString(), latex = latex.trim(), tagsCsv = tags.trim(), status = status,
                             createdAt = initial?.createdAt ?: now, updatedAt = now,
                             reviewCount = initial?.reviewCount ?: 0, lastReviewedAt = initial?.lastReviewedAt,
                             dueAt = initial?.dueAt, intervalDays = initial?.intervalDays ?: 0.0,
@@ -848,17 +881,74 @@ private fun QuestionEditor(
                 Spacer(Modifier.width(12.dp))
                 androidx.compose.material3.AssistChip(onClick = { typeExpanded = true }, label = { Text(type) })
                 DropdownMenu(expanded = typeExpanded, onDismissRequest = { typeExpanded = false }) {
-                    listOf("Flashcard", "MCQ", "True/False", "Numerical", "Cloze").forEach { t -> DropdownMenuItem(text = { Text(t) }, onClick = {
+                    listOf("Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion", "True/False", "Numerical", "Cloze").forEach { t -> DropdownMenuItem(text = { Text(t) }, onClick = {
+                        val previousType = type
+                        if (t == "Multi-select" && previousType != "Multi-select") {
+                            multiCorrectOptions = QuestionTypeSwitchRules.multiSelectCorrectOptions(previousType, answer, options.lines())
+                        }
+                        if (previousType != t) {
+                            answer = QuestionTypeSwitchRules.answerForTypeChange(previousType, t, answer, options.lines())
+                        }
                         type = t
                         if (t == "True/False") { options = "True\nFalse"; answer = "True" }
                         typeExpanded = false
                     }) }
                 }
             }
-            if (type == "MCQ" || type == "True/False") OutlinedTextField(options, { options = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Options (one per line)") }, minLines = 2, supportingText = { Text("The answer field below must match one option exactly.") })
+            if (type in setOf("MCQ", "True/False", "Multi-select", "Matching", "Ordering", "Image Occlusion")) OutlinedTextField(options, { options = it; error = null }, modifier = Modifier.fillMaxWidth(), label = { Text(when (type) { "Matching" -> "Pairs (one Left => Right per line)"; "Ordering" -> "Items (one per line)"; "Image Occlusion" -> "Regions: id|x|y|width|height|correct label"; else -> "Options (one per line)" }) }, minLines = 2, supportingText = { Text(when (type) { "Multi-select" -> "Select every correct option below. Learners must select all correct options and no incorrect options."; "Matching" -> "Enter at least two unique pairs using Left => Right."; "Ordering" -> "Enter the items in any display order; define the correct sequence below."; "Image Occlusion" -> "Coordinates are percentages (0–100) relative to the image. Add one IMAGE block with an embedded image and descriptive alt text."; else -> "The answer field below must match one option exactly." }) })
+            if (type == "Multi-select") {
+                Text("Correct options", fontWeight = FontWeight.SemiBold)
+                options.lines().map { it.trim() }.filter { it.isNotBlank() }.distinct().forEach { option ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = option in multiCorrectOptions, onCheckedChange = { checked -> multiCorrectOptions = if (checked) multiCorrectOptions + option else multiCorrectOptions - option })
+                        Text(option)
+                    }
+                }
+                Text("${multiCorrectOptions.size} correct option(s) selected", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Learner preview", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                        RichContentText(prompt.ifBlank { "Your question will appear here." })
+                        Text("Select all correct answers", style = MaterialTheme.typography.labelMedium)
+                        options.lines().map { it.trim() }.filter { it.isNotBlank() }.distinct().forEach { option -> Text("□  $option") }
+                    }
+                }
+            }
+            if (type == "Ordering") SelectionFormattingField(answer, { answer = it; error = null }, "Correct order (one item per line)", minLines = 3)
+            if (type == "Image Occlusion") {
+                val regionValidation = ImageOcclusionRules.parseRows(options.lines())
+                Text("Diagram regions", fontWeight = FontWeight.SemiBold)
+                Text("Format: region-id|x|y|width|height|correct label. Coordinates are normalized percentages. Each region is saved with its correct label and used as a separate learner response.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (regionValidation.error != null) Text(regionValidation.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                else regionValidation.regions.forEach { region -> Text("${region.id}: ${region.label} • ${region.x}, ${region.y}, ${region.width}×${region.height}", style = MaterialTheme.typography.bodySmall) }
+                if (regionValidation.error == null) {
+                    val overlaps = ImageOcclusionRules.findOverlaps(regionValidation.regions)
+                    if (overlaps.isNotEmpty()) {
+                        Text("Overlapping regions detected. This is allowed for layered diagrams, but check that each label remains visible and unambiguous.", color = MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodySmall)
+                        overlaps.forEach { overlap ->
+                            Text("${overlap.firstId} overlaps ${overlap.secondId} (${"%.1f".format(overlap.areaPercent)}% of image area)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+                val diagram = contentBlocks.firstOrNull { it.kind.equals("IMAGE", true) && it.mediaBase64.isNotBlank() }
+                if (diagram != null) {
+                    Text("Diagram preview", fontWeight = FontWeight.SemiBold)
+                    ImageOcclusionDiagram(diagram.mediaBase64, diagram.altText, regionValidation.regions, revealAnswers = true)
+                } else Text("Add an IMAGE content block below and choose the diagram file.", color = MaterialTheme.colorScheme.error)
+            }
+            if (type == "Matching") {
+                val parsedPairs = MatchingOrderingRules.parsePairs(options.lines()).pairs
+                if (parsedPairs.isNotEmpty()) Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("Learner preview", fontWeight = FontWeight.Bold)
+                        parsedPairs.forEach { Text("${it.left}  →  Choose its match") }
+                    }
+                }
+            }
+            if (type == "Ordering") Text("Learners will arrange these items into the correct sequence.", style = MaterialTheme.typography.bodySmall)
             if (type == "Cloze") Text("Use {{c1::hidden text}} in the question. Each cloze is hidden during study and shown when you reveal the answer.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (type != "Cloze") SelectionFormattingField(answer, { answer = it; error = null }, if (type == "MCQ" || type == "True/False") "Correct option (exact text)" else if (type == "Numerical") "Expected numerical answer" else "Answer / Back", minLines = 2)
-            if (answer.isNotBlank() && type != "MCQ" && type != "True/False" && type != "Cloze") Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { Column(Modifier.padding(10.dp)) { Text("Answer preview", style = MaterialTheme.typography.labelSmall); RichContentText(answer) } }
+            if (type != "Cloze" && type != "Multi-select" && type != "Matching" && type != "Ordering" && type != "Image Occlusion") SelectionFormattingField(answer, { answer = it; error = null }, if (type == "MCQ" || type == "True/False") "Correct option (exact text)" else if (type == "Numerical") "Expected numerical answer" else "Answer / Back", minLines = 2)
+            if (answer.isNotBlank() && type != "MCQ" && type != "True/False" && type != "Cloze" && type != "Multi-select" && type != "Matching" && type != "Ordering") Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { Column(Modifier.padding(10.dp)) { Text("Answer preview", style = MaterialTheme.typography.labelSmall); RichContentText(answer) } }
             if (type == "Numerical") {
                 val existingTemplatePayload = contentBlocks.firstOrNull { it.kind == NumericalTemplateCodec.CONTENT_BLOCK_KIND }?.text.orEmpty()
                 NumericalTemplateEditor(existingTemplatePayload) { payload, validationError ->
@@ -939,10 +1029,12 @@ private fun QuestionEditor(
                                     "HINT" -> "Hint text (shown only when the learner reveals it)"
                                     "TABLE" -> "Table: separate columns with | and rows with new lines"
                                     "GRAPH" -> "Graph data: one x,y pair per line (example: 0,2)"
-                                    "DERIVATION" -> "One step per line: title | LaTeX equation | explanation"
+                                    "DERIVATION" -> "One step per line: title | LaTeX equation | explanation | accepted alternatives (optional) | hint (optional)"
                                     else -> "Block content"
                                 }
-                                if (block.kind.uppercase() in setOf("TEXT", "HEADING", "LIST", "HINT")) {
+                                if (block.kind.uppercase() == "DERIVATION") {
+                                    DerivationEditor(block.text) { value -> contentBlocks[blockIndex] = block.copy(text = value.take(20000)) }
+                                } else if (block.kind.uppercase() in setOf("TEXT", "HEADING", "LIST", "HINT")) {
                                     SelectionFormattingField(
                                         block.text,
                                         { value -> contentBlocks[blockIndex] = block.copy(text = value.take(20000)) },
@@ -965,7 +1057,10 @@ private fun QuestionEditor(
                                     "LIST" -> block.text.lineSequence().filter { it.isNotBlank() }.forEach { line -> RichContentText(if (line.trimStart().startsWith("-")) line else "- $line") }
                                     "TABLE" -> if (block.text.isNotBlank()) ContentTable(block.text)
                                     "GRAPH" -> if (block.text.isNotBlank()) ContentGraph(block.text)
-                                    "DERIVATION" -> DerivationBlock(block.text)
+                                    "DERIVATION" -> if (block.text.isNotBlank()) {
+                                        Text("Learner preview", style = MaterialTheme.typography.labelMedium)
+                                        DerivationBlock(block.text)
+                                    }
                                     else -> if (block.text.isNotBlank()) RichContentText(block.text)
                                 }
                             }
@@ -1216,7 +1311,7 @@ private suspend fun importQuestionTable(
             val id = row.id.takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString()
             val old = existing[id]
             val options = row.options.split('|').map { it.trim() }.filter { it.isNotBlank() }
-            val type = row.type.takeIf { it in setOf("Flashcard", "MCQ", "True/False", "Numerical", "Cloze") } ?: "Flashcard"
+            val type = row.type.takeIf { it in setOf("Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "True/False", "Numerical", "Cloze") } ?: "Flashcard"
             val cleanStatus = row.status.takeIf { it in setOf("Draft", "Verified", "Unverified", "Incorrect", "Archived") } ?: "Draft"
             QuestionEntity(
                 id = id, prompt = row.prompt.take(100_000), answer = row.answer.take(100_000),
@@ -1424,6 +1519,11 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
             learningStepIndex = o.optInt("learningStepIndex", -1).coerceAtLeast(-1)
         )
     }
+    // Validate the new structured question type before any import transaction can replace user data.
+    questions.forEach { question ->
+        QuestionAuthoringRules.validateImportedMultiSelect(question)?.let { issue -> error("Question ${question.id}: $issue") }
+        QuestionAuthoringRules.validateImportedMatchingOrdering(question)?.let { issue -> error("Question ${question.id}: $issue") }
+    }
     val collections = mutableListOf<CollectionEntity>()
     val cArray = root.optJSONArray("collections") ?: JSONArray()
     for (i in 0 until cArray.length()) {
@@ -1506,6 +1606,18 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
             mediaMimeType = o.optString("mediaMimeType").take(100).takeIf { it.startsWith("image/") }.orEmpty(), altText = o.optString("altText").take(500)
         )
     }
+    // Reject malformed structured derivations before the import transaction can replace user data.
+    importedContentBlocks.groupBy { it.questionId }.forEach { (questionId, blocks) ->
+        QuestionAuthoringRules.validateImportedDerivations(blocks)?.let { issue ->
+            error("Question $questionId: $issue")
+        }
+    }
+    val importedBlocksByQuestion = importedContentBlocks.groupBy { it.questionId }
+    questions.forEach { question ->
+        QuestionAuthoringRules.validateImportedImageOcclusion(question, importedBlocksByQuestion[question.id].orEmpty())?.let { issue ->
+            error("Question ${question.id}: $issue")
+        }
+    }
     val importedQuestionParts = mutableListOf<QuestionPartEntity>()
     val partsArray = root.optJSONArray("questionParts") ?: JSONArray()
     for (i in 0 until partsArray.length()) {
@@ -1550,7 +1662,10 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
                 .takeIf { it.isFinite() }?.coerceIn(0.0, 100.0) ?: 0.0
             val items = o.optString("itemsJson", "[]")
             // Reject malformed item snapshots rather than importing opaque invalid JSON.
-            JSONArray(items)
+            val itemSnapshots = JSONArray(items)
+            ExamAttemptSnapshotRules.validate(itemSnapshots)?.let { issue ->
+                error("Exam attempt ${o.optString("id")}: $issue")
+            }
             importedExamAttempts += ExamAttemptEntity(
                 id = o.optString("id").takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString(),
                 startedAt = o.optLong("startedAt", System.currentTimeMillis()),
@@ -1576,6 +1691,8 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
             val snapshotObject = JSONObject(snapshot)
             val questionId = o.optString("questionId").take(100)
             require(questionId.isNotBlank() && snapshotObject.optString("id") == questionId) { "Question version identity is invalid" }
+            val snapshotIssue = QuestionVersionRules.validateSnapshot(snapshot, questionId)
+            require(snapshotIssue == null) { "Question version $questionId is invalid: ${snapshotIssue ?: "unknown validation error"}" }
             importedQuestionVersions += QuestionVersionEntity(
                 id = o.optString("id").takeIf { it.isNotBlank() } ?: UUID.randomUUID().toString(),
                 questionId = questionId,
@@ -1583,6 +1700,10 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
                 savedAt = o.optLong("savedAt", System.currentTimeMillis()), snapshotJson = snapshot
             )
         }
+    }
+
+    BackupAdvancedIntegrityRules.validate(questions, importedContentBlocks, importedQuestionParts, importedQuestionVersions)?.let { issue ->
+        error("Backup advanced-content integrity check failed: $issue")
     }
 
     database.withTransaction {

@@ -1,3 +1,160 @@
+# Build and verification status — V3.2 Batch 35 (2026-11-28)
+
+- Batch 35 Image Occlusion/multipart accessibility verifier: 12/12 passed. The complete Android-workflow Python gate contains 74 checks; all 74 passed. The 10k/50k scalability benchmark completed successfully in a separate run. Stale Cloze, advanced-interaction and Matching group verifier expectations were updated to match the current supported source behavior and then passed.
+- These are static/source and host benchmark checks only. No Android Gradle/Compose/KSP build, lint, JUnit execution, Room instrumentation, emulator, GitHub Actions run, APK or physical-device/TalkBack test was performed.
+- Static source checks do not establish Kotlin compilation or runtime behavior.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15; FSRS/scheduling and signing identity unchanged.
+
+# Build and verification status — V3.2 Batch 34 (2026-11-28)
+
+- Batch 34 targeted verifier: 10/10 passed. Full V3 verifier sweep: **50/50 scripts passed**; all 50 are present in the Android CI workflow. The pre-existing advanced-interaction verifier was updated to assert the strengthened Matching headings/state semantics instead of the former exact source formatting.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, GitHub Actions run, APK or physical-device/TalkBack test is claimed.
+- Static source checks do not establish Kotlin compilation or runtime behavior.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+
+# Build and verification status — V3.2 Batch 33 (2026-11-28)
+
+- Batch 33 Ordering accessibility verifier: 10/10 passed. Full V3 static verifier inventory: 49/49 scripts passed; 596 explicitly counted assertions across 47 scripts plus two additional pass gates. All 49 verifier scripts are wired into Android CI.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, GitHub Actions run, APK or physical-device/TalkBack test was performed. Static source checks do not establish Kotlin compilation or runtime behavior.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+# Build and verification status — V3.2 Batch 32 (2026-11-28)
+
+- Batch 32 targeted static verifier: 10/10 passed. Full V3 static verifier inventory passed 48/48; all 48 are wired into CI.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, GitHub Actions run, APK or physical-device test was run.
+- Static source checks do not establish Kotlin compilation or TalkBack runtime behavior.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+# Build and verification status — V3.2 Batch 31 (2026-11-28)
+
+- Batch 31 targeted static verifier: 12/12 passed. Full V3 static verifier inventory: 47/47 scripts passed; CI invokes all 47.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, GitHub Actions run, APK or physical-device test was run.
+- Static source checks do not establish Kotlin compilation or TalkBack runtime behavior.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+# Build and verification status — V3.2 Batch 30 (2026-11-28)
+
+- Batch 30 targeted static verifier: 10/10 passed. Full V3 static verifier inventory: 46/46 scripts passed. Standalone Kotlin numerical-parser smoke harness: 14/14 cases passed.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, GitHub Actions run, APK or physical-device test was run.
+- Static source checks do not establish Kotlin compilation or TalkBack runtime behavior.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+# Build and verification status — V3.2 Batch 29 (2026-11-28)
+
+- V3-specific static verifier sweep: 43/43 scripts passed. Batch 29 targeted verifier: 8/8; Batch 28 Library verifier: 10/10.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, CI workflow, APK or physical-device test was run.
+- Static source checks do not establish Kotlin compilation or runtime correctness.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+# Build and verification status — V3.2 Batch 28 (2026-11-28)
+
+- V3-specific static verifier sweep: 42/42 scripts passed (includes Batch 28 10/10). Two stale V3.1 source assertions were corrected and re-run successfully. No Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, CI workflow, APK or physical-device test was run.
+- No Android Gradle/Compose/KSP build, lint, JUnit, Room instrumentation, emulator, CI workflow, APK or physical-device test was run.
+- Do not interpret static checks as Kotlin compilation or runtime proof.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15.
+
+# Build and verification status — V3.2 Batch 21 (2026-11-27)
+
+- All eighteen V3.2 static source verifiers pass: **275/275 source-contract checks**. The Batch 21 verifier contributes 12 checks.
+- Five JUnit source test methods were added but **not executed**.
+- Android Gradle/Compose build, lint, Room instrumentation, emulator, GitHub Actions, APK and physical-device testing remain deferred to the agreed halfway checkpoint.
+- No Android compilation or runtime success is claimed.
+
+---
+
+# V3.2 Batch 19 — Numerical Practice regeneration reliability (2026-11-27)
+
+- Added deterministic standalone Numerical Practice variant generation with up to 64 reproducible retries to ensure "New values" does not silently repeat the previous variant when a distinct valid set exists.
+- Fixed-value/over-constrained templates now produce an actionable generation error; the learner can continue to the next equation instead of being stuck.
+- Regeneration still resets answer feedback; queue index display/navigation is clamped against the filtered question list.
+- Added three Numerical Practice and five question-type transition JUnit source regressions; added 14-check regeneration and 13-check type-switch static verifiers to the Android workflow. Ordering sequences are not misinterpreted as Multi-select sets, and advanced answers are converted back to readable text when switching away from those types.
+- All sixteen V3.2 static verifiers pass **254/254 source-contract checks**. The numerical engine/practice helper compiled independently and an isolated regeneration smoke harness passed; the type-switch helper syntax-compiled against dependency-signature stubs; JUnit source is not executed; Android Gradle/Compose build, lint, emulator, CI, APK and physical-device testing remain deferred to the planned halfway checkpoint.
+- No Room/database schema or migration (still 16), JSON backup schema (still 15), app version/versionCode (2.1.24/28), FSRS/scheduling, signing, or original StudyForge blueprint changes. `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+
+---
+
+# V3.2 Batch 18 — Study/Exam grading parity and numerical regression guards (2026-11-27)
+
+- Added `AdvancedQuestionResponseRules` as the single schema-free response completeness and exact-grading entry point for Multi-select, Matching, Ordering and Image Occlusion.
+- Study answer feedback, Study review correctness, Exam answered counts, Exam scoring and saved Exam-history status now delegate to the same advanced-format rules. This removes duplicated per-screen grading decisions while preserving existing semantics: Multi-select exact-set; Matching one-to-one exact correctness while valid partial mappings count as answered; Ordering sequence-sensitive and unanswered until a valid sequence is saved; Image Occlusion exact region-ID set with whitespace-normalized, case-sensitive labels.
+- Kept `ExamResponseStatusRules` as a compatibility facade so existing snapshot/history callers and older saved attempts remain supported. No answer snapshot or backup schema change.
+- Added focused JUnit source tests for shared completeness/grading across all four advanced formats and malformed non-empty responses. Added numerical attempt regression source tests for deterministic same-attempt reconstruction, question-specific seed separation, unit conversion and dimension mismatch rejection.
+- Added `verify_v32_response_grading_parity.py` (18 checks) to CI and updated existing source verifiers to assert the shared-rule delegation. All fourteen V3.2 static verifiers pass **227/227 source-contract checks**.
+- JUnit source is not executed. Android Gradle/Compose build, lint, emulator, CI, APK and physical-device testing remain deferred to the agreed halfway checkpoint.
+- No Room/database schema or migration (still 16), JSON backup schema (still 15), app version/versionCode (2.1.24/28), FSRS/scheduling, signing, or original StudyForge blueprint changes. `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+
+---
+
+# Build and verification status — V3.2 Batch 18 (2026-11-27)
+
+- Source-contract verifiers: **227/227 passed** across fourteen V3.2 scripts.
+- Kotlin JUnit source cases were added but **not executed**.
+- Android Gradle/Compose build, lint, emulator, CI, APK and physical-device testing remain deferred to the agreed halfway checkpoint.
+- No claim of Android compilation or runtime verification is made.
+
+# V3.2 Batch 16 — Advanced-format Exam history status parity (2026-11-27)
+
+- Added a shared, schema-free status interpreter for Multi-select, Matching, Ordering and Image Occlusion. New attempt snapshots persist `answerStatus`; older snapshots derive the same status from their existing encoded fields.
+- History now follows canonical live graders: exact-set Multi-select, exact Matching (while valid partial mappings remain answered), exact sequence Ordering, and exact-region Image Occlusion. Malformed nonblank payloads do not appear unanswered.
+- Corrected per-region Image Occlusion history to use `gradeRegions`, preserving whitespace normalization and case-sensitive labels.
+- Added JUnit source coverage and `verify_v32_exam_history_status.py` (15/15), wired into Android CI static verification. All twelve V3.2 source verifiers pass **197/197**. JUnit/Android/CI/device execution remains deferred to the halfway checkpoint.
+- No Room/backup schema, app version, FSRS, scheduling, signing, or original blueprint changes.
+
+# V3.2 Batch 15 — Advanced question response-state accuracy (2026-11-27)
+
+- Timed Exam now counts a structurally valid partial Matching assignment as answered, while rejecting unknown keys/values and duplicate right-side assignments.
+- Untouched Ordering questions no longer count as answered merely because the UI displays an initial sequence. A saved sequence counts as answered even if the learner deliberately restores the displayed starting order.
+- Exact Matching and sequence-sensitive Ordering grading remain unchanged; no partial credit was introduced.
+- Added focused JUnit source regressions and `verify_v32_advanced_response_state.py` (12/12), wired into Android CI static verification.
+- All eleven V3.2 source verifiers pass: **182/182 source-contract checks**. JUnit/Android/CI/device execution remains deferred to the halfway checkpoint.
+- No Room/backup schema, app version, FSRS, scheduling, signing, or original blueprint changes.
+
+# V3.2 Batch 12 — Image Occlusion answer normalization (2026-11-27)
+
+- Improved Image Occlusion label grading so accidental leading/trailing whitespace and repeated whitespace do not cause a correct diagram label to be marked incorrect.
+- Kept label comparison case-sensitive to preserve meaningful scientific notation and abbreviations (for example, `DNA` versus `Dna`). Whitespace-only submissions remain UNANSWERED; authored region IDs must still match exactly, and extra/missing response keys remain incorrect.
+- Applied the same normalization to per-region Study feedback and whole-question Study/Exam correctness, preventing feedback/scoring disagreement. The learner's original submitted text remains visible in feedback/history.
+- Added JUnit source coverage for whitespace normalization, case sensitivity, and whitespace-only unanswered labels. Updated both Image Occlusion source-contract verifiers.
+- All eight `verify_v32_*.py` scripts pass: **147/147 source-contract checks**. Kotlin JUnit source was not executed; this is not Android build/runtime verification.
+- No database/backup schema, app version/versionCode, FSRS, scheduling, signing, or CI workflow behavior changed. Full Android verification remains deferred to the agreed halfway checkpoint.
+
+# Build status addendum — V3.2 Batch 11 Image Occlusion per-region feedback (2026-11-27)
+
+- Added `ImageOcclusionRules.gradeRegions`, returning one ordered result per authored region with submitted label and explicit CORRECT / INCORRECT / UNANSWERED status.
+- Study Check feedback now displays the number of correct regions, then each region's status, submitted label, and correct label. The exact all-regions correctness rule used by Study scheduling and Exam scoring is unchanged; no partial credit was introduced.
+- Added JUnit test source for correct/incorrect/unanswered region grading and malformed region payloads. Added `tools/verify_v32_image_occlusion_feedback.py` (9/9) and wired it into `.github/workflows/android-apk.yml`.
+- All eight `verify_v32_*.py` scripts passed locally: 146 source-contract checks. This does not execute Kotlin JUnit tests or constitute Android build/runtime verification.
+- No Gradle/Compose/KSP build, Android lint, JUnit execution, Room instrumentation, GitHub Actions run, emulator, APK, or physical-device test was performed. Testing remains deferred to the agreed halfway checkpoint.
+- No Room/database schema or migration, JSON backup schema, app version/versionCode, FSRS, scheduling, or signing changes.
+
+## Toolchain inspection — 2026-11-27 Batch 10 environment
+
+- Host: Linux x86_64; Java is OpenJDK 21.0.12.1.
+- No global Gradle, repository Gradle wrapper, Android SDK environment variables, `adb`, or `sdkmanager` were found.
+- No Android toolchain installation or Gradle build was attempted because the agreed V3.2 halfway verification checkpoint has not yet been reached. Reassess/bootstrap at that checkpoint; project tooling specifies JDK 17 and AGP 8.13.2 compatibility.
+- This environment inspection is not build or runtime evidence.
+
+# Build status addendum — V3.2 Batch 10 Image Occlusion accessibility/history (2026-11-27)
+
+- Added per-mask Compose semantics for screen readers, including hidden/revealed state descriptions and revealed correct labels.
+- Study and Exam now explain the relationship between numbered masks and corresponding answer fields and provide field-specific guidance.
+- Progress > Exam history now renders each saved Image Occlusion region with the learner label, correct label, and per-region Correct/Incorrect/Unanswered status using existing snapshot JSON.
+- Added source-level edge-case JUnit cases for blank and unknown-region responses, duplicate IDs, the 100-region cap, and malformed response JSON. These tests are added but not executed.
+- `tools/verify_v32_image_occlusion.py`: 31/31 source-contract checks passed. All seven `verify_v32_*.py` verifiers passed: 137 checks total.
+- No Gradle/Android build, lint, JUnit execution, Room instrumentation, emulator, CI, APK or physical-device test was run. These remain deferred to the halfway checkpoint.
+- No Room/database schema or migration, backup schema, app version/versionCode, FSRS, scheduling, or signing changes.
+
+# Build status addendum — V3.2 Batch 7 Multi-select (2026-11-27)
+
+- Added the Multi-select question type across authoring, Study, timed Exam, Library/Study-session filters, CSV interchange, and JSON backup import validation using existing question fields. Correct answers are stored as a JSON array in `answer`; options remain in `optionsJson`.
+- Grading requires exact set equality. A learner must select every correct option and no incorrect option. Authoring/import validation requires at least two unique options, at least one correct option.
+- Exam queue eligibility excludes malformed multi-select questions. New attempt snapshots store readable response/correct-answer text and encoded response/correct-answer sets; Exam history marks each correct and selected option.
+- Added `MultiSelectRulesTest`, CSV interchange regression source, and `tools/verify_v32_multiselect.py` (21/21), wired into the existing CI workflow.
+- Local static checks passed: multi-select 21/21; multipart grading 11/11; derivation practice 21/21; derivation editor 15/15; derivation integrity 11/11; current source-integrity verifier passed.
+- Android Gradle/Compose build, lint, JUnit, Room instrumentation, CI, emulator, APK and physical-device tests were not run, per the user's instruction to defer broad testing until the halfway checkpoint.
+- No Room schema/migration, JSON backup schema, app version/versionCode, FSRS/scheduling, signing, or original `StudyForge_Plan.txt` changes. Multi-select is exact-set/all-or-nothing; partial credit is not included.
+
 # Build status addendum — V3.1 Batch 1 numerical engine foundation (2026-11-27)
 
 - Began V3.1 after the user explicitly confirmed V3.0 verification and requested the next update. This batch adds a pure Kotlin, versioned numerical-template model and deterministic engine in `NumericalTemplateEngine.kt`.
@@ -556,3 +713,38 @@ Do not report the Android toolchain as installed or V3.0 as accepted. GitHub Act
 - Added the Numerical question editor template panel, variable/constraint/formula/unit/tolerance editing, seeded preview, and Draft/Verified status persistence.
 - 35/35 workflow Python checks pass locally; new editor verifier passes 9/9; numerical engine independently compiles with Kotlin 1.9.0.
 - Android Gradle/Compose build and JUnit remain pending; do not treat source checks as Android build verification.
+
+# Build status addendum — V3.2 Batch 13 (2026-11-27)
+
+- Added Image Occlusion rectangle-overlap diagnostics in the authoring editor. The diagnostic reports positive-area overlaps in authored order, calculates overlap as a percentage of the image area, and excludes edge-touching rectangles. Intentional overlaps remain valid; no grading or persistence behavior changed.
+- Added JUnit source cases for overlapping, touching, and disjoint regions. Added `verify_v32_image_occlusion_geometry.py` (11/11) to CI static verification.
+- All nine V3.2 source-contract verifiers pass: **158/158 checks**. These are static source checks only. JUnit source was not run; no Gradle/Compose build, lint, Android JUnit, emulator, CI, APK, or phone test was run.
+- No Room/database schema or migration, backup schema, app version/versionCode, FSRS, scheduling, signing, or original blueprint changes.
+
+# Build status addendum — V3.2 Batch 14 (2026-11-27)
+
+- Hardened canonical JSON decoding for Multi-select, Matching, and Ordering advanced-question payloads. Non-string JSON members, blank entries/keys/values, and duplicate selection/order entries now fail closed rather than being coerced, silently dropped, or deduplicated into a potentially valid response.
+- Exact-set Multi-select grading, exact one-to-one Matching grading, and sequence-sensitive Ordering grading remain unchanged. Import/Exam eligibility paths already consume these shared validators/decoders, so malformed legacy or imported content cannot become accidentally eligible through lossy decoding.
+- Added focused JUnit source cases for wrong JSON types, blanks, duplicates, and false-positive grading prevention. Added `verify_v32_advanced_payload_strictness.py` (12/12) to the Android CI static-verification step.
+- All ten `verify_v32_*.py` scripts pass: **170/170 source-contract checks**. Kotlin JUnit source was not executed. No Gradle/Compose build, lint, Android JUnit, emulator, CI workflow run, APK, or physical-device test was performed; the agreed halfway checkpoint remains pending.
+- A broader legacy `tools/verify_*.py` sweep was attempted but stopped at the historical `verify_backup_schema_10.py` fixture assertion (`schemaVersion == 10`) against the current project fixture. This unrelated legacy gate is not included in the V3.2 source-contract total and was not changed.
+- No Room/database schema or migration, JSON backup schema, app version/versionCode, FSRS, scheduling, signing, or original blueprint changes.
+
+## 2026-11-28 — Batch 26 source update
+
+- Implemented Study and Exam answer-choice identity/selection semantics, question-jump/current-question semantics, live progress announcements, and review-mark state semantics.
+- Batch 26 static verifier: 17/17. Batch 25: 22/22. Batch 24: 16/16. Matching/ordering: 27/27. Multipart: 11/11. Image Occlusion: 31/31. Image Occlusion feedback: 10/10.
+- The listed results are targeted static source checks only; no Kotlin compile, Gradle build, lint, JUnit execution, instrumentation, emulator, CI/APK or device test was run.
+- App 2.1.24/code 28; Room 16; backup 15. FSRS, scheduling and signing unchanged.
+
+
+V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam navigation semantics. New static verifier 10/10. No Android build/runtime/device verification performed; preserve the agreed deferred checkpoint.
+
+# Build status addendum — Batch 35 continuation audit and Android test readiness (2026-11-28)
+
+- Independently reran all 73 non-benchmark Python script invocations from `.github/workflows/android-apk.yml`: **73/73 passed**. Ran `tools/benchmark_v3_scalability.py` separately at 10,000 and 50,000 rows; all functional and query-plan checks passed at both sizes. `python3 -m compileall -q tools` and ZIP integrity checks passed.
+- The 10k/50k benchmark is synthetic host SQLite only. The recent-review query continues to use a temporary B-tree for its final ID tie-break; retain the measurement-led follow-up in `V3_FINAL_ACCEPTANCE_RUNBOOK.md` and do not add a speculative schema migration.
+- Rechecked Android bootstrap environment: OpenJDK 21.0.12.1 is present, but project-required JDK 17, Gradle, Gradle Wrapper, Android SDK, sdkmanager and ADB are absent. `/dev/kvm` is absent. DNS for Gradle/Google download hosts does not resolve and APT package metadata has no JDK 17 candidate.
+- Attempted `scripts/bootstrap_android_tools.sh` using the documented official Android command-line-tools archive URL. The attempt stalled during `apt-get update` (`Ign` for Debian repositories) and was stopped after 35 seconds; no toolchain component was installed.
+- Android Gradle/Compose/KSP build, lint, JUnit execution, Room instrumentation, emulator, GitHub Actions, APK/signing and physical-device/TalkBack acceptance remain unrun. See `V3.2_BATCH_35_ANDROID_TEST_READINESS.md` for exact environment evidence and the next executable sequence.
+- `StudyForge_Plan.txt` remains byte-for-byte unchanged; SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. App remains 2.1.24/code 28, Room 16, backup schema 15; FSRS, scheduling, package/signing identity unchanged.

@@ -43,6 +43,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
@@ -121,12 +127,12 @@ fun PagedLibraryScreen(
             singleLine = true
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("${totalCount?.toString() ?: "…"} matching questions", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+            Text("${totalCount?.toString() ?: "…"} matching questions", style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
             TextButton(onClick = { showTagManager = true }) { Text("Manage tags (${tags.size})") }
             TextButton(onClick = onAddQuestion) { Text("Add question") }
         }
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("All", "Flashcard", "MCQ", "True/False", "Numerical", "Cloze").forEach { type ->
+            listOf("All", "Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion", "True/False", "Numerical", "Cloze").forEach { type ->
                 FilterChip(selected = criteria.type == type, onClick = { viewModel.updateCriteria(criteria.copy(type = type)) }, label = { Text(type) })
             }
         }
@@ -224,16 +230,16 @@ fun PagedLibraryScreen(
                     Card(Modifier.fillMaxWidth().clickable { if (selectionMode) selectedIds = if (row.id in selectedIds) selectedIds - row.id else selectedIds + row.id else onOpenQuestion(row.id) }) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (selectionMode) Checkbox(row.id in selectedIds, { checked -> selectedIds = if (checked) selectedIds + row.id else selectedIds - row.id })
+                                if (selectionMode) Checkbox(row.id in selectedIds, { checked -> selectedIds = if (checked) selectedIds + row.id else selectedIds - row.id }, modifier = Modifier.semantics { stateDescription = if (row.id in selectedIds) "Selected" else "Not selected" })
                                 Text(row.type, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                                 Spacer(Modifier.weight(1f))
                                 Text(row.status, style = MaterialTheme.typography.labelSmall)
                                 if (!selectionMode) {
-                                    IconButton(onClick = { onOpenQuestion(row.id) }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.Edit, "Edit") }
-                                    IconButton(onClick = { onDeleteQuestion(row.id) }, modifier = Modifier.size(34.dp)) { Icon(Icons.Default.Delete, "Delete") }
+                                    IconButton(onClick = { onOpenQuestion(row.id) }, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Edit, contentDescription = "Edit question") }
+                                    IconButton(onClick = { onDeleteQuestion(row.id) }, modifier = Modifier.size(48.dp)) { Icon(Icons.Default.Delete, contentDescription = "Delete question") }
                                 }
                             }
-                            Text(row.prompt.take(360).let { if (row.prompt.length > 360) "$it…" else it }, style = MaterialTheme.typography.titleMedium, maxLines = 4)
+                            Text(row.prompt.take(360).let { if (row.prompt.length > 360) "$it…" else it }, style = MaterialTheme.typography.titleMedium, maxLines = 4, modifier = Modifier.semantics { heading() })
                             val meta = listOf(row.subject, row.chapter, row.topic, row.exam).filter { it.isNotBlank() }.joinToString(" • ")
                             if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("Difficulty: ${row.difficulty}", style = MaterialTheme.typography.labelSmall)
@@ -244,12 +250,12 @@ fun PagedLibraryScreen(
             }
             when (val state = rows.loadState.append) {
                 is LoadState.Loading -> item { CircularProgressIndicator(Modifier.padding(16.dp)) }
-                is LoadState.Error -> item { Column(Modifier.padding(16.dp)) { Text("Couldn't load more: ${state.error.localizedMessage.orEmpty()}"); TextButton(onClick = rows::retry) { Text("Retry") } } }
+                is LoadState.Error -> item { Column(Modifier.padding(16.dp)) { Text("Couldn't load more: ${state.error.localizedMessage.orEmpty()}", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }); TextButton(onClick = rows::retry) { Text("Retry") } } }
                 else -> Unit
             }
             if (rows.loadState.refresh is LoadState.Loading && rows.itemCount == 0) item { CircularProgressIndicator(Modifier.padding(24.dp)) }
-            if (rows.loadState.refresh is LoadState.Error && rows.itemCount == 0) item { Text("Couldn't load Library. Pull to retry or tap retry."); TextButton(onClick = rows::retry) { Text("Retry") } }
-            if (rows.loadState.refresh is LoadState.NotLoading && rows.itemCount == 0) item { Text("No questions match these filters.", Modifier.padding(24.dp)) }
+            if (rows.loadState.refresh is LoadState.Error && rows.itemCount == 0) item { Text("Couldn't load Library. Pull to retry or tap retry.", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }); TextButton(onClick = rows::retry) { Text("Retry") } }
+            if (rows.loadState.refresh is LoadState.NotLoading && rows.itemCount == 0) item { Text("No questions match these filters.", Modifier.padding(24.dp).semantics { liveRegion = LiveRegionMode.Polite }) }
         }
     }
     if (showBulkTagDialog) {

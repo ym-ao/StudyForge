@@ -65,12 +65,47 @@ jobs:
           python3 tools/benchmark_v3_scalability.py
           python3 tools/verify_v3_final_acceptance.py
           python3 tools/verify_v31_numerical_engine.py
+          python3 tools/verify_v31_expression_precedence.py
+          python3 tools/verify_v31_scientific_notation.py
           python3 tools/verify_v31_template_persistence.py
           python3 tools/verify_v31_template_editor.py
           python3 tools/verify_v31_numerical_integration.py
           python3 tools/verify_v31_numerical_mcq.py
           python3 tools/verify_v31_exam_history_review.py
           python3 tools/verify_v31_study_mcq_flow.py
+          python3 tools/verify_v31_numerical_practice.py
+          python3 tools/verify_v32_derivation_practice.py
+          python3 tools/verify_v32_derivation_editor.py
+          python3 tools/verify_v32_derivation_integrity.py
+          python3 tools/verify_v32_multipart_grading.py
+          python3 tools/verify_v32_multiselect.py
+          python3 tools/verify_v32_matching_ordering.py
+          python3 tools/verify_v32_image_occlusion.py
+          python3 tools/verify_v32_image_occlusion_feedback.py
+          python3 tools/verify_v32_image_occlusion_geometry.py
+          python3 tools/verify_v32_advanced_payload_strictness.py
+          python3 tools/verify_v32_advanced_response_state.py
+          python3 tools/verify_v32_exam_history_status.py
+          python3 tools/verify_v32_version_snapshot_integrity.py
+          python3 tools/verify_v32_response_grading_parity.py
+          python3 tools/verify_v32_numerical_practice_regeneration.py
+          python3 tools/verify_v32_numerical_practice_recovery_accessibility.py
+          python3 tools/verify_v32_question_type_switch_safety.py
+          python3 tools/verify_v32_backup_advanced_integrity.py
+          python3 tools/verify_v32_exam_backup_snapshot_integrity.py
+          python3 tools/verify_v32_backup_round_trip_acceptance.py
+          python3 tools/verify_v32_accessibility_study_practice.py
+          python3 tools/verify_v32_accessibility_advanced_interactions.py
+          python3 tools/verify_v32_accessibility_choice_navigation.py
+          python3 tools/verify_v32_accessibility_touch_targets.py
+          python3 tools/verify_v32_library_accessibility.py
+          python3 tools/verify_v32_numerical_editor_accessibility.py
+          python3 tools/verify_v32_accessibility_choice_roles.py
+          python3 tools/verify_v32_study_feedback_accessibility.py
+          python3 tools/verify_v32_exam_results_accessibility.py
+          python3 tools/verify_v32_ordering_position_accessibility.py
+          python3 tools/verify_v32_matching_group_accessibility.py
+          python3 tools/verify_v32_image_multipart_accessibility.py
 
       - name: Run Android lint
         run: gradle --no-daemon :app:lintDebug

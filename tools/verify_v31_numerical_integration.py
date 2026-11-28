@@ -10,7 +10,7 @@ checks = {
     'Only verified templates opt into generated Study questions': 'takeIf { it.authoringStatus == "VERIFIED" }' in ui,
     'Study displays generated prompt and explanation': 'val displayPrompt = numericalVariant?.prompt' in ui and 'val displayExplanation = numericalVariant?.explanation' in ui,
     'Study grading uses tolerance and unit-aware engine': 'NumericalTemplateEngine.isCorrect(numericalTemplate, numericalVariant, response)' in ui,
-    'Exam loads template content blocks': 'examContentBlocks = questions.filter { it.type == "Numerical" }.associate' in ui,
+    'Exam loads numerical and diagram blocks only for bounded exam questions': 'questions.filter { it.type in setOf("Numerical", "Image Occlusion") }.associate' in ui and 'q.id to loadContentBlocks(q.id)' in ui,
     'Exam grading uses generated attempt variant': 'NumericalTemplateEngine.isCorrect(template, variant, response)' in ui,
     'Exam attempt snapshot records seed and generated answer': 'numericalAttemptSeed' in ui and 'correctAnswer' in ui,
     'Stable attempt key reconstructs seed': 'studyforge-numerical-attempt|' in rules,

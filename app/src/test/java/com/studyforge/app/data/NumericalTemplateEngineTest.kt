@@ -42,6 +42,36 @@ class NumericalTemplateEngineTest {
         assertTrue(NumericalTemplateEngine.validate(t).valid)
     }
 
+
+    @Test fun exponentiationUsesStandardPrecedenceAndRightAssociativity() {
+        val base = template().copy(variables = emptyList(), constraints = emptyList(), answerUnit = "")
+        fun answer(expression: String) = NumericalTemplateEngine.generate(
+            base.copy(answerExpression = expression), 41L
+        ).getOrThrow().answer
+
+        assertEquals(-4.0, answer("-2^2"), 0.0)
+        assertEquals(4.0, answer("(-2)^2"), 0.0)
+        assertEquals(0.25, answer("2^-2"), 0.0)
+        assertEquals(512.0, answer("2^3^2"), 0.0)
+        assertEquals(-512.0, answer("-2^3^2"), 0.0)
+    }
+
+
+    @Test fun scientificNotationSupportsSignedExponentsAndRejectsMalformedLiterals() {
+        val base = template().copy(variables = emptyList(), constraints = emptyList(), answerUnit = "")
+        fun answer(expression: String) = NumericalTemplateEngine.generate(
+            base.copy(answerExpression = expression), 42L
+        ).getOrThrow().answer
+
+        assertEquals(0.0015, answer("1.5e-3"), 0.0)
+        assertEquals(20000.0, answer("2E+4"), 0.0)
+        assertEquals(20000.0, answer("2e4"), 0.0)
+        assertEquals(0.00025, answer("2.5e-4"), 0.0)
+        assertEquals(1500.0, answer("1.5e3"), 0.0)
+        assertTrue(NumericalTemplateEngine.generate(base.copy(answerExpression = "1e"), 42L).isFailure)
+        assertTrue(NumericalTemplateEngine.generate(base.copy(answerExpression = "1e+"), 42L).isFailure)
+    }
+
     @Test fun divisionByZeroAndUnknownVariablesFailSafely() {
         val t = template()
         assertTrue(NumericalTemplateEngine.generate(t.copy(answerExpression = "distance / (time - 2)"), 1L).isFailure)

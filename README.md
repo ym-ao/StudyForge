@@ -236,7 +236,7 @@ The pure multipart scoring helper was compiled and exercised in a standalone Kot
 
 ## Current app capabilities retained
 
-The current source includes the Room-backed question library and collections; flashcards, MCQs, True/False, Numerical and Cloze questions; multipart timed exams with weighted scoring and examiner-adjustable per-part awards; persisted exam-attempt snapshots; ordered rich-content blocks (text, heading, list, LaTeX, image, table, graph, derivation and hint); selection-aware text formatting; source metadata; saved library filters and full saved study-session criteria; tag management; CSV/Anki TSV interchange with preview and diagnostics; question version history/diff/restore; FSRS-6 scheduling; manual scheduling; and review/exam progress analytics.
+The current source includes the Room-backed question library and collections; flashcards, MCQs, Multi-select, True/False, Numerical and Cloze questions; multipart timed exams with weighted scoring and examiner-adjustable per-part awards; persisted exam-attempt snapshots; ordered rich-content blocks (text, heading, list, LaTeX, image, table, graph, derivation and hint); selection-aware text formatting; source metadata; saved library filters and full saved study-session criteria; tag management; CSV/Anki TSV interchange with preview and diagnostics; question version history/diff/restore; FSRS-6 scheduling; manual scheduling; and review/exam progress analytics.
 
 ## Known limitations — still unfinished requirements
 

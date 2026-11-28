@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Source-contract checks for the dedicated learner-facing Numerical Practice mode."""
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+ui = (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text()
+study = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_text()
+app = (root / 'app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt').read_text()
+dao = (root / 'app/src/main/java/com/studyforge/app/data/StudyDatabase.kt').read_text()
+checks = {
+    'Study exposes a dedicated Numerical Practice section': 'FilterChip(selected == "Numerical Practice"' in ui and 'studySection == "Numerical Practice"' in study,
+    'Numerical Practice is separate from the ordinary review queue': 'NumericalPracticeScreen(loadItems = loadNumericalPracticeItems' in study,
+    'Practice catalogue is bounded and targets verified Numerical templates': "lower(q.type) = 'numerical'" in dao and 'LIMIT :limit' in dao and 'authoringStatus' in dao,
+    'Template content is loaded in bounded question-ID chunks': 'questions.chunked(800)' in app and 'getContentBlocksForQuestions' in dao,
+    'Only verified templates are offered for generated practice': '.takeIf { it.authoringStatus == "VERIFIED" }' in app,
+    'Subject filter includes an all-subjects option': 'All subjects' in ui,
+    'Chapter filter includes an all-chapters option': 'All chapters' in ui,
+    'Each new variant uses deterministic attempt-local generation with bounded distinct retries': 'NumericalPracticeVariantRules.generate(template, shuffleSeed, variantCounter, previous)' in ui and 'fun generate(' in (root / 'app/src/main/java/com/studyforge/app/data/NumericalPracticeVariantRules.kt').read_text() and 'MAX_DISTINCT_ATTEMPTS' in (root / 'app/src/main/java/com/studyforge/app/data/NumericalPracticeVariantRules.kt').read_text(),
+    'Learner answers are checked with unit/tolerance-aware grading': 'NumericalTemplateEngine.isCorrect(currentItem.template, generated, response)' in ui,
+    'After answering, learner can regenerate values for the same equation': 'Text("New values")' in ui and 'onClick = { variantCounter++ }' in ui,
+    'After answering, learner can advance to the next equation': 'Text("Next equation")' in ui and 'itemIndex = if (filteredItems.size <= 1)' in ui,
+    'Answer feedback reveals the generated correct answer and explanation': 'Correct answer:' in ui and 'variant!!.explanation' in ui,
+    'Numerical practice does not record FSRS reviews': 'onReview(' not in ui,
+}
+for name, ok in checks.items():
+    print(f"{'PASS' if ok else 'FAIL'} {name}")
+print(f"RESULT {sum(checks.values())}/{len(checks)}")
+if not all(checks.values()):
+    raise SystemExit(1)

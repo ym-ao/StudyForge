@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,6 +21,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
@@ -43,6 +46,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selectableGroup
+import androidx.compose.ui.semantics.stateDescription
 import com.studyforge.app.data.QuestionEntity
 import com.studyforge.app.data.ProgressCoreStats
 import com.studyforge.app.data.CollectionEntity
@@ -65,6 +76,12 @@ import com.studyforge.app.data.StudySettingsEntity
 import com.studyforge.app.data.ExamAttemptEntity
 import com.studyforge.app.data.ExamAttemptRules
 import com.studyforge.app.data.ClozeRules
+import com.studyforge.app.data.AdvancedQuestionResponseRules
+import com.studyforge.app.data.MultiSelectRules
+import com.studyforge.app.data.MatchingOrderingRules
+import com.studyforge.app.data.ImageOcclusionRules
+import com.studyforge.app.data.ExamResponseStatusRules
+import com.studyforge.app.data.QuestionAuthoringRules
 import com.studyforge.app.data.NumericalTemplateCodec
 import com.studyforge.app.data.NumericalTemplateEngine
 import com.studyforge.app.data.NumericalTemplateAttemptRules
@@ -82,6 +99,11 @@ private val mistakeCategories = listOf(
     "Sign / direction", "Misread question", "Forgot fact", "Guess / uncertainty"
 )
 
+data class NumericalPracticeItem(
+    val question: QuestionEntity,
+    val template: NumericalTemplateEngine.Template
+)
+
 @Composable
 fun StudyScreen(
     topics: List<String>,
@@ -91,6 +113,7 @@ fun StudyScreen(
     reviewsToday: Int,
     loadContentBlocks: suspend (String) -> List<QuestionContentBlockEntity>,
     loadQuestionParts: suspend (List<String>) -> List<QuestionPartEntity>,
+    loadNumericalPracticeItems: suspend () -> List<NumericalPracticeItem>,
     sessionPresets: List<StudySessionPresetEntity>,
     collections: List<CollectionEntity>,
     settings: StudySettingsEntity,
@@ -100,6 +123,7 @@ fun StudyScreen(
     onReview: (QuestionEntity, String, Boolean?, String?, String) -> Unit
 ) {
     var mode by rememberSaveable { mutableStateOf("Due") }
+    var studySection by rememberSaveable { mutableStateOf("Review") }
     var index by rememberSaveable { mutableIntStateOf(0) }
     var dueCompletedCount by rememberSaveable { mutableIntStateOf(0) }
     var revealed by rememberSaveable { mutableStateOf(false) }
@@ -146,7 +170,13 @@ fun StudyScreen(
         activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize
     ).joinToString("|")
 
-    LaunchedEffect(mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken) {
+    LaunchedEffect(studySection, mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken) {
+        if (studySection == "Numerical Practice") {
+            queueLoading = false
+            queueError = null
+            activeQuestions = emptyList()
+            return@LaunchedEffect
+        }
         queueLoading = true
         queueError = null
         try {
@@ -242,7 +272,7 @@ fun StudyScreen(
                     }
                     Text("Question type", style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("All", "Flashcard", "MCQ", "True/False", "Numerical", "Cloze").forEach { v -> FilterChip(selected = newSessionType == v, onClick = { newSessionType = v }, label = { Text(v) }) }
+                        listOf("All", "Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion", "True/False", "Numerical", "Cloze").forEach { v -> FilterChip(selected = newSessionType == v, onClick = { newSessionType = v }, label = { Text(v) }) }
                     }
                     Text("Status", style = MaterialTheme.typography.labelMedium)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -306,6 +336,14 @@ fun StudyScreen(
         )
     }
 
+    if (studySection == "Numerical Practice") {
+        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            StudySectionPicker(studySection) { studySection = it }
+            NumericalPracticeScreen(loadItems = loadNumericalPracticeItems, modifier = Modifier.weight(1f))
+        }
+        return
+    }
+
     if (mode == "Exam") {
         if (queueLoading) {
             Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -326,6 +364,7 @@ fun StudyScreen(
     // Keep the study workspace compact: the bottom navigation already names this tab,
     // and removing a duplicate page heading gives the question and revealed answer room.
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        StudySectionPicker(studySection) { studySection = it }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Saved sessions", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             OutlinedButton(onClick = {
@@ -455,6 +494,8 @@ fun StudyScreen(
             runCatching { JSONArray(q.optionsJson).let { array -> (0 until array.length()).map { array.optString(it) } } }.getOrDefault(emptyList())
         }
         val clozeAnswers = remember(q.id, q.prompt) { ClozeRules.answers(q.prompt) }
+        val selectedMultiOptions = remember(selectedAnswer) { MultiSelectRules.decode(selectedAnswer.orEmpty()) }
+        val correctMultiOptions = remember(q.id, q.answer) { MultiSelectRules.decode(q.answer) }
         val maskedClozePrompt = remember(q.id, q.prompt) { ClozeRules.mask(q.prompt) }
         Text("Card $progressPosition of $progressTotal", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
@@ -486,7 +527,7 @@ fun StudyScreen(
                             }
                         }
                         "LIST" -> block.text.lineSequence().filter { it.isNotBlank() }.forEach { line -> RichContentText(if (line.trimStart().startsWith("-")) line else "- $line") }
-                        "IMAGE" -> if (block.mediaBase64.isNotBlank()) OfflineImageBlock(block.mediaBase64, block.altText)
+                        "IMAGE" -> if (q.type != "Image Occlusion" && block.mediaBase64.isNotBlank()) OfflineImageBlock(block.mediaBase64, block.altText)
                         "TABLE" -> if (block.text.isNotBlank()) ContentTable(block.text)
                         "GRAPH" -> if (block.text.isNotBlank()) ContentGraph(block.text)
                         "DERIVATION" -> DerivationBlock(block.text)
@@ -510,7 +551,165 @@ fun StudyScreen(
                 }
                 if (q.latex.isNotBlank()) { HorizontalDivider(); LatexFormulaView(q.latex, Modifier.fillMaxWidth()) }
 
-                if ((q.type == "MCQ" || q.type == "True/False") && options.isNotEmpty()) {
+                if (q.type == "Image Occlusion") {
+                    val regions = ImageOcclusionRules.decodeRegions(q.optionsJson)
+                    val response = ImageOcclusionRules.decodeResponse(selectedAnswer.orEmpty())
+                    val diagram = activeQuestionBlocks.firstOrNull { it.kind.equals("IMAGE", true) && it.mediaBase64.isNotBlank() }
+                    if (diagram != null) ImageOcclusionDiagram(diagram.mediaBase64, diagram.altText, regions, revealAnswers = checked)
+                    Text(
+                        "Label each numbered region. The diagram masks are numbered in the same order as the fields below.",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                    regions.forEachIndexed { regionIndex, region ->
+                        OutlinedTextField(
+                            value = response[region.id].orEmpty(),
+                            onValueChange = { value -> selectedAnswer = ImageOcclusionRules.encodeResponse(response + (region.id to value.take(200))) },
+                            enabled = !checked,
+                            label = { Text("${regionIndex + 1}. Region ${region.id}") },
+                            modifier = Modifier.fillMaxWidth().semantics {
+                                contentDescription = "Answer for diagram region ${regionIndex + 1}, ${region.id}"
+                                stateDescription = if (checked) "Answer locked after checking" else "Answer editable"
+                            },
+                            singleLine = true,
+                            supportingText = { Text("Enter the name or term for diagram region ${regionIndex + 1}.") }
+                        )
+                    }
+                    if (!checked) Button(onClick = { checked = true }, enabled = ImageOcclusionRules.hasCompleteResponse(q.optionsJson, selectedAnswer.orEmpty()), modifier = Modifier.fillMaxWidth()) { Text("Check labels") }
+                    else {
+                        val regionResults = ImageOcclusionRules.gradeRegions(q.optionsJson, selectedAnswer.orEmpty())
+                        val correctCount = regionResults.count { it.status == ImageOcclusionRules.RegionStatus.CORRECT }
+                        val correct = AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())
+                        Text(
+                            if (correct) "All diagram labels are correct" else "$correctCount of ${regionResults.size} diagram labels correct",
+                            fontWeight = FontWeight.Bold,
+                            color = if (correct) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                        regionResults.forEachIndexed { resultIndex, result ->
+                            val statusText = when (result.status) {
+                                ImageOcclusionRules.RegionStatus.CORRECT -> "Correct"
+                                ImageOcclusionRules.RegionStatus.INCORRECT -> "Incorrect"
+                                ImageOcclusionRules.RegionStatus.UNANSWERED -> "Unanswered"
+                            }
+                            val statusColor = if (result.status == ImageOcclusionRules.RegionStatus.CORRECT) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
+                            Text(
+                                "${resultIndex + 1}. ${result.region.id} — $statusText",
+                                fontWeight = FontWeight.SemiBold,
+                                color = statusColor,
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Diagram region ${resultIndex + 1}, ${result.region.id}: $statusText"
+                                    liveRegion = LiveRegionMode.Polite
+                                }
+                            )
+                            Text("Your label: ${result.submittedLabel.ifBlank { "Not answered" }}", style = MaterialTheme.typography.bodySmall)
+                            Text("Correct label: ${result.region.label}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                } else if (q.type == "Matching" && options.isNotEmpty()) {
+                    val correctPairs = MatchingOrderingRules.decodePairs(q.answer)
+                    val chosenPairs = MatchingOrderingRules.decodePairs(selectedAnswer.orEmpty())
+                    val rightValues = correctPairs.values.toList()
+                    Text("Match each item with its corresponding pair", style = MaterialTheme.typography.labelMedium)
+                    options.forEachIndexed { pairIndex, left ->
+                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(left, fontWeight = FontWeight.Bold, modifier = Modifier.semantics {
+                                    heading()
+                                    stateDescription = "Pair ${pairIndex + 1} of ${options.size}. " + (chosenPairs[left]?.let { "Matched with $it" } ?: "No match selected")
+                                })
+                                Column(Modifier.selectableGroup()) {
+                                rightValues.forEach { right ->
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        RadioButton(
+                                            selected = chosenPairs[left] == right,
+                                            enabled = !checked,
+                                            onClick = {
+                                                selectedAnswer = MatchingOrderingRules.encodePairs(chosenPairs.filterValues { it != right } + (left to right))
+                                            },
+                                            modifier = Modifier.semantics {
+                                                contentDescription = "Match $left with $right"
+                                                stateDescription = if (chosenPairs[left] == right) "Selected" else "Not selected"
+                                            }
+                                        )
+                                        Text(right)
+                                    }
+                                }
+                                }
+                            }
+                        }
+                    }
+                    if (!checked) Button(onClick = { checked = true }, enabled = chosenPairs.keys.containsAll(options), modifier = Modifier.fillMaxWidth()) { Text("Check matches") }
+                    else Text(
+                        if (AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())) "All pairs matched correctly" else "Some matches are incorrect.",
+                        fontWeight = FontWeight.Bold,
+                        color = if (AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                } else if (q.type == "Ordering" && options.isNotEmpty()) {
+                    val currentOrder = MatchingOrderingRules.decodeOrder(selectedAnswer.orEmpty()).ifEmpty { options.reversed() }
+                    Text("Arrange the items in the correct order. Use the arrows to move items.", style = MaterialTheme.typography.labelMedium)
+                    currentOrder.forEachIndexed { itemIndex, item ->
+                        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text("${itemIndex + 1}.", fontWeight = FontWeight.Bold)
+                                Text(
+                                    item,
+                                    Modifier.weight(1f).semantics {
+                                        stateDescription = "Position ${itemIndex + 1} of ${currentOrder.size}"
+                                    }
+                                )
+                                TextButton(
+                                    onClick = { if (!checked && itemIndex > 0) selectedAnswer = MatchingOrderingRules.encodeOrder(currentOrder.toMutableList().apply { add(itemIndex - 1, removeAt(itemIndex)) }) },
+                                    enabled = !checked && itemIndex > 0,
+                                    modifier = Modifier.semantics { contentDescription = "Move $item up from position ${itemIndex + 1}" }
+                                ) { Text("Move up") }
+                                TextButton(
+                                    onClick = { if (!checked && itemIndex < currentOrder.lastIndex) selectedAnswer = MatchingOrderingRules.encodeOrder(currentOrder.toMutableList().apply { add(itemIndex + 1, removeAt(itemIndex)) }) },
+                                    enabled = !checked && itemIndex < currentOrder.lastIndex,
+                                    modifier = Modifier.semantics { contentDescription = "Move $item down from position ${itemIndex + 1}" }
+                                ) { Text("Move down") }
+                            }
+                        }
+                    }
+                    if (!checked) Button(onClick = { selectedAnswer = MatchingOrderingRules.encodeOrder(currentOrder); checked = true }, modifier = Modifier.fillMaxWidth()) { Text("Check order") }
+                    else Text(
+                        if (AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())) "Correct order" else "That order is not correct.",
+                        fontWeight = FontWeight.Bold,
+                        color = if (AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                } else if (q.type == "Multi-select" && options.isNotEmpty()) {
+                    Text("Select all correct answers", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    options.forEachIndexed { optionIndex, option ->
+                        val selected = option in selectedMultiOptions
+                        val correct = checked && option in correctMultiOptions
+                        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = if (correct) MaterialTheme.colorScheme.tertiaryContainer else if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = selected, enabled = !checked, onCheckedChange = { isChecked ->
+                                    val next = if (isChecked) selectedMultiOptions + option else selectedMultiOptions - option
+                                    selectedAnswer = MultiSelectRules.encode(next)
+                                }, modifier = Modifier.semantics {
+                                    contentDescription = "Option ${('A'.code + optionIndex).toChar()}, $option"
+                                    stateDescription = if (selected) "Selected" else "Not selected"
+                                })
+                                Text("${('A'.code + optionIndex).toChar()}.  $option", modifier = Modifier.weight(1f))
+                                if (correct) Text("Correct", color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                    if (!checked) Button(onClick = { checked = true }, enabled = selectedMultiOptions.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Check answers") }
+                    else {
+                        val right = AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())
+                        Text(
+                            if (right) "All correct options selected" else "Not quite — compare your selection with the correct set.",
+                            fontWeight = FontWeight.Bold,
+                            color = if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                        RichContentText("Correct answers: ${correctMultiOptions.joinToString("; ")}", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                else if ((q.type == "MCQ" || q.type == "True/False") && options.isNotEmpty()) {
                     options.forEachIndexed { optionIndex, option ->
                         val prefix = ('A'.code + optionIndex).toChar()
                         val isCorrectOption = checked && option == q.answer
@@ -519,7 +718,11 @@ fun StudyScreen(
                             selectedAnswer == option -> MaterialTheme.colorScheme.secondaryContainer
                             else -> MaterialTheme.colorScheme.surfaceVariant
                         }
-                        Card(modifier = Modifier.fillMaxWidth().clickable(enabled = !checked) { selectedAnswer = option }, colors = CardDefaults.cardColors(containerColor = background)) {
+                        Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !checked) { selectedAnswer = option }.semantics {
+                            contentDescription = "Option ${prefix}, $option"
+                            stateDescription = when { isCorrectOption -> "Correct answer"; selectedAnswer == option -> "Selected"; else -> "Not selected" }
+                            role = Role.RadioButton
+                        }, colors = CardDefaults.cardColors(containerColor = background)) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text("$prefix.", fontWeight = FontWeight.Bold)
                                 Spacer(Modifier.width(10.dp))
@@ -532,7 +735,12 @@ fun StudyScreen(
                         Button(onClick = { checked = true }, enabled = selectedAnswer != null, modifier = Modifier.fillMaxWidth()) { Text("Check answer") }
                     } else {
                         val right = selectedAnswer == q.answer
-                        Text(if (right) "Correct answer" else "Not quite — review the correct answer.", fontWeight = FontWeight.Bold, color = if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error)
+                        Text(
+                            if (right) "Correct answer" else "Not quite — review the correct answer.",
+                            fontWeight = FontWeight.Bold,
+                            color = if (right) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
                         RichContentText("Answer: ${q.answer}", style = MaterialTheme.typography.titleMedium)
                         if (!right && mode != "Practice") {
                             Text("What caused the mistake?", fontWeight = FontWeight.SemiBold)
@@ -547,11 +755,19 @@ fun StudyScreen(
                     }
                 } else if (q.type == "Numerical") {
                     if (numericalTemplate != null && numericalVariant == null) {
-                        Text("This numerical template could not generate a valid question. Check its variables and constraints in the editor.", color = MaterialTheme.colorScheme.error)
+                        Text(
+                            "This numerical template could not generate a valid question. Check its variables and constraints in the editor.",
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
                     } else if (!checked) {
                         if (numericalMcq != null) {
                             numericalMcq.options.forEachIndexed { optionIndex, option ->
-                                Card(modifier = Modifier.fillMaxWidth().clickable { selectedAnswer = option.label }, colors = CardDefaults.cardColors(containerColor = if (selectedAnswer == option.label) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                                Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { selectedAnswer = option.label }.semantics {
+                                    contentDescription = "Option ${('A'.code + optionIndex).toChar()}, ${option.label}"
+                                    stateDescription = if (selectedAnswer == option.label) "Selected" else "Not selected"
+                                    role = Role.RadioButton
+                                }, colors = CardDefaults.cardColors(containerColor = if (selectedAnswer == option.label) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
                                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Text("${('A'.code + optionIndex).toChar()}.  ", fontWeight = FontWeight.Bold); Text(option.label)
                                     }
@@ -563,30 +779,39 @@ fun StudyScreen(
                         Button(onClick = { checked = true }, enabled = !selectedAnswer.isNullOrBlank(), modifier = Modifier.fillMaxWidth()) { Text("Check answer") }
                     } else {
                         val correct = numericalCorrect(selectedAnswer.orEmpty())
-                        Text(if (correct) "Correct answer" else "Check the expected value below", fontWeight = FontWeight.Bold, color = if (correct) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error)
-                        RichContentText("Answer: $displayNumericalAnswer", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            if (correct) "Correct answer" else "Check the expected value below",
+                            fontWeight = FontWeight.Bold,
+                            color = if (correct) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                        RichContentText(
+                            "Answer: $displayNumericalAnswer",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
                     }
                 } else {
                     if (!revealed) Button(onClick = { revealed = true; stepByStepStage = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Show answer") }
                     else {
                         HorizontalDivider()
-                        Text("Answer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        val revealedAnswer = if (q.type == "Cloze") clozeAnswers.joinToString("; ").ifBlank { q.answer } else q.answer
-                        RichContentText(revealedAnswer, style = MaterialTheme.typography.titleMedium)
+                        Text("Answer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+                        val revealedAnswer = when (q.type) { "Cloze" -> clozeAnswers.joinToString("; ").ifBlank { q.answer }; "Multi-select" -> correctMultiOptions.joinToString("; "); "Matching" -> MatchingOrderingRules.decodePairs(q.answer).entries.joinToString("; ") { "${it.key} → ${it.value}" }; "Ordering" -> MatchingOrderingRules.decodeOrder(q.answer).joinToString(" → "); "Image Occlusion" -> ImageOcclusionRules.decodeResponse(q.answer).entries.joinToString("; ") { "${it.key}: ${it.value}" }; else -> q.answer }
+                        RichContentText(revealedAnswer, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                         if (mode == "Step-by-step" && stepByStepStage < 2) {
                             Button(onClick = { stepByStepStage = 2 }, modifier = Modifier.fillMaxWidth()) { Text("Next: reveal explanation") }
                         }
                     }
                 }
-                if ((revealed || checked) && displayExplanation.isNotBlank() && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type == "MCQ")) {
+                if ((revealed || checked) && displayExplanation.isNotBlank() && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type in setOf("MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion"))) {
                     HorizontalDivider()
-                    Text("Explanation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                    RichContentText(displayExplanation)
+                    Text("Explanation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+                    RichContentText(displayExplanation, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                 }
             }
         }
 
-        if ((revealed || checked) && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type == "MCQ")) {
+        if ((revealed || checked) && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type in setOf("MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion"))) {
             if (mode == "Practice") {
                 Button(onClick = { index = (safeIndex + 1) % activeQuestions.size; revealed = false; checked = false; selectedAnswer = null; mistakeCategory = ""; stepByStepStage = 0 }, modifier = Modifier.fillMaxWidth()) { Text("Next question — no scheduling") }
             } else {
@@ -596,6 +821,7 @@ fun StudyScreen(
                         OutlinedButton(onClick = {
                             val wasCorrect = when (q.type) {
                                 "MCQ", "True/False" -> selectedAnswer == q.answer
+                                "Multi-select", "Matching", "Ordering", "Image Occlusion" -> AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, selectedAnswer.orEmpty())
                                 "Numerical" -> numericalCorrect(selectedAnswer.orEmpty())
                                 else -> null
                             }
@@ -650,7 +876,7 @@ private fun ExamModeScreen(
         partsLoadError = null
         try {
             questionParts = loadQuestionParts(questions.map { it.id })
-            examContentBlocks = questions.filter { it.type == "Numerical" }.associate { q -> q.id to loadContentBlocks(q.id) }
+            examContentBlocks = questions.filter { it.type in setOf("Numerical", "Image Occlusion") }.associate { q -> q.id to loadContentBlocks(q.id) }
         } catch (error: Exception) {
             questionParts = emptyList()
             partsLoadError = error.message ?: "Unable to load multipart exam data"
@@ -659,12 +885,20 @@ private fun ExamModeScreen(
         }
     }
     val partsByQuestion = remember(questionParts) { questionParts.groupBy { it.questionId }.mapValues { it.value.sortedBy { part -> part.position } } }
-    val eligible = remember(questions, partsByQuestion) {
+    val eligible = remember(questions, partsByQuestion, examContentBlocks) {
         questions.filter { q ->
             val hasParts = partsByQuestion[q.id].orEmpty().isNotEmpty()
+            val hasMultiSelect = q.type == "Multi-select" && runCatching {
+                val optionArray = JSONArray(q.optionsJson)
+                val optionValues = (0 until optionArray.length()).map { optionArray.optString(it) }
+                MultiSelectRules.validate(optionValues, MultiSelectRules.decode(q.answer)).error == null
+            }.getOrDefault(false)
             val hasMcq = q.type in setOf("MCQ", "True/False") && runCatching { JSONArray(q.optionsJson).length() >= 2 }.getOrDefault(false)
+            val hasMatchingOrdering = q.type in setOf("Matching", "Ordering") && QuestionAuthoringRules.validateImportedMatchingOrdering(q) == null
             val hasNumerical = q.type == "Numerical"
-            hasParts || hasMcq || hasNumerical
+            val hasImageOcclusion = q.type == "Image Occlusion" && ImageOcclusionRules.validate(q.optionsJson, q.answer) == null &&
+                examContentBlocks[q.id].orEmpty().any { it.kind.equals("IMAGE", true) && it.mediaBase64.isNotBlank() && it.altText.isNotBlank() }
+            hasParts || hasMcq || hasMultiSelect || hasMatchingOrdering || hasNumerical || hasImageOcclusion
         }
     }
     var examQuestions by remember { mutableStateOf(emptyList<QuestionEntity>()) }
@@ -696,13 +930,17 @@ private fun ExamModeScreen(
         val variant = numericalVariantFor(q) ?: return false
         return NumericalTemplateEngine.isCorrect(template, variant, response)
     }
-    fun hasAnswer(q: QuestionEntity): Boolean = if (partsFor(q).isNotEmpty()) partsFor(q).any { answers[it.id]?.isNotBlank() == true } else answers[q.id]?.isNotBlank() == true
+    fun optionsForQuestion(q: QuestionEntity): List<String> = runCatching { JSONArray(q.optionsJson).let { a -> (0 until a.length()).map { a.optString(it) } } }.getOrDefault(emptyList())
+    fun hasAnswer(q: QuestionEntity): Boolean = if (partsFor(q).isNotEmpty()) partsFor(q).any { answers[it.id]?.isNotBlank() == true } else when (q.type) {
+        "Multi-select", "Matching", "Ordering", "Image Occlusion" -> AdvancedQuestionResponseRules.hasResponse(q.type, q.answer, q.optionsJson, answers[q.id].orEmpty())
+        else -> answers[q.id]?.isNotBlank() == true
+    }
     fun earned(q: QuestionEntity): Double = if (partsFor(q).isNotEmpty()) {
         val qParts = partsFor(q)
         val answerMap = answers.filterKeys { key -> qParts.any { it.id == key } }
         val manual = qParts.mapNotNull { part -> manualPartScores[part.id]?.toDoubleOrNull()?.let { part.id to it } }.toMap()
         MultipartExamRules.score(qParts, answerMap, manual).earned
-    } else if (if (q.type == "Numerical") numericalIsCorrect(q, answers[q.id].orEmpty()) else answers[q.id] == q.answer) 1.0 else 0.0
+    } else if (when (q.type) { "Numerical" -> numericalIsCorrect(q, answers[q.id].orEmpty()); "Multi-select", "Matching", "Ordering", "Image Occlusion" -> AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson, answers[q.id].orEmpty()); else -> answers[q.id] == q.answer }) 1.0 else 0.0
     fun possible(q: QuestionEntity): Double = if (partsFor(q).isNotEmpty()) MultipartExamRules.score(partsFor(q), emptyMap()).possible else 1.0
     fun finishExam() {
         if (submitted) return
@@ -718,8 +956,8 @@ private fun ExamModeScreen(
 
     if (!started) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Exam mode", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("Timed exams support MCQs, true/false, tolerance-graded numerical templates and multipart questions. Multipart scores use each part's assigned points.")
+            Text("Exam mode", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Text("Timed exams support single-choice and multi-select questions, tolerance-graded numerical templates and multipart questions. Multi-select is all-or-nothing; multipart scores use each part's assigned points.")
             if (partsLoading) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 Text("Loading multipart eligibility…", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -735,7 +973,7 @@ private fun ExamModeScreen(
                 answers.clear(); marked.clear(); manualPartScores.clear(); currentIndex = 0; remainingSeconds = settings.examDurationMinutes * 60; submitted = false; attemptSaved = false; startedAt = System.currentTimeMillis(); started = true
             }, enabled = !partsLoading && partsLoadError == null && eligible.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text("Start exam") }
             OutlinedButton(onClick = onExit, modifier = Modifier.fillMaxWidth()) { Text("Back to study") }
-            if (!partsLoading && partsLoadError == null && eligible.isEmpty()) Text("Add an MCQ, numerical question or a question with authored parts to start an exam.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!partsLoading && partsLoadError == null && eligible.isEmpty()) Text("Add a supported choice, matching, ordering, numerical or multipart question to start an exam.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         return
     }
@@ -745,13 +983,29 @@ private fun ExamModeScreen(
         val totalPossible = examQuestions.sumOf { possible(it) }
         val percent = if (totalPossible <= 0.0) 0 else (100.0 * totalEarned / totalPossible).toInt()
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Exam results", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(20.dp)) {
+            Text("Exam results", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+            Card(
+                modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                shape = RoundedCornerShape(20.dp)
+            ) {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text("${"%.2f".format(totalEarned)} / ${"%.2f".format(totalPossible)} points", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
                     Text("$percent% weighted score")
                     Text("Marked: ${marked.values.count { it }} • Unanswered: ${examQuestions.count { !hasAnswer(it) }}", style = MaterialTheme.typography.bodySmall)
                 }
+            }
+            val multipartParts = examQuestions.flatMap { partsFor(it) }.filter { it.points.isFinite() && it.points > 0.0 }
+            if (multipartParts.isNotEmpty()) {
+                val allAnswers = answers.toMap()
+                val allManual = multipartParts.mapNotNull { part -> manualPartScores[part.id]?.toDoubleOrNull()?.let { part.id to it } }.toMap()
+                val partSummary = MultipartExamRules.score(multipartParts, allAnswers, allManual)
+                Text(
+                    "Multipart breakdown: ${partSummary.correctParts} automatically correct • ${partSummary.incorrectParts} incorrect • ${partSummary.manualMarkedParts} manually marked • ${partSummary.unansweredParts} unanswered",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                )
             }
             examQuestions.forEachIndexed { i, q ->
                 val qParts = partsFor(q)
@@ -759,15 +1013,26 @@ private fun ExamModeScreen(
                 val max = possible(q)
                 Card(shape = RoundedCornerShape(16.dp)) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text("Question ${i + 1} • ${"%.2f".format(score)} / ${"%.2f".format(max)}${if (marked[q.id] == true) " • Marked" else ""}", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Question ${i + 1} • ${"%.2f".format(score)} / ${"%.2f".format(max)}${if (marked[q.id] == true) " • Marked" else ""}",
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.semantics { heading() }
+                        )
                         RichContentText(numericalVariantFor(q)?.prompt ?: q.prompt)
                         if (qParts.isNotEmpty()) qParts.forEach { part ->
                             val response = answers[part.id].orEmpty()
-                            val correct = MultipartExamRules.isCorrect(part, response)
-                            val automaticPoints = if (correct) part.points else 0.0
+                            val manualOverride = manualPartScores[part.id]?.toDoubleOrNull()
+                            val partResult = MultipartExamRules.result(part, response, manualOverride)
+                            val automaticPoints = partResult.automaticPoints
                             val awardedText = manualPartScores[part.id] ?: "${"%.2f".format(automaticPoints)}"
-                            Text(part.prompt, fontWeight = FontWeight.Medium)
-                            Text("Automatic marking: ${"%.2f".format(automaticPoints)} / ${part.points} pts")
+                            val statusLabel = when (partResult.status) {
+                                MultipartExamRules.PartStatus.UNANSWERED -> "Unanswered"
+                                MultipartExamRules.PartStatus.CORRECT -> "Automatically correct"
+                                MultipartExamRules.PartStatus.INCORRECT -> "Automatically incorrect"
+                                MultipartExamRules.PartStatus.MANUALLY_AWARDED -> "Manually marked"
+                            }
+                            Text(part.prompt, fontWeight = FontWeight.Medium, modifier = Modifier.semantics { heading() })
+                            Text("Status: $statusLabel • Automatic: ${"%.2f".format(automaticPoints)} / ${part.points} pts • Awarded: ${"%.2f".format(partResult.awardedPoints)} pts")
                             OutlinedTextField(
                                 value = awardedText,
                                 onValueChange = { value ->
@@ -782,14 +1047,28 @@ private fun ExamModeScreen(
                             Text("Expected answer: ${part.answer}", fontWeight = FontWeight.Medium)
                             if (part.explanation.isNotBlank()) RichContentText(part.explanation)
                         } else {
-                            Text("Your answer: ${answers[q.id] ?: "Not answered"}")
+                            val readableResponse = when (q.type) {
+                                "Multi-select" -> MultiSelectRules.decode(answers[q.id].orEmpty()).joinToString("; ")
+                                "Matching" -> MatchingOrderingRules.decodePairs(answers[q.id].orEmpty()).entries.joinToString("; ") { "${it.key} → ${it.value}" }
+                                "Ordering" -> MatchingOrderingRules.decodeOrder(answers[q.id].orEmpty()).joinToString(" → ")
+                                "Image Occlusion" -> ImageOcclusionRules.decodeResponse(answers[q.id].orEmpty()).entries.joinToString("; ") { "${it.key}: ${it.value}" }
+                                else -> answers[q.id].orEmpty()
+                            }
+                            Text("Your answer: ${readableResponse.ifBlank { "Not answered" }}")
                             val generatedMcq = if (q.type == "Numerical") numericalMcqFor(q) else null
                             val exactAnswer = generatedMcq?.options?.firstOrNull { it.isCorrect }?.label
                                 ?: if (q.type == "Numerical") numericalVariantFor(q)?.let { variant ->
                                     val template = numericalTemplateFor(q)
                                     NumericalTemplateEngine.format(variant.answer, template?.decimalPlaces ?: 2, template?.significantFigures ?: 0) + variant.answerUnit.let { if (it.isBlank()) "" else " $it" }
                                 } ?: q.answer else q.answer
-                            Text("Correct answer: $exactAnswer", fontWeight = FontWeight.SemiBold)
+                            val readableExpected = when (q.type) {
+                                "Multi-select" -> MultiSelectRules.decode(q.answer).joinToString("; ")
+                                "Matching" -> MatchingOrderingRules.decodePairs(q.answer).entries.joinToString("; ") { "${it.key} → ${it.value}" }
+                                "Ordering" -> MatchingOrderingRules.decodeOrder(q.answer).joinToString(" → ")
+                                "Image Occlusion" -> ImageOcclusionRules.decodeResponse(q.answer).entries.joinToString("; ") { "${it.key}: ${it.value}" }
+                                else -> exactAnswer
+                            }
+                            Text("Correct answer: $readableExpected", fontWeight = FontWeight.SemiBold)
                             if (q.explanation.isNotBlank()) RichContentText(q.explanation)
                         }
                     }
@@ -806,16 +1085,32 @@ private fun ExamModeScreen(
                                 .put("chapter", question.chapter).put("topic", question.topic)
                                 .put("questionType", question.type).put("optionsJson", question.optionsJson)
                                 .put("generatedNumericalOptions", numericalMcqFor(question)?.let { generated -> JSONArray().apply { generated.options.forEach { put(JSONObject().put("label", it.label).put("correct", it.isCorrect)) } } } ?: JSONObject.NULL)
-                                .put("response", if (qParts.isEmpty()) answers[question.id].orEmpty() else "")
+                                .put("response", if (qParts.isEmpty()) {
+                                    when (question.type) {
+                                        "Multi-select" -> MultiSelectRules.decode(answers[question.id].orEmpty()).joinToString("; ")
+                                        "Matching" -> MatchingOrderingRules.decodePairs(answers[question.id].orEmpty()).entries.joinToString("; ") { "${it.key} → ${it.value}" }
+                                        "Ordering" -> MatchingOrderingRules.decodeOrder(answers[question.id].orEmpty()).joinToString(" → ")
+                                        else -> answers[question.id].orEmpty()
+                                    }
+                                } else "")
+                                .put("responseEncoded", if (qParts.isEmpty() && question.type in setOf("Multi-select", "Matching", "Ordering", "Image Occlusion")) answers[question.id].orEmpty() else JSONObject.NULL)
+                                .put("correctAnswerEncoded", if (qParts.isEmpty() && question.type in setOf("Multi-select", "Matching", "Ordering", "Image Occlusion")) question.answer else JSONObject.NULL)
                                 .put("correctAnswer", if (qParts.isEmpty()) {
                                     val template = numericalTemplateFor(question)
                                     val variant = numericalVariantFor(question)
-                                    if (template != null && variant != null) NumericalTemplateEngine.format(variant.answer, template.decimalPlaces, template.significantFigures) + template.answerUnit.let { if (it.isBlank()) "" else " $it" } else question.answer
+                                    if (question.type == "Multi-select") MultiSelectRules.decode(question.answer).joinToString("; ")
+                                    else if (question.type == "Matching") MatchingOrderingRules.decodePairs(question.answer).entries.joinToString("; ") { "${it.key} → ${it.value}" }
+                                    else if (question.type == "Ordering") MatchingOrderingRules.decodeOrder(question.answer).joinToString(" → ")
+                                    else if (question.type == "Image Occlusion") ImageOcclusionRules.decodeResponse(question.answer).entries.joinToString("; ") { "${it.key}: ${it.value}" }
+                                    else if (template != null && variant != null) NumericalTemplateEngine.format(variant.answer, template.decimalPlaces, template.significantFigures) + template.answerUnit.let { if (it.isBlank()) "" else " $it" } else question.answer
                                 } else "")
                                 .put("numericalAttemptSeed", if (numericalTemplateFor(question) != null) NumericalTemplateAttemptRules.seedFor("exam-$startedAt", question.id) else JSONObject.NULL)
                                 .put("numericalTemplateVersion", numericalTemplateFor(question)?.version ?: JSONObject.NULL)
                                 .put("earnedPoints", earned(question)).put("possiblePoints", possible(question))
                                 .put("answered", hasAnswer(question)).put("marked", marked[question.id] == true)
+                                .put("answerStatus", ExamResponseStatusRules.status(
+                                    question.type, question.answer, question.optionsJson, answers[question.id].orEmpty()
+                                ).name)
                                 .put("parts", JSONArray().apply {
                                     qParts.forEach { part ->
                                         val response = answers[part.id].orEmpty()
@@ -825,6 +1120,8 @@ private fun ExamModeScreen(
                                         put(JSONObject().put("partId", part.id).put("prompt", part.prompt)
                                             .put("response", response).put("correctAnswer", part.answer)
                                             .put("automaticPoints", autoPoints).put("awardedPoints", awarded)
+                                            .put("manualMarked", manualPartScores[part.id]?.toDoubleOrNull()?.isFinite() == true)
+                                            .put("status", MultipartExamRules.result(part, response, manualPartScores[part.id]?.toDoubleOrNull()).status.name)
                                             .put("possiblePoints", part.points))
                                     }
                                 }))
@@ -867,32 +1164,92 @@ private fun ExamModeScreen(
             Spacer(Modifier.weight(1f))
             Text("${remainingSeconds / 60}:${(remainingSeconds % 60).toString().padStart(2, '0')}", color = if (remainingSeconds < 60) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
-        Text("Question ${safeIndex + 1} of ${examQuestions.size}${if (marked[q.id] == true) " • Marked for review" else ""}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Question ${safeIndex + 1} of ${examQuestions.size}${if (marked[q.id] == true) " • Marked for review" else ""}", color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
             examQuestions.forEachIndexed { ix, candidate ->
                 val status = if (hasAnswer(candidate)) "✓" else "·"
-                FilterChip(selected = ix == safeIndex, onClick = { currentIndex = ix }, label = { Text("${ix + 1} $status${if (marked[candidate.id] == true) "!" else ""}") })
+                FilterChip(selected = ix == safeIndex, onClick = { currentIndex = ix }, modifier = Modifier.semantics {
+                    contentDescription = "Go to question ${ix + 1}, ${if (hasAnswer(candidate)) "answered" else "unanswered"}${if (marked[candidate.id] == true) ", marked for review" else ""}"
+                    stateDescription = if (ix == safeIndex) "Current question" else "Not current"
+                }, label = { Text("${ix + 1} $status${if (marked[candidate.id] == true) "!" else ""}") })
             }
         }
         Card(shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                RichContentText(numericalVariantFor(q)?.prompt ?: q.prompt, style = MaterialTheme.typography.titleLarge)
+                RichContentText(numericalVariantFor(q)?.prompt ?: q.prompt, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 if (q.latex.isNotBlank()) LatexFormulaView(q.latex, Modifier.fillMaxWidth())
                 if (qParts.isNotEmpty()) {
                     qParts.forEachIndexed { partIndex, part ->
                         HorizontalDivider()
-                        Text("Part ${partIndex + 1} • ${part.points} points", fontWeight = FontWeight.Bold)
+                        Text(
+                            "Part ${partIndex + 1} • ${part.points} points",
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.semantics {
+                                heading()
+                                contentDescription = "Part ${partIndex + 1} of ${qParts.size}, worth ${part.points} points"
+                            }
+                        )
                         RichContentText(part.prompt)
                         val partOptions = runCatching { JSONArray(part.optionsJson).let { a -> (0 until a.length()).map { a.optString(it) } } }.getOrDefault(emptyList())
                         if (partOptions.size >= 2) {
+                            Column(Modifier.selectableGroup()) {
                             partOptions.forEach { option ->
-                                Card(modifier = Modifier.fillMaxWidth().clickable { answers[part.id] = option }, colors = CardDefaults.cardColors(containerColor = if (answers[part.id] == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { answers[part.id] = option }.semantics {
+                                        contentDescription = "Part ${partIndex + 1}, option $option"
+                                        stateDescription = if (answers[part.id] == option) "Selected" else "Not selected"
+                                        role = Role.RadioButton
+                                    },
+                                    colors = CardDefaults.cardColors(containerColor = if (answers[part.id] == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                ) {
                                     Text(option, Modifier.padding(12.dp))
                                 }
                             }
+                            }
                         } else {
-                            OutlinedTextField(value = answers[part.id].orEmpty(), onValueChange = { answers[part.id] = it.take(2000) }, label = { Text("Your answer") }, modifier = Modifier.fillMaxWidth())
+                            OutlinedTextField(
+                                value = answers[part.id].orEmpty(),
+                                onValueChange = { answers[part.id] = it.take(2000) },
+                                label = { Text("Your answer for part ${partIndex + 1}") },
+                                modifier = Modifier.fillMaxWidth().semantics {
+                                    contentDescription = "Answer for multipart part ${partIndex + 1}: ${part.prompt}"
+                                    stateDescription = if (answers[part.id].isNullOrBlank()) "Not answered" else "Answer entered"
+                                }
+                            )
                         }
+                    }
+                    Text(
+                        "Multipart parts answered: ${qParts.count { !answers[it.id].isNullOrBlank() }} of ${qParts.size}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                } else if (q.type == "Image Occlusion") {
+                    val regions = ImageOcclusionRules.decodeRegions(q.optionsJson)
+                    val response = ImageOcclusionRules.decodeResponse(answers[q.id].orEmpty())
+                    val diagram = examContentBlocks[q.id].orEmpty().firstOrNull { it.kind.equals("IMAGE", true) && it.mediaBase64.isNotBlank() }
+                    if (diagram != null) ImageOcclusionDiagram(diagram.mediaBase64, diagram.altText, regions, revealAnswers = false)
+                    Text(
+                        "Label each numbered diagram region. Masks are numbered in the same order as the fields below.",
+                        style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                    Text(
+                        "Diagram labels entered: ${regions.count { !response[it.id].isNullOrBlank() }} of ${regions.size}",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                    )
+                    regions.forEachIndexed { regionIndex, region ->
+                        OutlinedTextField(
+                            value = response[region.id].orEmpty(),
+                            onValueChange = { value -> answers[q.id] = ImageOcclusionRules.encodeResponse(response + (region.id to value.take(200))) },
+                            label = { Text("${regionIndex + 1}. Region ${region.id}") },
+                            modifier = Modifier.fillMaxWidth().semantics {
+                                contentDescription = "Exam answer for diagram region ${regionIndex + 1}, ${region.id}"
+                                stateDescription = if (response[region.id].isNullOrBlank()) "Not answered" else "Answer entered"
+                            },
+                            singleLine = true,
+                            supportingText = { Text("Enter the name or term for diagram region ${regionIndex + 1}.") }
+                        )
                     }
                 } else if (q.type == "Numerical") {
                     val generatedMcq = numericalMcqFor(q)
@@ -900,7 +1257,11 @@ private fun ExamModeScreen(
                         Text("This numerical template could not generate a valid question and choice set.", color = MaterialTheme.colorScheme.error)
                     } else if (generatedMcq != null) {
                         generatedMcq.options.forEachIndexed { optionIndex, option ->
-                            Card(modifier = Modifier.fillMaxWidth().clickable { answers[q.id] = option.label }, colors = CardDefaults.cardColors(containerColor = if (answers[q.id] == option.label) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                            Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { answers[q.id] = option.label }.semantics {
+                                contentDescription = "Numerical choice ${('A'.code + optionIndex).toChar()}, ${option.label}"
+                                stateDescription = if (answers[q.id] == option.label) "Selected" else "Not selected"
+                                role = Role.RadioButton
+                            }, colors = CardDefaults.cardColors(containerColor = if (answers[q.id] == option.label) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
                                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Text("${('A'.code + optionIndex).toChar()}.  ", fontWeight = FontWeight.Bold); Text(option.label)
                                 }
@@ -909,9 +1270,83 @@ private fun ExamModeScreen(
                     } else {
                         OutlinedTextField(value = answers[q.id].orEmpty(), onValueChange = { answers[q.id] = it.take(100) }, label = { Text("Your numerical answer") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                     }
+                } else if (q.type == "Matching") {
+                    val correctPairs = MatchingOrderingRules.decodePairs(q.answer)
+                    val chosenPairs = MatchingOrderingRules.decodePairs(answers[q.id].orEmpty())
+                    val rightValues = correctPairs.values.toList()
+                    Text("Match each item with its corresponding pair", modifier = Modifier.semantics { heading() })
+                    options.forEachIndexed { pairIndex, left ->
+                        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                            Text(left, fontWeight = FontWeight.Bold, modifier = Modifier.semantics {
+                                heading()
+                                stateDescription = "Pair ${pairIndex + 1} of ${options.size}. " + (chosenPairs[left]?.let { "Matched with $it" } ?: "No match selected")
+                            })
+                            Column(Modifier.selectableGroup()) {
+                            rightValues.forEach { right ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(
+                                        selected = chosenPairs[left] == right,
+                                        onClick = { answers[q.id] = MatchingOrderingRules.encodePairs(chosenPairs.filterValues { it != right } + (left to right)) },
+                                        modifier = Modifier.semantics {
+                                            contentDescription = "Match $left with $right"
+                                            stateDescription = if (chosenPairs[left] == right) "Selected" else "Not selected"
+                                        }
+                                    )
+                                    Text(right)
+                                }
+                            }
+                            }
+                        }
+                    }
+                } else if (q.type == "Ordering") {
+                    val currentOrder = MatchingOrderingRules.decodeOrder(answers[q.id].orEmpty()).ifEmpty { options.reversed() }
+                    Text("Arrange the items using the arrows", modifier = Modifier.semantics { heading() })
+                    currentOrder.forEachIndexed { itemIndex, item ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "${itemIndex + 1}. $item",
+                                Modifier.weight(1f).semantics {
+                                    stateDescription = "Position ${itemIndex + 1} of ${currentOrder.size}"
+                                }
+                            )
+                            TextButton(
+                                onClick = { if (itemIndex > 0) answers[q.id] = MatchingOrderingRules.encodeOrder(currentOrder.toMutableList().apply { add(itemIndex - 1, removeAt(itemIndex)) }) },
+                                enabled = itemIndex > 0,
+                                modifier = Modifier.semantics { contentDescription = "Move $item up from position ${itemIndex + 1}" }
+                            ) { Text("Move up") }
+                            TextButton(
+                                onClick = { if (itemIndex < currentOrder.lastIndex) answers[q.id] = MatchingOrderingRules.encodeOrder(currentOrder.toMutableList().apply { add(itemIndex + 1, removeAt(itemIndex)) }) },
+                                enabled = itemIndex < currentOrder.lastIndex,
+                                modifier = Modifier.semantics { contentDescription = "Move $item down from position ${itemIndex + 1}" }
+                            ) { Text("Move down") }
+                        }
+                    }
+                    if (answers[q.id].orEmpty().isBlank()) TextButton(onClick = { answers[q.id] = MatchingOrderingRules.encodeOrder(currentOrder) }) { Text("Use this order") }
+                } else if (q.type == "Multi-select") {
+                    val chosen = MultiSelectRules.decode(answers[q.id].orEmpty())
+                    Text("Select all correct answers", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    options.forEachIndexed { optionIndex, option ->
+                        val selected = option in chosen
+                        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = selected, onCheckedChange = { isChecked ->
+                                    val next = if (isChecked) chosen + option else chosen - option
+                                    answers[q.id] = MultiSelectRules.encode(next)
+                                }, modifier = Modifier.semantics {
+                                    contentDescription = "Option ${('A'.code + optionIndex).toChar()}, $option"
+                                    stateDescription = if (selected) "Selected" else "Not selected"
+                                })
+                                Text("${('A'.code + optionIndex).toChar()}.  $option")
+                            }
+                        }
+                    }
                 } else {
                     options.forEachIndexed { optionIndex, option ->
-                        Card(modifier = Modifier.fillMaxWidth().clickable { answers[q.id] = option }, colors = CardDefaults.cardColors(containerColor = if (answers[q.id] == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                        Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { answers[q.id] = option }.semantics {
+                                contentDescription = "Option ${('A'.code + optionIndex).toChar()}, $option"
+                                stateDescription = if (answers[q.id] == option) "Selected" else "Not selected"
+                                role = Role.RadioButton
+                            }, colors = CardDefaults.cardColors(containerColor = if (answers[q.id] == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
                             Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Text("${('A'.code + optionIndex).toChar()}.  ", fontWeight = FontWeight.Bold); Text(option)
                             }
@@ -920,13 +1355,16 @@ private fun ExamModeScreen(
                 }
             }
         }
-        OutlinedButton(onClick = { marked[q.id] = marked[q.id] != true }, modifier = Modifier.fillMaxWidth()) { Text(if (marked[q.id] == true) "Remove review mark" else "Mark for review") }
+        OutlinedButton(onClick = { marked[q.id] = marked[q.id] != true }, modifier = Modifier.fillMaxWidth().semantics {
+            contentDescription = if (marked[q.id] == true) "Remove review mark from question ${safeIndex + 1}" else "Mark question ${safeIndex + 1} for review"
+            stateDescription = if (marked[q.id] == true) "Marked for review" else "Not marked for review"
+        }) { Text(if (marked[q.id] == true) "Remove review mark" else "Mark for review") }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            OutlinedButton(onClick = { currentIndex = (safeIndex - 1).coerceAtLeast(0) }, enabled = safeIndex > 0, modifier = Modifier.weight(1f)) { Text("Previous") }
-            OutlinedButton(onClick = { currentIndex = (safeIndex + 1).coerceAtMost(examQuestions.lastIndex) }, enabled = safeIndex < examQuestions.lastIndex, modifier = Modifier.weight(1f)) { Text("Next") }
+            OutlinedButton(onClick = { currentIndex = (safeIndex - 1).coerceAtLeast(0) }, enabled = safeIndex > 0, modifier = Modifier.weight(1f).semantics { contentDescription = "Go to previous question, ${safeIndex}" }) { Text("Previous") }
+            OutlinedButton(onClick = { currentIndex = (safeIndex + 1).coerceAtMost(examQuestions.lastIndex) }, enabled = safeIndex < examQuestions.lastIndex, modifier = Modifier.weight(1f).semantics { contentDescription = "Go to next question, ${safeIndex + 2}" }) { Text("Next") }
         }
-        Text("Answered: ${examQuestions.count { hasAnswer(it) }} / ${examQuestions.size} • Marked: ${marked.values.count { it }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = { confirmSubmit = true }, modifier = Modifier.fillMaxWidth()) { Text("Submit exam") }
+        Text("Answered: ${examQuestions.count { hasAnswer(it) }} / ${examQuestions.size} • Marked: ${marked.values.count { it }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        Button(onClick = { confirmSubmit = true }, modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Review and submit exam" }) { Text("Submit exam") }
     }
     if (confirmSubmit) AlertDialog(
         onDismissRequest = { confirmSubmit = false },
@@ -1039,8 +1477,12 @@ fun ProgressScreen(
                 else {
                     Text("Best score: $bestExamScore% • ${examStats.attemptCount} saved attempt(s)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     recentExamAttempts.forEachIndexed { index, attempt ->
-                        Column(modifier = Modifier.fillMaxWidth().clickable {
+                        Column(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable {
                             expandedAttemptId = if (expandedAttemptId == attempt.id) null else attempt.id
+                        }.semantics {
+                            role = Role.Button
+                            contentDescription = "Exam attempt ${index + 1}, ${attempt.scorePercent.toInt()} percent"
+                            stateDescription = if (expandedAttemptId == attempt.id) "Details expanded" else "Details collapsed"
                         }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("${attempt.scorePercent.toInt()}% • ${"%.2f".format(attempt.earnedPoints)} / ${"%.2f".format(attempt.possiblePoints)} points", fontWeight = FontWeight.SemiBold)
                             Text("${attempt.answeredCount}/${attempt.questionCount} answered • ${attempt.durationSeconds / 60}m ${attempt.durationSeconds % 60}s • ${formatReviewDate(attempt.completedAt)} • ${if (expandedAttemptId == attempt.id) "Hide details" else "View details"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1055,8 +1497,51 @@ fun ProgressScreen(
                                         if (response.isNotBlank()) Text("Your answer: $response", style = MaterialTheme.typography.bodySmall)
                                         val expected = item.optString("correctAnswer")
                                         if (expected.isNotBlank()) Text("Expected: $expected", style = MaterialTheme.typography.bodySmall)
+                                        val historyType = item.optString("questionType")
+                                        val savedStatus = item.optString("answerStatus").takeIf { it in ExamResponseStatusRules.Status.values().map { status -> status.name } }
+                                            ?: ExamResponseStatusRules.status(
+                                                historyType, item.optString("correctAnswerEncoded"), item.optString("optionsJson", "[]"),
+                                                item.optString("responseEncoded")
+                                            ).name
+                                        val statusLabel = when (savedStatus) {
+                                            ExamResponseStatusRules.Status.CORRECT.name -> "Correct"
+                                            ExamResponseStatusRules.Status.INCORRECT.name -> "Incorrect"
+                                            else -> "Unanswered"
+                                        }
+                                        if (historyType in setOf("Multi-select", "Matching", "Ordering", "Image Occlusion")) {
+                                            Text("Answer status: $statusLabel", style = MaterialTheme.typography.labelMedium,
+                                                color = if (savedStatus == ExamResponseStatusRules.Status.CORRECT.name) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                        if (historyType == "Image Occlusion") {
+                                            val savedRegions = runCatching { JSONArray(item.optString("optionsJson", "[]")) }.getOrDefault(JSONArray())
+                                            val savedResponse = ImageOcclusionRules.decodeResponse(item.optString("responseEncoded"))
+                                            val savedCorrect = ImageOcclusionRules.decodeResponse(item.optString("correctAnswerEncoded"))
+                                            val regionResults = ImageOcclusionRules.gradeRegions(item.optString("optionsJson", "[]"), item.optString("responseEncoded"))
+                                            Text("Diagram labels", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            for (regionIndex in 0 until savedRegions.length()) {
+                                                val region = savedRegions.optJSONObject(regionIndex) ?: continue
+                                                val regionId = region.optString("id")
+                                                val userLabel = savedResponse[regionId].orEmpty()
+                                                val correctLabel = savedCorrect[regionId].orEmpty()
+                                                val regionStatus = regionResults.getOrNull(regionIndex)?.status
+                                                val isCorrect = regionStatus == ImageOcclusionRules.RegionStatus.CORRECT
+                                                val status = when (regionStatus) {
+                                                    ImageOcclusionRules.RegionStatus.UNANSWERED -> "Unanswered"
+                                                    ImageOcclusionRules.RegionStatus.CORRECT -> "Correct"
+                                                    ImageOcclusionRules.RegionStatus.INCORRECT -> "Incorrect"
+                                                    null -> "Unavailable"
+                                                }
+                                                Text(
+                                                    "${regionIndex + 1}. $regionId — $status",
+                                                    fontWeight = FontWeight.Medium,
+                                                    color = if (isCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                                )
+                                                Text("Your label: ${userLabel.ifBlank { "Not answered" }}", style = MaterialTheme.typography.bodySmall)
+                                                Text("Correct label: ${correctLabel.ifBlank { "Unavailable in saved attempt" }}", style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        }
                                         val generatedOptions = item.optJSONArray("generatedNumericalOptions")
-                                        if (generatedOptions != null && generatedOptions.length() > 0) {
+                                        if (historyType != "Image Occlusion" && generatedOptions != null && generatedOptions.length() > 0) {
                                             Text("Generated numerical choices", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             for (optionIndex in 0 until generatedOptions.length()) {
                                                 val option = generatedOptions.optJSONObject(optionIndex) ?: continue
@@ -1072,14 +1557,28 @@ fun ProgressScreen(
                                                 Text("$marker  $label", style = MaterialTheme.typography.bodySmall,
                                                     color = if (isCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
-                                        } else {
+                                        } else if (historyType != "Image Occlusion") {
                                             val savedOptions = runCatching { JSONArray(item.optString("optionsJson", "[]")) }.getOrDefault(JSONArray())
                                             if (savedOptions.length() > 0) {
                                                 Text("Choices", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                for (optionIndex in 0 until savedOptions.length()) {
+                                                val questionType = item.optString("questionType")
+                                                val isMultiSelect = questionType == "Multi-select"
+                                                val isMatching = questionType == "Matching"
+                                                val isOrdering = questionType == "Ordering"
+                                                val correctSet = if (isMultiSelect) MultiSelectRules.decode(item.optString("correctAnswerEncoded")).ifEmpty { expected.split("; ").filter { it.isNotBlank() }.toSet() } else emptySet()
+                                                val selectedSet = if (isMultiSelect) MultiSelectRules.decode(item.optString("responseEncoded")).ifEmpty { response.split("; ").filter { it.isNotBlank() }.toSet() } else emptySet()
+                                                if (isMatching) {
+                                                    val expectedPairs = MatchingOrderingRules.decodePairs(item.optString("correctAnswerEncoded"))
+                                                    val responsePairs = MatchingOrderingRules.decodePairs(item.optString("responseEncoded"))
+                                                    expectedPairs.forEach { (left, right) -> Text("$left → ${responsePairs[left] ?: "Not matched"} (expected: $right)", style = MaterialTheme.typography.bodySmall) }
+                                                } else if (isOrdering) {
+                                                    Text("Your sequence: ${MatchingOrderingRules.decodeOrder(item.optString("responseEncoded")).joinToString(" → ").ifBlank { "Not answered" }}", style = MaterialTheme.typography.bodySmall)
+                                                    Text("Expected sequence: ${MatchingOrderingRules.decodeOrder(item.optString("correctAnswerEncoded")).joinToString(" → ")}", style = MaterialTheme.typography.bodySmall)
+                                                }
+                                                if (!isMatching && !isOrdering) for (optionIndex in 0 until savedOptions.length()) {
                                                     val label = savedOptions.optString(optionIndex)
-                                                    val isCorrect = label == expected
-                                                    val isSelected = response == label
+                                                    val isCorrect = if (isMultiSelect) label in correctSet else label == expected
+                                                    val isSelected = if (isMultiSelect) label in selectedSet else response == label
                                                     val marker = when {
                                                         isCorrect && isSelected -> "✓ Correct • Your choice"
                                                         isCorrect -> "✓ Correct answer"

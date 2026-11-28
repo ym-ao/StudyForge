@@ -59,6 +59,23 @@ object QuestionVersionRules {
         return result
     }
 
+    /** Validate restored content before a saved version can replace a live question. */
+    fun validateSnapshot(snapshotJson: String, questionId: String): String? {
+        return try {
+            val restored = restore(snapshotJson, QuestionEntity(id = questionId, prompt = ""))
+            val question = restored.question
+            QuestionAuthoringRules.validateImportedMultiSelect(question)?.let { return it }
+            QuestionAuthoringRules.validateImportedMatchingOrdering(question)?.let { return it }
+            QuestionAuthoringRules.validateImportedImageOcclusion(question, restored.contentBlocks)?.let { return it }
+            QuestionAuthoringRules.validateImportedDerivations(restored.contentBlocks)?.let { return it }
+            QuestionAuthoringRules.validateBlocks(restored.contentBlocks)?.let { return it }
+            QuestionAuthoringRules.validateParts(restored.parts)?.let { return it }
+            null
+        } catch (error: Exception) {
+            error.message ?: "Saved question version is malformed"
+        }
+    }
+
     fun createSnapshot(
         question: QuestionEntity,
         blocks: List<QuestionContentBlockEntity>,

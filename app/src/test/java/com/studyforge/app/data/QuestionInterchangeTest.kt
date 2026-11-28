@@ -85,6 +85,40 @@ class QuestionInterchangeTest {
         assertEquals(1, validMcq.rows.size)
     }
 
+    @Test fun multiSelectCsvRoundTripsCorrectSetAndRejectsInvalidSets() {
+        val answer = MultiSelectRules.encode(listOf("Option B", "Option A"))
+        val source = QuestionEntity(
+            id = "multi-1", prompt = "Select all prime numbers", answer = answer,
+            type = "Multi-select", optionsJson = "[\"Option A\",\"Option B\",\"Option C\"]"
+        )
+        val csv = QuestionInterchange.exportCsv(listOf(source))
+        val preview = QuestionInterchange.previewCsv(csv, emptyList())
+        assertEquals(1, preview.rows.size)
+        assertEquals(setOf("Option A", "Option B"), MultiSelectRules.decode(preview.rows.single().answer))
+        val invalid = QuestionInterchange.previewCsv(
+            "type,prompt,answer,options\nMulti-select,Select,[],A | B", emptyList()
+        )
+        assertTrue(invalid.rows.isEmpty())
+        assertTrue(invalid.issues.single().message.contains("Invalid multi-select"))
+    }
+
+    @Test fun matchingAndOrderingCsvRoundTripCanonicalPayloads() {
+        val matchingAnswer = MatchingOrderingRules.encodePairs(listOf(
+            MatchingOrderingRules.Pair("Mass", "kg"), MatchingOrderingRules.Pair("Time", "s")
+        ))
+        val orderingAnswer = MatchingOrderingRules.encodeOrder(listOf("Hypothesis", "Experiment", "Observation"))
+        val questions = listOf(
+            QuestionEntity("matching", "Match units", matchingAnswer, type = "Matching", optionsJson = "[\"Mass\",\"Time\"]"),
+            QuestionEntity("ordering", "Order the method", orderingAnswer, type = "Ordering", optionsJson = "[\"Observation\",\"Hypothesis\",\"Experiment\"]")
+        )
+        val rows = QuestionInterchange.importCsv(QuestionInterchange.exportCsv(questions))
+        assertEquals(listOf("Matching", "Ordering"), rows.map { it.type })
+        assertEquals(matchingAnswer, rows[0].answer)
+        assertEquals(orderingAnswer, rows[1].answer)
+        assertNull(MatchingOrderingRules.validateMatching(rows[0].options.split('|'), rows[0].answer))
+        assertNull(MatchingOrderingRules.validateOrdering(rows[1].options.split('|'), rows[1].answer))
+    }
+
     @Test fun clozeCsvRoundTripsWithTheDeletionTextAsTheCanonicalAnswer() {
         val source = QuestionEntity(
             id = "cloze-csv-1",
