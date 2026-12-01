@@ -150,3 +150,7 @@ GitHub Actions reported 20/21 checks in `tools/verify_v32_multiselect.py`, with 
 Updated `tools/verify_v32_multiselect.py` to assert the central registry declaration and the registry-to-repository-to-SQL wiring. The focused verifier now passes 22/22. No production Kotlin, database schema, migration, backup, FSRS, scheduling, app version, signing identity or original plan changes were made. This correction only aligns the CI source contract with the approved typed-format registry design.
 
 The supplied CI log also reports the preceding migration/backup group 11/11 and multipart result group 11/11 passing. This follow-up locally reran the corrected multi-select verifier; it did not rerun Android Gradle compilation, lint, JUnit, Room instrumentation or a complete GitHub Actions workflow. Push this ZIP and rerun Actions to confirm the workflow is green.
+
+# CI follow-up — Batch 41.2.3 Android test compilation fix (2026-12-02)
+
+GitHub Actions failed compiling `StudyDatabaseRuntimeTest.kt` because `assertFalse` was used at lines 421 and 423 without importing it. Batch 41.2.3 adds `import org.junit.Assert.assertFalse`. This is test-only; no production behavior or protected project invariant changed. The source-level import/use consistency was checked locally, but Android test compilation and Room instrumentation were not runnable locally. Push the cumulative ZIP and rerun Actions; do not claim Batch 41.2 accepted until `:app:compileDebugAndroidTestKotlin` and the Room runtime tests pass.

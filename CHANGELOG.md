@@ -908,3 +908,9 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Corrected the multi-select Exam eligibility static check to follow the central QuestionFormatRegistry -> QuestionRepository -> Room DAO allow-list path.
 - Confirmed Multi-select is registered as Exam-supported; no production behavior change.
 - Focused verifier: 22/22 passed.
+
+## 2026-12-02 — Batch 41.2.3 Android test compilation fix
+- Added the missing `org.junit.Assert.assertFalse` import to `StudyDatabaseRuntimeTest.kt`.
+- The two numerical queue assertions at lines 421 and 423 used `assertFalse` without importing it, causing `:app:compileDebugAndroidTestKotlin` to fail before Room runtime tests could execute.
+- No production Kotlin, SQL, Room schema, migrations, backup, FSRS, scheduling, app version, signing identity or original plan changes.
+- Source-level import/use consistency check passed. Android instrumentation compilation and execution must be rerun in GitHub Actions.
