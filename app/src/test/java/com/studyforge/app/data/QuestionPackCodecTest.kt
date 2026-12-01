@@ -10,7 +10,7 @@ class QuestionPackCodecTest {
         val template = NumericalTemplateEngine.Template(
             id = "speed-distance-time-v1",
             version = 1,
-            prompt = "A vehicle travels {distance} km in {time} h. Calculate its average speed.",
+            prompt = "A vehicle travels {distance} in {time}. Calculate its average speed.",
             explanation = "Use speed = distance / time: {distance} / {time}.",
             variables = listOf(
                 NumericalTemplateEngine.Variable("distance", 40.0, 180.0, 0, "km"),

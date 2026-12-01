@@ -1,3 +1,14 @@
+# Implementation status — V3.2 Batch 41.1
+
+- Current cumulative baseline includes Batch 41 plus the numerical Question Pack regex correction and normal Study multipart rendering fix.
+- The valid speed/distance/time Question Pack fixture is now expected to pass placeholder validation; prompt/explanation substitution is protected by a new numerical-engine unit test. Variable units are rendered once in the sample.
+- Normal Study now hydrates and reveals each Multipart child part; Exam per-part grading remains as before. Numerical Drafts have an explicit local verification path and are not exposed as verified practice templates automatically.
+- 75/75 non-benchmark CI Python source verifiers passed; Question Pack verifier 27/27; Kotlin numerical-engine smoke compile/run passed; host SQLite benchmark passed at 10k/50k.
+- Android build/lint/JUnit/Room/device acceptance remains pending. V3 is not release-ready.
+- Protected unchanged: app 2.1.24/code 28, Room 16, backup 15, existing migrations, FSRS/scheduling, package/signing identity and original `StudyForge_Plan.txt`.
+
+---
+
 # Implementation status — V3.2 Batch 36
 
 - Current cumulative source baseline includes Batch 35, the approved V4 planning specification, and Batch 36 Kotlin compile-error source corrections.

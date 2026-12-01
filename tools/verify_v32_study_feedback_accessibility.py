@@ -8,7 +8,7 @@ checks = {
     "Study multi-select correctness feedback is a polite live region": 'if (right) "All correct options selected"' in study and 'modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }' in study,
     "Study MCQ correctness feedback is announced": 'if (right) "Correct answer" else "Not quite — review the correct answer."' in study,
     "Study numerical correctness feedback is announced": 'if (correct) "Correct answer" else "Check the expected value below"' in study,
-    "invalid numerical template feedback is announced": 'This numerical template could not generate a valid question.' in study,
+    "invalid or unverified numerical template feedback is announced": all(text in study for text in ["This numerical question has no valid numerical template.", "This imported numerical template is still a Draft.", "This verified numerical template could not generate a valid question."]),
     "revealed answer heading is navigable as a heading": 'Text("Answer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })' in study,
     "revealed answer content is announced politely": 'RichContentText(revealedAnswer, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })' in study,
     "explanation heading is navigable as a heading": 'Text("Explanation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })' in study,

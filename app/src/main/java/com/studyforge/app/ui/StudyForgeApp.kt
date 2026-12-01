@@ -598,6 +598,12 @@ fun StudyForgeApp(
                     Text("Unsupported Image Occlusion questions: ${preview.unsupported.size}")
                     Text("Unsupported content blocks: ${preview.unsupportedContent.size}")
                     Text("Confirmed questions are added as Drafts. Existing questions, review history, scheduling, collections and settings are not changed.", style = MaterialTheme.typography.bodySmall)
+                    if (preview.valid.any { it.question.type == "Numerical" }) {
+                        Text("Numerical templates are also reset to Draft. Review their variables, equations and units in Library, then mark each template Verified before it appears in Numerical Practice.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                    if (preview.valid.any { it.question.type == "Multipart" }) {
+                        Text("Multipart questions keep their separate parts. Study shows each part and its answer separately; Exams grade parts individually.", style = MaterialTheme.typography.bodySmall)
+                    }
                     preview.valid.take(5).forEachIndexed { index, item ->
                         HorizontalDivider()
                         Text("${index + 1}. ${item.question.prompt.take(160)}", fontWeight = FontWeight.SemiBold)

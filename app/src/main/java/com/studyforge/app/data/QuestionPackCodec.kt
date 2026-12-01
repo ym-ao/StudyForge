@@ -200,7 +200,7 @@ object QuestionPackCodec {
                 if (type == "Numerical") {
                     val numerical = NumericalTemplateCodec.fromContentBlocks(id, blocks).getOrElse { error(it.message ?: "Invalid numerical template.") }
                     val sourceText = numerical.prompt + "\\n" + numerical.explanation
-                    val placeholderPattern = Regex("\\{([A-Za-z][A-Za-z0-9_]*)}")
+                    val placeholderPattern = Regex("\\{([A-Za-z][A-Za-z0-9_]*)\\}")
                     val placeholders = placeholderPattern.findAll(sourceText).map { it.groupValues[1] }.toSet()
                     val residue = placeholderPattern.replace(sourceText, "")
                     val known = numerical.variables.map { it.name }.toSet()

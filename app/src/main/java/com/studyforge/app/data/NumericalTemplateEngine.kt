@@ -181,7 +181,7 @@ object NumericalTemplateEngine {
     }
 
     private fun substitute(source: String, values: Map<String, String>): String =
-        Regex("\\{([A-Za-z][A-Za-z0-9_]*)}").replace(source) { match -> values[match.groupValues[1]] ?: match.value }
+        Regex("\\{([A-Za-z][A-Za-z0-9_]*)\\}").replace(source) { match -> values[match.groupValues[1]] ?: match.value }
 
     private fun parseNumber(raw: String): Pair<Double, String>? {
         val match = Regex("^\\s*([+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?)\\s*(.*?)\\s*$").matchEntire(raw) ?: return null

@@ -102,6 +102,6 @@ fun NumericalTemplateEditor(
                 Text(preview.getOrElse { it.message ?: "Complete the fields to preview." }, style = MaterialTheme.typography.bodySmall, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }
         }
-        OutlinedButton(onClick = { runCatching { publish() }.onFailure { e -> onChange(null, e.message ?: "Template validation failed") } }, modifier = Modifier.fillMaxWidth()) { Text("Validate and save template draft") }
+        OutlinedButton(onClick = { runCatching { publish() }.onFailure { e -> onChange(null, e.message ?: "Template validation failed") } }, modifier = Modifier.fillMaxWidth()) { Text(if (status == "VERIFIED") "Validate and save verified template" else "Validate and save template draft") }
     }
 }

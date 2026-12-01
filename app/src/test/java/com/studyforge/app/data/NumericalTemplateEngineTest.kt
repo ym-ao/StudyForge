@@ -6,7 +6,7 @@ import org.junit.Test
 class NumericalTemplateEngineTest {
     private fun template() = NumericalTemplateEngine.Template(
         id = "speed-distance-v1",
-        prompt = "A vehicle travels {distance} km in {time} h. Find its speed.",
+        prompt = "A vehicle travels {distance} in {time}. Find its speed.",
         explanation = "Use speed = {distance} / {time}.",
         variables = listOf(
             NumericalTemplateEngine.Variable("distance", 100.0, 100.0, unit = "km"),
@@ -25,6 +25,19 @@ class NumericalTemplateEngineTest {
         assertEquals(first, second)
         assertEquals(50.0, first.answer, 0.0)
         assertTrue(first.prompt.contains("100 km"))
+    }
+
+    @Test fun generatedPromptAndExplanationReplaceEveryDeclaredPlaceholder() {
+        val generated = NumericalTemplateEngine.generate(template(), 1234L).getOrThrow()
+        assertFalse(generated.prompt.contains("{distance}"))
+        assertFalse(generated.prompt.contains("{time}"))
+        assertFalse(generated.explanation.contains("{distance}"))
+        assertFalse(generated.explanation.contains("{time}"))
+        assertEquals("A vehicle travels 100 km in 2 h. Find its speed.", generated.prompt)
+        assertTrue(generated.explanation.contains("100 km"))
+        assertTrue(generated.explanation.contains("2 h"))
+        assertTrue(generated.explanation.contains("100"))
+        assertTrue(generated.explanation.contains("2"))
     }
 
     @Test fun constraintsRejectInvalidGeneratedVariant() {

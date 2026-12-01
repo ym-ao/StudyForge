@@ -1,0 +1,120 @@
+{
+  "benchmark": "StudyForge V3.0 synthetic SQLite workload",
+  "environment": "host Python sqlite3; not Android Room/device measurements",
+  "results": [
+    {
+      "questions": 10000,
+      "checks": {
+        "all_questions_present": true,
+        "unique_question_ids": true,
+        "bounded_content_rows": true,
+        "library_uses_sort_index": true,
+        "due_uses_order_index": true,
+        "collection_uses_ordered_question_scan": true,
+        "queue_is_bounded": true,
+        "queue_ids_unique": true,
+        "all_checks_pass": true
+      },
+      "queries": {
+        "library_first_page": {
+          "median_ms": 0.043,
+          "rows_returned": 30
+        },
+        "due_queue_snapshot": {
+          "median_ms": 0.128,
+          "rows_returned": 500
+        },
+        "collection_first_page": {
+          "median_ms": 0.054,
+          "rows_returned": 30
+        },
+        "recent_reviews": {
+          "median_ms": 0.02,
+          "rows_returned": 8
+        },
+        "active_card_content": {
+          "median_ms": 0.006,
+          "rows_returned": 1
+        }
+      },
+      "query_plans": {
+        "library_first_page": [
+          "SCAN questions USING INDEX index_questions_updatedAt_id"
+        ],
+        "due_queue_snapshot": [
+          "SCAN questions USING COVERING INDEX index_questions_dueAt_id"
+        ],
+        "collection_first_page": [
+          "SCAN q USING INDEX index_questions_updatedAt_id",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH qc USING COVERING INDEX sqlite_autoindex_question_collection_1 (questionId=? AND collectionId=?)"
+        ],
+        "recent_reviews": [
+          "SCAN l USING INDEX index_review_logs_reviewedAt",
+          "SEARCH q USING INDEX sqlite_autoindex_questions_1 (id=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+        ],
+        "active_card_content": [
+          "SEARCH question_content_blocks USING INDEX index_question_content_blocks_questionId_position (questionId=?)"
+        ]
+      }
+    },
+    {
+      "questions": 50000,
+      "checks": {
+        "all_questions_present": true,
+        "unique_question_ids": true,
+        "bounded_content_rows": true,
+        "library_uses_sort_index": true,
+        "due_uses_order_index": true,
+        "collection_uses_ordered_question_scan": true,
+        "queue_is_bounded": true,
+        "queue_ids_unique": true,
+        "all_checks_pass": true
+      },
+      "queries": {
+        "library_first_page": {
+          "median_ms": 0.042,
+          "rows_returned": 30
+        },
+        "due_queue_snapshot": {
+          "median_ms": 0.128,
+          "rows_returned": 500
+        },
+        "collection_first_page": {
+          "median_ms": 0.053,
+          "rows_returned": 30
+        },
+        "recent_reviews": {
+          "median_ms": 0.055,
+          "rows_returned": 8
+        },
+        "active_card_content": {
+          "median_ms": 0.006,
+          "rows_returned": 1
+        }
+      },
+      "query_plans": {
+        "library_first_page": [
+          "SCAN questions USING INDEX index_questions_updatedAt_id"
+        ],
+        "due_queue_snapshot": [
+          "SCAN questions USING COVERING INDEX index_questions_dueAt_id"
+        ],
+        "collection_first_page": [
+          "SCAN q USING INDEX index_questions_updatedAt_id",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH qc USING COVERING INDEX sqlite_autoindex_question_collection_1 (questionId=? AND collectionId=?)"
+        ],
+        "recent_reviews": [
+          "SCAN l USING INDEX index_review_logs_reviewedAt",
+          "SEARCH q USING INDEX sqlite_autoindex_questions_1 (id=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+        ],
+        "active_card_content": [
+          "SEARCH question_content_blocks USING INDEX index_question_content_blocks_questionId_position (questionId=?)"
+        ]
+      }
+    }
+  ]
+}

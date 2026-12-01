@@ -169,7 +169,7 @@ fun NumericalPracticeScreen(
             items.isEmpty() -> Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("No verified numerical templates yet", fontWeight = FontWeight.SemiBold)
-                    Text("Create a Numerical question in Library, add a numerical template, validate it and mark it Verified. It will appear here automatically.", style = MaterialTheme.typography.bodySmall)
+                    Text("Question Pack imports are kept as Drafts. Open the numerical question in Library, review its variables, equation and units, tap Verified in the numerical template editor, and save it. It will appear here automatically.", style = MaterialTheme.typography.bodySmall)
                 }
             }
             filteredItems.isEmpty() -> Text("No numerical equations match this subject and chapter.", color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -1,3 +1,21 @@
+# Current continuation directive — V3.2 Batch 41.1 numerical and multipart correction (2026-12-01)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user tested the Batch 41 Question Pack regression suite on an Android device and supplied screenshots. Evidence showed: (1) the valid numerical test item was rejected with a Java regex syntax error; (2) normal Study displayed the multipart parent placeholder answer instead of the actual child parts; and (3) no numerical item was visible. Source inspection confirmed the first two are production defects. The third also reflected the expected Draft safety rule: imported Question Pack numerical templates are downgraded to `DRAFT`, and Numerical Practice lists only templates marked `VERIFIED`.
+
+Batch 41.1 changes:
+- Corrected both numerical placeholder regexes to escape the closing brace in `QuestionPackCodec` validation and `NumericalTemplateEngine` substitution.
+- Updated numerical sample prompts so variable units appended by the engine appear once (for example, `100 km`, not `100 km km`). Added a generated prompt/explanation substitution regression test.
+- Normal Study now loads `QuestionPartEntity` children for Multipart questions and displays each part prompt/points; revealing the card shows each part's answer and explanation. Exam's existing graded multipart flow remains intact.
+- Draft numerical templates now display a local-review/re-verification explanation. Numerical Practice's empty state and Question Pack preview explain that imported numerical templates must be reviewed and marked Verified in the numerical editor before the dedicated practice section will list them.
+- Added `samples/studyforge-batch41-regression-suite.sfq.json`, a 17-question suite with a fresh `sfq41b-` ID namespace (so the previously imported Batch 41 test entries do not turn into duplicates), 10 intended-valid questions (one each for all supported types), four intentional invalid entries, one intentional in-pack duplicate, one unsupported Image Occlusion item and one unsupported rich-content block.
+- Details: `V3.2_BATCH_41_1_NUMERICAL_AND_MULTIPART_FIX.md`; verification: `BUILD_BATCH41_1_VERIFICATION_REPORT.md` and `BUILD_BATCH41_1_STATIC_CHECKS.log`.
+
+Verification status: the 75 non-benchmark Python verifiers wired into Android CI passed; the dedicated Question Pack verifier passed 27/27; the standalone Kotlin numerical engine smoke compile/run passed; the host SQLite scalability benchmark passed at 10k/50k. These checks do not prove Android Compose compilation or full importer runtime behavior. Gradle, Gradle wrapper, Android SDK and ADB are not available here; JDK 21 is present. Do not claim Android compile, lint, JUnit, Room instrumentation, APK assembly or device checks passed. Next: push this cumulative ZIP, run GitHub Actions, fix any actual Android/JUnit failure, install the built APK, import the new regression suite and verify counts 17 total / 10 valid / 1 intentional in-pack duplicate / 4 invalid / 1 Image Occlusion unsupported / 1 unsupported content block. Confirm Multipart Study shows both child prompts and answers on reveal. Confirm numerical import is Draft, then edit/review and mark its template Verified before testing generated variants in Numerical Practice.
+
+Preserve app 2.1.24/code 28, Room schema 16, backup schema 15, package/signing identity, existing migrations, FSRS/scheduling and the original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 stays planning-only.
+
+---
+
 # Current continuation directive — V3.2 Batch 41 advanced Question Pack import (2026-12-01)
 
 Continue from this cumulative ZIP. Batch 41 implements the first version of the dedicated `.sfq.json` StudyForge Question Pack format. Details: `V3.2_BATCH_41_ADVANCED_QUESTION_PACK_IMPORT.md`; static verifier: `tools/verify_question_pack.py`; sample: `samples/studyforge-numerical-question-pack.sfq.json`.

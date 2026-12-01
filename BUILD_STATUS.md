@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 41.1 (2026-12-01)
+
+- Device screenshots from the user's Batch 41 test revealed a false rejection of a valid numerical question and missing Multipart parts in normal Study. Source corrections now escape both placeholder braces, render variable values without duplicated units in the sample, and load/render child multipart rows in the Study card.
+- Numerical content is still intentionally imported as Draft. The app now explains that each template must be reviewed and marked Verified before it appears in Numerical Practice; the importer safety boundary was not weakened.
+- Android CI's 75 Python source-verifier commands passed (excluding its separate benchmark command). The updated Question Pack verifier passed 27/27. Standalone Kotlin engine smoke compile/run passed for speed = 100 km / 2 h = 50 km/h and correct prompt/explanation substitution. Host SQLite scalability benchmark passed at 10k and 50k.
+- Not run: Android Gradle/Kotlin/Compose build, lint, JUnit, Room instrumentation, APK assembly, emulator, physical-device import and TalkBack. There is no Gradle executable/wrapper or Android SDK/ADB in this environment; only JDK 21 is installed. These remain required CI/device gates.
+- Batch 41.1 is not runtime-accepted yet. Install the resulting CI APK and test `samples/studyforge-batch41-regression-suite.sfq.json` (fresh `sfq41b-` IDs avoid collision with the earlier imported Batch 41 test entries); expected preview: 17 total, 10 valid, 1 in-pack duplicate, 4 invalid, 1 unsupported Image Occlusion, 1 unsupported rich-content block. Verify that all valid questions are Drafts, numerical templates require local re-verification, and multipart children render in Study.
+- Protected metadata unchanged: app 2.1.24/code 28, Room 16, backup 15; no migration/schema changes; FSRS/scheduling, signing/package identity and original `StudyForge_Plan.txt` preserved. V4 remains planning-only.
+
+---
+
 # Batch 39 addendum — Unit-test fixture correction (2026-11-28)
 
 CI evidence: 245 unit tests completed, 1 failed. The failing test was `QuestionVersionRulesTest.savedVersionValidationRejectsMalformedDerivationAndImageOcclusionContent` at line 94. Its input `bad|only` is accepted by the existing parser as a title plus equation, so the test expectation was incorrect. Batch 39 changes only the test fixture to `malformed-without-an-equation`; production behavior is unchanged. See `V3.2_BATCH_39_UNIT_TEST_ASSERTION_FIX.md`.

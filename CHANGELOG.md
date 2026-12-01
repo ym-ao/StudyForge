@@ -1,3 +1,14 @@
+## V3.2 Batch 41.1 — Numerical Question Pack and multipart Study correction (2026-12-01)
+
+- Fixed both malformed numerical placeholder regexes by escaping the closing brace. This restores validation of declared `{variable}` placeholders and substitution in generated prompts/explanations. Added a Kotlin regression test for generated values and placeholder substitution.
+- Corrected the speed/distance/time example to rely on the numerical engine's variable-unit suffix, avoiding duplicated units such as `100 km km`.
+- Normal Study now loads persisted multipart child rows and displays each part prompt, point value, answer and explanation on reveal; the parent placeholder answer is no longer shown. Exam's existing per-part input/grading flow remains unchanged.
+- Numerical Drafts now explain that they require local review and the template's Verified status before appearing in Numerical Practice. The Question Pack preview warns about this Draft/re-verification boundary.
+- Added a 17-entry regression pack with fresh `sfq41b-` IDs (avoiding collisions with questions imported from the earlier Batch 41 test), all 10 supported types, valid numerical and multipart examples, four invalid cases, one intentional in-pack duplicate, Image Occlusion rejection and an unsupported rich-content block. The numerical preview should now classify the valid numerical case as ready (10 valid / 4 invalid overall for this fixture); confirm the counts on-device after installing the updated APK.
+- Updated stale source verifiers for the new safe numerical state messaging and the changed answer-rendering structure. No Room schema, backup schema, app version, FSRS/scheduling, migration, signing or V4 scope changes.
+- Static CI verifiers: 75/75 passed; Question Pack verifier: 27/27. Standalone Kotlin numerical-engine smoke compile/run passed, including formula result and prompt/explanation substitution. Host SQLite scalability benchmark passed at 10k and 50k rows.
+- Android Gradle compile, lint, JUnit, Room instrumentation, APK build and physical-device verification were not run in this environment; Batch 41.1 remains pending GitHub Actions and device acceptance.
+
 ## V3.2 Batch 37 — Unit-test Kotlin compile-error remediation (2026-11-28)
 
 - Fixed the three missing `answer` constructor arguments in `QuestionVersionRulesTest.kt` reported by `:app:compileDebugUnitTestKotlin`. No production code or schema changed.

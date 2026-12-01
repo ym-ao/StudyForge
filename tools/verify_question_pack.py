@@ -6,9 +6,14 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 codec = (ROOT / "app/src/main/java/com/studyforge/app/data/QuestionPackCodec.kt").read_text()
 ui = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
+study = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text()
+engine = (ROOT / "app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt").read_text()
 backup = ui[ui.index("fun importBackup"):ui.index("\n}", ui.index("fun importBackup")) + 2]
 tests = (ROOT / "app/src/test/java/com/studyforge/app/data/QuestionPackCodecTest.kt").read_text()
 sample = json.loads((ROOT / "samples/studyforge-numerical-question-pack.sfq.json").read_text())
+regression_suite = json.loads((ROOT / "samples/studyforge-batch41-regression-suite.sfq.json").read_text())
+regression_numerical = next(q for q in regression_suite["questions"] if q["type"] == "Numerical")
+regression_multipart = next(q for q in regression_suite["questions"] if q["type"] == "Multipart")
 
 checks = {
     "dedicated format and version": 'const val FORMAT = "studyforge-question-pack"' in codec and "FORMAT_VERSION = 1" in codec,
@@ -17,6 +22,13 @@ checks = {
     "unknown rich-content kinds surfaced as unsupported": "unsupportedContent +=" in codec and "supportedBlockKinds" in codec,
     "supported advanced question types": all(f'"{x}"' in codec for x in ["Flashcard", "MCQ", "True/False", "Multi-select", "Cloze", "Matching", "Ordering", "Numerical", "Multipart", "Derivation"]),
     "numerical template codec validation": "NumericalTemplateCodec.fromContentBlocks" in codec and "undefined variable" in codec,
+    "placeholder regex escapes both braces": 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in codec and 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in engine,
+    "numerical engine substitutes prompt and explanation placeholders": "private fun substitute" in engine and "generatedPromptAndExplanationReplaceEveryDeclaredPlaceholder" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text(),
+    "Study loads multipart part rows": "loadQuestionParts(listOf(q.id))" in study and "activeQuestionParts" in study,
+    "Study reveals child answers instead of parent placeholder": 'else if (q.type == "Multipart")' in study and 'Text("Answer"' in study,
+    "draft numerical template explains re-verification requirement": "Question Pack imports are kept as Drafts" in (ROOT / "app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt").read_text(),
+    "import preview explains numerical re-verification": "mark each template Verified" in ui,
+    "import preview explains multipart part handling": "Study shows each part" in ui,
     "rich content and multipart serialized": '"contentBlocks"' in codec and '"parts"' in codec and "QuestionPartEntity" in codec,
     "duplicate IDs skipped": "existingIds" in codec and "duplicates += id" in codec,
     "draft-only import": 'status = "Draft"' in codec and 'Text("Import as Drafts")' in ui,
@@ -27,6 +39,10 @@ checks = {
     "round-trip and validation tests present": all(x in tests for x in ["questionPackRoundTripsRichBlocksAndMultipartParts", "rejectsUnknownNumericalPlaceholders", "rejectsMalformedNumericalPlaceholderBraces", "verifiedNumericalTemplatesBecomeDraftUntilLocallyReverified", "reportsUnknownRichContentAsUnsupportedInsteadOfDroppingIt", "rejectsMalformedNumericalEquation", "skipsExistingAndRepeatedQuestionIds", "rejectsInvalidTypesAndSeparatesImageOcclusion"]),
     "sample pack is valid shape": sample["format"] == "studyforge-question-pack" and sample["formatVersion"] == 1 and len(sample["questions"]) == 1,
     "sample numerical equation and variable placeholders": "distance / time" in sample["questions"][0]["contentBlocks"][0]["text"] and "{distance}" in sample["questions"][0]["prompt"],
+    "17-entry regression suite contains all supported question types": len(regression_suite["questions"]) == 17 and {q["type"] for q in regression_suite["questions"][:10]} == {"Flashcard", "MCQ", "True/False", "Multi-select", "Cloze", "Matching", "Ordering", "Numerical", "Multipart", "Derivation"},
+    "regression suite uses fresh IDs and one intentional in-pack duplicate": all(q["id"].startswith("sfq41b-") for q in regression_suite["questions"]) and regression_suite["questions"][0]["id"] == regression_suite["questions"][-1]["id"] and len({q["id"] for q in regression_suite["questions"]}) == 16,
+    "regression numerical sample uses engine-appended units once": "{distance} km" not in regression_numerical["prompt"] and "{distance}" in next(b["text"] for b in regression_numerical["contentBlocks"] if b["kind"].lower() == "numerical_template"),
+    "multipart sample follows accepted-alternative separator rules": "\n" in next(p["acceptedAnswers"] for p in regression_multipart["parts"] if p["id"] == "part-a"),
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

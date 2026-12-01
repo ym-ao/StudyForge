@@ -465,14 +465,28 @@ fun StudyScreen(
         val q = activeQuestions[safeIndex]
         var activeQuestionBlocks by remember(q.id) { mutableStateOf<List<QuestionContentBlockEntity>>(emptyList()) }
         var contentBlocksLoaded by remember(q.id) { mutableStateOf(false) }
-        LaunchedEffect(q.id) {
+        var activeQuestionParts by remember(q.id) { mutableStateOf<List<QuestionPartEntity>>(emptyList()) }
+        var questionPartsLoaded by remember(q.id) { mutableStateOf(q.type != "Multipart") }
+        var questionPartsLoadError by remember(q.id) { mutableStateOf<String?>(null) }
+        LaunchedEffect(q.id, q.type) {
             contentBlocksLoaded = false
+            questionPartsLoaded = q.type != "Multipart"
+            questionPartsLoadError = null
             activeQuestionBlocks = runCatching { loadContentBlocks(q.id).sortedBy { it.position } }.getOrDefault(emptyList())
             contentBlocksLoaded = true
+            if (q.type == "Multipart") {
+                runCatching { loadQuestionParts(listOf(q.id)).filter { it.questionId == q.id }.sortedBy { it.position } }
+                    .onSuccess { activeQuestionParts = it }
+                    .onFailure { questionPartsLoadError = it.message ?: "Unable to load multipart parts." }
+                questionPartsLoaded = true
+            } else {
+                activeQuestionParts = emptyList()
+            }
         }
-        val numericalTemplate = remember(activeQuestionBlocks, q.id) {
-            if (q.type == "Numerical") NumericalTemplateCodec.fromContentBlocks(q.id, activeQuestionBlocks).getOrNull()?.takeIf { it.authoringStatus == "VERIFIED" } else null
+        val numericalTemplateData = remember(activeQuestionBlocks, q.id) {
+            if (q.type == "Numerical") NumericalTemplateCodec.fromContentBlocks(q.id, activeQuestionBlocks).getOrNull() else null
         }
+        val numericalTemplate = numericalTemplateData?.takeIf { it.authoringStatus == "VERIFIED" }
         val studyAttemptKey = queueFingerprint
         val numericalVariant = remember(numericalTemplate, studyAttemptKey, q.id) {
             numericalTemplate?.let { NumericalTemplateAttemptRules.generate(it, studyAttemptKey, q.id).getOrNull() }
@@ -480,7 +494,7 @@ fun StudyScreen(
         val numericalMcq = remember(numericalTemplate, studyAttemptKey, q.id) {
             numericalTemplate?.let { NumericalTemplateEngine.generateMultipleChoice(it, NumericalTemplateAttemptRules.seedFor(studyAttemptKey, q.id)).getOrNull() }
         }
-        val displayPrompt = numericalVariant?.prompt ?: q.prompt
+        val displayPrompt = numericalVariant?.prompt ?: numericalTemplateData?.prompt ?: q.prompt
         val displayExplanation = numericalVariant?.explanation?.ifBlank { q.explanation } ?: q.explanation
         val displayNumericalAnswer = numericalVariant?.let {
             NumericalTemplateEngine.format(it.answer, numericalTemplate?.decimalPlaces ?: 2, numericalTemplate?.significantFigures ?: 0) + it.answerUnit.let { unit -> if (unit.isBlank()) "" else " $unit" }
@@ -513,6 +527,23 @@ fun StudyScreen(
                     if (q.type == "Cloze" && !revealed) maskedClozePrompt else displayPrompt,
                     style = if (revealed || checked) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge
                 )
+                if (q.type == "Multipart") {
+                    when {
+                        !questionPartsLoaded -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        questionPartsLoadError != null -> Text(questionPartsLoadError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                        activeQuestionParts.isEmpty() -> Text("This multipart question has no saved parts. Edit it in Library to add its subquestions.", color = MaterialTheme.colorScheme.error)
+                        else -> activeQuestionParts.forEachIndexed { partIndex, part ->
+                            HorizontalDivider()
+                            Text(
+                                "Part ${partIndex + 1} • ${part.points} points",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.semantics { heading() }
+                            )
+                            RichContentText(part.prompt, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
                 if (!contentBlocksLoaded) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 activeQuestionBlocks.forEach { block ->
                     when (block.kind.uppercase()) {
@@ -755,42 +786,72 @@ fun StudyScreen(
                         }
                     }
                 } else if (q.type == "Numerical") {
-                    if (numericalTemplate != null && numericalVariant == null) {
-                        Text(
-                            "This numerical template could not generate a valid question. Check its variables and constraints in the editor.",
+                    when {
+                        numericalTemplateData == null -> Text(
+                            "This numerical question has no valid numerical template. Edit it in Library and add or repair its template before studying it.",
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                         )
-                    } else if (!checked) {
-                        if (numericalMcq != null) {
-                            numericalMcq.options.forEachIndexed { optionIndex, option ->
-                                Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { selectedAnswer = option.label }.semantics {
-                                    contentDescription = "Option ${('A'.code + optionIndex).toChar()}, ${option.label}"
-                                    stateDescription = if (selectedAnswer == option.label) "Selected" else "Not selected"
-                                    role = Role.RadioButton
-                                }, colors = CardDefaults.cardColors(containerColor = if (selectedAnswer == option.label) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
-                                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("${('A'.code + optionIndex).toChar()}.  ", fontWeight = FontWeight.Bold); Text(option.label)
+                        numericalTemplate == null -> Text(
+                            "This imported numerical template is still a Draft. Review its variables, equation and units in Library, then mark the template Verified before using Numerical Practice.",
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                        numericalVariant == null -> Text(
+                            "This verified numerical template could not generate a valid question. Check its variables and constraints in the editor.",
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                        )
+                        !checked -> {
+                            if (numericalMcq != null) {
+                                numericalMcq.options.forEachIndexed { optionIndex, option ->
+                                    Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { selectedAnswer = option.label }.semantics {
+                                        contentDescription = "Option ${('A'.code + optionIndex).toChar()}, ${option.label}"
+                                        stateDescription = if (selectedAnswer == option.label) "Selected" else "Not selected"
+                                        role = Role.RadioButton
+                                    }, colors = CardDefaults.cardColors(containerColor = if (selectedAnswer == option.label) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceVariant)) {
+                                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                            Text("${('A'.code + optionIndex).toChar()}.  ", fontWeight = FontWeight.Bold); Text(option.label)
+                                        }
                                     }
                                 }
+                            } else {
+                                OutlinedTextField(value = selectedAnswer.orEmpty(), onValueChange = { selectedAnswer = it }, label = { Text("Your numerical answer") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                             }
-                        } else {
-                            OutlinedTextField(value = selectedAnswer.orEmpty(), onValueChange = { selectedAnswer = it }, label = { Text("Your numerical answer") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                            Button(onClick = { checked = true }, enabled = !selectedAnswer.isNullOrBlank(), modifier = Modifier.fillMaxWidth()) { Text("Check answer") }
                         }
-                        Button(onClick = { checked = true }, enabled = !selectedAnswer.isNullOrBlank(), modifier = Modifier.fillMaxWidth()) { Text("Check answer") }
-                    } else {
-                        val correct = numericalCorrect(selectedAnswer.orEmpty())
-                        Text(
-                            if (correct) "Correct answer" else "Check the expected value below",
-                            fontWeight = FontWeight.Bold,
-                            color = if (correct) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                        )
-                        RichContentText(
-                            "Answer: $displayNumericalAnswer",
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                        )
+                        else -> {
+                            val correct = numericalCorrect(selectedAnswer.orEmpty())
+                            Text(
+                                if (correct) "Correct answer" else "Check the expected value below",
+                                fontWeight = FontWeight.Bold,
+                                color = if (correct) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            )
+                            RichContentText(
+                                "Answer: $displayNumericalAnswer",
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            )
+                        }
+                    }
+                } else if (q.type == "Multipart") {
+                    if (!questionPartsLoaded) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    } else if (activeQuestionParts.isNotEmpty() && !revealed) {
+                        Button(onClick = { revealed = true; stepByStepStage = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Reveal all part answers") }
+                    } else if (activeQuestionParts.isNotEmpty()) {
+                        activeQuestionParts.forEachIndexed { partIndex, part ->
+                            HorizontalDivider()
+                            Text("Part ${partIndex + 1} • ${part.points} points", fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+                            RichContentText(part.prompt)
+                            Text("Answer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
+                            RichContentText(part.answer, style = MaterialTheme.typography.titleMedium)
+                            if (part.explanation.isNotBlank()) {
+                                Text("Explanation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                RichContentText(part.explanation)
+                            }
+                        }
                     }
                 } else {
                     if (!revealed) Button(onClick = { revealed = true; stepByStepStage = 1 }, modifier = Modifier.fillMaxWidth()) { Text("Show answer") }
@@ -804,7 +865,7 @@ fun StudyScreen(
                         }
                     }
                 }
-                if ((revealed || checked) && displayExplanation.isNotBlank() && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type in setOf("MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion"))) {
+                if ((revealed || checked) && displayExplanation.isNotBlank() && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type in setOf("MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion", "Multipart"))) {
                     HorizontalDivider()
                     Text("Explanation", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, modifier = Modifier.semantics { heading() })
                     RichContentText(displayExplanation, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
@@ -812,7 +873,7 @@ fun StudyScreen(
             }
         }
 
-        if ((revealed || checked) && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type in setOf("MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion"))) {
+        if ((revealed || checked) && (mode != "Step-by-step" || stepByStepStage >= 2 || q.type in setOf("MCQ", "Multi-select", "Matching", "Ordering", "Image Occlusion", "Multipart"))) {
             if (mode == "Practice") {
                 Button(onClick = { index = (safeIndex + 1) % activeQuestions.size; revealed = false; checked = false; selectedAnswer = null; mistakeCategory = ""; stepByStepStage = 0 }, modifier = Modifier.fillMaxWidth()) { Text("Next question — no scheduling") }
             } else {
