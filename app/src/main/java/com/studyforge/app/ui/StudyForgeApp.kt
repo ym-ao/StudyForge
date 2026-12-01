@@ -107,6 +107,7 @@ import com.studyforge.app.data.DerivationRules
 import com.studyforge.app.data.TagText
 import com.studyforge.app.data.TextFormattingRules
 import com.studyforge.app.data.QuestionInterchange
+import com.studyforge.app.data.QuestionPackCodec
 import com.studyforge.app.data.ClozeRules
 import com.studyforge.app.data.MultiSelectRules
 import com.studyforge.app.data.MatchingOrderingRules
@@ -138,6 +139,7 @@ private data class NavItem(
 )
 private data class PendingTableImport(val uri: Uri, val anki: Boolean, val preview: QuestionInterchange.ImportPreview)
 private data class TableImportResult(val imported: Int, val updated: Int, val skipped: Int, val issues: List<QuestionInterchange.ImportIssue>)
+private data class PendingQuestionPack(val preview: QuestionPackCodec.Preview)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -194,6 +196,7 @@ fun StudyForgeApp(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     var pendingTableImport by remember { mutableStateOf<PendingTableImport?>(null) }
+    var pendingQuestionPack by remember { mutableStateOf<PendingQuestionPack?>(null) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var editorQuestion by remember { mutableStateOf<QuestionEntity?>(null) }
@@ -553,6 +556,14 @@ fun StudyForgeApp(
                             val preview = readQuestionTablePreview(appContext, dao.getAllQuestions(), uri, anki = true)
                             pendingTableImport = PendingTableImport(uri, true, preview)
                         } catch (e: Exception) { snackbar.showSnackbar("Anki preview failed: ${e.message ?: "invalid file"}") }
+                    } },
+                    onImportQuestionPack = { uri -> scope.launch {
+                        try {
+                            val raw = appContext.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                                ?: error("Could not read the selected Question Pack")
+                            val preview = QuestionPackCodec.preview(raw, dao.getAllQuestions().map { it.id }.toSet())
+                            pendingQuestionPack = PendingQuestionPack(preview)
+                        } catch (e: Exception) { snackbar.showSnackbar("Question Pack preview failed: ${e.message ?: "invalid file"}") }
                     } }
                 )
                 5 -> ProgressScreen(
@@ -572,6 +583,65 @@ fun StudyForgeApp(
                 })
             }
         }
+    }
+    pendingQuestionPack?.let { pending ->
+        val preview = pending.preview
+        AlertDialog(
+            onDismissRequest = { pendingQuestionPack = null },
+            title = { Text("Preview StudyForge Question Pack") },
+            text = {
+                Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Questions in pack: ${preview.total}")
+                    Text("Valid and ready: ${preview.valid.size}")
+                    Text("Duplicate IDs skipped: ${preview.duplicates.size}")
+                    Text("Invalid questions: ${preview.invalidCount}")
+                    Text("Unsupported Image Occlusion questions: ${preview.unsupported.size}")
+                    Text("Unsupported content blocks: ${preview.unsupportedContent.size}")
+                    Text("Confirmed questions are added as Drafts. Existing questions, review history, scheduling, collections and settings are not changed.", style = MaterialTheme.typography.bodySmall)
+                    preview.valid.take(5).forEachIndexed { index, item ->
+                        HorizontalDivider()
+                        Text("${index + 1}. ${item.question.prompt.take(160)}", fontWeight = FontWeight.SemiBold)
+                        Text("${item.question.type} • ${item.question.chapter.ifBlank { "No chapter" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (preview.valid.size > 5) Text("And ${preview.valid.size - 5} more valid question(s).", style = MaterialTheme.typography.bodySmall)
+                    preview.duplicates.distinct().take(8).forEach { Text("Duplicate skipped: $it", style = MaterialTheme.typography.bodySmall) }
+                    preview.unsupported.take(8).forEach { Text("Unsupported Image Occlusion: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    preview.unsupportedContent.take(8).forEach { Text("Unsupported content: $it", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    preview.issues.take(12).forEach { Text("Question ${it.index}${it.questionId?.let { id -> " ($id)" }.orEmpty()}: ${it.message}", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    if (preview.issues.size > 12) Text("And ${preview.issues.size - 12} more issue(s).", style = MaterialTheme.typography.bodySmall)
+                    if (!preview.canImport) Text("There are no valid questions to import.", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                Button(enabled = preview.canImport, onClick = {
+                    pendingQuestionPack = null
+                    scope.launch {
+                        try {
+                            var imported = 0
+                            var skipped = preview.duplicates.size
+                            database.withTransaction {
+                                preview.valid.forEach { item ->
+                                    // Recheck inside the transaction so an ID can never be overwritten.
+                                    if (dao.getQuestion(item.question.id) != null) {
+                                        skipped++
+                                    } else {
+                                        val draftItem = QuestionPackCodec.asDraft(item)
+                                        dao.upsertQuestion(draftItem.question)
+                                        if (draftItem.blocks.isNotEmpty()) dao.upsertContentBlocks(draftItem.blocks)
+                                        if (draftItem.parts.isNotEmpty()) dao.upsertQuestionParts(draftItem.parts)
+                                        imported++
+                                    }
+                                }
+                            }
+                            snackbar.showSnackbar("Question Pack imported: $imported Draft(s) added; $skipped duplicate(s) skipped; ${preview.invalidCount} invalid; ${preview.unsupported.size} Image Occlusion; ${preview.unsupportedContent.size} unsupported content.")
+                        } catch (e: Exception) {
+                            snackbar.showSnackbar("Question Pack import rolled back: ${e.message ?: "database error"}")
+                        }
+                    }
+                }) { Text("Import as Drafts") }
+            },
+            dismissButton = { TextButton(onClick = { pendingQuestionPack = null }) { Text("Cancel") } }
+        )
     }
     pendingTableImport?.let { pending ->
         val preview = pending.preview
@@ -1225,7 +1295,8 @@ private fun BackupScreen(
     onExportCsv: (Uri) -> Unit,
     onExportAnki: (Uri) -> Unit,
     onImportCsv: (Uri) -> Unit,
-    onImportAnki: (Uri) -> Unit
+    onImportAnki: (Uri) -> Unit,
+    onImportQuestionPack: (Uri) -> Unit
 ) {
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json"), onResult = { it?.let(onExport) })
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), onResult = { it?.let(onImport) })
@@ -1233,6 +1304,7 @@ private fun BackupScreen(
     val ankiExportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/tab-separated-values"), onResult = { it?.let(onExportAnki) })
     val csvImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), onResult = { it?.let(onImportCsv) })
     val ankiImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), onResult = { it?.let(onImportAnki) })
+    val questionPackImportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument(), onResult = { it?.let(onImportQuestionPack) })
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Text("Backup & import/export", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text("JSON is the complete backup format. CSV and Anki TSV are lightweight interchange formats for basic question fields; they do not carry review history, collections, images, rich blocks or multipart grading.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1259,6 +1331,13 @@ private fun BackupScreen(
                 Text("Exports Front, Back and Tags, and imports standard three-field Anki text files. Rich media and scheduling are not transferred.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = { ankiExportLauncher.launch("studyforge-anki.txt") }, modifier = Modifier.fillMaxWidth()) { Text("Export Anki TSV") }
                 OutlinedButton(onClick = { ankiImportLauncher.launch(arrayOf("text/tab-separated-values", "text/plain", "application/octet-stream")) }, modifier = Modifier.fillMaxWidth()) { Text("Import Anki TSV") }
+            }
+        }
+        Card(shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Advanced StudyForge Question Pack (.sfq.json)", fontWeight = FontWeight.SemiBold)
+                Text("Imports question content only, including supported rich blocks, multipart questions and numerical templates. Questions are previewed and added as Drafts; no backup, review, scheduling, collection or settings data is restored.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(onClick = { questionPackImportLauncher.launch(arrayOf("application/json", "text/json", "application/octet-stream", "text/plain")) }, modifier = Modifier.fillMaxWidth()) { Text("Import .sfq.json Question Pack") }
             }
         }
         Text("Keep a backup somewhere outside your phone as well. JSON is the only complete restore format. Uninstalling the app may remove its local database.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

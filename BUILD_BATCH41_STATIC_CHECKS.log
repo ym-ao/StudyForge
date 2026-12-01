@@ -1,0 +1,106 @@
+StudyForge Batch 41 verification log — 2026-12-01
+
+Dedicated Question Pack static verifier:
+PASS: dedicated format and version
+PASS: full backup is not accepted by question pack
+PASS: image occlusion explicitly unsupported
+PASS: unknown rich-content kinds surfaced as unsupported
+PASS: supported advanced question types
+PASS: numerical template codec validation
+PASS: rich content and multipart serialized
+PASS: duplicate IDs skipped
+PASS: draft-only import
+PASS: verified numerical templates downgraded until re-verification
+PASS: transactional import and duplicate recheck
+PASS: full backup importer remains isolated
+PASS: separate picker and preview
+PASS: round-trip and validation tests present
+PASS: sample pack is valid shape
+PASS: sample numerical equation and variable placeholders
+16/16 checks passed
+Existing Android CI Python verifier scripts (excluding scalability benchmark):
+75/75 passed.
+PASS tools/verify_migration_7_8.py
+PASS tools/verify_migration_8_9.py
+PASS tools/verify_migration_9_10.py
+PASS tools/verify_migration_10_11.py
+PASS tools/verify_migration_11_12.py
+PASS tools/verify_migration_12_13.py
+PASS tools/verify_migration_13_14.py
+PASS tools/verify_migration_14_15.py
+PASS tools/verify_migration_15_16.py
+PASS tools/verify_backup_schema_15.py
+PASS tools/verify_backup_media_import.py
+PASS tools/verify_backup_snapshot.py
+PASS tools/verify_bulk_tagging.py
+PASS tools/verify_bulk_collection.py
+PASS tools/verify_live_smart_filters.py
+PASS tools/verify_bulk_selection.py
+PASS tools/verify_v3_library_bulk_actions_compact.py
+PASS tools/verify_session_preset_edit.py
+PASS tools/verify_study_ui_performance.py
+PASS tools/verify_navigation_layout.py
+PASS tools/verify_cloze_reimplementation.py
+PASS tools/verify_release_2_1_24.py
+PASS tools/verify_v2_source_integrity.py
+PASS tools/verify_v3_paging_foundation.py
+PASS tools/verify_v3_batch2_readiness.py
+PASS tools/verify_v3_batch3_readiness.py
+PASS tools/verify_v3_batch4_readiness.py
+PASS tools/verify_v3_batch5_readiness.py
+PASS tools/verify_v3_batch6_readiness.py
+PASS tools/verify_v3_batch7_readiness.py
+PASS tools/verify_v3_batch8_readiness.py
+PASS tools/verify_v3_final_acceptance.py
+PASS tools/verify_v31_numerical_engine.py
+PASS tools/verify_v31_expression_precedence.py
+PASS tools/verify_v31_scientific_notation.py
+PASS tools/verify_v31_template_persistence.py
+PASS tools/verify_v31_template_editor.py
+PASS tools/verify_v31_numerical_integration.py
+PASS tools/verify_v31_numerical_mcq.py
+PASS tools/verify_v31_exam_history_review.py
+PASS tools/verify_v31_study_mcq_flow.py
+PASS tools/verify_v31_numerical_practice.py
+PASS tools/verify_v32_derivation_practice.py
+PASS tools/verify_v32_derivation_editor.py
+PASS tools/verify_v32_derivation_integrity.py
+PASS tools/verify_v32_multipart_grading.py
+PASS tools/verify_v32_multiselect.py
+PASS tools/verify_v32_matching_ordering.py
+PASS tools/verify_v32_image_occlusion.py
+PASS tools/verify_v32_image_occlusion_feedback.py
+PASS tools/verify_v32_image_occlusion_geometry.py
+PASS tools/verify_v32_advanced_payload_strictness.py
+PASS tools/verify_v32_advanced_response_state.py
+PASS tools/verify_v32_exam_history_status.py
+PASS tools/verify_v32_version_snapshot_integrity.py
+PASS tools/verify_v32_response_grading_parity.py
+PASS tools/verify_v32_numerical_practice_regeneration.py
+PASS tools/verify_v32_numerical_practice_recovery_accessibility.py
+PASS tools/verify_v32_question_type_switch_safety.py
+PASS tools/verify_v32_backup_advanced_integrity.py
+PASS tools/verify_v32_exam_backup_snapshot_integrity.py
+PASS tools/verify_v32_backup_round_trip_acceptance.py
+PASS tools/verify_v32_accessibility_study_practice.py
+PASS tools/verify_v32_accessibility_advanced_interactions.py
+PASS tools/verify_v32_accessibility_choice_navigation.py
+PASS tools/verify_v32_accessibility_touch_targets.py
+PASS tools/verify_v32_library_accessibility.py
+PASS tools/verify_v32_numerical_editor_accessibility.py
+PASS tools/verify_v32_accessibility_choice_roles.py
+PASS tools/verify_v32_study_feedback_accessibility.py
+PASS tools/verify_v32_exam_results_accessibility.py
+PASS tools/verify_v32_ordering_position_accessibility.py
+PASS tools/verify_v32_matching_group_accessibility.py
+PASS tools/verify_v32_image_multipart_accessibility.py
+PASS tools/verify_question_pack.py
+
+Scalability benchmark:
+PASS tools/benchmark_v3_scalability.py
+Default benchmark sizes: 10,000 and 50,000 questions; all benchmark checks passed.
+
+Python compileall tools: PASS
+
+Not run: Gradle Kotlin/Compose compile, Android lint, JUnit, Room instrumentation, emulator, APK assembly, physical-device tests.
+Reason: no Gradle executable, no Gradle wrapper, no Android SDK/ADB; only JDK 21 is available.

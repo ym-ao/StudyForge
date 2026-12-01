@@ -867,3 +867,12 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Marked the Exam prompt as a semantic heading and gave Previous/Next and review/submit controls descriptive accessible names.
 - Added a 10-check static verifier and wired it into Android CI static source verification.
 - Targeted source checks passed 10/10; Android build/runtime and device tests remain deferred. Protected schemas, app version, FSRS, scheduling, signing and original blueprint unchanged.
+
+
+## V3.2 Batch 41 — Advanced Question Pack import (2026-12-01)
+
+- Added the separate, versioned `.sfq.json` question-only format and bounded codec.
+- Added validation/preview and Draft-only transactional import in Backup & Import.
+- Added numerical-template, rich-content, multipart and sample-pack coverage.
+- Image Occlusion remains excluded from Question Pack v1; full backup schema/import behavior is unchanged.
+- Added CI static verifier `verify_question_pack.py`; Android/Kotlin test execution remains pending CI.

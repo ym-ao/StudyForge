@@ -1,3 +1,19 @@
+# Current continuation directive — V3.2 Batch 41 advanced Question Pack import (2026-12-01)
+
+Continue from this cumulative ZIP. Batch 41 implements the first version of the dedicated `.sfq.json` StudyForge Question Pack format. Details: `V3.2_BATCH_41_ADVANCED_QUESTION_PACK_IMPORT.md`; static verifier: `tools/verify_question_pack.py`; sample: `samples/studyforge-numerical-question-pack.sfq.json`.
+
+The Question Pack root identifier is `studyforge-question-pack`, format version 1. It imports question content only, not backup/application state. It supports Flashcard, MCQ, True/False, Multi-select, Cloze, Matching, Ordering, Numerical, Multipart and Derivation. Image Occlusion is explicitly unsupported by this format and remains on existing mechanisms. Numerical templates use the existing `NumericalTemplateCodec` / `NumericalTemplateEngine` and are validated for expression safety and declared placeholders.
+
+Import is exposed under Backup & Import. The preview separates valid, invalid, duplicate, unsupported Image Occlusion and unknown rich-content block kinds. Confirmed questions are created as Drafts in a Room transaction; IDs already in the database are skipped and never overwritten. Child block/part IDs are regenerated to prevent collisions. The transaction does not touch settings, collections, review logs, scheduling or existing questions. The full-backup schema and importer are unchanged; they continue to require the `app=StudyForge` header and backup schema 1–15.
+
+Verification completed: the new Python static verifier passed 16/16; all 75 non-benchmark Python CI verifiers passed; the existing scalability benchmark passed at 10,000 and 50,000 questions; `python3 -m compileall -q tools` passed; the sample JSON parsed and passed the static shape checks. Full host-side results are in `BUILD_BATCH41_STATIC_CHECKS.log`. Kotlin tests were added but not run. No Gradle executable, wrapper, Android SDK or ADB is available; only JDK 21 is present. Do not claim Android compilation, lint, JUnit, Room instrumentation, APK assembly or device testing passed. 
+
+Next required gate: run GitHub Actions and resolve any Kotlin compile, lint or JUnit failures. Then install the resulting APK and test `.sfq.json` import on-device, including duplicate IDs, malformed files, numerical generation, multipart/rich blocks, Image Occlusion rejection, cancel, and transaction failure behavior. V3 acceptance remains open.
+
+Preserve app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, package/signing identity, existing migrations and original `StudyForge_Plan.txt`. Keep the approved V4 requirements planning-only and do not implement V4 features in this batch.
+
+---
+
 # Current continuation directive — V3.2 Batch 39 derivation validation unit-test fixture correction (2026-11-28)
 
 Continue from this cumulative ZIP; top-level directory remains `StudyForge/`. GitHub Actions reported 245 unit tests with one failure: `QuestionVersionRulesTest.savedVersionValidationRejectsMalformedDerivationAndImageOcclusionContent`, assertion at line 94. Root cause: the fixture `bad|only` is accepted by the current legacy-compatible derivation parser as a title plus nonblank equation, so it is not malformed. Batch 39 changes only that test fixture to `malformed-without-an-equation`, which parses to no steps and should be rejected. Production parser/validator is intentionally unchanged to preserve legacy derivation compatibility. Details: `V3.2_BATCH_39_UNIT_TEST_ASSERTION_FIX.md`.
