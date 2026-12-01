@@ -1,0 +1,140 @@
+QuestionFormatRegistry Kotlin smoke: PASS
+SQLite routing predicate smoke: PASS
+PASS: dedicated format and version
+PASS: full backup is not accepted by question pack
+PASS: image occlusion explicitly unsupported
+PASS: unknown rich-content kinds surfaced as unsupported
+PASS: supported advanced question types
+PASS: numerical template codec validation
+PASS: placeholder regex escapes both braces
+PASS: numerical engine substitutes prompt and explanation placeholders
+PASS: Study loads multipart part rows
+PASS: Study reveals child answers instead of parent placeholder
+PASS: draft numerical template explains re-verification requirement
+PASS: import preview explains numerical re-verification
+PASS: import preview explains multipart part handling
+PASS: rich content and multipart serialized
+PASS: duplicate IDs skipped
+PASS: draft-only import
+PASS: verified numerical templates downgraded until re-verification
+PASS: transactional import and duplicate recheck
+PASS: full backup importer remains isolated
+PASS: separate picker and preview
+PASS: round-trip and validation tests present
+PASS: sample pack is valid shape
+PASS: sample numerical equation and variable placeholders
+PASS: 17-entry regression suite contains all supported question types
+PASS: regression suite uses fresh IDs and one intentional in-pack duplicate
+PASS: regression numerical sample uses engine-appended units once
+PASS: multipart sample follows accepted-alternative separator rules
+27/27 checks passed
+PASS: Numerical format is routed out of standard Review
+PASS: Numerical template block is never rendered as generic rich text
+PASS: Dedicated Numerical Practice screen owns generated variants
+PASS: Numerical Practice loads all numerical templates for Draft and Verified lanes
+PASS: Only verified templates generate practice variants
+PASS: Exam loads numerical and diagram blocks only for bounded exam questions
+PASS: Exam grading uses generated attempt variant
+PASS: Exam attempt snapshot records seed and generated answer
+PASS: Stable attempt key reconstructs seed
+PASS: Regression tests cover resume, isolation and units
+10/10 checks passed
+PASS Study exposes a dedicated Numerical Practice section
+PASS Numerical Practice is separate from the ordinary review queue
+PASS Practice catalogue is bounded and includes all numerical templates for routing by authoring state
+PASS Template content is loaded in bounded question-ID chunks
+PASS Draft and Verified templates are loaded into the dedicated section
+PASS Only Verified templates generate practice variants
+PASS Draft templates have a dedicated Needs review lane
+PASS Subject filter includes an all-subjects option
+PASS Chapter filter includes an all-chapters option
+PASS Each new variant uses deterministic attempt-local generation with bounded distinct retries
+PASS Learner answers are checked with unit/tolerance-aware grading
+PASS After answering, learner can regenerate values for the same equation
+PASS After answering, learner can advance to the next equation
+PASS Answer feedback reveals the generated correct answer and explanation
+PASS Numerical practice does not record FSRS reviews
+RESULT 15/15
+PASS Numerical questions are excluded from the normal Review renderer
+PASS Numerical template payload cannot fall through to generic rich text
+PASS Numerical variant generation remains in the dedicated Numerical Practice screen
+PASS Exam numerical MCQ options remain generated from the stable exam seed
+PASS Exam numerical answer controls remain available
+PASS Numerical Practice requires an answer before checking
+PASS Numerical Practice checks answers with tolerance-aware engine
+PASS Exam reveals generated answer after checking
+PASS Numerical Practice reveals generated explanation after checking
+PASS Normal Review queue is kept separate from numerical templates
+PASS MCQ distractors are rejected when within accepted tolerance
+RESULT 11/11
+PASS graph canvas exposes semantic description
+PASS graph description reports point count
+PASS graph description reports x range
+PASS graph description reports y range
+PASS graph description includes plotted coordinates
+PASS graph description caps coordinate announcement
+PASS derivation progress is a heading
+PASS derivation completion progress announces updates
+PASS derivation completion progress uses polite live region
+PASS correct derivation feedback announces politely
+PASS incorrect derivation feedback announces politely
+PASS numerical practice screen title is a heading
+PASS numerical loading status announces politely
+PASS numerical question prompt is a heading
+PASS existing numerical answer feedback remains live
+PASS image occlusion regions retain semantic descriptions
+16/16 checks passed
+PASS question loading can be retried after an error
+PASS retry action is visible on load failure
+PASS retry re-enters loading state
+PASS load errors announce politely to accessibility services
+PASS answer feedback announces result changes
+PASS generation errors announce recovery guidance
+PASS practice check remains gated on nonblank response and generated variant
+PASS practice attempts remain separate from review scheduling
+PASS question-type analytics has deterministic tie ordering
+9/9 checks passed
+PASS: registry defines canonical formats with explicit processors
+PASS: Numerical has a dedicated Numerical Practice destination
+PASS: multipart and derivation have their own processors
+PASS: Image Occlusion stays registered but excluded from Question Pack v1
+PASS: Question Pack accepts only registered formats
+PASS: registry destination drives SQL standard-review allow-list
+PASS: Exam eligibility also comes from the format registry
+PASS: Exam remains a separate supported processing path
+PASS: hydrated stale snapshots are checked by the router
+PASS: serialized numerical template blocks never fall through to generic text
+PASS: all numerical templates are loaded into the Numerical section
+PASS: Numerical section separates Drafts from Verified practice
+PASS: Draft numerical templates have a dedicated review lane
+PASS: unit tests cover registry contracts
+PASS: Room runtime test proves Draft routing and standard queue exclusion
+15/15 checks passed
+PASS: database-side bounded ID snapshot
+PASS: saved-session filters
+PASS: mode-specific deterministic ordering
+PASS: validated bounded query contract
+PASS: on-demand hydration retains snapshot order
+PASS: Room runtime coverage
+PASS: query validation unit coverage
+V3 Batch 3 source readiness: 7/7 checks passed
+PASS: StudyScreen no longer accepts the full question table
+PASS: StudyScreen obtains IDs then hydrates only selected cards
+PASS: active app wires repository snapshot plus ordered hydration
+PASS: topic choices are database distinct values
+PASS: Due queue is split to preserve separate daily caps
+PASS: Room supports separate New and Review due partitions
+PASS: queue loading and retry states are present
+PASS: active queue IDs and fingerprint survive saved-state recreation
+PASS: Room runtime covers Due partition and Weakest ordering
+PASS: Exam queue filters eligible types and multipart records in Room
+PASS: query contract validates internal Due modes, Exam mode and ordering
+V3 Batch 4 source readiness: 11/11 checks passed
+Targeted checks: 9 Python verifiers + Kotlin registry smoke + SQLite routing smoke + compileall PASS
+
+===== Final verification addendum =====
+QuestionFormatRegistry Kotlin smoke: PASS
+SQLite routing predicate smoke: PASS
+python3 -m compileall -q tools: PASS
+Nine targeted Python verifiers: 121/121 assertions passed.
+Android Gradle/Compose build, lint, JUnit, Room instrumentation, APK and device tests: NOT RUN (Gradle/Wrapper and Android SDK/ADB unavailable).

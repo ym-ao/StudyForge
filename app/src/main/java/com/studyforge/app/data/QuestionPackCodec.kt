@@ -21,10 +21,8 @@ object QuestionPackCodec {
         "DERIVATION", "NUMERICAL_TEMPLATE", "IMAGE_OCCLUSION"
     )
 
-    val supportedTypes = setOf(
-        "Flashcard", "MCQ", "True/False", "Multi-select", "Cloze", "Matching",
-        "Ordering", "Numerical", "Multipart", "Derivation"
-    )
+    /** Question Pack accepts only formats with a registered importer contract. */
+    val supportedTypes = QuestionFormatRegistry.questionPackV1Types()
 
     data class Item(
         val question: QuestionEntity,
@@ -48,7 +46,7 @@ object QuestionPackCodec {
     fun encode(items: List<Item>): String {
         require(items.size <= MAX_QUESTIONS) { "A Question Pack may contain at most $MAX_QUESTIONS questions." }
         items.forEach { item ->
-            require(item.question.type in supportedTypes && !item.question.type.equals("Image Occlusion", true)) {
+            require(QuestionFormatRegistry.canonicalType(item.question.type)?.let { it in supportedTypes } == true) {
                 "Question Pack v1 does not support question type '${item.question.type}'."
             }
         }
@@ -126,12 +124,14 @@ object QuestionPackCodec {
                 continue
             }
             try {
-                val type = obj.getString("type").trim()
-                if (type.equals("Image Occlusion", true)) {
+                val rawType = obj.getString("type").trim()
+                if (rawType.equals("Image Occlusion", true)) {
                     unsupported += id
                     continue
                 }
-                require(type in supportedTypes) { "Unsupported question type '$type'." }
+                val canonicalType = QuestionFormatRegistry.canonicalType(rawType)
+                require(canonicalType != null && canonicalType in supportedTypes) { "Unsupported or unregistered question type '$rawType'." }
+                val type = canonicalType
                 val prompt = bounded(obj.getString("prompt"), "prompt", MAX_TEXT)
                 val answer = bounded(obj.getString("answer"), "answer", MAX_TEXT)
                 require(prompt.isNotBlank() && answer.isNotBlank()) { "Prompt and answer are required." }

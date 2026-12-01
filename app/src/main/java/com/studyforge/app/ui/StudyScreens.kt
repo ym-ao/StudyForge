@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.role
 import com.studyforge.app.data.QuestionEntity
+import com.studyforge.app.data.QuestionFormatRegistry
 import com.studyforge.app.data.ProgressCoreStats
 import com.studyforge.app.data.CollectionEntity
 import com.studyforge.app.data.QuestionPartEntity
@@ -213,7 +214,16 @@ fun StudyScreen(
             }
             activeQueueIds = ids
             activeQueueFingerprint = queueFingerprint
-            val hydratedCards = loadStudyQueueCards(ids)
+            // A restored/stale session snapshot must not bypass the format router.
+            val loadedCards = loadStudyQueueCards(ids)
+            val examMultipartIds = if (mode == "Exam" && loadedCards.isNotEmpty()) {
+                loadQuestionParts(loadedCards.map { it.id }).mapTo(mutableSetOf()) { it.questionId }
+            } else emptySet()
+            val hydratedCards = loadedCards.filter { question ->
+                val format = QuestionFormatRegistry.resolve(question.type)
+                if (mode == "Exam") format?.examSupported == true || question.id in examMultipartIds
+                else format?.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW
+            }
             activeQuestions = hydratedCards
             if (hydratedCards.size != ids.size) activeQueueIds = hydratedCards.map { it.id }
         } catch (error: Exception) {
@@ -563,6 +573,9 @@ fun StudyScreen(
                         "TABLE" -> if (block.text.isNotBlank()) ContentTable(block.text)
                         "GRAPH" -> if (block.text.isNotBlank()) ContentGraph(block.text)
                         "DERIVATION" -> DerivationBlock(block.text)
+                        // Numerical template JSON belongs exclusively to Numerical Practice; never
+                        // leak its serialized payload into the generic rich-text renderer.
+                        "NUMERICAL_TEMPLATE" -> Unit
                         else -> RichContentText(block.text)
                     }
                 }

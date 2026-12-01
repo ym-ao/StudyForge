@@ -330,17 +330,16 @@ interface StudyDao {
     @Query("SELECT * FROM questions ORDER BY updatedAt DESC")
     fun observeQuestions(): Flow<List<QuestionEntity>>
 
-    /** Bounded catalogue for the dedicated generated-value Numerical Practice mode. */
+    /** All numerical templates, including Drafts that need review, for the dedicated Numerical section. */
     @Query("""
         SELECT q.* FROM questions q
         WHERE lower(q.type) = 'numerical'
           AND EXISTS (SELECT 1 FROM question_content_blocks b
-                      WHERE b.questionId = q.id AND b.kind = 'numerical_template'
-                        AND b.text LIKE '%"authoringStatus":"VERIFIED"%')
+                      WHERE b.questionId = q.id AND lower(b.kind) = 'numerical_template')
         ORDER BY q.subject COLLATE NOCASE, q.chapter COLLATE NOCASE, q.topic COLLATE NOCASE, q.id
         LIMIT :limit
     """)
-    suspend fun getNumericalPracticeQuestions(limit: Int): List<QuestionEntity>
+    suspend fun getNumericalQuestions(limit: Int): List<QuestionEntity>
 
     @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) ORDER BY questionId, position")
     suspend fun getContentBlocksForQuestions(questionIds: List<String>): List<QuestionContentBlockEntity>
@@ -524,13 +523,14 @@ interface StudyDao {
           AND (:difficulty = 'All' OR lower(q.difficulty) = lower(:difficulty))
           AND (:exam = '' OR lower(q.exam) = lower(:exam))
           AND (:questionType = 'All' OR lower(q.type) = lower(:questionType))
+          AND (:mode = 'Exam' OR lower(q.type) IN (:standardReviewTypes))
           AND (:status = 'All' OR lower(q.status) = lower(:status))
           AND (:collectionId = '' OR EXISTS (SELECT 1 FROM question_collection qc WHERE qc.questionId = q.id AND qc.collectionId = :collectionId))
           AND (:performance = 'All'
                OR (:performance = 'Unattempted' AND q.reviewCount = 0)
                OR (:performance = 'Weak' AND q.incorrectCount > q.correctCount)
                OR (:performance = 'Strong' AND q.correctCount > q.incorrectCount AND q.reviewCount > 0))
-          AND (:mode != 'Exam' OR q.type IN ('MCQ', 'Multi-select', 'Matching', 'Ordering', 'Image Occlusion', 'True/False', 'Numerical')
+          AND (:mode != 'Exam' OR lower(q.type) IN (:examSupportedTypes)
                OR EXISTS (SELECT 1 FROM question_parts qp WHERE qp.questionId = q.id))
         ORDER BY
           CASE WHEN :mode IN ('Due', 'DueNew', 'DueReview') AND :reviewOrder != 'Random' AND :reviewOrder != 'Weakest' THEN CASE WHEN q.dueAt IS NULL THEN 0 ELSE 1 END END ASC,
@@ -553,8 +553,8 @@ interface StudyDao {
     suspend fun snapshotStudyQueueIds(
         mode: String, now: Long, topic: String, subject: String, chapter: String,
         presetTopic: String, tag: String, difficulty: String, exam: String,
-        questionType: String, status: String, collectionId: String,
-        performance: String, reviewOrder: String, randomize: Boolean, limit: Int
+        questionType: String, standardReviewTypes: List<String>, examSupportedTypes: List<String>,
+        status: String, collectionId: String, performance: String, reviewOrder: String, randomize: Boolean, limit: Int
     ): List<String>
 
     @Query("SELECT * FROM questions WHERE id IN (:ids)")

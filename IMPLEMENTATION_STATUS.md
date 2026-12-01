@@ -1,3 +1,13 @@
+# Implementation status — V3.2 Batch 41.2
+
+- Current source baseline: Batch 41.2 (cumulative from Batch 41.1).
+- Added registry-based question-format routing. Numerical questions are excluded from standard Review and appear in Numerical Practice's Draft review or Verified practice lanes. Unknown formats are not routed into generic Study. Exam eligibility remains separate and registry-backed.
+- Every future format must supply its own processor, destination, editor/content validation, renderer/input, grading and regression coverage; see `V3.2_BATCH_41_2_QUESTION_FORMAT_ROUTING.md`.
+- Targeted static checks passed; Android build/JUnit/Room instrumentation/APK/device acceptance remain pending. V3 is not complete.
+- Protected: app 2.1.24/code 28, Room 16, backup 15, FSRS/scheduling, signing/package identity and original blueprint.
+
+---
+
 # Implementation status — V3.2 Batch 41.1
 
 - Current cumulative baseline includes Batch 41 plus the numerical Question Pack regex correction and normal Study multipart rendering fix.

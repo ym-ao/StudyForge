@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 41.2 (2026-12-01)
+
+- Implemented typed question-format routing through `QuestionFormatRegistry`. Standard Study queues use a registry allow-list; Numerical and unregistered types are excluded. Exam eligibility uses its own registry list and retains multipart questions backed by child rows.
+- Numerical template JSON is no longer rendered as generic text. Numerical Practice loads both Draft and Verified templates and exposes separate Needs review / Practice lanes. Only Verified templates generate variants and are graded.
+- Targeted verifiers passed: routing 15/15; Question Pack 27/27; numerical integration 10/10; numerical practice 15/15; Study/Exam flow 11/11; accessibility 16/16; numerical recovery/accessibility 9/9. Standalone Kotlin registry and SQLite predicate smoke checks passed. `python3 -m compileall -q tools` passed.
+- Added Room runtime coverage for numerical Draft catalogue inclusion and exclusion from standard Review. This test was not executed locally.
+- Not run: Android compile, lint, JUnit, Room instrumentation, APK assembly or physical-device tests. No Gradle executable/wrapper or Android SDK/ADB is available. See `BUILD_BATCH41_2_VERIFICATION_REPORT.md`.
+- Protected metadata remains app 2.1.24/code 28, Room 16, backup 15; no migration, FSRS/scheduling, signing/package identity or original plan changes. V4 remains planning-only.
+
+---
+
 # Build and verification status — V3.2 Batch 41.1 (2026-12-01)
 
 - Device screenshots from the user's Batch 41 test revealed a false rejection of a valid numerical question and missing Multipart parts in normal Study. Source corrections now escape both placeholder braces, render variable values without duplicated units in the sample, and load/render child multipart rows in the Study card.

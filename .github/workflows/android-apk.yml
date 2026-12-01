@@ -108,6 +108,7 @@ jobs:
           python3 tools/verify_v32_matching_group_accessibility.py
           python3 tools/verify_v32_image_multipart_accessibility.py
           python3 tools/verify_question_pack.py
+          python3 tools/verify_v32_question_format_routing.py
 
       - name: Run Android lint
         run: gradle --no-daemon :app:lintDebug

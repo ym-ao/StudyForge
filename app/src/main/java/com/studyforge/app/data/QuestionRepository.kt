@@ -123,7 +123,8 @@ class QuestionRepository(private val dao: StudyDao) {
         query.validate()
         return dao.snapshotStudyQueueIds(
             query.mode, now, query.topic, query.subject, query.chapter, query.presetTopic,
-            query.tag, query.difficulty, query.exam, query.questionType, query.status,
+            query.tag, query.difficulty, query.exam, query.questionType,
+            QuestionFormatRegistry.standardReviewTypes(), QuestionFormatRegistry.examSupportedTypes(), query.status,
             query.collectionId, query.performance, query.reviewOrder, query.randomize, query.limit
         )
     }

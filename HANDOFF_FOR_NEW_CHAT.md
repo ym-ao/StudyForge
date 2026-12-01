@@ -1,3 +1,19 @@
+# Current continuation directive — V3.2 Batch 41.2 typed question-format routing (2026-12-01)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user approved a central typed question-format architecture and explicitly requires every future question format to be processed by its own appropriate processor rather than falling through to generic flashcard rendering.
+
+Batch 41.2 adds `QuestionFormatRegistry`, with canonical type, processor identity, destination, Question Pack v1 eligibility and Exam eligibility. The Room standard Review queue now uses a registry-derived allow-list, so Numerical and unknown/unregistered types cannot enter or crowd out ordinary Study queues. Exam uses a separate registry-derived allow-list and retains the multipart-child exception. Hydrated session snapshots are rechecked against the registry. Numerical template blocks are suppressed from generic rich text.
+
+Numerical Practice now loads all numerical templates, including imported Drafts. It separates `Needs review` from `Practice`: Draft templates are listed with equation/variable metadata and instructions to review and verify them in Library; only Verified templates generate randomized values and accept numerical grading. Numerical Practice does not create FSRS reviews. Image Occlusion remains on its existing processor and remains unsupported in Question Pack v1. Multipart and Derivation retain their dedicated processing identities and existing renderer/step paths.
+
+Future format contract: register the canonical type and processor/destination; implement editor, typed codec/content schema, dedicated renderer and answer controls, grading/feedback, import validation and backup/version/analytics preservation as applicable; add unit/Room/accessibility/CI tests. Unknown formats are rejected by Question Pack and excluded from standard Study rather than using generic fallback.
+
+Details: `V3.2_BATCH_41_2_QUESTION_FORMAT_ROUTING.md`; report: `BUILD_BATCH41_2_VERIFICATION_REPORT.md`; static verifier: `tools/verify_v32_question_format_routing.py` (15/15). Targeted Question Pack and numerical integration/practice/accessibility verifiers passed. The full workflow verifier sweep was run in bounded batches; see the verification report for its precise scope. Standalone `kotlinc` registry smoke and SQLite routing-predicate smoke passed. The new Room instrumentation test is added but not run. No Gradle executable/wrapper or Android SDK/ADB is available; do not claim Android/Compose compile, lint, JUnit, Room instrumentation, APK or device verification passed.
+
+Preserve app 2.1.24/code 28, Room 16, backup 15, signing/package identity, migrations, FSRS/scheduling and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.1 numerical and multipart correction (2026-12-01)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user tested the Batch 41 Question Pack regression suite on an Android device and supplied screenshots. Evidence showed: (1) the valid numerical test item was rejected with a Java regex syntax error; (2) normal Study displayed the multipart parent placeholder answer instead of the actual child parts; and (3) no numerical item was visible. Source inspection confirmed the first two are production defects. The third also reflected the expected Draft safety rule: imported Question Pack numerical templates are downgraded to `DRAFT`, and Numerical Practice lists only templates marked `VERIFIED`.

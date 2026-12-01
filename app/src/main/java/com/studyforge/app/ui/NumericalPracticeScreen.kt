@@ -69,6 +69,7 @@ fun NumericalPracticeScreen(
     var answered by rememberSaveable { mutableStateOf(false) }
     var correct by rememberSaveable { mutableStateOf(false) }
     var generationError by remember { mutableStateOf<String?>(null) }
+    var selectedQueue by rememberSaveable { mutableStateOf("Practice") }
 
     LaunchedEffect(loadAttempt) {
         loading = true
@@ -84,12 +85,24 @@ fun NumericalPracticeScreen(
         }
     }
 
+    val verifiedItems = remember(items) { items.filter { it.template.authoringStatus == "VERIFIED" } }
+    val draftItems = remember(items) { items.filter { it.template.authoringStatus != "VERIFIED" } }
+    LaunchedEffect(verifiedItems.size, draftItems.size) {
+        if (verifiedItems.isEmpty() && draftItems.isNotEmpty()) selectedQueue = "Needs review"
+        else if (verifiedItems.isNotEmpty() && selectedQueue == "Needs review" && draftItems.isEmpty()) selectedQueue = "Practice"
+    }
     val subjects = remember(items) { items.map { it.question.subject.trim() }.filter { it.isNotBlank() }.distinct().sortedBy { it.lowercase() } }
-    val filteredItems = remember(items, selectedSubject, selectedChapter, shuffleSeed) {
-        items.filter { item ->
+    val filteredItems = remember(verifiedItems, selectedSubject, selectedChapter, shuffleSeed) {
+        verifiedItems.filter { item ->
             (selectedSubject == "All subjects" || item.question.subject.equals(selectedSubject, true)) &&
                 (selectedChapter == "All chapters" || item.question.chapter.equals(selectedChapter, true))
         }.shuffled(Random(shuffleSeed))
+    }
+    val filteredDraftItems = remember(draftItems, selectedSubject, selectedChapter) {
+        draftItems.filter { item ->
+            (selectedSubject == "All subjects" || item.question.subject.equals(selectedSubject, true)) &&
+                (selectedChapter == "All chapters" || item.question.chapter.equals(selectedChapter, true))
+        }
     }
     val chapters = remember(items, selectedSubject) {
         items.filter { selectedSubject == "All subjects" || it.question.subject.equals(selectedSubject, true) }
@@ -98,13 +111,14 @@ fun NumericalPracticeScreen(
     val displayIndex = itemIndex.coerceIn(0, (filteredItems.size - 1).coerceAtLeast(0))
     val currentItem = filteredItems.getOrNull(displayIndex)
 
-    LaunchedEffect(currentItem?.question?.id, currentItem?.template?.id, shuffleSeed, variantCounter) {
+    LaunchedEffect(selectedQueue, currentItem?.question?.id, currentItem?.template?.id, shuffleSeed, variantCounter) {
         val previousVariant = variant
         variant = null
         generationError = null
         response = ""
         answered = false
         correct = false
+        if (selectedQueue != "Practice") return@LaunchedEffect
         val template = currentItem?.template ?: return@LaunchedEffect
         val previous = previousVariant?.takeIf { it.templateId == template.id && it.templateVersion == template.version }
         val generated = NumericalPracticeVariantRules.generate(template, shuffleSeed, variantCounter, previous)
@@ -121,7 +135,11 @@ fun NumericalPracticeScreen(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() }
         )
-        Text("Practise equations with fresh values. Your practice attempts do not change flashcard review scheduling.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Numerical templates have their own processing path. Drafts are reviewed here; only verified equations generate values and accept graded answers. Practice attempts do not change flashcard review scheduling or history.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selectedQueue == "Practice", { selectedQueue = "Practice" }, label = { Text("Practice (${verifiedItems.size})") })
+            FilterChip(selectedQueue == "Needs review", { selectedQueue = "Needs review" }, label = { Text("Needs review (${draftItems.size})") })
+        }
 
         Text("Subject", style = MaterialTheme.typography.labelLarge)
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -151,7 +169,7 @@ fun NumericalPracticeScreen(
             loading -> {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
                 Text(
-                    "Loading verified numerical equations…",
+                    "Loading numerical templates…",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
                 )
@@ -168,11 +186,28 @@ fun NumericalPracticeScreen(
             }
             items.isEmpty() -> Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("No verified numerical templates yet", fontWeight = FontWeight.SemiBold)
-                    Text("Question Pack imports are kept as Drafts. Open the numerical question in Library, review its variables, equation and units, tap Verified in the numerical template editor, and save it. It will appear here automatically.", style = MaterialTheme.typography.bodySmall)
+                    Text("No numerical templates yet", fontWeight = FontWeight.SemiBold)
+                    Text("Import a Numerical question pack or create a Numerical question in Library. It will appear here for review and practice.", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            filteredItems.isEmpty() -> Text("No numerical equations match this subject and chapter.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            selectedQueue == "Needs review" -> {
+                if (filteredDraftItems.isEmpty()) {
+                    Text("No numerical drafts match this subject and chapter.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    filteredDraftItems.forEach { draft ->
+                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("DRAFT • ${draft.question.subject.ifBlank { "Uncategorized" }} • ${draft.question.chapter.ifBlank { "No chapter" }}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                Text(draft.template.prompt, style = MaterialTheme.typography.titleSmall)
+                                Text("Equation: ${draft.template.answerExpression}", style = MaterialTheme.typography.bodySmall)
+                                Text("Variables: ${draft.template.variables.joinToString { variable -> "${variable.name} (${variable.minimum}–${variable.maximum} ${variable.unit})" }}", style = MaterialTheme.typography.bodySmall)
+                                Text("Open this question in Library → Edit → Numerical template editor. Check its variables, constraints, equation, units and tolerances, then mark it Verified and save. It will move into Practice automatically.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+            filteredItems.isEmpty() -> Text(if (draftItems.isNotEmpty()) "No verified numerical equations match these filters. Check Needs review for imported drafts." else "No numerical equations match this subject and chapter.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             currentItem != null -> {
                 Card(shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {

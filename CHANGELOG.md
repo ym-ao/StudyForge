@@ -1,3 +1,11 @@
+## V3.2 Batch 41.2 — Typed question-format routing (2026-12-01)
+
+- Added a central question-format registry with canonical type, explicit processor identity, destination, Question Pack v1 eligibility and Exam eligibility. Question Pack v1 now accepts only registered/importable formats; Image Occlusion remains on its existing processor and is excluded from this pack format.
+- The Room standard Review queue now uses the registry's standard-review allow-list, so Numerical and unknown/unregistered formats cannot enter or crowd out ordinary Review. Exam uses its own registry-backed allow-list and preserves the multipart-child exception. Hydrated saved queue IDs are checked against the router again.
+- Numerical template blocks no longer fall through to generic rich-text rendering. Numerical Practice now loads Draft and Verified templates into separate `Needs review` and `Practice` lanes. Only Verified templates generate values and accept graded answers; Drafts show their equation/variable summary and verification instructions.
+- Added unit and Room runtime regression-test source, plus a CI-wired format-routing verifier. No Room/backup schema, app version, FSRS/scheduling, signing, package identity or original plan changes.
+- Targeted static verifiers: routing 15/15, Question Pack 27/27, numerical integration 10/10, numerical practice 15/15, Study/Exam numerical flow 11/11, accessibility 16/16 and recovery/accessibility 9/9. Standalone registry Kotlin smoke and SQLite routing-predicate smoke passed. Android Gradle build, lint, JUnit, Room instrumentation, APK and physical-device verification were not run because Gradle/Wrapper and Android SDK/ADB are unavailable. See `BUILD_BATCH41_2_VERIFICATION_REPORT.md`.
+
 ## V3.2 Batch 41.1 — Numerical Question Pack and multipart Study correction (2026-12-01)
 
 - Fixed both malformed numerical placeholder regexes by escaping the closing brace. This restores validation of declared `{variable}` placeholders and substitution in generated prompts/explanations. Added a Kotlin regression test for generated values and placeholder substitution.

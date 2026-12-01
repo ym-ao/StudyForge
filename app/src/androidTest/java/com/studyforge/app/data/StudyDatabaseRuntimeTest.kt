@@ -403,7 +403,8 @@ class StudyDatabaseRuntimeTest {
         dao.upsertQuestions(listOf(
             QuestionEntity(id = "sq-weak", prompt = "Weak", answer = "A", subject = "Math", chapter = "Algebra", topic = "Linear", tagsCsv = "exam,core", difficulty = "Hard", exam = "Board", type = "MCQ", status = "Verified", reviewCount = 3, correctCount = 0, incorrectCount = 3, dueAt = 100L, updatedAt = 100L),
             QuestionEntity(id = "sq-strong", prompt = "Strong", answer = "B", subject = "Math", chapter = "Algebra", topic = "Linear", tagsCsv = "core", difficulty = "Hard", exam = "Board", type = "MCQ", status = "Verified", reviewCount = 3, correctCount = 3, incorrectCount = 0, dueAt = 200L, updatedAt = 200L),
-            QuestionEntity(id = "sq-other", prompt = "Other", answer = "C", subject = "Physics", chapter = "Waves", topic = "Sound", tagsCsv = "exam", difficulty = "Easy", exam = "School", type = "Flashcard", status = "Draft", dueAt = 50L, updatedAt = 300L)
+            QuestionEntity(id = "sq-other", prompt = "Other", answer = "C", subject = "Physics", chapter = "Waves", topic = "Sound", tagsCsv = "exam", difficulty = "Easy", exam = "School", type = "Flashcard", status = "Draft", dueAt = 50L, updatedAt = 300L),
+            QuestionEntity(id = "sq-numerical", prompt = "Numerical template", answer = "template", type = "Numerical", status = "Verified", dueAt = 25L, updatedAt = 50L)
         ))
         dao.insertLinks(listOf(QuestionCollectionCrossRef("sq-weak", "queue-collection"), QuestionCollectionCrossRef("sq-strong", "queue-collection")))
         val repository = QuestionRepository(dao)
@@ -417,10 +418,38 @@ class StudyDatabaseRuntimeTest {
         assertEquals(listOf("sq-weak"), weak)
         val due = repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "Due", limit = 20), now = 150L)
         assertEquals(listOf("sq-other", "sq-weak"), due)
+        assertFalse(due.contains("sq-numerical"))
+        val allReview = repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "All", limit = 20), now = 250L)
+        assertFalse(allReview.contains("sq-numerical"))
         val ordered = repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "Ordered", limit = 20), now = 250L)
         assertEquals(listOf("sq-strong", "sq-weak", "sq-other"), ordered)
     }
 
+
+    @Test
+    fun numericalDraftsBelongToNumericalCatalogueAndNeverEnterStandardReview() = runBlocking {
+        val dao = openDatabase().dao()
+        val template = NumericalTemplateEngine.Template(
+            id = "route-speed-v1", prompt = "Travel {distance} in {time}.",
+            variables = listOf(
+                NumericalTemplateEngine.Variable("distance", 10.0, 100.0, 0, "km"),
+                NumericalTemplateEngine.Variable("time", 1.0, 5.0, 0, "h")
+            ),
+            answerExpression = "distance / time", answerUnit = "km/h", authoringStatus = "DRAFT"
+        )
+        dao.upsertQuestions(listOf(
+            QuestionEntity(id = "route-numerical-draft", prompt = template.prompt, answer = "template", type = "Numerical", status = "Draft", dueAt = 1L),
+            QuestionEntity(id = "route-flashcard", prompt = "Normal card", answer = "Answer", type = "Flashcard", dueAt = 1L)
+        ))
+        dao.upsertContentBlocks(listOf(NumericalTemplateCodec.toContentBlock("route-numerical-draft", template)))
+
+        val numericalCatalogue = dao.getNumericalQuestions(20)
+        assertEquals(listOf("route-numerical-draft"), numericalCatalogue.map { it.id })
+        val standardQueue = QuestionRepository(dao).createStudyQueueSnapshot(
+            StudyQueueQuery(mode = "Due", limit = 20), now = 10L
+        )
+        assertEquals(listOf("route-flashcard"), standardQueue)
+    }
 
     @Test
     fun dueStudyQueueSeparatesNewAndReviewCapsAndPreservesReviewOrder() = runBlocking {

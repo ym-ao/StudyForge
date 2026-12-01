@@ -12,7 +12,7 @@ checks = {
     "answer feedback announces result changes": "if (correct) \"Correct — well done!\"" in screen and "modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }" in screen,
     "generation errors announce recovery guidance": "generationError.orEmpty()" in screen and "liveRegion = LiveRegionMode.Polite" in screen,
     "practice check remains gated on nonblank response and generated variant": "enabled = variant != null && response.isNotBlank()" in screen,
-    "practice attempts remain separate from review scheduling": "do not change flashcard review scheduling" in screen,
+    "practice attempts remain separate from review scheduling": "do not change flashcard review scheduling" in screen or "practice attempts do not change flashcard review scheduling" in screen,
     "question-type analytics has deterministic tie ordering": "ORDER BY MAX(l.reviewedAt) DESC, label COLLATE NOCASE ASC" in db,
 }
 for label, passed in checks.items():

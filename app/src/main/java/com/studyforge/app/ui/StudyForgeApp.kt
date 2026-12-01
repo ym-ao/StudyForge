@@ -518,12 +518,11 @@ fun StudyForgeApp(
                     loadContentBlocks = { questionId -> dao.getContentBlocks(questionId) },
                     loadQuestionParts = { questionIds -> dao.getQuestionPartsForQuestions(questionIds) },
                     loadNumericalPracticeItems = {
-                        val questions = dao.getNumericalPracticeQuestions(1000)
+                        val questions = dao.getNumericalQuestions(1000)
                         val blocks = questions.chunked(800).flatMap { chunk -> dao.getContentBlocksForQuestions(chunk.map { it.id }) }
                         val byQuestion = blocks.groupBy { it.questionId }
                         questions.mapNotNull { question ->
                             NumericalTemplateCodec.fromContentBlocks(question.id, byQuestion[question.id].orEmpty()).getOrNull()
-                                ?.takeIf { it.authoringStatus == "VERIFIED" }
                                 ?.let { NumericalPracticeItem(question, it) }
                         }
                     },

@@ -5,15 +5,16 @@ root = Path(__file__).resolve().parents[1]
 ui = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_text()
 engine = (root / 'app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt').read_text()
 checks = {
-    'Study only loads verified numerical templates': 'it.authoringStatus == "VERIFIED"' in ui,
-    'Study variant seed uses queue fingerprint and question ID': 'NumericalTemplateAttemptRules.generate(it, studyAttemptKey, q.id)' in ui,
-    'Study MCQ options are generated from the same stable seed': 'NumericalTemplateEngine.generateMultipleChoice(it, NumericalTemplateAttemptRules.seedFor(studyAttemptKey, q.id))' in ui,
-    'Study renders generated numerical choices as selectable cards': 'if (numericalMcq != null)' in ui and 'selectedAnswer = option.label' in ui,
-    'Study requires an answer before checking': 'enabled = !selectedAnswer.isNullOrBlank()' in ui,
-    'Study checks numerical answers with tolerance-aware engine': 'NumericalTemplateEngine.isCorrect(numericalTemplate, numericalVariant, response)' in ui,
-    'Study reveals generated answer after checking': '"Answer: $displayNumericalAnswer"' in ui and 'modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }' in ui,
-    'Study shows generated explanation after reveal/check': 'RichContentText(displayExplanation, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })' in ui,
-    'Study resets selected choice when queue changes': 'LaunchedEffect(mode, selectedTopic, activeSessionPresetId, queueFingerprint)' in ui and 'selectedAnswer = null' in ui,
+    'Numerical questions are excluded from the normal Review renderer': 'format?.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW' in ui,
+    'Numerical template payload cannot fall through to generic rich text': '"NUMERICAL_TEMPLATE" -> Unit' in ui,
+    'Numerical variant generation remains in the dedicated Numerical Practice screen': 'NumericalPracticeVariantRules.generate(template, shuffleSeed, variantCounter, previous)' in (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text(),
+    'Exam numerical MCQ options remain generated from the stable exam seed': 'NumericalTemplateEngine.generateMultipleChoice(template, NumericalTemplateAttemptRules.seedFor("exam-$startedAt", q.id))' in ui,
+    'Exam numerical answer controls remain available': 'if (q.type == "Numerical")' in ui and 'numericalMcqFor(q)' in ui,
+    'Numerical Practice requires an answer before checking': 'enabled = variant != null && response.isNotBlank()' in (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text(),
+    'Numerical Practice checks answers with tolerance-aware engine': 'NumericalTemplateEngine.isCorrect(currentItem.template, generated, response)' in (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text(),
+    'Exam reveals generated answer after checking': 'numericalVariantFor(q)' in ui and 'Correct answer:' in ui,
+    'Numerical Practice reveals generated explanation after checking': 'variant!!.explanation' in (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text(),
+    'Normal Review queue is kept separate from numerical templates': 'standardReviewTypes()' in (root / 'app/src/main/java/com/studyforge/app/data/QuestionRepository.kt').read_text(),
     'MCQ distractors are rejected when within accepted tolerance': 'abs(it - question.answer) > tolerance' in engine,
 }
 for name, ok in checks.items():

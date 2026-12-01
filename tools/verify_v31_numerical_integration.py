@@ -6,16 +6,16 @@ ui = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_tex
 rules = (root / 'app/src/main/java/com/studyforge/app/data/NumericalTemplateAttemptRules.kt').read_text()
 tests = (root / 'app/src/test/java/com/studyforge/app/data/NumericalTemplateAttemptRulesTest.kt').read_text()
 checks = {
-    'Study loads dedicated numerical template blocks': 'NumericalTemplateCodec.fromContentBlocks(q.id, activeQuestionBlocks)' in ui,
-    'Only verified templates opt into generated Study questions': 'takeIf { it.authoringStatus == "VERIFIED" }' in ui,
-    'Study displays generated prompt and explanation': 'val displayPrompt = numericalVariant?.prompt' in ui and 'val displayExplanation = numericalVariant?.explanation' in ui,
-    'Study grading uses tolerance and unit-aware engine': 'NumericalTemplateEngine.isCorrect(numericalTemplate, numericalVariant, response)' in ui,
+    'Numerical format is routed out of standard Review': 'format?.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW' in ui,
+    'Numerical template block is never rendered as generic rich text': '"NUMERICAL_TEMPLATE" -> Unit' in ui,
+    'Dedicated Numerical Practice screen owns generated variants': 'NumericalPracticeScreen(loadItems = loadNumericalPracticeItems' in ui,
+    'Numerical Practice loads all numerical templates for Draft and Verified lanes': 'dao.getNumericalQuestions(1000)' in (root / 'app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt').read_text(),
+    'Only verified templates generate practice variants': 'items.filter { it.template.authoringStatus == "VERIFIED" }' in (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text(),
     'Exam loads numerical and diagram blocks only for bounded exam questions': 'questions.filter { it.type in setOf("Numerical", "Image Occlusion") }.associate' in ui and 'q.id to loadContentBlocks(q.id)' in ui,
     'Exam grading uses generated attempt variant': 'NumericalTemplateEngine.isCorrect(template, variant, response)' in ui,
     'Exam attempt snapshot records seed and generated answer': 'numericalAttemptSeed' in ui and 'correctAnswer' in ui,
     'Stable attempt key reconstructs seed': 'studyforge-numerical-attempt|' in rules,
     'Regression tests cover resume, isolation and units': all(x in tests for x in ['sameAttemptAndQuestionReconstructSameVariant', 'differentQuestionGetsIndependentSeed', 'gradingUsesAttemptVariantAndUnits']),
-    'Legacy exact-match grading remains fallback': 'response.trim().replace(",", "") == q.answer.trim().replace(",", "")' in ui,
 }
 for name, ok in checks.items():
     print(('PASS' if ok else 'FAIL') + ': ' + name)

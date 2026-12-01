@@ -10,9 +10,11 @@ dao = (root / 'app/src/main/java/com/studyforge/app/data/StudyDatabase.kt').read
 checks = {
     'Study exposes a dedicated Numerical Practice section': 'FilterChip(selected == "Numerical Practice"' in ui and 'studySection == "Numerical Practice"' in study,
     'Numerical Practice is separate from the ordinary review queue': 'NumericalPracticeScreen(loadItems = loadNumericalPracticeItems' in study,
-    'Practice catalogue is bounded and targets verified Numerical templates': "lower(q.type) = 'numerical'" in dao and 'LIMIT :limit' in dao and 'authoringStatus' in dao,
+    'Practice catalogue is bounded and includes all numerical templates for routing by authoring state': "lower(q.type) = 'numerical'" in dao and 'LIMIT :limit' in dao and "lower(b.kind) = 'numerical_template'" in dao,
     'Template content is loaded in bounded question-ID chunks': 'questions.chunked(800)' in app and 'getContentBlocksForQuestions' in dao,
-    'Only verified templates are offered for generated practice': '.takeIf { it.authoringStatus == "VERIFIED" }' in app,
+    'Draft and Verified templates are loaded into the dedicated section': 'dao.getNumericalQuestions(1000)' in app and 'items.filter { it.template.authoringStatus != "VERIFIED" }' in ui,
+    'Only Verified templates generate practice variants': 'items.filter { it.template.authoringStatus == "VERIFIED" }' in ui,
+    'Draft templates have a dedicated Needs review lane': 'Needs review (${draftItems.size})' in ui and 'Open this question in Library' in ui,
     'Subject filter includes an all-subjects option': 'All subjects' in ui,
     'Chapter filter includes an all-chapters option': 'All chapters' in ui,
     'Each new variant uses deterministic attempt-local generation with bounded distinct retries': 'NumericalPracticeVariantRules.generate(template, shuffleSeed, variantCounter, previous)' in ui and 'fun generate(' in (root / 'app/src/main/java/com/studyforge/app/data/NumericalPracticeVariantRules.kt').read_text() and 'MAX_DISTINCT_ATTEMPTS' in (root / 'app/src/main/java/com/studyforge/app/data/NumericalPracticeVariantRules.kt').read_text(),
