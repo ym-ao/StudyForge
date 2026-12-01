@@ -12,6 +12,8 @@ interchange = read("app/src/main/java/com/studyforge/app/data/QuestionInterchang
 editor = read("app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt")
 study = read("app/src/main/java/com/studyforge/app/ui/StudyScreens.kt")
 database = read("app/src/main/java/com/studyforge/app/data/StudyDatabase.kt")
+registry = read("app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt")
+repository = read("app/src/main/java/com/studyforge/app/data/QuestionRepository.kt")
 tests = read("app/src/test/java/com/studyforge/app/data/MatchingOrderingRulesTest.kt")
 interchange_tests = read("app/src/test/java/com/studyforge/app/data/QuestionInterchangeTest.kt")
 checks = [
@@ -38,7 +40,12 @@ checks = [
     ("Study renders matching radio choices", 'q.type == "Matching"' in study and 'RadioButton' in study),
     ("Study renders accessible ordering move controls", 'q.type == "Ordering"' in study and 'Text("Move up")' in study and 'Text("Move down")' in study and 'contentDescription = "Move $item up' in study and 'contentDescription = "Move $item down' in study),
     ("Study and Exam grading share matching/ordering rules", "AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson" in study and "MatchingOrderingRules.isMatchingCorrect(answerEncoded, responseEncoded)" in (ROOT / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text() and "MatchingOrderingRules.isOrderingCorrect(answerEncoded, responseEncoded)" in (ROOT / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text()),
-    ("exam query includes both advanced formats", "'Matching', 'Ordering'" in database),
+    ("Exam registry and SQL query include both advanced formats",
+     'Definition("Matching", "matching", Destination.STANDARD_REVIEW, examSupported = true)' in registry
+     and 'Definition("Ordering", "ordering", Destination.STANDARD_REVIEW, examSupported = true)' in registry
+     and "QuestionFormatRegistry.examSupportedTypes()" in repository
+     and "lower(q.type) IN (:examSupportedTypes)" in database
+     and ":mode != 'Exam' OR lower(q.type) IN (:examSupportedTypes)" in database),
     ("learner type filters include advanced formats", '"Multi-select", "Matching", "Ordering"' in study),
     ("regression tests cover matching and ordering", 'matchingGradingRequiresEveryExactPair' in tests and 'orderingGradingIsSequenceSensitive' in tests),
     ("CSV export/import round-trip has regression coverage", 'matchingAndOrderingCsvRoundTripCanonicalPayloads' in interchange_tests),

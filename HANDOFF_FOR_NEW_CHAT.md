@@ -1,3 +1,19 @@
+# Current continuation directive — V3.2 Batch 41.2.2 CI verifier alignment (2026-12-02)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. User supplied the Batch 41.2.1 ZIP and a GitHub Actions failure at `tools/verify_v32_matching_ordering.py`: 26/27 source-contract checks, failing only `exam query includes both advanced formats`.
+
+Root cause was a stale verifier, not a missing Exam production route. Batch 41.2 moved Exam type eligibility into `QuestionFormatRegistry`: Matching and Ordering are both registered with `examSupported = true`; `QuestionRepository` supplies `QuestionFormatRegistry.examSupportedTypes()` to `StudyDao.snapshotStudyQueueIds`; and the Room query filters Exam rows using `lower(q.type) IN (:examSupportedTypes)`. The old verifier incorrectly expected literal names `'Matching', 'Ordering'` in `StudyDatabase.kt`. Updated the verifier to validate the registry declaration, repository wiring and SQL parameterized allow-list.
+
+A proactive audit found the same stale pattern in `tools/verify_v32_image_occlusion.py`, which expected `'Image Occlusion'` directly in `StudyDatabase.kt`. Updated it to confirm the Image Occlusion registry entry (still excluded from Question Pack v1 but supported in Exam), repository allow-list wiring and DAO SQL predicate.
+
+Results: Matching/Ordering 27/27; Image Occlusion 31/31. All 77 Python commands listed in `.github/workflows/android-apk.yml` passed in locally executed batches, including `benchmark_v3_scalability.py`. `python3 -m compileall -q tools` passed. Full log: `BUILD_BATCH41_2_2_CI_VERIFIER_SWEEP.log`; report: `BUILD_BATCH41_2_2_VERIFICATION_REPORT.md`.
+
+Only these two Python verifier scripts, batch documentation/logs and SHA-256 manifest changed. No production Kotlin/SQL, app version/code, Room schema, backup schema, migration, FSRS/scheduling, package/signing identity or original `StudyForge_Plan.txt` changed. Original plan SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+
+This local check does not constitute Android build acceptance. `gradle`, `./gradlew` and Android SDK/ADB are unavailable here. Android compilation, lint, JUnit, Room instrumentation, APK assembly and device verification were not run. Push this cumulative ZIP and rerun GitHub Actions; continue from any actual Android/Kotlin/JUnit failure without weakening production contracts or merely relaxing source checks.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.2 typed question-format routing (2026-12-01)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user approved a central typed question-format architecture and explicitly requires every future question format to be processed by its own appropriate processor rather than falling through to generic flashcard rendering.

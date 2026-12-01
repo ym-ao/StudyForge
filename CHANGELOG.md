@@ -1,3 +1,11 @@
+## V3.2 Batch 41.2.2 — Typed-format Exam verifier alignment (2026-12-02)
+
+- Fixed the Matching/Ordering source-contract check that still expected hard-coded type names in `StudyDatabase.kt`. Exam eligibility is intentionally registry-driven: Matching and Ordering are registered with `examSupported = true`, `QuestionRepository` passes `QuestionFormatRegistry.examSupportedTypes()`, and the DAO query applies `lower(q.type) IN (:examSupportedTypes)` for Exam mode.
+- Audited the adjacent Image Occlusion verifier and found the same stale assumption. Updated it to verify Image Occlusion's registry registration, Question Pack v1 exclusion, repository wiring and parameterized DAO predicate rather than expecting a literal type name in SQL.
+- No production Kotlin, SQL, Room schema, migration, backup, FSRS/scheduling, app version, package/signing identity or original plan was changed. Only two Python source verifiers plus documentation, verification logs and checksums changed.
+- Focused results: Matching/Ordering 27/27; Image Occlusion 31/31. All 77 Python commands listed in `.github/workflows/android-apk.yml` passed locally, including the 10k/50k scalability benchmark. `python3 -m compileall -q tools` passed. Full transcript: `BUILD_BATCH41_2_2_CI_VERIFIER_SWEEP.log`.
+- This is not a complete Android CI result. Gradle and `./gradlew` are unavailable in this environment, as are Android SDK/ADB. Android compilation, lint, JUnit, Room instrumentation, APK build and physical-device verification were not run. GitHub Actions must still confirm those gates.
+
 ## V3.2 Batch 41.2 — Typed question-format routing (2026-12-01)
 
 - Added a central question-format registry with canonical type, explicit processor identity, destination, Question Pack v1 eligibility and Exam eligibility. Question Pack v1 now accepts only registered/importable formats; Image Occlusion remains on its existing processor and is excluded from this pack format.

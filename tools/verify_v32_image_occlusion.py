@@ -13,6 +13,9 @@ content = (root / "app/src/main/java/com/studyforge/app/ui/StudyContent.kt").rea
 tests = (root / "app/src/test/java/com/studyforge/app/data/ImageOcclusionRulesTest.kt").read_text()
 backup = (root / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
 interchange = (root / "app/src/main/java/com/studyforge/app/data/QuestionInterchange.kt").read_text()
+registry = (root / "app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt").read_text()
+repository = (root / "app/src/main/java/com/studyforge/app/data/QuestionRepository.kt").read_text()
+database = (root / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text()
 checks += [
     ("normalized coordinate bounds", "x + it.width > 100.0" in rules and "y + it.height > 100.0" in rules),
     ("unique region IDs", "regions.map { it.id }.distinct().size" in rules),
@@ -32,7 +35,11 @@ checks += [
     ("exam response and grading", "hasImageOcclusion" in study and "AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson" in study and "ImageOcclusionRules.isCorrect(answerEncoded, responseEncoded)" in (root / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text()),
     ("CSV excludes media-only format", 'filterNot { it.type == \"Image Occlusion\" }' in interchange),
     ("library and study type filters", '"Image Occlusion"' in (root / "app/src/main/java/com/studyforge/app/ui/PagedLibraryScreen.kt").read_text() and '"Image Occlusion"' in study),
-    ("exam queue supports type", "'Image Occlusion'" in (root / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text()),
+    ("Exam registry and SQL query support Image Occlusion",
+     'Definition("Image Occlusion", "image_occlusion_regions", Destination.STANDARD_REVIEW, questionPackV1 = false, examSupported = true)' in registry
+     and "QuestionFormatRegistry.examSupportedTypes()" in repository
+     and "lower(q.type) IN (:examSupportedTypes)" in database
+     and ":mode != 'Exam' OR lower(q.type) IN (:examSupportedTypes)" in database),
     ("JUnit regression source exists", (root / "app/src/test/java/com/studyforge/app/data/ImageOcclusionRulesTest.kt").exists()),
     ("diagram masks expose screen-reader descriptions", "semantics(mergeDescendants = true)" in content and "answer hidden" in content),
     ("revealed masks announce the correct label", "region.label" in content and "contentDescription" in content),

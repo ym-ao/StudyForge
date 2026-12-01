@@ -1,3 +1,12 @@
+# Build and verification status — V3.2 Batch 41.2.2 (2026-12-02)
+
+- Corrected two stale CI source-contract verifiers that expected question type strings to be hard-coded in `StudyDatabase.kt`, despite Batch 41.2's approved `QuestionFormatRegistry` architecture. Matching/Ordering and Image Occlusion Exam support are verified through registry declarations -> repository allow-list -> parameterized Room SQL.
+- Matching/Ordering verifier: 27/27 passed. Image Occlusion verifier: 31/31 passed. All 77 Python commands explicitly listed in `.github/workflows/android-apk.yml` passed in locally executed batches, including the scalability benchmark. `python3 -m compileall -q tools` passed. See `BUILD_BATCH41_2_2_CI_VERIFIER_SWEEP.log` and `BUILD_BATCH41_2_2_VERIFICATION_REPORT.md`.
+- No production Kotlin or SQL changed. No Room/backup schema, migration, FSRS/scheduling, app version, signing/package identity or original plan changes.
+- Not run: Android Gradle/Kotlin/Compose build, lint, JUnit, Room instrumentation, APK assembly or physical-device tests. This environment has no Gradle executable, Gradle wrapper or Android SDK/ADB. GitHub Actions remains the authoritative Android build/runtime gate.
+
+---
+
 # Build and verification status — V3.2 Batch 41.2 (2026-12-01)
 
 - Implemented typed question-format routing through `QuestionFormatRegistry`. Standard Study queues use a registry allow-list; Numerical and unregistered types are excluded. Exam eligibility uses its own registry list and retains multipart questions backed by child rows.
