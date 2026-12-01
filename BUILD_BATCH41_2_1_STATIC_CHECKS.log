@@ -1,0 +1,4 @@
+Batch 41.2.1 focused CI verifier correction
+Command: python3 tools/verify_v32_multiselect.py
+Result: 22/22 checks passed
+Change scope: static verifier only; no production Kotlin changes.

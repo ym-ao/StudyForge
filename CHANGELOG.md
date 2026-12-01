@@ -895,3 +895,8 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Added numerical-template, rich-content, multipart and sample-pack coverage.
 - Image Occlusion remains excluded from Question Pack v1; full backup schema/import behavior is unchanged.
 - Added CI static verifier `verify_question_pack.py`; Android/Kotlin test execution remains pending CI.
+
+## 2026-12-02 — Batch 41.2.1 CI verifier correction
+- Corrected the multi-select Exam eligibility static check to follow the central QuestionFormatRegistry -> QuestionRepository -> Room DAO allow-list path.
+- Confirmed Multi-select is registered as Exam-supported; no production behavior change.
+- Focused verifier: 22/22 passed.

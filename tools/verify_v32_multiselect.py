@@ -7,6 +7,8 @@ author = (root / 'app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt').rea
 study = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_text()
 interchange = (root / 'app/src/main/java/com/studyforge/app/data/QuestionInterchange.kt').read_text()
 dao = (root / 'app/src/main/java/com/studyforge/app/data/StudyDatabase.kt').read_text()
+registry = (root / 'app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt').read_text()
+repository = (root / 'app/src/main/java/com/studyforge/app/data/QuestionRepository.kt').read_text()
 tests = (root / 'app/src/test/java/com/studyforge/app/data/MultiSelectRulesTest.kt').read_text()
 authoring_rules = (root / 'app/src/main/java/com/studyforge/app/data/QuestionAuthoringRules.kt').read_text()
 backup_import = (root / 'app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt').read_text()
@@ -22,7 +24,8 @@ checks = {
     'editor includes a learner-facing option preview': 'Learner preview' in author and 'Select all correct answers' in author,
     'type switching preserves readable answer content': 'QuestionTypeSwitchRules.multiSelectCorrectOptions' in author and 'QuestionTypeSwitchRules.answerForTypeChange' in author,
     'Study supports multiple selections and shared exact grading': 'Select all correct answers' in study and 'AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson' in study,
-    'Exam eligibility includes multi-select': "'Multi-select'" in dao,
+    'Exam eligibility registers multi-select centrally': 'Definition(\"Multi-select\", \"multi_select\", Destination.STANDARD_REVIEW, examSupported = true)' in registry,
+    'Exam queue passes registry-supported types to SQL eligibility': 'QuestionFormatRegistry.examSupportedTypes()' in repository and 'lower(q.type) IN (:examSupportedTypes)' in dao,
     'Exam UI uses checkboxes for multi-select': 'else if (q.type == "Multi-select")' in study and 'Checkbox(checked = selected' in study,
     'Exam scoring uses shared exact-set grader': 'AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson' in study and 'MultiSelectRules.isCorrect(answerEncoded, responseEncoded)' in (root / 'app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt').read_text(),
     'CSV interchange accepts and validates multi-select': 'Multi-select' in interchange and 'Invalid multi-select row' in interchange,
