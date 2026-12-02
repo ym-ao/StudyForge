@@ -41,3 +41,9 @@ Draft cards now open the numerical editor. Legacy uppercase `NUMERICAL_TEMPLATE`
 ## Acceptance blocker
 
 Do not mark this batch or V3 complete until GitHub Actions confirms Android compilation, lint, JUnit, Room instrumentation and APK build, and the built APK is tested on-device against the import → Draft review → Library verification → Numerical Practice → Exam path.
+
+
+## Batch 41.3.1 CI follow-up
+- Fixed missing imports for `androidx.compose.ui.semantics.role` and `androidx.compose.ui.semantics.contentDescription` in `NumericalPracticeScreen.kt`.
+- Static source check: both imports exist; the Draft card retains its click handler and semantics assignments.
+- Android `compileDebugKotlin`, lint, JUnit, and Room instrumentation are not run in this environment and remain pending GitHub Actions.

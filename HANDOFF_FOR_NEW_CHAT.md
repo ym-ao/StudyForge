@@ -170,3 +170,7 @@ The supplied CI log also reports the preceding migration/backup group 11/11 and 
 # CI follow-up — Batch 41.2.3 Android test compilation fix (2026-12-02)
 
 GitHub Actions failed compiling `StudyDatabaseRuntimeTest.kt` because `assertFalse` was used at lines 421 and 423 without importing it. Batch 41.2.3 adds `import org.junit.Assert.assertFalse`. This is test-only; no production behavior or protected project invariant changed. The source-level import/use consistency was checked locally, but Android test compilation and Room instrumentation were not runnable locally. Push the cumulative ZIP and rerun Actions; do not claim Batch 41.2 accepted until `:app:compileDebugAndroidTestKotlin` and the Room runtime tests pass.
+
+
+## Latest follow-up — Batch 41.3.1
+The GitHub Actions Kotlin compile error in `NumericalPracticeScreen.kt` was caused by missing imports for Compose semantics properties `role` and `contentDescription`. Both imports have been added. The Draft card still uses `Modifier.clickable` and retains its accessible button role and description. No Android build is claimed locally; rerun GitHub Actions to confirm.

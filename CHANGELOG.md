@@ -924,3 +924,9 @@ All notable StudyForge changes are recorded here. Newest release first.
 - The two numerical queue assertions at lines 421 and 423 used `assertFalse` without importing it, causing `:app:compileDebugAndroidTestKotlin` to fail before Room runtime tests could execute.
 - No production Kotlin, SQL, Room schema, migrations, backup, FSRS, scheduling, app version, signing identity or original plan changes.
 - Source-level import/use consistency check passed. Android instrumentation compilation and execution must be rerun in GitHub Actions.
+
+
+## Batch 41.3.1 — Numerical draft-card semantics compile fix
+- Fixed Android Kotlin compilation in `NumericalPracticeScreen.kt` by importing the Compose semantics `role` and `contentDescription` properties used by the tappable Draft card.
+- No runtime behavior, persistence schema, app version, or backup format changed.
+- Verification: confirmed both semantics imports are present and the existing Draft card remains clickable; Android compilation must be confirmed by GitHub Actions.
