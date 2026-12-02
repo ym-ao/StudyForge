@@ -117,6 +117,27 @@ class NumericalTemplateEngineTest {
         assertEquals(original, NumericalTemplateCodec.fromContentBlocks("question-1", listOf(block)).getOrThrow())
     }
 
+    @Test fun numericalTemplateCodecAcceptsLegacyUppercaseKindAndAuthoringNormalizationPreservesCanonicalKind() {
+        val original = template()
+        val lower = NumericalTemplateCodec.toContentBlock("question-1", original)
+        val legacyUppercase = lower.copy(kind = "NUMERICAL_TEMPLATE")
+
+        assertEquals(original, NumericalTemplateCodec.fromContentBlocks("question-1", listOf(legacyUppercase)).getOrThrow())
+
+        val normalized = QuestionAuthoringRules.normalizeBlocks("question-1", listOf(legacyUppercase)).single()
+        assertEquals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, normalized.kind)
+        assertEquals(original, NumericalTemplateCodec.fromContentBlocks("question-1", listOf(normalized)).getOrThrow())
+    }
+
+    @Test fun numericalTemplateNormalizationPreservesPayloadsAboveGenericBlockLimit() {
+        val longPayload = "x".repeat(30_000)
+        val normalized = QuestionAuthoringRules.normalizeBlocks(
+            "question-1",
+            listOf(QuestionContentBlockEntity("numerical", "question-1", 0, "NUMERICAL_TEMPLATE", longPayload))
+        ).single()
+        assertEquals(30_000, normalized.text.length)
+    }
+
     @Test fun numericalTemplateCodecRejectsUnknownVersionsAndOversizedPayloads() {
         assertTrue(NumericalTemplateCodec.decode("{}").isFailure)
         assertTrue(NumericalTemplateCodec.decode("x".repeat(NumericalTemplateCodec.MAX_PAYLOAD_CHARS + 1)).isFailure)
@@ -134,6 +155,69 @@ class NumericalTemplateEngineTest {
         val legacyPayload = org.json.JSONObject(NumericalTemplateCodec.encode(template())).apply { remove("authoringStatus") }.toString()
         assertEquals("DRAFT", NumericalTemplateCodec.decode(legacyPayload).getOrThrow().authoringStatus)
         assertFalse(NumericalTemplateEngine.validate(template().copy(authoringStatus = "PUBLISHED")).valid)
+    }
+
+    @Test fun numericalExamEligibilityRequiresVerifiedDecodableTemplate() {
+        val draft = template()
+        val draftBlock = NumericalTemplateCodec.toContentBlock("exam-numerical", draft).copy(kind = "NUMERICAL_TEMPLATE")
+        assertFalse(NumericalTemplateAttemptRules.isExamEligible("exam-numerical", listOf(draftBlock)))
+
+        val verified = draft.copy(authoringStatus = "VERIFIED")
+        val verifiedBlock = NumericalTemplateCodec.toContentBlock("exam-numerical", verified).copy(kind = "NUMERICAL_TEMPLATE")
+        assertTrue(NumericalTemplateAttemptRules.isExamEligible("exam-numerical", listOf(verifiedBlock)))
+    }
+
+    @Test fun numericalAttemptGenerationRetriesConstraintRejectedSeedsDeterministically() {
+        val constrained = NumericalTemplateEngine.Template(
+            id = "high-value", prompt = "Calculate {x}.",
+            variables = listOf(NumericalTemplateEngine.Variable("x", 0.0, 100.0)),
+            constraints = listOf("x > 90"), answerExpression = "x"
+        )
+        val firstSeed = NumericalTemplateAttemptRules.seedFor("exam-eligibility", "retry-question")
+        assertTrue(NumericalTemplateEngine.generate(constrained, firstSeed).isFailure)
+
+        val first = NumericalTemplateAttemptRules.generate(constrained, "exam-eligibility", "retry-question").getOrThrow()
+        val second = NumericalTemplateAttemptRules.generate(constrained, "exam-eligibility", "retry-question").getOrThrow()
+        assertEquals(first, second)
+        assertTrue(first.values.getValue("x") > 90.0)
+        assertEquals(first.values.getValue("x"), first.answer, 0.0)
+    }
+
+    @Test fun numericalExamAttemptKeepsPromptAnswerAndChoicesOnOneRetriedSeed() {
+        val constrained = NumericalTemplateEngine.Template(
+            id = "exam-high-value", prompt = "Calculate {x}.",
+            variables = listOf(NumericalTemplateEngine.Variable("x", 0.0, 100.0)),
+            constraints = listOf("x > 90"), answerExpression = "x", answerUnit = "m/s",
+            authoringStatus = "VERIFIED"
+        )
+        val firstSeed = NumericalTemplateAttemptRules.seedFor("exam-eligibility", "exam-mcq-retry")
+        assertTrue(NumericalTemplateEngine.generateMultipleChoice(constrained, firstSeed).isFailure)
+
+        val attempt = NumericalTemplateAttemptRules.generateExamAttempt(
+            constrained, "exam-eligibility", "exam-mcq-retry"
+        ).getOrThrow()
+        val choices = requireNotNull(attempt.multipleChoice)
+        assertEquals(choices.question, attempt.variant)
+        assertTrue(attempt.variant.values.getValue("x") > 90.0)
+        assertFalse(attempt.variant.prompt.contains("{x}"))
+        assertEquals(1, choices.options.count { it.isCorrect })
+        assertTrue(choices.options.single { it.isCorrect }.label.startsWith("${NumericalTemplateEngine.format(attempt.variant.answer, constrained.decimalPlaces, constrained.significantFigures)}"))
+    }
+
+    @Test fun numericalAttemptGenerationProducesSubstitutedPromptAndMatchingAnswer() {
+        val verified = template().copy(
+            variables = listOf(
+                NumericalTemplateEngine.Variable("distance", 150.0, 150.0, 0, "m"),
+                NumericalTemplateEngine.Variable("time", 10.0, 10.0, 0, "s")
+            ), answerExpression = "distance / time", answerUnit = "m/s", authoringStatus = "VERIFIED"
+        )
+        val variant = NumericalTemplateAttemptRules.generate(verified, "exam-123", "exam-numerical").getOrThrow()
+        assertFalse(variant.prompt.contains("{distance}"))
+        assertFalse(variant.prompt.contains("{time}"))
+        assertEquals(15.0, variant.answer, 0.0)
+        assertEquals("m/s", variant.answerUnit)
+        assertTrue(NumericalTemplateEngine.isCorrect(verified, variant, "15 m/s"))
+        assertFalse(NumericalTemplateEngine.isCorrect(verified, variant, "10 m/s"))
     }
 
     @Test fun formattingSupportsDecimalPlacesAndSignificantFigures() {

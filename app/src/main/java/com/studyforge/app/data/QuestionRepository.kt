@@ -97,8 +97,8 @@ class QuestionRepository(private val dao: StudyDao) {
     suspend fun saveNumericalTemplate(questionId: String, template: NumericalTemplateEngine.Template) {
         require(questionId.isNotBlank())
         val blocks = dao.getContentBlocks(questionId)
-        val existing = blocks.singleOrNull { it.kind == NumericalTemplateCodec.CONTENT_BLOCK_KIND }
-        require(blocks.count { it.kind == NumericalTemplateCodec.CONTENT_BLOCK_KIND } <= 1) {
+        val existing = blocks.singleOrNull { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) }
+        require(blocks.count { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) } <= 1) {
             "This question contains duplicate numerical template blocks."
         }
         val position = existing?.position ?: ((blocks.maxOfOrNull { it.position } ?: -1) + 1)

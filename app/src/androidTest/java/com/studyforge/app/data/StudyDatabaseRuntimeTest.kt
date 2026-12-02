@@ -442,10 +442,17 @@ class StudyDatabaseRuntimeTest {
             QuestionEntity(id = "route-numerical-draft", prompt = template.prompt, answer = "template", type = "Numerical", status = "Draft", dueAt = 1L),
             QuestionEntity(id = "route-flashcard", prompt = "Normal card", answer = "Answer", type = "Flashcard", dueAt = 1L)
         ))
-        dao.upsertContentBlocks(listOf(NumericalTemplateCodec.toContentBlock("route-numerical-draft", template)))
+        // Existing installations may already contain the uppercase kind written by the earlier editor.
+        dao.upsertContentBlocks(listOf(
+            NumericalTemplateCodec.toContentBlock("route-numerical-draft", template).copy(kind = "NUMERICAL_TEMPLATE")
+        ))
 
         val numericalCatalogue = dao.getNumericalQuestions(20)
         assertEquals(listOf("route-numerical-draft"), numericalCatalogue.map { it.id })
+        val loadedTemplate = NumericalTemplateCodec.fromContentBlocks(
+            "route-numerical-draft", dao.getContentBlocks("route-numerical-draft")
+        ).getOrThrow()
+        assertEquals("DRAFT", loadedTemplate.authoringStatus)
         val standardQueue = QuestionRepository(dao).createStudyQueueSnapshot(
             StudyQueueQuery(mode = "Due", limit = 20), now = 10L
         )

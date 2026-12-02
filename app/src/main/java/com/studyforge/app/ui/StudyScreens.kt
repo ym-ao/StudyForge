@@ -116,6 +116,7 @@ fun StudyScreen(
     loadContentBlocks: suspend (String) -> List<QuestionContentBlockEntity>,
     loadQuestionParts: suspend (List<String>) -> List<QuestionPartEntity>,
     loadNumericalPracticeItems: suspend () -> List<NumericalPracticeItem>,
+    onOpenNumericalQuestion: (String) -> Unit,
     sessionPresets: List<StudySessionPresetEntity>,
     collections: List<CollectionEntity>,
     settings: StudySettingsEntity,
@@ -350,7 +351,7 @@ fun StudyScreen(
     if (studySection == "Numerical Practice") {
         Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             StudySectionPicker(studySection) { studySection = it }
-            NumericalPracticeScreen(loadItems = loadNumericalPracticeItems, modifier = Modifier.weight(1f))
+            NumericalPracticeScreen(loadItems = loadNumericalPracticeItems, onOpenQuestion = onOpenNumericalQuestion, modifier = Modifier.weight(1f))
         }
         return
     }
@@ -970,7 +971,8 @@ private fun ExamModeScreen(
             }.getOrDefault(false)
             val hasMcq = q.type in setOf("MCQ", "True/False") && runCatching { JSONArray(q.optionsJson).length() >= 2 }.getOrDefault(false)
             val hasMatchingOrdering = q.type in setOf("Matching", "Ordering") && QuestionAuthoringRules.validateImportedMatchingOrdering(q) == null
-            val hasNumerical = q.type == "Numerical"
+            val hasNumerical = q.type == "Numerical" &&
+                NumericalTemplateAttemptRules.isExamEligible(q.id, examContentBlocks[q.id].orEmpty())
             val hasImageOcclusion = q.type == "Image Occlusion" && ImageOcclusionRules.validate(q.optionsJson, q.answer) == null &&
                 examContentBlocks[q.id].orEmpty().any { it.kind.equals("IMAGE", true) && it.mediaBase64.isNotBlank() && it.altText.isNotBlank() }
             hasParts || hasMcq || hasMultiSelect || hasMatchingOrdering || hasNumerical || hasImageOcclusion
@@ -989,15 +991,13 @@ private fun ExamModeScreen(
     var attemptSaved by remember { mutableStateOf(false) }
 
     fun partsFor(q: QuestionEntity) = partsByQuestion[q.id].orEmpty()
-    fun numericalTemplateFor(q: QuestionEntity) = NumericalTemplateCodec.fromContentBlocks(q.id, examContentBlocks[q.id].orEmpty()).getOrNull()?.takeIf { it.authoringStatus == "VERIFIED" }
-    fun numericalVariantFor(q: QuestionEntity): NumericalTemplateEngine.Variant? {
+    fun numericalTemplateFor(q: QuestionEntity) = NumericalTemplateAttemptRules.verifiedTemplate(q.id, examContentBlocks[q.id].orEmpty())
+    fun numericalAttemptFor(q: QuestionEntity): NumericalTemplateAttemptRules.ExamAttempt? {
         val template = numericalTemplateFor(q) ?: return null
-        return NumericalTemplateAttemptRules.generate(template, "exam-$startedAt", q.id).getOrNull()
+        return NumericalTemplateAttemptRules.generateExamAttempt(template, "exam-$startedAt", q.id).getOrNull()
     }
-    fun numericalMcqFor(q: QuestionEntity): NumericalTemplateEngine.MultipleChoiceVariant? {
-        val template = numericalTemplateFor(q) ?: return null
-        return NumericalTemplateEngine.generateMultipleChoice(template, NumericalTemplateAttemptRules.seedFor("exam-$startedAt", q.id)).getOrNull()
-    }
+    fun numericalVariantFor(q: QuestionEntity): NumericalTemplateEngine.Variant? = numericalAttemptFor(q)?.variant
+    fun numericalMcqFor(q: QuestionEntity): NumericalTemplateEngine.MultipleChoiceVariant? = numericalAttemptFor(q)?.multipleChoice
     fun numericalIsCorrect(q: QuestionEntity, response: String): Boolean {
         val template = numericalTemplateFor(q) ?: return response.trim().replace(",", "") == q.answer.trim().replace(",", "")
         val mcq = numericalMcqFor(q)
@@ -1179,7 +1179,7 @@ private fun ExamModeScreen(
                                     else if (question.type == "Image Occlusion") ImageOcclusionRules.decodeResponse(question.answer).entries.joinToString("; ") { "${it.key}: ${it.value}" }
                                     else if (template != null && variant != null) NumericalTemplateEngine.format(variant.answer, template.decimalPlaces, template.significantFigures) + template.answerUnit.let { if (it.isBlank()) "" else " $it" } else question.answer
                                 } else "")
-                                .put("numericalAttemptSeed", if (numericalTemplateFor(question) != null) NumericalTemplateAttemptRules.seedFor("exam-$startedAt", question.id) else JSONObject.NULL)
+                                .put("numericalAttemptSeed", numericalVariantFor(question)?.seed ?: JSONObject.NULL)
                                 .put("numericalTemplateVersion", numericalTemplateFor(question)?.version ?: JSONObject.NULL)
                                 .put("earnedPoints", earned(question)).put("possiblePoints", possible(question))
                                 .put("answered", hasAnswer(question)).put("marked", marked[question.id] == true)
@@ -1328,8 +1328,8 @@ private fun ExamModeScreen(
                     }
                 } else if (q.type == "Numerical") {
                     val generatedMcq = numericalMcqFor(q)
-                    if (numericalTemplateFor(q) != null && generatedMcq == null) {
-                        Text("This numerical template could not generate a valid question and choice set.", color = MaterialTheme.colorScheme.error)
+                    if (numericalVariantFor(q) == null) {
+                        Text("This numerical template could not generate a valid question. Review its variable ranges and constraints.", color = MaterialTheme.colorScheme.error)
                     } else if (generatedMcq != null) {
                         generatedMcq.options.forEachIndexed { optionIndex, option ->
                             Card(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { answers[q.id] = option.label }.semantics {

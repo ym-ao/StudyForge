@@ -1,3 +1,13 @@
+## V3.2 Batch 41.3 — Numerical template lifecycle and Exam generation (2026-12-03)
+
+- Fixed case-sensitive decoding of `numerical_template` blocks after Library normalization had persisted them as `NUMERICAL_TEMPLATE`; legacy uppercase blocks are now supported, and new saves use the canonical lowercase kind. Numerical payloads retain their 65,536-character limit.
+- Made Numerical Draft review cards tappable to open the matching Library editor, and made the Numerical editor reject missing/invalid template payloads.
+- Exam now admits only Verified, decodable and generatable Numerical templates. Bounded deterministic retries keep prompt substitution, optional MCQ choices, answer and grading on one actual attempt seed; numeric-entry fallback prevents a valid generated question from becoming unusable when MCQ choice labels cannot be built.
+- Added codec/normalization/Question Pack/Room lifecycle regression coverage and updated the MCQ-flow source verifier. All 77 workflow Python verifiers passed (the separate scalability benchmark was not run); focused Kotlin engine/attempt smoke passed. Android build/JUnit/Room/device acceptance remains pending GitHub Actions. No schema/version/FSRS/signing/original-plan changes.
+- Details: `V3.2_BATCH_41_3_NUMERICAL_TEMPLATE_LIFECYCLE_FIX.md`; report: `BUILD_BATCH41_3_VERIFICATION_REPORT.md`.
+
+---
+
 ## V3.2 Batch 41.2.2 — Typed-format Exam verifier alignment (2026-12-02)
 
 - Fixed the Matching/Ordering source-contract check that still expected hard-coded type names in `StudyDatabase.kt`. Exam eligibility is intentionally registry-driven: Matching and Ordering are registered with `examSupported = true`, `QuestionRepository` passes `QuestionFormatRegistry.examSupportedTypes()`, and the DAO query applies `lower(q.type) IN (:examSupportedTypes)` for Exam mode.

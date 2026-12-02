@@ -89,8 +89,17 @@ object QuestionAuthoringRules {
             block.copy(
                 questionId = questionId,
                 position = index,
-                kind = block.kind.trim().uppercase().take(24).ifBlank { "TEXT" },
-                text = block.text.take(20000),
+                kind = block.kind.trim().let { rawKind ->
+                    when {
+                        rawKind.isBlank() -> "TEXT"
+                        rawKind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) -> NumericalTemplateCodec.CONTENT_BLOCK_KIND
+                        else -> rawKind.uppercase().take(24)
+                    }
+                },
+                text = block.text.take(
+                    if (block.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true))
+                        NumericalTemplateCodec.MAX_PAYLOAD_CHARS else 20000
+                ),
                 altText = block.altText.take(500),
                 mediaBase64 = block.mediaBase64.take(2_800_000)
             )

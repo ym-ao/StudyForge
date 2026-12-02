@@ -1,3 +1,13 @@
+## V3.2 Batch 41.3 — Numerical template lifecycle and Exam generation fix (2026-12-03)
+
+- Device evidence tied three symptoms to the persisted rich-content block kind: Draft cards could not be opened; after Library save as Verified, numerical templates disappeared because the DAO retrieved `NUMERICAL_TEMPLATE` but the codec only accepted lowercase; Exam admitted generic Numerical cards and rendered unsubstituted placeholders / generic answer text.
+- Normalization now canonicalizes the special kind without destroying legacy uppercase compatibility and respects the 65,536-character Numerical payload limit. Repository/editor/Question Pack lookups are case-insensitive. Numerical save requires exactly one valid template. Draft cards navigate directly into that question's Library editor.
+- Exam now requires Verified + decodable + generatable templates. Bounded deterministic retries select one actual attempt seed shared across generated prompt, answer and MCQ options; numeric-entry fallback remains available if choices cannot be formed. The ordinary numerical-attempt path remains separate to preserve existing study behavior.
+- Added regression tests for legacy uppercase storage/decoding, payload length, Draft Exam exclusion, constraint retry, same-seed prompt/choice/answer and `150 m / 10 s = 15 m/s` unit-aware grading. Refreshed the older MCQ-flow verifier to assert the new centralized path.
+- 77/77 workflow Python verifier scripts passed (benchmark excluded); lifecycle 15/15 and MCQ flow 11/11; compileall and direct Kotlin engine/attempt smoke passed. Full Android build/JUnit/Room instrumentation/APK/device test still pending; no Gradle/Android SDK is available locally.
+
+---
+
 ## V3.2 Batch 41.2.2 — Typed-format Exam verifier alignment (2026-12-02)
 
 - Fixed the Matching/Ordering source-contract check that still expected hard-coded type names in `StudyDatabase.kt`. Exam eligibility is intentionally registry-driven: Matching and Ordering are registered with `examSupported = true`, `QuestionRepository` passes `QuestionFormatRegistry.examSupportedTypes()`, and the DAO query applies `lower(q.type) IN (:examSupportedTypes)` for Exam mode.

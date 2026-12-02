@@ -89,7 +89,7 @@ object NumericalTemplateCodec {
     }
 
     fun fromContentBlocks(questionId: String, blocks: List<QuestionContentBlockEntity>): Result<NumericalTemplateEngine.Template> {
-        val matching = blocks.filter { it.questionId == questionId && it.kind == CONTENT_BLOCK_KIND }
+        val matching = blocks.filter { it.questionId == questionId && it.kind.equals(CONTENT_BLOCK_KIND, ignoreCase = true) }
         if (matching.size != 1) return Result.failure(IllegalArgumentException("Expected exactly one numerical template block."))
         return decode(matching.single().text)
     }

@@ -1,0 +1,25 @@
+Batch 41.3 focused checks
+=========================
+
+Workflow Python verifier sweep: 77/77 PASS (benchmark_v3_scalability.py excluded).
+Full per-script results: BUILD_BATCH41_3_CI_VERIFIER_SWEEP.log
+
+Numerical lifecycle verifier:
+  tools/verify_v32_numerical_template_lifecycle.py -> 15/15 PASS
+
+Study/Exam MCQ-flow verifier:
+  tools/verify_v31_study_mcq_flow.py -> 11/11 PASS
+
+Python syntax check:
+  python3 -m compileall -q tools -> PASS
+
+Standalone Kotlin smoke:
+  Compiled actual NumericalTemplateEngine.kt and NumericalTemplateAttemptRules.kt
+  with lightweight Room entity / codec boundary stubs.
+  PASS: deterministic constraint retry; shared Exam prompt/MCQ/answer seed;
+  150 m / 10 s = 15 m/s; unit-aware grading.
+
+Not run locally:
+  Gradle/Compose/Android compile, Android lint, JUnit, Room instrumentation,
+  APK assembly, emulator or physical-device tests. No Gradle executable/wrapper
+  or Android SDK/ADB is available in this environment.

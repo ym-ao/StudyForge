@@ -1,3 +1,13 @@
+# Build and verification status — V3.2 Batch 41.3 (2026-12-03)
+
+- Fixed numerical template kind normalization/decoding across the Library, Question Pack and Numerical Practice lifecycle. Legacy uppercase `NUMERICAL_TEMPLATE` blocks remain readable; new saves use canonical lowercase. Draft cards now open the template editor; malformed templates cannot be silently saved.
+- Exam requires a Verified, decodable and generatable template. Constraint retries and one shared deterministic attempt keep generated prompt, answer and optional MCQ choices consistent; numeric-entry fallback is available when an MCQ set cannot be generated.
+- All 77/77 Python verifier scripts wired into the Android workflow passed in three bounded groups; the separate `benchmark_v3_scalability.py` command was excluded. New lifecycle verifier: 15/15; refreshed Study/Exam MCQ-flow verifier: 11/11. Python compileall and standalone Kotlin engine/attempt smoke passed. See `BUILD_BATCH41_3_CI_VERIFIER_SWEEP.log` and `BUILD_BATCH41_3_VERIFICATION_REPORT.md`.
+- Not run: Android Gradle/Compose/Kotlin build, lint, JUnit, Room instrumentation, APK assembly or physical-device tests. This environment has no Gradle executable/wrapper or Android SDK/ADB. GitHub Actions and device testing remain required.
+- Protected values unchanged: app 2.1.24/code 28, Room 16, backup 15, migrations, FSRS/scheduling, package/signing identity and original `StudyForge_Plan.txt`. V4 remains planning-only.
+
+---
+
 # Build and verification status — V3.2 Batch 41.2.2 (2026-12-02)
 
 - Corrected two stale CI source-contract verifiers that expected question type strings to be hard-coded in `StudyDatabase.kt`, despite Batch 41.2's approved `QuestionFormatRegistry` architecture. Matching/Ordering and Image Occlusion Exam support are verified through registry declarations -> repository allow-list -> parameterized Room SQL.

@@ -1,3 +1,13 @@
+# Implementation status — V3.2 Batch 41.3
+
+- Fixed the numerical template lifecycle break caused by uppercasing content-block kinds on Library save. The decoder, repository, editor and Question Pack now accept legacy uppercase blocks; new saves canonicalize to lowercase without truncating numerical payloads.
+- Draft cards in Numerical Practice open the exact Library editor. Editor save requires one valid structured template. Exam filters to Verified/generatable Numerical templates and uses deterministic retries plus a same-seed prompt/answer/choice attempt; numeric answer input is retained as a fallback.
+- All 77 Android-workflow Python verifier scripts passed except the separate scalability benchmark was not run; new lifecycle check 15/15; Study/Exam MCQ-flow check 11/11; compileall and standalone Kotlin smoke passed.
+- Android compile/lint/JUnit/Room instrumentation/APK/device acceptance remain pending CI/device execution. V3 is not complete.
+- Protected: app 2.1.24/code 28, Room 16, backup 15, existing migrations, FSRS/scheduling, package/signing identity and original blueprint.
+
+---
+
 # Implementation status — V3.2 Batch 41.2
 
 - Current source baseline: Batch 41.2 (cumulative from Batch 41.1).

@@ -526,6 +526,15 @@ fun StudyForgeApp(
                                 ?.let { NumericalPracticeItem(question, it) }
                         }
                     },
+                    onOpenNumericalQuestion = { id -> scope.launch {
+                        val question = dao.getQuestion(id)
+                        if (question != null && question.type.equals("Numerical", ignoreCase = true)) {
+                            editorCollectionIds = dao.getCollectionIds(id)
+                            editorContentBlocks = dao.getContentBlocks(id)
+                            editorQuestionParts = dao.getQuestionParts(id)
+                            editorId = id; editorSessionKey += 1; editorOpen = true
+                        } else snackbar.showSnackbar("Numerical question no longer exists")
+                    } },
                     sessionPresets = studySessionPresets,
                     collections = collections,
                     settings = studySettings,
@@ -909,6 +918,8 @@ private fun QuestionEditor(
                     TextButton(onClick = {
                     if (prompt.isBlank() || (answer.isBlank() && type !in setOf("Cloze", "Multi-select", "Matching", "Image Occlusion"))) error = "Add both a question and an answer before saving."
                     else if (type == "Numerical" && numericalTemplateError != null) error = numericalTemplateError
+                    else if (type == "Numerical" && contentBlocks.count { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) } != 1) error = "A Numerical question must contain exactly one valid numerical template. Complete the template editor before saving."
+                    else if (type == "Numerical" && NumericalTemplateCodec.decode(contentBlocks.single { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) }.text).isFailure) error = NumericalTemplateCodec.decode(contentBlocks.single { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) }.text).exceptionOrNull()?.message ?: "The numerical template is invalid."
                     else if (type == "Cloze" && !ClozeRules.hasCloze(prompt)) error = "Add at least one cloze deletion using {{c1::hidden text}}."
                     else if ((type == "MCQ" || type == "True/False") && options.lines().map { it.trim() }.filter { it.isNotBlank() }.size < 2) error = "An MCQ needs at least two options."
                     else if ((type == "MCQ" || type == "True/False") && options.lines().map { it.trim() }.filter { it.isNotBlank() }.none { it == answer.trim() }) error = "The correct answer must exactly match one of the options."
@@ -1027,11 +1038,11 @@ private fun QuestionEditor(
             if (type != "Cloze" && type != "Multi-select" && type != "Matching" && type != "Ordering" && type != "Image Occlusion") SelectionFormattingField(answer, { answer = it; error = null }, if (type == "MCQ" || type == "True/False") "Correct option (exact text)" else if (type == "Numerical") "Expected numerical answer" else "Answer / Back", minLines = 2)
             if (answer.isNotBlank() && type != "MCQ" && type != "True/False" && type != "Cloze" && type != "Multi-select" && type != "Matching" && type != "Ordering") Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) { Column(Modifier.padding(10.dp)) { Text("Answer preview", style = MaterialTheme.typography.labelSmall); RichContentText(answer) } }
             if (type == "Numerical") {
-                val existingTemplatePayload = contentBlocks.firstOrNull { it.kind == NumericalTemplateCodec.CONTENT_BLOCK_KIND }?.text.orEmpty()
+                val existingTemplatePayload = contentBlocks.firstOrNull { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) }?.text.orEmpty()
                 NumericalTemplateEditor(existingTemplatePayload) { payload, validationError ->
                     numericalTemplateError = validationError
                     if (payload != null) {
-                        val old = contentBlocks.indexOfFirst { it.kind == NumericalTemplateCodec.CONTENT_BLOCK_KIND }
+                        val old = contentBlocks.indexOfFirst { it.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true) }
                         val block = QuestionContentBlockEntity(
                             id = if (old >= 0) contentBlocks[old].id else UUID.randomUUID().toString(),
                             questionId = initial?.id ?: "pending",

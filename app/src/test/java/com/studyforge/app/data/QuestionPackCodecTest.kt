@@ -76,11 +76,26 @@ class QuestionPackCodecTest {
         val original = NumericalTemplateCodec.fromContentBlocks(item.question.id, item.blocks).getOrThrow()
         val verified = item.copy(blocks = listOf(
             NumericalTemplateCodec.toContentBlock(item.question.id, original.copy(authoringStatus = "VERIFIED"))
+                .copy(kind = "NUMERICAL_TEMPLATE")
         ))
         val draft = QuestionPackCodec.asDraft(verified)
         val persisted = NumericalTemplateCodec.fromContentBlocks(draft.question.id, draft.blocks).getOrThrow()
         assertEquals("Draft", draft.question.status)
         assertEquals("DRAFT", persisted.authoringStatus)
+    }
+
+    @Test fun uppercaseNumericalBlockIsRecognizedAndDowngradedToDraftOnPackImport() {
+        val item = numericalItem()
+        val verified = NumericalTemplateCodec.decode(item.blocks.single().text).getOrThrow()
+            .copy(authoringStatus = "VERIFIED")
+        val source = item.copy(blocks = listOf(
+            NumericalTemplateCodec.toContentBlock(item.question.id, verified).copy(kind = "NUMERICAL_TEMPLATE")
+        ))
+        val preview = QuestionPackCodec.preview(QuestionPackCodec.encode(listOf(source)), emptySet())
+        assertEquals(1, preview.valid.size)
+        val imported = QuestionPackCodec.asDraft(preview.valid.single())
+        assertEquals("DRAFT", NumericalTemplateCodec.fromContentBlocks(imported.question.id, imported.blocks).getOrThrow().authoringStatus)
+        assertEquals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, QuestionAuthoringRules.normalizeBlocks(imported.question.id, imported.blocks).single().kind)
     }
 
     @Test fun rejectsMalformedNumericalPlaceholderBraces() {

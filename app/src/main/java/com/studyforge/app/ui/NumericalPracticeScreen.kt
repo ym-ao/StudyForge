@@ -1,6 +1,7 @@
 package com.studyforge.app.ui
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -53,6 +55,7 @@ fun StudySectionPicker(selected: String, onSelect: (String) -> Unit) {
 @Composable
 fun NumericalPracticeScreen(
     loadItems: suspend () -> List<NumericalPracticeItem>,
+    onOpenQuestion: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var items by remember { mutableStateOf<List<NumericalPracticeItem>>(emptyList()) }
@@ -195,13 +198,21 @@ fun NumericalPracticeScreen(
                     Text("No numerical drafts match this subject and chapter.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 } else {
                     filteredDraftItems.forEach { draft ->
-                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                        Card(
+                            modifier = Modifier.fillMaxWidth()
+                                .clickable { onOpenQuestion(draft.question.id) }
+                                .semantics {
+                                    role = Role.Button
+                                    contentDescription = "Open numerical draft for ${draft.question.subject} ${draft.question.chapter}: ${draft.template.prompt}"
+                                },
+                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+                        ) {
                             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("DRAFT • ${draft.question.subject.ifBlank { "Uncategorized" }} • ${draft.question.chapter.ifBlank { "No chapter" }}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                                 Text(draft.template.prompt, style = MaterialTheme.typography.titleSmall)
                                 Text("Equation: ${draft.template.answerExpression}", style = MaterialTheme.typography.bodySmall)
                                 Text("Variables: ${draft.template.variables.joinToString { variable -> "${variable.name} (${variable.minimum}–${variable.maximum} ${variable.unit})" }}", style = MaterialTheme.typography.bodySmall)
-                                Text("Open this question in Library → Edit → Numerical template editor. Check its variables, constraints, equation, units and tolerances, then mark it Verified and save. It will move into Practice automatically.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("Open this question in Library by tapping this card. Review its variables, constraints, equation, units and tolerances in the Numerical template editor, then mark it Verified and save. It will move into Practice automatically.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }

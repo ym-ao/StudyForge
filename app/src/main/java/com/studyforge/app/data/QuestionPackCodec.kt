@@ -181,7 +181,11 @@ object QuestionPackCodec {
                     QuestionContentBlockEntity(
                         id = UUID.randomUUID().toString(),
                         questionId = id, position = bi, kind = kind,
-                        text = bounded(b.optString("text"), "block text", MAX_TEXT),
+                        text = bounded(
+                            b.optString("text"), "block text",
+                            if (kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true))
+                                NumericalTemplateCodec.MAX_PAYLOAD_CHARS else MAX_TEXT
+                        ),
                         mediaBase64 = bounded(b.optString("mediaBase64"), "embedded media", 2_800_000),
                         mediaMimeType = bounded(b.optString("mediaMimeType"), "media MIME type", 128),
                         altText = bounded(b.optString("altText"), "media alt text", 500)
@@ -248,7 +252,7 @@ object QuestionPackCodec {
             incorrectCount = 0, fsrsStability = 0.0, fsrsDifficulty = 0.0
         )
         val safeBlocks = item.blocks.map { block ->
-            if (block.kind == NumericalTemplateCodec.CONTENT_BLOCK_KIND) {
+            if (block.kind.equals(NumericalTemplateCodec.CONTENT_BLOCK_KIND, ignoreCase = true)) {
                 val template = NumericalTemplateCodec.decode(block.text).getOrThrow()
                 block.copy(text = NumericalTemplateCodec.encode(template.copy(authoringStatus = "DRAFT")))
             } else block
