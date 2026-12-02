@@ -24,7 +24,7 @@ checks = {
     "numerical template codec validation": "NumericalTemplateCodec.fromContentBlocks" in codec and "undefined variable" in codec,
     "placeholder regex escapes both braces": 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in codec and 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in engine,
     "numerical engine substitutes prompt and explanation placeholders": "private fun substitute" in engine and "generatedPromptAndExplanationReplaceEveryDeclaredPlaceholder" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text(),
-    "Study loads multipart part rows": "loadQuestionParts(listOf(q.id))" in study and "activeQuestionParts" in study,
+    "Study loads multipart part rows into the bounded current/next cache": "loadQuestionParts(listOf(question.id))" in study and "activeQuestionParts = questionPartsCache[q.id].orEmpty()" in study and "questionPartsCache.containsKey(q.id)" in study,
     "Study reveals child answers instead of parent placeholder": 'else if (q.type == "Multipart")' in study and 'Text("Answer"' in study,
     "draft numerical template explains re-verification requirement": "Needs review" in (ROOT / "app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt").read_text() and "authoringStatus != \"VERIFIED\"" in (ROOT / "app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt").read_text(),
     "import preview explains numerical re-verification": "mark each template Verified" in ui,

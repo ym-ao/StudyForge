@@ -192,5 +192,5 @@ print("PASS: saved smart filters show live counts recalculated from current ques
 print("PASS: active paged Library retains stable ID selections across loaded pages and resolves bulk records in bounded chunks")
 print("PASS: saved study-session presets support editing and stable-ID renaming")
 print("PASS: Study is one-card-at-a-time; active Library filtering/counts are Room-backed; math previews are guarded")
-print("PASS: compact bottom-navigation labels retain full accessibility names and one-line layout")
+print("PASS: vertical app navigation rail keeps full destination names available to accessibility")
 print("LIMIT: instrumentation tests are source-added but have not run in this local environment")

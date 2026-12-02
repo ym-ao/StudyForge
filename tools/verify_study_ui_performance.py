@@ -23,7 +23,10 @@ assert "activeQueueFingerprint by rememberSaveable" in study
 assert 'queryFor("DueNew"' in study and 'queryFor("DueReview"' in study
 assert "val queueFingerprint = listOf(" in study
 assert "loadContentBlocks: suspend (String) -> List<QuestionContentBlockEntity>" in study
-assert "activeQuestionBlocks = runCatching { loadContentBlocks(q.id).sortedBy { it.position } }" in study
+assert "val activeQuestionBlocks = questionContentCache[q.id].orEmpty()" in study
+assert "activeQuestions.drop(start).take(2)" in study
+assert "questionContentCache.containsKey(question.id)" in study
+assert "LaunchedEffect(q.id) { reviewScrollState.scrollTo(0) }" in study
 assert "contentBlocks.groupBy { it.questionId }" not in study
 
 # The standard Study screen presents one active card with visible queue progress.
@@ -60,7 +63,7 @@ assert "runCatching" in content and "RaTeXView(context)" in content
 assert "source.length <= 1500" in content
 assert "Formula preview unavailable" in content
 
-print("PASS: Study uses bounded Room queue snapshots with saved-state ID restoration, daily Due quotas and active-question-only rich-content hydration")
+print("PASS: Study uses bounded Room queue snapshots, daily Due quotas, a bounded current/next rich-content cache and top-reset question transitions")
 print("PASS: Study renders one active card with queue progress and rating-driven Due navigation")
 print("PASS: Again/Hard/Good/Easy labels remain single-line with compact button padding")
 print("PASS: active Library uses debounced Room Paging, database-backed counts, stable projection rows and no in-memory full-list filtering")

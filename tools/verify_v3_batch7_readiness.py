@@ -12,7 +12,7 @@ benchmark = read('tools/benchmark_v3_scalability.py')
 checks = [
     ('root app no longer observes all rich content blocks', 'observeContentBlocks()' not in app and 'allContentBlocks' not in app),
     ('root app no longer observes all multipart question parts', 'observeQuestionParts()' not in app and 'allQuestionParts' not in app),
-    ('active Study card loads only its own ordered rich blocks', 'loadContentBlocks = { questionId -> dao.getContentBlocks(questionId) }' in app and 'activeQuestionBlocks = runCatching { loadContentBlocks(q.id).sortedBy { it.position } }' in screens),
+    ('active Study card renders its own ordered rich blocks from the bounded current/next cache', 'loadContentBlocks = { questionId -> dao.getContentBlocks(questionId) }' in app and 'activeQuestionBlocks = questionContentCache[q.id].orEmpty()' in screens and 'activeQuestions.drop(start).take(2)' in screens and 'loadContentBlocks(question.id).sortedBy { it.position }' in screens),
     ('exam multipart parts are hydrated only for bounded active queue IDs', 'getQuestionPartsForQuestions(questionIds: List<String>)' in db and 'loadQuestionParts(questions.map { it.id })' in screens),
     ('exam start waits for multipart hydration and exposes load errors', 'enabled = !partsLoading && partsLoadError == null && eligible.isNotEmpty()' in screens),
     ('Room runtime test verifies per-question and bounded multi-question content reads', 'richContentHydrationIsScopedToActiveQuestionAndExamSnapshot' in tests and 'getQuestionPartsForQuestions(listOf("lazy-b"))' in tests),

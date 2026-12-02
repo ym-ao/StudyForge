@@ -1,3 +1,21 @@
+# Current continuation directive — V3.2 Batch 41.4 Study workspace navigation / transition performance (2026-12-03)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user supplied a Study screenshot and a 14.5-second recording. They want less stacked UI, a vertical tab arrangement, more full-screen question space, and smoother/flicker-free next-question transitions.
+
+Batch 41.4 replaces the global bottom bar with a left vertical NavigationRail. The rail includes Home, Library, Folders, separate Review and Numerical Practice entries, Backup, Stats and Settings. The global Study section is now app-level state. Study modes (Due, All, Practice, Random, Ordered, Topic, Weakest, Step-by-step, Exam) are exposed from a compact top-right menu; saved sessions are available from a separate dropdown with select/edit/delete, and new session creation remains available. The stacked in-page Study section picker and session rows have been removed.
+
+For transition performance, Study now preloads rich-content blocks for the active and next question in a bounded two-question cache; multipart child parts follow the same path. Cache entries outside the current/next window are discarded. The review scroll position returns to the top on question change. No transition animation was added. All 78 Python verifier commands in `.github/workflows/android-apk.yml` passed after updating two legacy source-contract gates that expected the old per-card on-demand data load. The focused navigation, Study performance, saved-session editing and V2 source-integrity verifiers passed. The scalability benchmark passed. See `BUILD_BATCH41_4_CI_VERIFIER_SWEEP.log` and `BUILD_BATCH41_4_VERIFICATION_REPORT.md`.
+
+Android lint/Compose compilation, JUnit, Room instrumentation, APK assembly, and physical-device acceptance have not yet run for Batch 41.4. User should receive a fresh APK only after GitHub Actions passes. Validate on phone that the left rail labels fit, all destinations remain usable, mode/session menus work, question content does not flash blank on Next, scroll starts at the top, and long/Multipart/Image/LaTeX questions still render correctly.
+
+Next approved content direction: General MDCAT syllabus. Begin with a comprehensive Physics numerical library aligned to all 16 Physics units in the PM&DC Uniform Curriculum MDCAT 2025. PM&DC's notice dated 19 May 2026 stated that the 2025 syllabus applies to MDCAT 2026. Do not claim it is the confirmed syllabus for later cycles without checking PM&DC. See `MDCAT_GENERAL_PHYSICS_NUMERICAL_COVERAGE_PLAN.md` for unit coverage, candidate equation families, generation/validation requirements and the staged authoring order. The user wants comprehensive coverage, not only a few selected speed or motion examples.
+
+Preserve app `2.1.24` / version code `28`, Room schema `16`, backup schema `15`, package/signing identity, migrations, FSRS/scheduling, offline-first behavior, and the original `StudyForge_Plan.txt` unchanged (SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`). V4 requirements remain planning-only.
+
+Details: `V3.2_BATCH_41_4_STUDY_WORKSPACE_NAV_AND_TRANSITIONS.md`.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.3 numerical lifecycle / Exam generation fix (2026-12-03)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. Baseline was the user-uploaded `StudyForge-V3.2-Batch-41.2.3-AndroidTest-Compile-Fix.zip`. The user device-tested it and reported: Numerical Draft cards in `Needs review` could not be opened; after setting a template Verified in Library it disappeared from Numerical Practice; Exam displayed raw `{distance}` / `{time}` placeholders and a generic template answer instead of a correct generated numeric question.

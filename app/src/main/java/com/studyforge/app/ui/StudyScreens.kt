@@ -109,6 +109,7 @@ data class NumericalPracticeItem(
 @Composable
 fun StudyScreen(
     topics: List<String>,
+    studySection: String,
     createStudyQueueIds: suspend (StudyQueueQuery, Long) -> List<String>,
     loadStudyQueueCards: suspend (List<String>) -> List<QuestionEntity>,
     newReviewedToday: Int,
@@ -126,7 +127,9 @@ fun StudyScreen(
     onReview: (QuestionEntity, String, Boolean?, String?, String) -> Unit
 ) {
     var mode by rememberSaveable { mutableStateOf("Due") }
-    var studySection by rememberSaveable { mutableStateOf("Review") }
+    val reviewScrollState = rememberScrollState()
+    var modeMenuExpanded by remember { mutableStateOf(false) }
+    var sessionsMenuExpanded by remember { mutableStateOf(false) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     var dueCompletedCount by rememberSaveable { mutableIntStateOf(0) }
     var revealed by rememberSaveable { mutableStateOf(false) }
@@ -158,6 +161,11 @@ fun StudyScreen(
     val remainingNew = (settings.newCardsPerDay - newReviewedToday).coerceAtLeast(0)
     val remainingReviews = (settings.reviewCardsPerDay - reviewsToday).coerceAtLeast(0)
     var activeQuestions by remember { mutableStateOf<List<QuestionEntity>>(emptyList()) }
+    // Keep the visible and next question's heavy rich-content rows hydrated. This avoids
+    // an empty-card flash and database round-trip on every Next tap.
+    val questionContentCache = remember { mutableStateMapOf<String, List<QuestionContentBlockEntity>>() }
+    val questionPartsCache = remember { mutableStateMapOf<String, List<QuestionPartEntity>>() }
+    val questionPartsErrors = remember { mutableStateMapOf<String, String>() }
     var activeQueueIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var activeQueueFingerprint by rememberSaveable { mutableStateOf("") }
     var queueLoading by remember { mutableStateOf(true) }
@@ -172,6 +180,12 @@ fun StudyScreen(
         mode, selectedTopic, activeSessionPreset?.toString().orEmpty(), activeQueueLimit,
         activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize
     ).joinToString("|")
+
+    LaunchedEffect(queueFingerprint, queueRefreshToken) {
+        questionContentCache.clear()
+        questionPartsCache.clear()
+        questionPartsErrors.clear()
+    }
 
     LaunchedEffect(studySection, mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken) {
         if (studySection == "Numerical Practice") {
@@ -232,6 +246,42 @@ fun StudyScreen(
             activeQuestions = emptyList()
         } finally {
             queueLoading = false
+        }
+    }
+
+    LaunchedEffect(activeQuestions, index, studySection, mode) {
+        if (studySection != "Review" || mode == "Exam" || activeQuestions.isEmpty()) return@LaunchedEffect
+        val start = index.coerceIn(0, activeQuestions.lastIndex)
+        val preload = activeQuestions.drop(start).take(2)
+        val keepIds = preload.mapTo(mutableSetOf()) { it.id }
+        questionContentCache.keys.toList().filterNot { it in keepIds }.forEach { questionContentCache.remove(it) }
+        questionPartsCache.keys.toList().filterNot { it in keepIds }.forEach { questionPartsCache.remove(it) }
+        questionPartsErrors.keys.toList().filterNot { it in keepIds }.forEach { questionPartsErrors.remove(it) }
+        // Load the current card first, followed by one card ahead. The next card is then
+        // usually ready before the learner taps Next.
+        preload.forEach { question ->
+            if (!questionContentCache.containsKey(question.id)) {
+                val blocks = try {
+                    loadContentBlocks(question.id).sortedBy { it.position }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    emptyList()
+                }
+                questionContentCache[question.id] = blocks
+            }
+            if (question.type == "Multipart" && !questionPartsCache.containsKey(question.id)) {
+                try {
+                    questionPartsCache[question.id] = loadQuestionParts(listOf(question.id))
+                        .filter { it.questionId == question.id }
+                        .sortedBy { it.position }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    questionPartsErrors[question.id] = error.message ?: "Unable to load multipart parts."
+                    questionPartsCache[question.id] = emptyList()
+                }
+            }
         }
     }
 
@@ -349,8 +399,7 @@ fun StudyScreen(
     }
 
     if (studySection == "Numerical Practice") {
-        Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            StudySectionPicker(studySection) { studySection = it }
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NumericalPracticeScreen(loadItems = loadNumericalPracticeItems, onOpenQuestion = onOpenNumericalQuestion, modifier = Modifier.weight(1f))
         }
         return
@@ -373,12 +422,82 @@ fun StudyScreen(
         return
     }
 
-    // Keep the study workspace compact: the bottom navigation already names this tab,
-    // and removing a duplicate page heading gives the question and revealed answer room.
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        StudySectionPicker(studySection) { studySection = it }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Saved sessions", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+    // The left rail contains Review / Numerical Practice. Keep the secondary queue
+    // selectors in a compact top-right menu instead of several stacked chip rows.
+    Column(Modifier.fillMaxSize().verticalScroll(reviewScrollState).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Spacer(Modifier.weight(1f))
+            Box {
+                OutlinedButton(
+                    onClick = { modeMenuExpanded = true },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                ) { Text("$mode ▾", maxLines = 1, softWrap = false) }
+                DropdownMenu(expanded = modeMenuExpanded, onDismissRequest = { modeMenuExpanded = false }) {
+                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam").forEach { item ->
+                        DropdownMenuItem(
+                            text = { Text(item) },
+                            onClick = {
+                                activeSessionPresetId = null
+                                mode = item
+                                if (item == "Topic" && selectedTopic.isBlank()) selectedTopic = topics.firstOrNull().orEmpty()
+                                modeMenuExpanded = false
+                            }
+                        )
+                    }
+                }
+            }
+            Box {
+                OutlinedButton(
+                    onClick = { sessionsMenuExpanded = true },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
+                ) { Text("Sessions (${sessionPresets.size})", maxLines = 1, softWrap = false) }
+                DropdownMenu(expanded = sessionsMenuExpanded, onDismissRequest = { sessionsMenuExpanded = false }) {
+                    if (sessionPresets.isEmpty()) {
+                        DropdownMenuItem(text = { Text("No saved sessions yet") }, onClick = { sessionsMenuExpanded = false })
+                    } else sessionPresets.forEach { preset ->
+                        DropdownMenuItem(
+                            text = { Text("${preset.name} • ${preset.questionLimit}") },
+                            onClick = {
+                                activeSessionPresetId = preset.id
+                                mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
+                                selectedTopic = preset.topic
+                                index = 0
+                                sessionsMenuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Edit ${preset.name}") },
+                            onClick = {
+                                activeSessionPresetId = preset.id
+                                editingSessionPresetId = preset.id
+                                mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
+                                selectedTopic = preset.topic
+                                newSessionName = preset.name
+                                newSessionLimit = preset.questionLimit.coerceIn(1, 500).toString()
+                                newSessionSubject = preset.subject
+                                newSessionChapter = preset.chapter
+                                newSessionTag = preset.tag
+                                newSessionDifficulty = preset.difficulty
+                                newSessionExam = preset.exam
+                                newSessionType = preset.questionType
+                                newSessionStatus = preset.status
+                                newSessionPerformance = preset.performance
+                                newSessionCollectionId = preset.collectionId
+                                showSaveSessionDialog = true
+                                sessionsMenuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Delete ${preset.name}", color = MaterialTheme.colorScheme.error) },
+                            onClick = { sessionPresetPendingDelete = preset; sessionsMenuExpanded = false }
+                        )
+                    }
+                }
+            }
             OutlinedButton(onClick = {
                 editingSessionPresetId = null
                 newSessionName = ""
@@ -393,56 +512,10 @@ fun StudyScreen(
                 newSessionPerformance = "All"
                 newSessionCollectionId = ""
                 showSaveSessionDialog = true
-            }) { Text("Save current") }
-        }
-        if (sessionPresets.isNotEmpty()) {
-            sessionPresets.forEach { preset ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterChip(
-                        selected = activeSessionPresetId == preset.id,
-                        onClick = {
-                            activeSessionPresetId = preset.id
-                            mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
-                            selectedTopic = preset.topic
-                            index = 0
-                        },
-                        label = { Text("${preset.name} • ${preset.questionLimit}${preset.collectionId.takeIf { it.isNotBlank() }?.let { " • ${collections.firstOrNull { c -> c.id == it }?.name ?: "Collection"}" } ?: ""}") },
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextButton(onClick = {
-                        activeSessionPresetId = preset.id
-                        editingSessionPresetId = preset.id
-                        mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
-                        selectedTopic = preset.topic
-                        newSessionName = preset.name
-                        newSessionLimit = preset.questionLimit.coerceIn(1, 500).toString()
-                        newSessionSubject = preset.subject
-                        newSessionChapter = preset.chapter
-                        newSessionTag = preset.tag
-                        newSessionDifficulty = preset.difficulty
-                        newSessionExam = preset.exam
-                        newSessionType = preset.questionType
-                        newSessionStatus = preset.status
-                        newSessionPerformance = preset.performance
-                        newSessionCollectionId = preset.collectionId
-                        showSaveSessionDialog = true
-                    }) { Text("Edit") }
-                    TextButton(onClick = { sessionPresetPendingDelete = preset }) { Text("Delete") }
-                }
-            }
+            }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) { Text("Save") }
         }
         if (activeSessionPreset != null) {
-            Text("Session: ${activeSessionPreset.name} • filters are applied to this study queue", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-            listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam").forEach { item ->
-                FilterChip(selected = mode == item, onClick = { activeSessionPresetId = null; mode = item; if (item == "Topic" && selectedTopic.isBlank()) selectedTopic = topics.firstOrNull().orEmpty() }, label = { Text(item) })
-            }
-        }
-        if (mode == "Topic" && topics.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                topics.forEach { topic -> FilterChip(selected = selectedTopic == topic, onClick = { activeSessionPresetId = null; selectedTopic = topic }, label = { Text(topic) }) }
-            }
+            Text("Session: ${activeSessionPreset.name} • filters active", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }
         when (mode) {
             "Due" -> Text("Due: ${activeQuestions.size} in this session • New remaining today: $remainingNew • Reviews remaining today: $remainingReviews", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -474,26 +547,12 @@ fun StudyScreen(
 
         val safeIndex = index.coerceIn(0, activeQuestions.lastIndex)
         val q = activeQuestions[safeIndex]
-        var activeQuestionBlocks by remember(q.id) { mutableStateOf<List<QuestionContentBlockEntity>>(emptyList()) }
-        var contentBlocksLoaded by remember(q.id) { mutableStateOf(false) }
-        var activeQuestionParts by remember(q.id) { mutableStateOf<List<QuestionPartEntity>>(emptyList()) }
-        var questionPartsLoaded by remember(q.id) { mutableStateOf(q.type != "Multipart") }
-        var questionPartsLoadError by remember(q.id) { mutableStateOf<String?>(null) }
-        LaunchedEffect(q.id, q.type) {
-            contentBlocksLoaded = false
-            questionPartsLoaded = q.type != "Multipart"
-            questionPartsLoadError = null
-            activeQuestionBlocks = runCatching { loadContentBlocks(q.id).sortedBy { it.position } }.getOrDefault(emptyList())
-            contentBlocksLoaded = true
-            if (q.type == "Multipart") {
-                runCatching { loadQuestionParts(listOf(q.id)).filter { it.questionId == q.id }.sortedBy { it.position } }
-                    .onSuccess { activeQuestionParts = it }
-                    .onFailure { questionPartsLoadError = it.message ?: "Unable to load multipart parts." }
-                questionPartsLoaded = true
-            } else {
-                activeQuestionParts = emptyList()
-            }
-        }
+        LaunchedEffect(q.id) { reviewScrollState.scrollTo(0) }
+        val activeQuestionBlocks = questionContentCache[q.id].orEmpty()
+        val contentBlocksLoaded = questionContentCache.containsKey(q.id)
+        val activeQuestionParts = questionPartsCache[q.id].orEmpty()
+        val questionPartsLoaded = q.type != "Multipart" || questionPartsCache.containsKey(q.id)
+        val questionPartsLoadError = questionPartsErrors[q.id]
         val numericalTemplateData = remember(activeQuestionBlocks, q.id) {
             if (q.type == "Numerical") NumericalTemplateCodec.fromContentBlocks(q.id, activeQuestionBlocks).getOrNull() else null
         }

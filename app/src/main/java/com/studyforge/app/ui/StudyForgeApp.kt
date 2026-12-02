@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -52,8 +53,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -135,7 +136,9 @@ import java.util.UUID
 private data class NavItem(
     val label: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val contentDescription: String = label
+    val destination: Int,
+    val contentDescription: String = label,
+    val studySection: String? = null
 )
 private data class PendingTableImport(val uri: Uri, val anki: Boolean, val preview: QuestionInterchange.ImportPreview)
 private data class TableImportResult(val imported: Int, val updated: Int, val skipped: Int, val issues: List<QuestionInterchange.ImportIssue>)
@@ -198,6 +201,7 @@ fun StudyForgeApp(
     var pendingTableImport by remember { mutableStateOf<PendingTableImport?>(null) }
     var pendingQuestionPack by remember { mutableStateOf<PendingQuestionPack?>(null) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var studySection by rememberSaveable { mutableStateOf("Review") }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var editorQuestion by remember { mutableStateOf<QuestionEntity?>(null) }
     val questionVersions by dao.observeQuestionVersions(editorId ?: "").collectAsState(initial = emptyList())
@@ -306,22 +310,23 @@ fun StudyForgeApp(
         return
     }
 
+    // The left navigation rail replaces the space-hungry bottom bar. Review and
+    // Numerical Practice are separate vertical destinations within the Study area.
     val navItems = listOf(
-        NavItem("Home", Icons.Default.Home),
-        NavItem("Library", Icons.Default.Book),
-        // Short display labels keep all seven destinations readable on narrow phones.
-        // Full names remain available to TalkBack through contentDescription.
-        NavItem("Folders", Icons.Default.Folder, "Collections"),
-        NavItem("Study", Icons.Default.School),
-        NavItem("Backup", Icons.Default.ImportExport),
-        NavItem("Stats", Icons.Default.Insights, "Progress"),
-        NavItem("Settings", Icons.Default.Settings)
+        NavItem("Home", Icons.Default.Home, destination = 0),
+        NavItem("Library", Icons.Default.Book, destination = 1),
+        NavItem("Folders", Icons.Default.Folder, destination = 2, contentDescription = "Collections"),
+        NavItem("Review", Icons.Default.School, destination = 3, contentDescription = "Study review", studySection = "Review"),
+        NavItem("Numerical", Icons.Default.Quiz, destination = 3, contentDescription = "Numerical Practice", studySection = "Numerical Practice"),
+        NavItem("Backup", Icons.Default.ImportExport, destination = 4),
+        NavItem("Stats", Icons.Default.Insights, destination = 5, contentDescription = "Progress"),
+        NavItem("Settings", Icons.Default.Settings, destination = 6)
     )
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        // Study is a focused, vertically constrained workflow. The selected bottom-nav
-        // destination already identifies it, so omit the global brand bar only here.
+        // The Study workspace stays free of a duplicate brand header; the vertical
+        // navigation rail names the current destination without consuming bottom space.
         topBar = {
             if (selectedTab != 3) {
                 TopAppBar(
@@ -334,26 +339,6 @@ fun StudyForgeApp(
                 )
             }
         },
-        bottomBar = {
-            NavigationBar {
-                navItems.forEachIndexed { index, item ->
-                    NavigationBarItem(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        icon = { Icon(item.icon, contentDescription = item.contentDescription) },
-                        label = {
-                            Text(
-                                text = item.label,
-                                maxLines = 1,
-                                softWrap = false,
-                                fontSize = 10.sp,
-                                letterSpacing = (-0.2).sp
-                            )
-                        }
-                    )
-                }
-            }
-        },
         floatingActionButton = {
             if (selectedTab == 1) {
                 FloatingActionButton(onClick = { editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true }) {
@@ -362,8 +347,27 @@ fun StudyForgeApp(
             }
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            when (selectedTab) {
+        Row(Modifier.fillMaxSize().padding(padding)) {
+            NavigationRail(
+                modifier = Modifier.fillMaxHeight(),
+                containerColor = MaterialTheme.colorScheme.surface
+            ) {
+                navItems.forEach { item ->
+                    NavigationRailItem(
+                        selected = selectedTab == item.destination &&
+                            (item.studySection == null || studySection == item.studySection),
+                        onClick = {
+                            selectedTab = item.destination
+                            item.studySection?.let { studySection = it }
+                        },
+                        icon = { Icon(item.icon, contentDescription = item.contentDescription) },
+                        label = { Text(item.label, maxLines = 1, softWrap = false, fontSize = 10.sp) },
+                        alwaysShowLabel = true
+                    )
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxHeight()) {
+                when (selectedTab) {
                 0 -> HomeScreen(
                     questionCount = homeStats.questionCount,
                     collectionCount = homeStats.collectionCount,
@@ -511,6 +515,7 @@ fun StudyForgeApp(
                 )
                 3 -> StudyScreen(
                     topics = studyTopics,
+                    studySection = studySection,
                     createStudyQueueIds = { query, now -> questionRepository.createStudyQueueSnapshot(query, now) },
                     loadStudyQueueCards = { ids -> questionRepository.loadStudyQueueCards(ids) },
                     newReviewedToday = dailyQuotaStats.newReviewed,
@@ -589,6 +594,7 @@ fun StudyForgeApp(
                     onSave = { updated ->
                     scope.launch { dao.upsertSettings(updated); snackbar.showSnackbar("Study settings saved") }
                 })
+                }
             }
         }
     }

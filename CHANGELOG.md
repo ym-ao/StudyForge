@@ -1,3 +1,14 @@
+## V3.2 Batch 41.4 — Study workspace navigation and question transitions (2026-12-03)
+
+- Replaced the persistent bottom navigation bar with a vertical left NavigationRail. Review and Numerical Practice now have distinct rail destinations; the Study section choice is owned by app-level state.
+- Moved Study modes into a compact top-right dropdown and saved-session selection/edit/delete into a second dropdown; saved-session creation remains available. Removed the stacked in-page Study section chips and retained the Study-focused header-free layout.
+- Added current/next rich-content prefetch with a bounded two-question cache, including Multipart child parts. Scroll resets to the top as the active question changes. The goal is to remove the per-question empty-card/database-read flash seen in the user's recording without adding costly transition animation.
+- Updated navigation, Study performance, saved-session and V2 source-integrity verifiers. All 78 Python CI verifier commands and the scalability benchmark passed; two legacy source-contract checks were aligned to bounded prefetch and passed again. Android lint/Compose compile, JUnit, Room instrumentation, APK and device checks remain pending CI; see `BUILD_BATCH41_4_VERIFICATION_REPORT.md`.
+- Prepared the next content milestone: General MDCAT Physics numerical coverage based on the PM&DC Uniform Curriculum MDCAT 2025 (the PM&DC notice dated 19 May 2026 states it applies to MDCAT 2026). All 16 Physics units and candidate numerical template families are documented in `MDCAT_GENERAL_PHYSICS_NUMERICAL_COVERAGE_PLAN.md`. This is a plan only; templates are not yet bulk-authored.
+- Details: `V3.2_BATCH_41_4_STUDY_WORKSPACE_NAV_AND_TRANSITIONS.md`.
+
+---
+
 ## V3.2 Batch 41.3 — Numerical template lifecycle and Exam generation (2026-12-03)
 
 - Fixed case-sensitive decoding of `numerical_template` blocks after Library normalization had persisted them as `NUMERICAL_TEMPLATE`; legacy uppercase blocks are now supported, and new saves use the canonical lowercase kind. Numerical payloads retain their 65,536-character limit.
