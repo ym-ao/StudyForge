@@ -21,7 +21,7 @@ checks = {
     "registry destination drives SQL standard-review allow-list": "standardReviewTypes()" in repo and "lower(q.type) IN (:standardReviewTypes)" in dao,
     "Exam eligibility also comes from the format registry": "examSupportedTypes()" in repo and "lower(q.type) IN (:examSupportedTypes)" in dao,
     "Exam remains a separate supported processing path": "(:mode = 'Exam' OR lower(q.type) IN (:standardReviewTypes))" in dao,
-    "hydrated stale snapshots are checked by the router": 'if (mode == \"Exam\") format?.examSupported == true' in study and "format?.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW" in study,
+    "hydrated stale snapshots are checked by the router": 'val allowed = if (mode == "Exam") format.examSupported' in study and 'format.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW' in study and 'question.copy(type = format.type)' in study,
     "serialized numerical template blocks never fall through to generic text": '"NUMERICAL_TEMPLATE" -> Unit' in study,
     "all numerical templates are loaded into the Numerical section": "dao.getNumericalQuestions(1000)" in app and "lower(b.kind) = 'numerical_template'" in dao,
     "Numerical section separates Drafts from Verified practice": 'items.filter { it.template.authoringStatus == "VERIFIED" }' in practice and 'items.filter { it.template.authoringStatus != "VERIFIED" }' in practice,

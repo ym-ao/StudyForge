@@ -1,0 +1,16 @@
+Batch 41.7 targeted static and runtime smoke checks
+
+verify_study_question_loading.py: 19/19 passed
+verify_study_format_rendering.py: 21/21 passed
+verify_study_ui_performance.py: passed
+verify_question_pack.py: 27/27 passed
+verify_v32_question_format_routing.py: 15/15 passed
+verify_v31_numerical_integration.py: 10/10 passed
+verify_v31_study_mcq_flow.py: 11/11 passed
+verify_v3_batch7_readiness.py: 9/9 passed
+python3 -m compileall -q tools: passed
+Standalone Kotlin smoke: BoundedLoad success, timeout and caller-cancellation behavior passed
+
+All 80 Python commands from .github/workflows/android-apk.yml passed in four groups of 20.
+
+Android Gradle/Compose lint and compilation, JUnit, Room/Compose instrumentation, APK assembly and device tests were not run locally because this environment has no Gradle executable/wrapper or Android SDK/ADB. The 15 Compose UI test methods are committed in source and will execute under the workflow's connectedDebugAndroidTest stage.

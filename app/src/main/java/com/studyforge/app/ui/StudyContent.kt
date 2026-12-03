@@ -41,6 +41,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,6 +50,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import io.ratex.RaTeXView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.studyforge.app.data.ContentBlockParsing
 import com.studyforge.app.data.DerivationRules
 import com.studyforge.app.data.ImageOcclusionRules
@@ -173,21 +176,24 @@ private fun appendInlineMarkup(builder: AnnotatedString.Builder, text: String) {
 /** Renders image bytes embedded in the local question record; no network or URI permission is needed. */
 @Composable
 fun OfflineImageBlock(base64: String, description: String) {
-    val bitmap = androidx.compose.runtime.remember(base64) {
-        runCatching {
-            val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
-            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-        }.getOrNull()
+    val decoded by produceState<Pair<Boolean, androidx.compose.ui.graphics.ImageBitmap?>>(false to null, base64) {
+        value = withContext(Dispatchers.Default) {
+            val bitmap = runCatching {
+                val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+            }.getOrNull()
+            true to bitmap
+        }
     }
-    if (bitmap != null) {
-        androidx.compose.foundation.Image(
-            bitmap = bitmap,
+    when {
+        !decoded.first -> androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        decoded.second != null -> androidx.compose.foundation.Image(
+            bitmap = decoded.second!!,
             contentDescription = description.ifBlank { "Question image" },
             modifier = Modifier.fillMaxWidth().heightIn(max = 320.dp),
             contentScale = androidx.compose.ui.layout.ContentScale.Fit
         )
-    } else {
-        Text("Image unavailable or invalid", color = MaterialTheme.colorScheme.error)
+        else -> Text("Image unavailable or invalid", color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -195,11 +201,19 @@ fun OfflineImageBlock(base64: String, description: String) {
 /** Embedded diagram with normalized rectangular occlusion masks. Region coordinates are percentages of the image. */
 @Composable
 fun ImageOcclusionDiagram(base64: String, description: String, regions: List<ImageOcclusionRules.Region>, revealAnswers: Boolean) {
-    val bitmap = remember(base64) {
-        runCatching {
-            val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
-            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
-        }.getOrNull()
+    val decoded by produceState<Pair<Boolean, androidx.compose.ui.graphics.ImageBitmap?>>(false to null, base64) {
+        value = withContext(Dispatchers.Default) {
+            val bitmap = runCatching {
+                val bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT)
+                android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+            }.getOrNull()
+            true to bitmap
+        }
+    }
+    val bitmap = decoded.second
+    if (!decoded.first) {
+        androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
+        return
     }
     if (bitmap == null) {
         Text("Diagram unavailable or invalid", color = MaterialTheme.colorScheme.error)

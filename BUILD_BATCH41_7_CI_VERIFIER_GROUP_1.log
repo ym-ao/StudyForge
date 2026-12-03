@@ -1,0 +1,103 @@
+[01/80] tools/verify_migration_7_8.py => PASS
+Migration 7->8 SQLite smoke test: 7 checks passed
+
+[02/80] tools/verify_migration_8_9.py => PASS
+PASS: migration 8->9 preserves rows and adds all six grading/session criteria columns
+
+[03/80] tools/verify_migration_9_10.py => PASS
+PASS: migration 9->10 creates indexed attempt history, preserves existing rows, and keeps attempts independent of question deletion
+
+[04/80] tools/verify_migration_10_11.py => PASS
+PASS: exact migration 10->11 SQL preserves sessions and adds collection filtering
+
+[05/80] tools/verify_migration_11_12.py => PASS
+PASS: exact migration 11->12 SQL adds indexed version history without changing existing tables
+
+[06/80] tools/verify_migration_12_13.py => PASS
+PASS: exact migration 12->13 adds source fields, preserves existing question data, and supports provenance values
+
+[07/80] tools/verify_migration_13_14.py => PASS
+PASS: exact migration 13->14 preserves existing presets and adds source filter fields
+
+[08/80] tools/verify_migration_14_15.py => PASS
+PASS: exact migration 14->15 preserves existing presets and adds all four date-range fields
+
+[09/80] tools/verify_migration_15_16.py => PASS
+PASS: exact migration 15->16 adds both indexes without losing populated question rows
+PASS: Library and Due query plans use their intended indexes without temporary sorting
+
+[10/80] tools/verify_backup_schema_15.py => PASS
+PASS: schema-15 backup export/import and saved source/date filters
+
+[11/80] tools/verify_backup_media_import.py => PASS
+PASS: backup image import validates Base64 and enforces the 1.5 MB decoded limit
+LIMIT: this is a source contract check; Android JSON backup/restore has not run
+
+[12/80] tools/verify_backup_snapshot.py => PASS
+PASS: all 12 backup data sources are captured in one Room transaction
+
+[13/80] tools/verify_bulk_tagging.py => PASS
+PASS: bulk tag add/remove is transactional, avoids comma-format corruption, and snapshots changed question content
+
+[14/80] tools/verify_bulk_collection.py => PASS
+PASS: bulk collection add/remove validates targets, sanitizes stale links, snapshots prior membership, and commits atomically
+PASS: pure membership rules cover duplicate, no-op, removal, whitespace and ordering cases
+
+[15/80] tools/verify_live_smart_filters.py => PASS
+PASS: active Library saved-filter counts are recalculated through Room count queries
+PASS: stale/deleted collection references safely show zero matches
+LIMIT: static source contract only; Android JUnit/UI execution not performed
+
+[16/80] tools/verify_bulk_selection.py => PASS
+PASS: paged Library bulk actions retain stable IDs across loaded pages and hydrate selected records in bounded chunks
+PASS: regression source covers order, stale IDs and empty selections
+LIMIT: static source contract only; Android JUnit/UI execution not performed
+
+[17/80] tools/verify_v3_library_bulk_actions_compact.py => PASS
+PASS: bulk actions are collapsed by default
+PASS: selection bar exposes a bulk-actions toggle
+PASS: bulk action panel is vertically bounded and scrollable
+PASS: status controls scroll horizontally
+PASS: difficulty controls remain available in expanded panel
+PASS: tag and collection controls share a horizontally scrollable row
+PASS: successful status/difficulty action clears selection and collapses panel
+PASS: successful tag/collection dialog action clears selection and collapses panel
+PASS: selection mode exit collapses bulk panel
+9/9 checks passed
+
+[18/80] tools/verify_session_preset_edit.py => PASS
+PASS: saved study-session presets can be edited, renamed by stable ID, and retain all filter fields
+PASS: saved-session edit dialog exposes all saved criteria, including study mode
+PASS: conflicting renames are blocked and deletion requires confirmation
+PASS: deleting the active preset clears its active selection
+PASS: new preset creation and preset deletion remain available
+
+[19/80] tools/verify_study_ui_performance.py => PASS
+PASS: Study uses bounded Room queue snapshots, daily Due quotas, a bounded current/next rich-content cache and top-reset question transitions
+PASS: Study renders one active card with queue progress and rating-driven Due navigation
+PASS: Again/Hard/Good/Easy labels remain single-line with compact button padding
+PASS: active Library uses debounced Room Paging, database-backed counts, stable projection rows and no in-memory full-list filtering
+PASS: LaTeX renderer caches results and falls back safely for malformed/oversized input
+LIMIT: static source checks do not replace Android Compose runtime and physical-device tests
+
+[20/80] tools/verify_study_question_loading.py => PASS
+PASS: preload is bounded to visible and next card
+PASS: cache invalidation is tied to the hydration effect generation
+PASS: the former sibling cache-clearing effect is gone
+PASS: content query is batched for visible and next cards
+PASS: multipart query is batched for visible and next cards
+PASS: independent content tables load concurrently
+PASS: multipart payload is committed before supplemental content
+PASS: base question card renders without waiting for supplemental blocks
+PASS: multipart loading is local to the parts area
+PASS: both payload queries have a finite deadline
+PASS: the main study queue also has a finite deadline
+PASS: parent cancellation is propagated by bounded loader
+PASS: timeouts and exceptions become visible failures
+PASS: content errors leave the loading state and expose retry
+PASS: multipart errors leave the loading state and expose retry
+PASS: retry removes both cached payloads and errors
+PASS: queue format names are normalized before rendering
+PASS: exam payload reads are bounded and concurrent
+PASS: numerical catalogue load is bounded
+19/19 checks passed

@@ -5,7 +5,7 @@ root = Path(__file__).resolve().parents[1]
 ui = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_text()
 engine = (root / 'app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt').read_text()
 checks = {
-    'Numerical questions are excluded from the normal Review renderer': 'format?.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW' in ui,
+    'Numerical questions are excluded from the normal Review renderer': 'format.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW' in ui,
     'Numerical template payload cannot fall through to generic rich text': '"NUMERICAL_TEMPLATE" -> Unit' in ui,
     'Numerical variant generation remains in the dedicated Numerical Practice screen': 'NumericalPracticeVariantRules.generate(template, shuffleSeed, variantCounter, previous)' in (root / 'app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt').read_text(),
     'Exam numerical MCQ options remain generated from the stable retried exam attempt': 'NumericalTemplateAttemptRules.generateExamAttempt(template, "exam-$startedAt", q.id)' in ui and 'fun numericalMcqFor(q: QuestionEntity)' in ui,

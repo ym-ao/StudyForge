@@ -22,11 +22,14 @@ assert "activeQueueIds by rememberSaveable" in study
 assert "activeQueueFingerprint by rememberSaveable" in study
 assert 'queryFor("DueNew"' in study and 'queryFor("DueReview"' in study
 assert "val queueFingerprint = listOf(" in study
-assert "loadContentBlocks: suspend (String) -> List<QuestionContentBlockEntity>" in study
+assert "loadContentBlocks: suspend (List<String>) -> List<QuestionContentBlockEntity>" in study
+assert "dao.getContentBlocksForQuestions(questionIds)" in root_app
 assert "val activeQuestionBlocks = questionContentCache[q.id].orEmpty()" in study
 assert "activeQuestions.drop(start).take(2)" in study
-assert "questionContentCache.containsKey(question.id)" in study
+assert "filterNot { questionContentCache.containsKey(it.id) }" in study
 assert "LaunchedEffect(q.id) { reviewScrollState.scrollTo(0) }" in study
+assert '.testTag("study-question-ready")' in study
+assert "val questionDetailsLoading" not in study
 assert "contentBlocks.groupBy { it.questionId }" not in study
 
 # The standard Study screen presents one active card with visible queue progress.

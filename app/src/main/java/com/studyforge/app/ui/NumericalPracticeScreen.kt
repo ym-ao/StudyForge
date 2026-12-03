@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.studyforge.app.data.NumericalTemplateEngine
 import com.studyforge.app.data.NumericalPracticeVariantRules
-import kotlinx.coroutines.CancellationException
 import kotlin.random.Random
 
 @Composable
@@ -79,15 +78,15 @@ fun NumericalPracticeScreen(
     LaunchedEffect(loadAttempt) {
         loading = true
         loadError = null
-        try {
-            items = loadItems()
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            loadError = error.message ?: "Could not load numerical questions."
-        } finally {
-            loading = false
+        val result = com.studyforge.app.data.BoundedLoad.run(
+            timeoutMillis = 10_000L,
+            timeoutMessage = "Loading numerical templates took too long. Check storage and retry."
+        ) { loadItems() }
+        when (result) {
+            is com.studyforge.app.data.BoundedLoad.Result.Success -> items = result.value
+            is com.studyforge.app.data.BoundedLoad.Result.Failure -> loadError = result.message
         }
+        loading = false
     }
 
     val verifiedItems = remember(items) { items.filter { it.template.authoringStatus == "VERIFIED" } }

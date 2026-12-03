@@ -1,0 +1,355 @@
+[41/80] tools/verify_v31_numerical_integration.py => PASS
+PASS: Numerical format is routed out of standard Review
+PASS: Numerical template block is never rendered as generic rich text
+PASS: Dedicated Numerical Practice screen owns generated variants
+PASS: Numerical Practice loads all numerical templates for Draft and Verified lanes
+PASS: Only verified templates generate practice variants
+PASS: Exam loads numerical and diagram blocks only for bounded exam questions
+PASS: Exam grading uses generated attempt variant
+PASS: Exam attempt snapshot records seed and generated answer
+PASS: Stable attempt key reconstructs seed
+PASS: Regression tests cover resume, isolation and units
+10/10 checks passed
+
+[42/80] tools/verify_v31_numerical_mcq.py => PASS
+PASS: MCQ result model exposes choices and correct index
+PASS: MCQ choices use deterministic seeded ordering
+PASS: MCQ rejects formatted collisions and retries
+PASS: Distractors stay outside grading tolerance
+PASS: Choice labels share the configured answer unit
+PASS: Exam numerical templates render generated choices
+PASS: Exam MCQ correctness uses generated correct option
+PASS: Exam result displays exact generated answer
+PASS: Exam snapshot persists generated choice labels and correctness
+PASS: Tests cover stable options, units and single correct answer
+PASS: Tests cover collision/failure and tolerance boundary
+11/11 checks passed
+
+[43/80] tools/verify_v31_exam_history_review.py => PASS
+PASS: Exam history parses saved generated numerical choices
+PASS: Generated choice review marks the correct option
+PASS: Generated choice review identifies the selected option
+PASS: Correct selected choice is explicitly identified
+PASS: Legacy MCQ choices remain reviewable from optionsJson
+PASS: History retains expected answer and saved response
+PASS: History remains expandable by saved attempt ID
+7/7 checks passed
+
+[44/80] tools/verify_v31_study_mcq_flow.py => PASS
+PASS Numerical questions are excluded from the normal Review renderer
+PASS Numerical template payload cannot fall through to generic rich text
+PASS Numerical variant generation remains in the dedicated Numerical Practice screen
+PASS Exam numerical MCQ options remain generated from the stable retried exam attempt
+PASS Exam numerical answer controls remain available
+PASS Numerical Practice requires an answer before checking
+PASS Numerical Practice checks answers with tolerance-aware engine
+PASS Exam reveals generated answer after checking
+PASS Numerical Practice reveals generated explanation after checking
+PASS Normal Review queue is kept separate from numerical templates
+PASS MCQ distractors are rejected when within accepted tolerance
+RESULT 11/11
+
+[45/80] tools/verify_v31_numerical_practice.py => PASS
+PASS Study exposes a dedicated Numerical Practice section
+PASS Numerical Practice is separate from the ordinary review queue
+PASS Practice catalogue is bounded and includes all numerical templates for routing by authoring state
+PASS Template content is loaded in bounded question-ID chunks
+PASS Draft and Verified templates are loaded into the dedicated section
+PASS Only Verified templates generate practice variants
+PASS Draft templates have a dedicated Needs review lane
+PASS Subject filter includes an all-subjects option
+PASS Chapter filter includes an all-chapters option
+PASS Each new variant uses deterministic attempt-local generation with bounded distinct retries
+PASS Learner answers are checked with unit/tolerance-aware grading
+PASS After answering, learner can regenerate values for the same equation
+PASS After answering, learner can advance to the next equation
+PASS Answer feedback reveals the generated correct answer and explanation
+PASS Numerical practice does not record FSRS reviews
+RESULT 15/15
+
+[46/80] tools/verify_v32_derivation_practice.py => PASS
+PASS: legacy three-column derivations remain parseable
+PASS: optional step hints are parsed and length-bounded
+PASS: learner can reveal and hide a hint
+PASS: hint state resets on step navigation
+PASS: accepted alternatives are bounded
+PASS: textual checking explicitly avoids symbolic algebra
+PASS: normalization handles common LaTeX wrappers
+PASS: blank attempts are rejected
+PASS: learner can enter a step
+PASS: learner can check a step
+PASS: learner can reveal expected step
+PASS: learner must complete the active step before advancing
+PASS: step navigation resets transient answer and hint state
+PASS: authoring help documents optional alternatives
+PASS: legacy and new formats have unit tests
+PASS: answer matching and validation edge cases have tests
+PASS: learner sees overall derivation progress
+PASS: learner can revisit numbered steps
+PASS: completed steps remain complete when revisited
+PASS: attempt counts are tracked per step
+PASS: completion requires every derivation step
+21/21 checks passed
+
+[47/80] tools/verify_v32_derivation_editor.py => PASS
+PASS: structured editor serializes to existing block format
+PASS: all five derivation fields are serialized
+PASS: structured editor is available
+PASS: editor exposes step title
+PASS: editor exposes LaTeX expected equation
+PASS: editor exposes explanation
+PASS: editor exposes accepted alternatives
+PASS: editor exposes optional hint
+PASS: editor supports adding steps with 40-step cap
+PASS: editor supports removing steps but preserves one
+PASS: editor supports moving steps up and down
+PASS: editor writes changes back to content block
+PASS: editor retains learner interaction preview
+PASS: serialization round-trip is tested
+PASS: legacy reader compatibility is tested
+15/15 checks passed
+
+[48/80] tools/verify_v32_derivation_integrity.py => PASS
+PASS: imported derivations have a dedicated validator
+PASS: validator treats kind names case-insensitively
+PASS: validator enforces derivation payload size
+PASS: validator reuses canonical derivation parser and rules
+PASS: backup import validates before database transaction
+PASS: backup import reports affected question id
+PASS: backup export preserves derivation block text and position
+PASS: version snapshots include content block text and position
+PASS: version restore test covers all fields and original order
+PASS: import tests cover legacy and current derivation formats
+PASS: import tests reject malformed and oversized derivations
+11/11 checks passed
+
+[49/80] tools/verify_v32_multipart_grading.py => PASS
+PASS: multipart result exposes explicit status
+PASS: unanswered differs from incorrect
+PASS: manual marking is distinguishable from automatic grading
+PASS: manual points are clamped to the part maximum
+PASS: score reports unanswered and manually marked counts
+PASS: exam results display part grading status
+PASS: exam result summary separates grading outcomes
+PASS: attempt snapshots persist status and manual marker
+PASS: tests cover all automatic statuses
+PASS: tests cover bounded manual marks
+PASS: tests cover outcome counts
+11/11 checks passed
+
+[50/80] tools/verify_v32_multiselect.py => PASS
+PASS: canonical JSON set encoding exists
+PASS: validation requires at least two options
+PASS: validation requires one or more correct answers
+PASS: grading requires exact set equality
+PASS: editor exposes Multi-select type
+PASS: editor lets author mark multiple correct options
+PASS: editor persists selected correct set
+PASS: editor includes a learner-facing option preview
+PASS: type switching preserves readable answer content
+PASS: Study supports multiple selections and shared exact grading
+PASS: Exam eligibility registers multi-select centrally
+PASS: Exam queue passes registry-supported types to SQL eligibility
+PASS: Exam UI uses checkboxes for multi-select
+PASS: Exam scoring uses shared exact-set grader
+PASS: CSV interchange accepts and validates multi-select
+PASS: tests cover set grading and validation
+PASS: exam excludes malformed multi-select content
+PASS: exam snapshots retain readable and encoded responses
+PASS: CSV round-trip has dedicated regression coverage
+PASS: backup import validates before writing
+PASS: backup validation has regression coverage
+PASS: exam history marks each selected and correct choice
+22/22 checks passed
+
+[51/80] tools/verify_v32_matching_ordering.py => PASS
+PASS - matching pair parser uses explicit separator
+PASS - matching requires at least two pairs
+PASS - matching left values must be unique
+PASS - matching right values must be unique
+PASS - matching canonical payload is JSON object
+PASS - matching exact-set grading exists
+PASS - ordering canonical payload is JSON array
+PASS - ordering validates exact item membership
+PASS - ordering grading is sequence-sensitive
+PASS - empty matching response is not answered
+PASS - empty ordering response is not answered
+PASS - backup import validates advanced types
+PASS - matching backup validation checks payload
+PASS - ordering backup validation checks payload
+PASS - CSV accepts matching and ordering
+PASS - CSV matching rows are validated
+PASS - CSV ordering rows are validated
+PASS - editor exposes both question formats
+PASS - editor uses left-right pair authoring
+PASS - editor exposes correct sequence field
+PASS - Study renders matching radio choices
+PASS - Study renders accessible ordering move controls
+PASS - Study and Exam grading share matching/ordering rules
+PASS - Exam registry and SQL query include both advanced formats
+PASS - learner type filters include advanced formats
+PASS - regression tests cover matching and ordering
+PASS - CSV export/import round-trip has regression coverage
+27/27 source-contract checks passed
+
+[52/80] tools/verify_v32_image_occlusion.py => PASS
+PASS: normalized coordinate bounds
+PASS: unique region IDs
+PASS: finite coordinates and region cap
+PASS: canonical region JSON
+PASS: canonical response JSON
+PASS: complete response gating
+PASS: label grading ignores accidental whitespace and preserves case
+PASS: pre-import image validation
+PASS: embedded image required
+PASS: alt text required
+PASS: editor type and region syntax
+PASS: editor requires image
+PASS: image region mask renderer
+PASS: study answer entry and reveal
+PASS: study avoids duplicate unmasked image
+PASS: exam response and grading
+PASS: CSV excludes media-only format
+PASS: library and study type filters
+PASS: Exam registry and SQL query support Image Occlusion
+PASS: JUnit regression source exists
+PASS: diagram masks expose screen-reader descriptions
+PASS: revealed masks announce the correct label
+PASS: study explains mask-to-field order
+PASS: exam explains mask-to-field order
+PASS: study fields include region-specific guidance
+PASS: edge-case tests cover unknown IDs and blank values
+PASS: edge-case tests cover duplicate IDs and region cap
+PASS: edge-case tests cover malformed response JSON
+PASS: exam history renders region-level image-occlusion review
+PASS: exam history distinguishes unanswered/correct/incorrect labels
+PASS: exam history reads encoded response and answer snapshots
+31/31 image-occlusion source checks passed
+
+[53/80] tools/verify_v32_image_occlusion_feedback.py => PASS
+PASS: explicit per-region result model
+PASS: grading follows authored region order
+PASS: blank submissions remain unanswered
+PASS: labels normalize accidental whitespace
+PASS: label matching remains case-sensitive
+PASS: study shows correct-region count
+PASS: study displays submitted and correct labels
+PASS: study distinguishes all three statuses
+PASS: JUnit covers correct incorrect and unanswered
+PASS: malformed region payload safely yields no rows
+10/10 image-occlusion feedback source checks passed
+
+[54/80] tools/verify_v32_image_occlusion_geometry.py => PASS
+PASS overlap result model exists
+PASS diagnostic function exists
+PASS checks each pair in authored order
+PASS uses rectangle intersection width
+PASS uses rectangle intersection height
+PASS edge contact is not overlap
+PASS overlap diagnostic does not alter validation
+PASS editor surfaces intentional overlap warning
+PASS editor lists involved region IDs
+PASS test covers positive-area overlap and area
+PASS test covers touching/disjoint geometry
+11/11 checks passed
+
+[55/80] tools/verify_v32_advanced_payload_strictness.py => PASS
+PASS multi-select rejects non-string JSON members
+PASS multi-select rejects blank JSON members
+PASS multi-select rejects duplicate JSON members
+PASS multi-select exact grading remains set based
+PASS matching rejects non-string JSON values
+PASS matching rejects blank keys and values
+PASS ordering rejects non-string JSON members
+PASS ordering rejects blank JSON members
+PASS ordering rejects duplicate sequence members
+PASS multi-select malformed payload regression tests exist
+PASS matching/order malformed payload regression tests exist
+PASS matching and ordering remain exact graded
+12/12 checks passed
+
+[56/80] tools/verify_v32_advanced_response_state.py => PASS
+PASS partial matching uses authored-pair validation
+PASS matching rejects unknown left keys
+PASS matching rejects unknown right values
+PASS matching rejects duplicate right assignments
+PASS empty matching remains unanswered
+PASS ordering response validates against authored items
+PASS ordering rejects unknown items
+PASS ordering requires a saved non-empty sequence
+PASS Study and Exam matching answer state uses shared partial response rule
+PASS Study and Exam ordering answer state uses shared saved sequence rule
+PASS partial matching regression coverage exists
+PASS untouched ordering regression coverage exists
+12/12 checks passed
+
+[57/80] tools/verify_v32_exam_history_status.py => PASS
+PASS shared history status model exists
+PASS multi-select history delegates to exact-set grader
+PASS matching partial response is answered but not correct
+PASS ordering history validates authored sequence
+PASS image occlusion history delegates to canonical exact-region grader
+PASS whitespace-only image labels use shared correctness semantics
+PASS nonblank malformed payload is not silently unanswered
+PASS new exam snapshots persist answer status
+PASS history renders persisted or backward-compatible status
+PASS image region history uses shared region result
+PASS multi-select history status tests exist
+PASS partial matching history test exists
+PASS ordering history state tests exist
+PASS image whitespace and case tests exist
+PASS malformed payload history test exists
+15/15 checks passed
+
+[58/80] tools/verify_v32_version_snapshot_integrity.py => PASS
+PASS version snapshots expose a shared validation entry point
+PASS snapshot identity is checked through restore
+PASS multi-select snapshots use canonical validation
+PASS matching and ordering snapshots use canonical validation
+PASS image occlusion snapshots require valid embedded media
+PASS derivation snapshots use canonical validation
+PASS all content blocks and parts are validated
+PASS backup version imports validate before staging
+PASS version restore validates before database transaction
+PASS invalid version imports fail with question context
+PASS advanced payload snapshot regression tests exist
+PASS derivation, image occlusion, and identity regression tests exist
+12/12 checks passed
+
+[59/80] tools/verify_v32_response_grading_parity.py => PASS
+PASS shared advanced response rules exist
+PASS multi-select completeness uses canonical selection decoder
+PASS matching accepts structurally valid partial assignments as answered
+PASS ordering validates response against authored options
+PASS image occlusion completeness uses canonical region IDs
+PASS all advanced correctness uses canonical graders
+PASS status distinguishes untouched from every non-empty wrong response
+PASS exam history preserves compatibility facade
+PASS Study review uses shared advanced grader
+PASS Exam completeness uses shared response rules
+PASS Exam score uses shared advanced grader
+PASS multi-select parity regression test exists
+PASS partial matching parity regression test exists
+PASS ordering parity regression test exists
+PASS image occlusion parity regression test exists
+PASS malformed payload parity test exists
+PASS numerical attempt reproducibility regression test exists
+PASS numerical unit conversion and mismatch regression test exists
+18/18 checks passed
+
+[60/80] tools/verify_v32_numerical_practice_regeneration.py => PASS
+PASS practice generation has a pure deterministic helper
+PASS seed includes queue identity template and generation
+PASS candidate seeds are retried deterministically
+PASS same-template previous variant is compared
+PASS fresh values must differ from previous values or answer
+PASS impossible regeneration returns actionable error
+PASS screen uses helper instead of wall-clock random seed
+PASS previous variant is captured before screen state is cleared
+PASS regeneration resets answer and correctness state
+PASS failed generation offers a next-equation recovery
+PASS displayed equation index is clamped with filtered queue
+PASS different generated values regression test exists
+PASS fixed-value regeneration failure regression test exists
+PASS generation seed stability regression test exists
+14/14 checks passed

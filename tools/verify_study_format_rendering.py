@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Ensure every registered format has a runtime Compose render regression test."""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+registry = (ROOT / "app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt").read_text(encoding="utf-8")
+study = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text(encoding="utf-8")
+ui_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text(encoding="utf-8")
+content = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyContent.kt").read_text(encoding="utf-8")
+checks = {
+    "Flashcard review UI tested": "flashcardRendersAnswerRevealInsteadOfLoadingForever" in ui_test,
+    "MCQ review UI tested": "mcqRendersSingleChoiceControls" in ui_test,
+    "True/False review UI tested": "trueFalseRendersSingleChoiceControls" in ui_test,
+    "Multi-select review UI tested": "multiSelectRendersMultiAnswerControls" in ui_test,
+    "Cloze review UI tested": "clozeRendersMaskedDeletion" in ui_test,
+    "Matching review UI tested": "matchingRendersPairSelectors" in ui_test,
+    "Ordering review UI tested": "orderingRendersMoveControls" in ui_test,
+    "Multipart review UI tested": "multipartLoadsAndRendersSubquestions" in ui_test,
+    "Derivation review UI tested": "derivationRendersInteractiveSteps" in ui_test,
+    "Numerical Practice UI tested": "numericalPracticeRendersVerifiedTemplateAndGeneratedValues" in ui_test,
+    "Image Occlusion review UI tested": "imageOcclusionRendersDiagramAndRegionAnswerFields" in ui_test,
+    "all registry types are covered in UI tests": all(f'Definition("{name}"' in registry and token in ui_test for name, token in [
+        ("Flashcard", "flashcardRenders"), ("MCQ", "mcqRenders"), ("True/False", "trueFalseRenders"),
+        ("Multi-select", "multiSelectRenders"), ("Cloze", "clozeRenders"), ("Matching", "matchingRenders"),
+        ("Ordering", "orderingRenders"), ("Multipart", "multipartLoads"), ("Derivation", "derivationRenders"),
+        ("Numerical", "numericalPracticeRenders"), ("Image Occlusion", "imageOcclusionRenders")]),
+    "base renderer becomes ready independently of supplemental payloads": 'testTag("study-question-ready")' in study and "val questionDetailsLoading" not in study,
+    "loading regression cases keep base card usable during delayed I/O": "slowOptionalContentDoesNotBlockBaseQuestionRenderer" in ui_test and "slowMultipartPartsDoNotBlockParentQuestionPrompt" in ui_test,
+    "failed payload read is recoverable through the UI Retry action": "failedOptionalContentLoadShowsRetryAndRecovers" in ui_test and "performClick()" in ui_test,
+    "Multipart child content is prioritized over stalled optional blocks": "multipartPartsRenderBeforeSlowOptionalContentFinishes" in ui_test and "expectedTextTimeoutMillis = 2_000L" in ui_test,
+    "all registered formats have real Compose render assertions": all(token in ui_test for token in ["Show answer", "Check answer", "Select all correct answers", "Match each item with its corresponding pair", "Arrange the items in the correct order", "Derivation practice", "Numerical Practice", "Image Occlusion"]),
+    "legacy type casing is canonicalized at queue boundary": "question.copy(type = format.type)" in study,
+    "large image decoding is off the Compose main thread": "produceState<Pair<Boolean, androidx.compose.ui.graphics.ImageBitmap?>>(false to null, base64)" in content and "withContext(Dispatchers.Default)" in content,
+    "Image Occlusion UI test waits for decoded diagram bitmap": "onAllNodesWithContentDescription(\"Sample labelled diagram\")" in ui_test,
+    "Compose UI test dependencies are installed": 'androidTestImplementation("androidx.compose.ui:ui-test-junit4")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8"),
+}
+for name, passed in checks.items():
+    print(("PASS" if passed else "FAIL") + ": " + name)
+failed = [name for name, passed in checks.items() if not passed]
+print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
+if failed:
+    raise SystemExit(1)

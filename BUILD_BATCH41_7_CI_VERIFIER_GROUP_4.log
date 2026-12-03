@@ -1,0 +1,331 @@
+[61/80] tools/verify_v32_numerical_practice_recovery_accessibility.py => PASS
+PASS question loading can be retried after an error
+PASS retry action is visible on load failure
+PASS retry re-enters loading state
+PASS load errors announce politely to accessibility services
+PASS answer feedback announces result changes
+PASS generation errors announce recovery guidance
+PASS practice check remains gated on nonblank response and generated variant
+PASS practice attempts remain separate from review scheduling
+PASS question-type analytics has deterministic tie ordering
+9/9 checks passed
+
+[62/80] tools/verify_v32_question_type_switch_safety.py => PASS
+PASS question type transitions use a shared pure helper
+PASS Ordering JSON sequence is not decoded as a Multi-select set
+PASS single-choice option carryover requires exact option membership
+PASS carried Multi-select values are restricted to current options
+PASS Matching answer is converted to readable pairs
+PASS Ordering answer is converted to readable sequence
+PASS Image Occlusion answer is converted to readable labels
+PASS new Ordering answer starts from current option order
+PASS editor delegates type switching to shared helper
+PASS ordering-to-multiselect regression test exists
+PASS exact MCQ-to-multiselect carryover regression test exists
+PASS matching and image occlusion readable fallback tests exist
+PASS ordering option-order initialization regression test exists
+13/13 checks passed
+
+[63/80] tools/verify_v32_backup_advanced_integrity.py => PASS
+PASS backup preflight has one canonical advanced-record validator
+PASS duplicate question IDs are rejected
+PASS duplicate content-block IDs are rejected
+PASS orphaned content blocks are rejected
+PASS duplicate content-block positions are rejected
+PASS orphaned multipart parts are rejected
+PASS duplicate multipart positions are rejected
+PASS orphaned question versions are rejected
+PASS duplicate question-version IDs are rejected
+PASS preflight runs before the import transaction
+PASS preflight failures identify backup integrity context
+PASS valid, duplicate, orphan, and position regression cases exist
+12/12 checks passed
+
+[64/80] tools/verify_v32_exam_backup_snapshot_integrity.py => PASS
+PASS Exam snapshot validator is centralized
+PASS non-object history entries are rejected
+PASS duplicate saved positions are rejected
+PASS duplicate question identities are rejected
+PASS negative or non-finite item points are rejected
+PASS multipart records are structurally checked
+PASS duplicate multipart IDs are rejected
+PASS multipart point values are checked
+PASS import invokes validator for parsed history JSON
+PASS history validation occurs before import transaction
+PASS current advanced snapshot regression exists
+PASS legacy snapshot compatibility regression exists
+PASS malformed and duplicate snapshot regressions exist
+13/13 checks passed
+
+[65/80] tools/verify_v32_backup_round_trip_acceptance.py => PASS
+PASS question-version IDs remain unique
+PASS question versions must reference imported questions
+PASS question-version numbers must be positive
+PASS per-question version numbers must be unique
+PASS duplicate version number regression exists
+PASS version-number rejection has exact assertions
+PASS export reads question versions in one Room snapshot
+PASS export writes question-version identity and snapshot
+PASS export writes Exam history item snapshots
+PASS import validates question-version snapshots
+PASS import validates cross-record advanced integrity before transaction
+PASS import validates Exam history snapshots before transaction
+PASS backup schema remains 15
+13/13 checks passed
+
+[66/80] tools/verify_v32_accessibility_study_practice.py => PASS
+PASS graph canvas exposes semantic description
+PASS graph description reports point count
+PASS graph description reports x range
+PASS graph description reports y range
+PASS graph description includes plotted coordinates
+PASS graph description caps coordinate announcement
+PASS derivation progress is a heading
+PASS derivation completion progress announces updates
+PASS derivation completion progress uses polite live region
+PASS correct derivation feedback announces politely
+PASS incorrect derivation feedback announces politely
+PASS numerical practice screen title is a heading
+PASS numerical loading status announces politely
+PASS numerical question prompt is a heading
+PASS existing numerical answer feedback remains live
+PASS image occlusion regions retain semantic descriptions
+16/16 checks passed
+
+[67/80] tools/verify_v32_accessibility_advanced_interactions.py => PASS
+PASS: Compose semantics imports are present
+PASS: matching radio controls expose spoken item pair
+PASS: matching selection state is announced
+PASS: matching left-side prompts remain semantic headings with response state
+PASS: matching result feedback is a polite live region
+PASS: ordering move-up controls have item-specific labels
+PASS: ordering move-down controls have item-specific labels
+PASS: ordering result feedback is a polite live region
+PASS: study image-occlusion fields identify region and edit state
+PASS: image-occlusion study feedback is announced politely
+PASS: exam image-occlusion fields identify each region
+PASS: multipart part titles are semantic headings
+PASS: multipart prompts are semantic headings
+PASS: multipart choice controls expose selected state
+PASS: multipart free-response fields identify their part
+PASS: exam matching controls expose spoken pair labels
+PASS: exam matching prompt and left-side items remain semantic headings
+PASS: exam ordering controls expose spoken movement labels
+PASS: exam ordering prompt is a semantic heading
+PASS: multipart summary is announced as a polite live region
+PASS: diagram masks retain region-level semantic descriptions
+PASS: diagram image retains meaningful alt text
+
+22/22 checks passed
+
+[68/80] tools/verify_v32_accessibility_choice_navigation.py => PASS
+PASS: Study MCQ options expose option identity
+PASS: Study MCQ options expose selected/correct state
+PASS: Study numerical choices expose identity and selected state
+PASS: Study multi-select checkboxes expose option identity
+PASS: Study multi-select grading feedback is announced
+PASS: Study MCQ grading feedback is announced
+PASS: Study numerical grading feedback is announced
+PASS: Exam question jump chips expose question and answer status
+PASS: Exam question position changes are announced
+PASS: Exam numerical choices expose identity and selected state
+PASS: Exam MCQ choices expose option identity and selected state
+PASS: Exam multi-select checkboxes expose option identity
+PASS: Exam answered/marked summary is a live region
+PASS: Review mark control announces question and state
+PASS: Existing matching/ordering accessible controls retained
+PASS: Multipart accessible choices retained
+PASS: Image occlusion accessible fields retained
+
+17/17 checks passed
+
+[69/80] tools/verify_v32_accessibility_touch_targets.py => PASS
+PASS: 48dp touch-target sizing is imported
+PASS: Study choice cards use 48dp minimum height
+PASS: Study numerical choices use 48dp minimum height
+PASS: Exam multipart choices use 48dp minimum height
+PASS: Exam numerical choices use 48dp minimum height
+PASS: Exam single-choice options use 48dp minimum height
+PASS: Exam question prompt is a semantic heading
+PASS: Previous question control names its destination
+PASS: Next question control names its destination
+PASS: Submit action has a descriptive accessible name
+\n10/10 checks passed
+
+[70/80] tools/verify_v32_library_accessibility.py => PASS
+PASS: Library result count is announced politely
+PASS: Question prompt is exposed as a semantic heading
+PASS: Edit action has a descriptive accessible name
+PASS: Delete action has a descriptive accessible name
+PASS: Edit action uses a 48dp touch target
+PASS: Delete action uses a 48dp touch target
+PASS: Selection exposes selected state
+PASS: Append failures are announced
+PASS: Initial load failures are announced
+PASS: Empty search results are announced
+\n10/10 checks passed
+
+[71/80] tools/verify_v32_numerical_editor_accessibility.py => PASS
+PASS: Numerical template editor title is a semantic heading
+PASS: Seeded preview title is a semantic heading
+PASS: Preview updates are announced politely
+PASS: Draft status exposes current state
+PASS: Verified status exposes current state
+PASS: Draft status action explains its result
+PASS: Verified status action explains its result
+PASS: Validation/save action remains available
+8/8 checks passed
+
+[72/80] tools/verify_v32_accessibility_choice_roles.py => PASS
+PASS: Compose RadioButton role is imported
+PASS: custom single-choice controls declare an explicit radio role
+PASS: Study MCQ choices retain selected and correctness state
+PASS: Study numerical MCQ choices retain selected state
+PASS: Multipart Exam choices retain selected state
+PASS: Numerical Exam choices retain selected state
+PASS: Exam MCQ choices retain selected state
+PASS: Exam history expander declares button role
+PASS: Exam history expander describes expanded state
+PASS: Exam history expander identifies the attempt
+
+10/10 checks passed
+
+[73/80] tools/verify_v32_study_feedback_accessibility.py => PASS
+PASS: Study multi-select correctness feedback is a polite live region
+PASS: Study MCQ correctness feedback is announced
+PASS: Study numerical correctness feedback is announced
+PASS: invalid or unverified numerical template feedback is announced
+PASS: revealed answer heading is navigable as a heading
+PASS: revealed answer content is announced politely
+PASS: explanation heading is navigable as a heading
+PASS: explanation content is announced politely
+PASS: matching feedback remains a polite live region
+PASS: ordering feedback remains a polite live region
+PASS: image-occlusion feedback remains a polite live region
+PASS: accessibility feedback verifier is wired into CI
+
+12/12 checks passed
+
+[74/80] tools/verify_v32_exam_results_accessibility.py => PASS
+PASS: Exam setup title is a semantic heading
+PASS: Exam results title is a semantic heading
+PASS: Exam score summary merges descendants
+PASS: Exam score summary announces points
+PASS: Exam score summary includes weighted percentage
+PASS: Exam score summary includes marked and unanswered counts
+PASS: Each result question is a semantic heading
+PASS: Multipart breakdown remains a polite live region
+PASS: Manual part grading remains editable in result review
+PASS: Exam results verifier is wired into CI
+
+10/10 checks passed
+
+[75/80] tools/verify_v32_ordering_position_accessibility.py => PASS
+PASS: Study Ordering item exposes dynamic position state
+PASS: Exam Ordering item exposes dynamic position state
+PASS: Study move-up action retains item and prior position
+PASS: Study move-down action retains item and current position
+PASS: Exam move-up action retains item and prior position
+PASS: Exam move-down action retains item and current position
+PASS: Study first/last movement buttons are disabled at boundaries
+PASS: Exam first/last movement buttons are disabled at boundaries
+PASS: Position feedback uses the current rendered order size
+PASS: Ordering accessibility verifier is wired into CI
+
+10/10 checks passed
+
+[76/80] tools/verify_v32_matching_group_accessibility.py => PASS
+PASS: Compose selectableGroup semantics is imported
+PASS: Study Matching groups each set of right-side choices
+PASS: Study Matching identifies the prompt position
+PASS: Study Matching announces current selected pair
+PASS: Study Matching announces unanswered pair
+PASS: Exam Matching uses indexed pair prompts
+PASS: Exam Matching uses the same selectable radio-group semantics
+PASS: Study and Exam retain explicit choice descriptions
+PASS: Study and Exam retain selected-state semantics
+PASS: Matching group accessibility verifier is wired into CI
+
+10/10 checks passed
+
+[77/80] tools/verify_v32_image_multipart_accessibility.py => PASS
+PASS: Study Image Occlusion region result exposes a descriptive announcement
+PASS: Study Image Occlusion per-region result uses polite live region
+PASS: Exam Image Occlusion prompt is a semantic heading
+PASS: Exam Image Occlusion announces entered-label progress
+PASS: Exam Image Occlusion region fields expose unanswered state
+PASS: Multipart part headings announce ordinal and points
+PASS: Multipart multiple-choice options are grouped semantically
+PASS: Multipart text responses expose answered state
+PASS: Multipart answered-part count is announced politely
+PASS: Study region result summary remains available
+PASS: Existing radio-button role is retained for multipart choices
+PASS: New Image Occlusion and multipart accessibility verifier is wired into CI
+
+12/12 checks passed
+
+[78/80] tools/verify_question_pack.py => PASS
+PASS: dedicated format and version
+PASS: full backup is not accepted by question pack
+PASS: image occlusion explicitly unsupported
+PASS: unknown rich-content kinds surfaced as unsupported
+PASS: supported advanced question types
+PASS: numerical template codec validation
+PASS: placeholder regex escapes both braces
+PASS: numerical engine substitutes prompt and explanation placeholders
+PASS: Study loads multipart part rows into the bounded current/next cache
+PASS: Study reveals child answers instead of parent placeholder
+PASS: draft numerical template explains re-verification requirement
+PASS: import preview explains numerical re-verification
+PASS: import preview explains multipart part handling
+PASS: rich content and multipart serialized
+PASS: duplicate IDs skipped
+PASS: draft-only import
+PASS: verified numerical templates downgraded until re-verification
+PASS: transactional import and duplicate recheck
+PASS: full backup importer remains isolated
+PASS: separate picker and preview
+PASS: round-trip and validation tests present
+PASS: sample pack is valid shape
+PASS: sample numerical equation and variable placeholders
+PASS: 17-entry regression suite contains all supported question types
+PASS: regression suite uses fresh IDs and one intentional in-pack duplicate
+PASS: regression numerical sample uses engine-appended units once
+PASS: multipart sample follows accepted-alternative separator rules
+27/27 checks passed
+
+[79/80] tools/verify_v32_question_format_routing.py => PASS
+PASS: registry defines canonical formats with explicit processors
+PASS: Numerical has a dedicated Numerical Practice destination
+PASS: multipart and derivation have their own processors
+PASS: Image Occlusion stays registered but excluded from Question Pack v1
+PASS: Question Pack accepts only registered formats
+PASS: registry destination drives SQL standard-review allow-list
+PASS: Exam eligibility also comes from the format registry
+PASS: Exam remains a separate supported processing path
+PASS: hydrated stale snapshots are checked by the router
+PASS: serialized numerical template blocks never fall through to generic text
+PASS: all numerical templates are loaded into the Numerical section
+PASS: Numerical section separates Drafts from Verified practice
+PASS: Draft numerical templates have a dedicated review lane
+PASS: unit tests cover registry contracts
+PASS: Room runtime test proves Draft routing and standard queue exclusion
+15/15 checks passed
+
+[80/80] tools/verify_v32_numerical_template_lifecycle.py => PASS
+PASS: decoder accepts legacy uppercase and canonical lowercase numerical block kinds
+PASS: Library normalization preserves the canonical numerical block kind
+PASS: normalization retains the larger numerical-template payload limit
+PASS: template repository recognizes either case and prevents duplicate template blocks
+PASS: Library editor reads and updates a normalized uppercase legacy block
+PASS: Numerical editor refuses to save a missing or invalid structured template
+PASS: Question Pack import supports larger template payloads and downgrades either block-kind case
+PASS: Draft review cards open the Numerical editor directly
+PASS: Exam only admits a verified, decodable and generatable numerical template
+PASS: Exam reconstructs and stores the exact generated numerical seed
+PASS: Exam uses one retried attempt for the generated prompt, MCQ choices and grading with numeric-entry fallback
+PASS: Exam and practice generation retry deterministic seeds rejected by constraints
+PASS: unit tests cover case normalization, exam eligibility and exact speed calculation
+PASS: unit tests cover constraint retry, same-seed Exam MCQ generation and uppercase Question Pack draft safety
+PASS: Room runtime test covers legacy uppercase block storage and numerical catalogue retrieval
+RESULT 15/15

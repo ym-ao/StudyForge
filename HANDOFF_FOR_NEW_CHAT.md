@@ -214,3 +214,18 @@ The new `tools/verify_study_question_loading.py` is wired into `.github/workflow
 Still pending: GitHub Actions Android lint and Kotlin/Compose compile, JUnit, Room instrumentation, APK assembly, and on-device tests measuring whether the loading state resolves promptly under normal and slow database conditions. Verify the Retry path after a simulated query failure if feasible. Do not claim the loading fix device-confirmed until user tests it. No Gradle/Android SDK/ADB was available locally.
 
 Preserve app 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling, migrations, signing/package identity, offline-first behavior and `StudyForge_Plan.txt` checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 capabilities remain planning-only and V3 is not release-ready pending Android and device acceptance.
+
+
+# Current continuation directive — V3.2 Batch 41.7 format renderer and loading regression (2026-12-03)
+
+Continue from the cumulative Batch 41.7 ZIP. The user says Batch 41.6 still appeared stuck and suspects formats may not render; they explicitly requested testing all formats. Preserve the accepted full-width workspace with overlay three-dot navigation; do not restore a permanent rail or bottom bar.
+
+Batch 41.7 fixes a remaining loading gate. A slow optional rich-content query no longer blocks the base question card or its answer controls. Multipart child-part rows are committed before waiting for supplemental content, and the parent prompt remains usable while parts are pending. Multipart loading/error/retry is confined to its parts area. Bitmap decoding for rich-content images and Image Occlusion diagrams runs off the Compose main thread. Bounded current/next cache, finite query deadlines and visible Retry behavior remain.
+
+Added `StudyQuestionFormatRenderingTest.kt` with 15 Compose instrumentation tests: all 11 registry formats (Flashcard, MCQ, True/False, Multi-select, Cloze, Matching, Ordering, Multipart, Derivation, Numerical Practice and Image Occlusion) plus slow optional-content, slow Multipart-part, Multipart-before-stalled-content, and failed-read Retry/recovery cases. The tests are wired into the existing Android emulator `connectedDebugAndroidTest` job. **They have not been executed locally and must pass in GitHub Actions.**
+
+All 80 Python CI verifier/benchmark commands passed in four groups of 20. Focused verifiers: loading 19/19, format rendering 21/21, Question Pack 27/27, typed routing 15/15, numerical integration 10/10, numerical Study/Exam flow 11/11 and Batch 7 readiness 9/9. Python compileall and standalone Kotlin `BoundedLoad` success/timeout/cancellation smoke passed.
+
+Not run: Android lint, Kotlin/Compose compilation, unit tests, Room instrumentation, new Compose instrumentation tests, APK assembly or phone tests. This environment has no Gradle executable/wrapper or Android SDK/ADB. Ask the user to push this ZIP and provide GitHub Actions output. When CI succeeds, the device test should rapidly navigate all 11 formats, particularly Multipart and Image Occlusion; confirm no indefinite loading, retry after a forced failure, and smooth image decode.
+
+Preserve app 2.1.24/code 28, Room schema 16, backup schema 15, migrations, FSRS/scheduling, signing/package identity, offline-first behavior and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only; V3 is not release-ready pending Android CI and physical-device acceptance.

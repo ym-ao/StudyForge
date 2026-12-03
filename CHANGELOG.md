@@ -958,3 +958,12 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Added `verify_study_question_loading.py` to Android CI. It passes 10/10; the existing Study performance verifier passes. The current workflow's 79 Python verifiers/benchmarks all pass when executed in bounded groups; see `BUILD_BATCH41_6_CI_VERIFIER_SWEEP.log`.
 - Android Compose/Kotlin compile, lint, JUnit, Room instrumentation, APK and device performance are not verified locally and remain pending. No schema, migration, app version, FSRS/scheduling, signing, package or original-plan change.
 - Details: `V3.2_BATCH_41_6_STUDY_LOADING_RECOVERY.md`; report: `BUILD_BATCH41_6_VERIFICATION_REPORT.md`.
+
+
+## V3.2 Batch 41.7 — Study renderer and loading recovery (2026-12-03)
+
+- Fixed a remaining loading gate: optional rich-content blocks no longer prevent the base question card and its answer controls from rendering. Multipart parts are now committed before waiting for supplemental content, so a slow content-block read cannot hold back the visible child questions.
+- Multipart loading status is local to the child-parts area. Payload failures remain recoverable through Retry. Image and Image Occlusion bitmap decoding runs off the Compose main thread. The full-width workspace and three-dot overlay navigation are unchanged.
+- Added 15 Android Compose instrumentation test methods: all 11 registered question formats plus delayed optional payload, delayed Multipart parts, Multipart-before-rich-content priority, and failed-read Retry recovery. These run in the existing emulator `connectedDebugAndroidTest` workflow job; they have not yet been executed locally.
+- All 80 Python CI verifier/benchmark commands passed in four groups. Focused checks: loading 19/19; format rendering 21/21; Question Pack 27/27; typed routing 15/15. A standalone Kotlin smoke test passed for bounded load success, timeout and cancellation.
+- Android lint/Compose compilation, JUnit, Room and Compose instrumentation execution, APK assembly and phone tests remain pending GitHub Actions. No schema, version, FSRS, scheduling, signing, package identity or original plan change.

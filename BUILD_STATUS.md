@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 41.7 (2026-12-03)
+
+- Corrected the remaining Study loading gate. The base question card now renders while supplemental rich-content blocks load; Multipart child parts are committed first and do not wait for the rich-content query. Multipart loading/error/retry state is local to the parts area. Image decoding is off the Compose UI thread.
+- Added 15 Compose instrumentation test methods covering all 11 registered question formats (Flashcard, MCQ, True/False, Multi-select, Cloze, Matching, Ordering, Multipart, Derivation, Numerical Practice and Image Occlusion) plus four loading/recovery cases. They are included in the existing emulator `connectedDebugAndroidTest` job but have not been run locally.
+- All 80 Python commands explicitly listed in `.github/workflows/android-apk.yml` passed in four groups of 20. Focused verifiers passed: Study loading 19/19, question renderer coverage 21/21, Question Pack 27/27, typed routing 15/15, numerical integration 10/10, Study/Exam numerical flow 11/11 and Batch 7 readiness 9/9. Python compileall and standalone Kotlin `BoundedLoad` success/timeout/cancellation smoke passed.
+- Not run: Android lint, Kotlin/Compose compilation, JUnit, Room/Compose instrumentation, APK assembly or physical-device testing. The environment has no Gradle executable/wrapper or Android SDK/ADB. GitHub Actions must execute the new 15-test Compose matrix before runtime acceptance.
+- Protected invariants unchanged: app 2.1.24/code 28, Room 16, backup 15, migrations, FSRS/scheduling, package/signing identity, offline-first behavior and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Details: `V3.2_BATCH_41_7_STUDY_FORMAT_RENDERER_LOADING_FIX.md`; test matrix: `BUILD_BATCH41_7_FORMAT_RENDERING_TEST_MATRIX.md`; CI sweep: `BUILD_BATCH41_7_CI_VERIFIER_SWEEP.log`.
+
+---
+
 # Build and verification status — V3.2 Batch 41.3 (2026-12-03)
 
 - Fixed numerical template kind normalization/decoding across the Library, Question Pack and Numerical Practice lifecycle. Legacy uppercase `NUMERICAL_TEMPLATE` blocks remain readable; new saves use canonical lowercase. Draft cards now open the template editor; malformed templates cannot be silently saved.

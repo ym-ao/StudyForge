@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.contentDescription
@@ -94,8 +95,8 @@ import com.studyforge.app.data.NumericalTemplateAttemptRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormat
@@ -123,7 +124,7 @@ fun StudyScreen(
     loadStudyQueueCards: suspend (List<String>) -> List<QuestionEntity>,
     newReviewedToday: Int,
     reviewsToday: Int,
-    loadContentBlocks: suspend (String) -> List<QuestionContentBlockEntity>,
+    loadContentBlocks: suspend (List<String>) -> List<QuestionContentBlockEntity>,
     loadQuestionParts: suspend (List<String>) -> List<QuestionPartEntity>,
     loadNumericalPracticeItems: suspend () -> List<NumericalPracticeItem>,
     onOpenNumericalQuestion: (String) -> Unit,
@@ -192,13 +193,6 @@ fun StudyScreen(
         activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize
     ).joinToString("|")
 
-    LaunchedEffect(queueFingerprint, queueRefreshToken) {
-        questionContentCache.clear()
-        questionPartsCache.clear()
-        questionPartsErrors.clear()
-        questionContentErrors.clear()
-    }
-
     LaunchedEffect(studySection, mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken) {
         if (studySection == "Numerical Practice") {
             queueLoading = false
@@ -209,50 +203,65 @@ fun StudyScreen(
         queueLoading = true
         queueError = null
         try {
-            fun queryFor(queueMode: String, limit: Int) = StudyQueueQuery(
-                mode = queueMode,
-                topic = if (queueMode == "Topic") selectedTopic else "",
-                subject = activeSessionPreset?.subject.orEmpty(),
-                chapter = activeSessionPreset?.chapter.orEmpty(),
-                presetTopic = activeSessionPreset?.topic.orEmpty(),
-                tag = activeSessionPreset?.tag.orEmpty(),
-                difficulty = activeSessionPreset?.difficulty ?: "All",
-                exam = activeSessionPreset?.exam.orEmpty(),
-                questionType = activeSessionPreset?.questionType ?: "All",
-                status = activeSessionPreset?.status ?: "All",
-                collectionId = activeSessionPreset?.collectionId.orEmpty(),
-                performance = activeSessionPreset?.performance ?: "All",
-                reviewOrder = activeReviewOrder,
-                randomize = activeExamRandomize,
-                limit = limit.coerceIn(1, 500)
-            )
-            val ids = if (activeQueueIds.isNotEmpty() && activeQueueFingerprint == queueFingerprint) {
-                activeQueueIds
-            } else if (mode == "Due") {
-                val newIds = if (remainingNew > 0) createStudyQueueIds(queryFor("DueNew", remainingNew.coerceAtMost(activeQueueLimit)), now) else emptyList()
-                val reviewIds = if (remainingReviews > 0) createStudyQueueIds(queryFor("DueReview", remainingReviews.coerceAtMost(activeQueueLimit)), now) else emptyList()
-                (newIds + reviewIds).take(activeQueueLimit)
-            } else {
-                val queryMode = when (mode) {
-                    "Practice", "Step-by-step" -> "All"
-                    else -> mode
+            val queueResult = com.studyforge.app.data.BoundedLoad.run(
+                timeoutMillis = 15_000L,
+                timeoutMessage = "Loading the study queue took too long. Check storage and try again."
+            ) {
+                fun queryFor(queueMode: String, limit: Int) = StudyQueueQuery(
+                    mode = queueMode,
+                    topic = if (queueMode == "Topic") selectedTopic else "",
+                    subject = activeSessionPreset?.subject.orEmpty(),
+                    chapter = activeSessionPreset?.chapter.orEmpty(),
+                    presetTopic = activeSessionPreset?.topic.orEmpty(),
+                    tag = activeSessionPreset?.tag.orEmpty(),
+                    difficulty = activeSessionPreset?.difficulty ?: "All",
+                    exam = activeSessionPreset?.exam.orEmpty(),
+                    questionType = activeSessionPreset?.questionType ?: "All",
+                    status = activeSessionPreset?.status ?: "All",
+                    collectionId = activeSessionPreset?.collectionId.orEmpty(),
+                    performance = activeSessionPreset?.performance ?: "All",
+                    reviewOrder = activeReviewOrder,
+                    randomize = activeExamRandomize,
+                    limit = limit.coerceIn(1, 500)
+                )
+                val ids = if (activeQueueIds.isNotEmpty() && activeQueueFingerprint == queueFingerprint) {
+                    activeQueueIds
+                } else if (mode == "Due") {
+                    val newIds = if (remainingNew > 0) createStudyQueueIds(queryFor("DueNew", remainingNew.coerceAtMost(activeQueueLimit)), now) else emptyList()
+                    val reviewIds = if (remainingReviews > 0) createStudyQueueIds(queryFor("DueReview", remainingReviews.coerceAtMost(activeQueueLimit)), now) else emptyList()
+                    (newIds + reviewIds).take(activeQueueLimit)
+                } else {
+                    val queryMode = when (mode) {
+                        "Practice", "Step-by-step" -> "All"
+                        else -> mode
+                    }
+                    createStudyQueueIds(queryFor(queryMode, activeQueueLimit), now)
                 }
-                createStudyQueueIds(queryFor(queryMode, activeQueueLimit), now)
+                activeQueueIds = ids
+                activeQueueFingerprint = queueFingerprint
+                val loadedCards = loadStudyQueueCards(ids)
+                // Normalize legacy casing once, at the queue boundary, so every renderer,
+                // grader and payload loader sees the same canonical format name.
+                loadedCards.mapNotNull { question ->
+                    val format = QuestionFormatRegistry.resolve(question.type) ?: return@mapNotNull null
+                    val allowed = if (mode == "Exam") format.examSupported
+                    else format.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW
+                    if (allowed) question.copy(type = format.type) else null
+                }
             }
-            activeQueueIds = ids
-            activeQueueFingerprint = queueFingerprint
-            // A restored/stale session snapshot must not bypass the format router.
-            val loadedCards = loadStudyQueueCards(ids)
-            val examMultipartIds = if (mode == "Exam" && loadedCards.isNotEmpty()) {
-                loadQuestionParts(loadedCards.map { it.id }).mapTo(mutableSetOf()) { it.questionId }
-            } else emptySet()
-            val hydratedCards = loadedCards.filter { question ->
-                val format = QuestionFormatRegistry.resolve(question.type)
-                if (mode == "Exam") format?.examSupported == true || question.id in examMultipartIds
-                else format?.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW
+            when (queueResult) {
+                is com.studyforge.app.data.BoundedLoad.Result.Success -> {
+                    val hydratedCards = queueResult.value
+                    activeQuestions = hydratedCards
+                    if (hydratedCards.size != activeQueueIds.size) activeQueueIds = hydratedCards.map { it.id }
+                }
+                is com.studyforge.app.data.BoundedLoad.Result.Failure -> {
+                    queueError = queueResult.message
+                    activeQuestions = emptyList()
+                }
             }
-            activeQuestions = hydratedCards
-            if (hydratedCards.size != ids.size) activeQueueIds = hydratedCards.map { it.id }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             queueError = error.message ?: "Unable to load the study queue"
             activeQuestions = emptyList()
@@ -261,8 +270,22 @@ fun StudyScreen(
         }
     }
 
-    LaunchedEffect(activeQuestions, index, studySection, mode, contentRetryToken) {
+    var hydratedPayloadGeneration by remember { mutableStateOf<Triple<String, Int, List<Pair<String, Long>>>?>(null) }
+    val payloadGeneration = Triple(queueFingerprint, queueRefreshToken, activeQuestions.map { it.id to it.updatedAt })
+
+    LaunchedEffect(activeQuestions, index, studySection, mode, queueFingerprint, queueRefreshToken, contentRetryToken) {
         if (studySection != "Review" || mode == "Exam" || activeQuestions.isEmpty()) return@LaunchedEffect
+        // Cache invalidation and hydration live in this same effect. Previously a sibling
+        // effect could clear the cache after this effect had decided there was nothing to load,
+        // leaving the visible card in a permanent loading state when a refreshed queue reused IDs.
+        if (hydratedPayloadGeneration != payloadGeneration) {
+            questionContentCache.clear()
+            questionPartsCache.clear()
+            questionPartsErrors.clear()
+            questionContentErrors.clear()
+            hydratedPayloadGeneration = payloadGeneration
+        }
+
         val start = index.coerceIn(0, activeQuestions.lastIndex)
         val preload = activeQuestions.drop(start).take(2)
         val keepIds = preload.mapTo(mutableSetOf()) { it.id }
@@ -271,55 +294,67 @@ fun StudyScreen(
         questionPartsErrors.keys.toList().filterNot { it in keepIds }.forEach { questionPartsErrors.remove(it) }
         questionContentErrors.keys.toList().filterNot { it in keepIds }.forEach { questionContentErrors.remove(it) }
 
-        // Hydrate each card's two independent payloads concurrently. The cache stays bounded
-        // to the visible card plus one look-ahead card. A slow or failed query becomes a
-        // visible retry state instead of leaving an indeterminate spinner on screen forever.
-        preload.forEach { question ->
-            coroutineScope {
-                val blocksTask = if (!questionContentCache.containsKey(question.id)) async {
-                    try {
-                        val blocks = withTimeoutOrNull(10_000L) {
-                            loadContentBlocks(question.id).sortedBy { it.position }
-                        }
-                        if (blocks == null) {
-                            questionContentErrors[question.id] = "Question content took too long to load."
-                            questionContentCache[question.id] = emptyList()
-                        } else {
-                            questionContentErrors.remove(question.id)
-                            questionContentCache[question.id] = blocks
-                        }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (error: Exception) {
-                        questionContentErrors[question.id] = error.message ?: "Unable to load question content."
-                        questionContentCache[question.id] = emptyList()
-                    }
-                } else null
+        val missingContentIds = preload.filterNot { questionContentCache.containsKey(it.id) }.map { it.id }
+        val multipartIds = preload.filter { it.type == "Multipart" }.map { it.id }
+        val missingPartIds = multipartIds.filterNot { questionPartsCache.containsKey(it) }
 
-                val partsTask = if (question.type == "Multipart" && !questionPartsCache.containsKey(question.id)) async {
-                    try {
-                        val parts = withTimeoutOrNull(10_000L) {
-                            loadQuestionParts(listOf(question.id))
-                                .filter { it.questionId == question.id }
-                                .sortedBy { it.position }
-                        }
-                        if (parts == null) {
-                            questionPartsErrors[question.id] = "Multipart parts took too long to load."
-                            questionPartsCache[question.id] = emptyList()
-                        } else {
-                            questionPartsErrors.remove(question.id)
-                            questionPartsCache[question.id] = parts
-                        }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (error: Exception) {
-                        questionPartsErrors[question.id] = error.message ?: "Unable to load multipart parts."
-                        questionPartsCache[question.id] = emptyList()
-                    }
-                } else null
+        // Fetch both payload tables in at most two bounded Room queries. Each query runs
+        // concurrently; this avoids serial per-card round trips and the prior queue/cache race.
+        supervisorScope {
+            val blocksTask = if (missingContentIds.isNotEmpty()) async {
+                com.studyforge.app.data.BoundedLoad.run(
+                    timeoutMillis = 8_000L,
+                    timeoutMessage = "Question content took too long to load. Tap Retry."
+                ) {
+                    loadContentBlocks(missingContentIds)
+                        .filter { it.questionId in missingContentIds }
+                        .sortedWith(compareBy<QuestionContentBlockEntity>({ it.questionId }, { it.position }))
+                }
+            } else null
+            val partsTask = if (missingPartIds.isNotEmpty()) async {
+                com.studyforge.app.data.BoundedLoad.run(
+                    timeoutMillis = 8_000L,
+                    timeoutMessage = "Multipart parts took too long to load. Tap Retry."
+                ) {
+                    loadQuestionParts(missingPartIds)
+                        .filter { it.questionId in missingPartIds }
+                        .sortedWith(compareBy<QuestionPartEntity>({ it.questionId }, { it.position }))
+                }
+            } else null
 
-                blocksTask?.await()
-                partsTask?.await()
+            // Multipart parts are the format's essential payload. Commit them first so a
+            // slow optional rich-content query can never hold the visible subquestions back.
+            partsTask?.await()?.let { result ->
+                when (result) {
+                    is com.studyforge.app.data.BoundedLoad.Result.Success -> {
+                        val grouped = result.value.groupBy { it.questionId }
+                        missingPartIds.forEach { id ->
+                            questionPartsCache[id] = grouped[id].orEmpty()
+                            questionPartsErrors.remove(id)
+                        }
+                    }
+                    is com.studyforge.app.data.BoundedLoad.Result.Failure -> missingPartIds.forEach { id ->
+                        questionPartsErrors[id] = result.message
+                        questionPartsCache[id] = emptyList()
+                    }
+                }
+            }
+            // Rich-content blocks are supplemental. Their completion updates the card in
+            // place; it is deliberately not a prerequisite for rendering the base question.
+            blocksTask?.await()?.let { result ->
+                when (result) {
+                    is com.studyforge.app.data.BoundedLoad.Result.Success -> {
+                        val grouped = result.value.groupBy { it.questionId }
+                        missingContentIds.forEach { id ->
+                            questionContentCache[id] = grouped[id].orEmpty()
+                            questionContentErrors.remove(id)
+                        }
+                    }
+                    is com.studyforge.app.data.BoundedLoad.Result.Failure -> missingContentIds.forEach { id ->
+                        questionContentErrors[id] = result.message
+                        questionContentCache[id] = emptyList()
+                    }
+                }
             }
         }
     }
@@ -630,15 +665,19 @@ fun StudyScreen(
         val selectedMultiOptions = remember(selectedAnswer) { MultiSelectRules.decode(selectedAnswer.orEmpty()) }
         val correctMultiOptions = remember(q.id, q.answer) { MultiSelectRules.decode(q.answer) }
         val maskedClozePrompt = remember(q.id, q.prompt) { ClozeRules.mask(q.prompt) }
+        val contentLoadError = questionContentErrors[q.id]
+        val questionPartsLoading = q.type == "Multipart" && !questionPartsLoaded && questionPartsLoadError == null
+        // The base question is always usable before supplemental Room payloads arrive.
+        // Multipart's own prompt is also rendered immediately while its child parts load.
         Text("Card $progressPosition of $progressTotal", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
             progress = progressPosition.toFloat() / progressTotal.toFloat(),
             modifier = Modifier.fillMaxWidth()
         )
-        Card(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth()) {
+        Card(shape = RoundedCornerShape(22.dp), modifier = Modifier.fillMaxWidth().testTag("study-question-ready")) {
             Column(Modifier.padding(if (revealed || checked) 14.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (revealed || checked) 9.dp else 11.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(q.type.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                    Text(q.type.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("study-question-type"))
                     Spacer(Modifier.weight(1f))
                 }
                 RichContentText(
@@ -647,7 +686,7 @@ fun StudyScreen(
                 )
                 if (q.type == "Multipart") {
                     when {
-                        !questionPartsLoaded && questionPartsLoadError == null -> Unit // Combined loading state is rendered below.
+                        !questionPartsLoaded && questionPartsLoadError == null -> Unit // Parent prompt remains usable while parts load.
                         questionPartsLoadError != null -> Unit // The combined error and retry action are rendered below.
                         activeQuestionParts.isEmpty() -> Text("This multipart question has no saved parts. Edit it in Library to add its subquestions.", color = MaterialTheme.colorScheme.error)
                         else -> activeQuestionParts.forEachIndexed { partIndex, part ->
@@ -662,12 +701,21 @@ fun StudyScreen(
                         }
                     }
                 }
-                val contentLoadError = questionContentErrors[q.id]
-                val questionDetailsLoading = (!contentBlocksLoaded && contentLoadError == null) ||
-                    (q.type == "Multipart" && !questionPartsLoaded && questionPartsLoadError == null)
-                if (questionDetailsLoading) {
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    Text("Loading question details…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (questionPartsLoading) {
+                    Text(
+                        "Loading multipart parts…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("study-multipart-parts-loading")
+                    )
+                }
+                if (!contentBlocksLoaded && contentLoadError == null && q.type in setOf("Derivation", "Image Occlusion")) {
+                    Text(
+                        "Loading extra question content…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("study-rich-content-loading")
+                    )
                 }
                 if (contentLoadError != null || questionPartsLoadError != null) {
                     Text(
@@ -1062,7 +1110,7 @@ fun StudyScreen(
 @Composable
 private fun ExamModeScreen(
     questions: List<QuestionEntity>,
-    loadContentBlocks: suspend (String) -> List<QuestionContentBlockEntity>,
+    loadContentBlocks: suspend (List<String>) -> List<QuestionContentBlockEntity>,
     loadQuestionParts: suspend (List<String>) -> List<QuestionPartEntity>,
     settings: StudySettingsEntity,
     onSaveExamAttempt: (ExamAttemptEntity) -> Unit,
@@ -1077,15 +1125,30 @@ private fun ExamModeScreen(
     LaunchedEffect(examQuestionIdsKey) {
         partsLoading = true
         partsLoadError = null
-        try {
-            questionParts = loadQuestionParts(questions.map { it.id })
-            examContentBlocks = questions.filter { it.type in setOf("Numerical", "Image Occlusion") }.associate { q -> q.id to loadContentBlocks(q.id) }
-        } catch (error: Exception) {
-            questionParts = emptyList()
-            partsLoadError = error.message ?: "Unable to load multipart exam data"
-        } finally {
-            partsLoading = false
+        val questionIds = questions.map { it.id }
+        val contentIds = questions.filter { it.type in setOf("Numerical", "Image Occlusion") }.map { it.id }
+        val result = com.studyforge.app.data.BoundedLoad.run(
+            timeoutMillis = 10_000L,
+            timeoutMessage = "Exam question data took too long to load. Retry by leaving and reopening Exam mode."
+        ) {
+            coroutineScope {
+                val partsTask = async { if (questionIds.isEmpty()) emptyList() else loadQuestionParts(questionIds) }
+                val contentTask = async { if (contentIds.isEmpty()) emptyList() else loadContentBlocks(contentIds) }
+                partsTask.await() to contentTask.await().filter { it.questionId in contentIds }.groupBy { it.questionId }
+            }
         }
+        when (result) {
+            is com.studyforge.app.data.BoundedLoad.Result.Success -> {
+                questionParts = result.value.first
+                examContentBlocks = result.value.second
+            }
+            is com.studyforge.app.data.BoundedLoad.Result.Failure -> {
+                questionParts = emptyList()
+                examContentBlocks = emptyMap()
+                partsLoadError = result.message
+            }
+        }
+        partsLoading = false
     }
     val partsByQuestion = remember(questionParts) { questionParts.groupBy { it.questionId }.mapValues { it.value.sortedBy { part -> part.position } } }
     val eligible = remember(questions, partsByQuestion, examContentBlocks) {

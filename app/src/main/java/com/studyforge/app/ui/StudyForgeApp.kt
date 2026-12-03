@@ -521,7 +521,7 @@ fun StudyForgeApp(
                     loadStudyQueueCards = { ids -> questionRepository.loadStudyQueueCards(ids) },
                     newReviewedToday = dailyQuotaStats.newReviewed,
                     reviewsToday = dailyQuotaStats.reviewCount,
-                    loadContentBlocks = { questionId -> dao.getContentBlocks(questionId) },
+                    loadContentBlocks = { questionIds -> dao.getContentBlocksForQuestions(questionIds) },
                     loadQuestionParts = { questionIds -> dao.getQuestionPartsForQuestions(questionIds) },
                     loadNumericalPracticeItems = {
                         val questions = dao.getNumericalQuestions(1000)
