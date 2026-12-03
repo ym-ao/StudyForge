@@ -32,7 +32,8 @@ checks = {
     "legacy type casing is canonicalized at queue boundary": "question.copy(type = format.type)" in study,
     "large image decoding is off the Compose main thread": "produceState<Pair<Boolean, androidx.compose.ui.graphics.ImageBitmap?>>(false to null, base64)" in content and "withContext(Dispatchers.Default)" in content,
     "Image Occlusion UI test waits for decoded diagram bitmap": "onAllNodesWithContentDescription(\"Sample labelled diagram\")" in ui_test,
-    "Compose UI test dependencies are installed": 'androidTestImplementation("androidx.compose.ui:ui-test-junit4")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8"),
+    "Compose JUnit4 and direct UI-test APIs are installed": 'androidTestImplementation("androidx.compose.ui:ui-test-junit4")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8") and 'androidTestImplementation("androidx.compose.ui:ui-test")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8"),
+    "Compose test helpers use rule and collection members without invalid imports": "import androidx.compose.ui.test.waitUntil" not in ui_test and "import androidx.compose.ui.test.fetchSemanticsNodes" not in ui_test,
 }
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)

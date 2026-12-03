@@ -967,3 +967,10 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Added 15 Android Compose instrumentation test methods: all 11 registered question formats plus delayed optional payload, delayed Multipart parts, Multipart-before-rich-content priority, and failed-read Retry recovery. These run in the existing emulator `connectedDebugAndroidTest` workflow job; they have not yet been executed locally.
 - All 80 Python CI verifier/benchmark commands passed in four groups. Focused checks: loading 19/19; format rendering 21/21; Question Pack 27/27; typed routing 15/15. A standalone Kotlin smoke test passed for bounded load success, timeout and cancellation.
 - Android lint/Compose compilation, JUnit, Room and Compose instrumentation execution, APK assembly and phone tests remain pending GitHub Actions. No schema, version, FSRS, scheduling, signing, package identity or original plan change.
+
+
+## Batch 41.7.1 — Compose test API compile fix
+- Added the direct Compose `ui-test` Android-test dependency alongside the JUnit4 integration artifact.
+- Removed invalid top-level imports for `waitUntil` and `fetchSemanticsNodes`; both are accessed as test-rule/collection members.
+- Preserved the 15 format-rendering and loading regression tests without changing production behavior.
+- Android test compilation remains pending GitHub Actions.
