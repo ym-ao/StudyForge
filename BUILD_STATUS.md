@@ -830,3 +830,11 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 - Added `tools/verify_v3_library_bulk_actions_compact.py` and wired it into Android CI. This verifier checks source structure only; it does not replace Compose build or device verification.
 - No database/backup schema, app version/versionCode, FSRS/scheduling, package/signing identity, or original `StudyForge_Plan.txt` changes.
 - Awaiting GitHub Actions Android build and user device verification of all bulk actions and narrow-screen layout. V3 remains not release-ready.
+
+## Build status addendum — Batch 41.6 Study loading recovery (2026-12-03)
+
+- User reports that the Batch 41.5 overlay layout is now good, but Review question details occasionally load slowly or appear stuck. The screenshot shows the Multipart parent prompt with child/content payload placeholders still loading.
+- Updated `StudyScreens.kt`: preserve bounded current/next cache, fetch content blocks and Multipart child parts concurrently, apply independent 10-second query timeouts, propagate parent cancellation, record failures and provide an active-card Retry action. Consolidate multiple progress rows into one question-details loading state.
+- Added `tools/verify_study_question_loading.py` to Android workflow. New verifier 10/10; existing Study UI performance verifier passed. All 79 workflow Python commands/benchmark checks passed in six bounded groups after a single combined run exceeded the container's execution limit.
+- This is source/static verification only. Android compile/lint, JUnit, Room instrumentation, APK assembly and physical-device wait/flicker checks remain pending. Do not change the Batch 41.5 overlay navigation/full-width design; user explicitly approved that layout.
+- Protected values remain unchanged: app 2.1.24/code 28, Room schema 16, backup schema 15, signing/package identity, FSRS/scheduling, offline-first architecture, V4 planning-only status, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.

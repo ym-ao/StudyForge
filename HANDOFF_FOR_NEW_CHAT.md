@@ -202,3 +202,15 @@ Batch 41.5 removes the NavigationRail and persistent bottom navigation. Global d
 Important: user specifically objected to the prior left-rail layout; do not reintroduce a permanent rail or bottom navigation unless explicitly requested. Prefer overlay menus. Verify Library full-width layout on a narrow phone, menu dismissal, destination changes, Review/Numerical Practice switching, all nine queue modes, saved-session load/edit/delete/save and FAB access. Then test rapid transitions across Matching, MCQ, Multipart and rich-content cards for flicker. Android compile/device testing remains outstanding because this environment has no Gradle, wrapper or Android SDK.
 
 Preserve app version 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling, migrations, signing/package identity, offline-first behavior and original `StudyForge_Plan.txt`; V4 capabilities remain planning-only. V3 is not release-ready until Android/JUnit/Room/APK/device acceptance passes.
+
+# Current continuation directive — V3.2 Batch 41.6 Study question loading recovery (2026-12-03)
+
+Continue from Batch 41.6 cumulative ZIP. The user approved Batch 41.5's file-manager-style three-dot overlay navigation and full-width layout; preserve it exactly. The latest device screenshot shows a Multipart card's parent prompt visible while multiple progress bars remain on screen. The user reports loading sometimes takes too long or appears stuck.
+
+Batch 41.6 keeps the bounded cache at the visible + next question but loads each card's content blocks and Multipart parts concurrently. Each Room payload fetch has a 10-second timeout. Query errors/timeouts set visible recoverable error state instead of an indefinite spinner; Retry invalidates and reloads just the active card. The two separate progress indicators are replaced by one combined loading indicator. Parent coroutine cancellation is propagated on navigation.
+
+The new `tools/verify_study_question_loading.py` is wired into `.github/workflows/android-apk.yml`. It passes 10/10; `verify_study_ui_performance.py` passes; all 79 Python verifier/benchmark commands in the current workflow passed in bounded groups. See `BUILD_BATCH41_6_VERIFICATION_REPORT.md` and `BUILD_BATCH41_6_CI_VERIFIER_SWEEP.log`.
+
+Still pending: GitHub Actions Android lint and Kotlin/Compose compile, JUnit, Room instrumentation, APK assembly, and on-device tests measuring whether the loading state resolves promptly under normal and slow database conditions. Verify the Retry path after a simulated query failure if feasible. Do not claim the loading fix device-confirmed until user tests it. No Gradle/Android SDK/ADB was available locally.
+
+Preserve app 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling, migrations, signing/package identity, offline-first behavior and `StudyForge_Plan.txt` checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 capabilities remain planning-only and V3 is not release-ready pending Android and device acceptance.

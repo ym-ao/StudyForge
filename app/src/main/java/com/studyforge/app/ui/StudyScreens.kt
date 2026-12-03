@@ -91,7 +91,11 @@ import com.studyforge.app.data.QuestionAuthoringRules
 import com.studyforge.app.data.NumericalTemplateCodec
 import com.studyforge.app.data.NumericalTemplateEngine
 import com.studyforge.app.data.NumericalTemplateAttemptRules
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.DateFormat
@@ -171,6 +175,8 @@ fun StudyScreen(
     val questionContentCache = remember { mutableStateMapOf<String, List<QuestionContentBlockEntity>>() }
     val questionPartsCache = remember { mutableStateMapOf<String, List<QuestionPartEntity>>() }
     val questionPartsErrors = remember { mutableStateMapOf<String, String>() }
+    val questionContentErrors = remember { mutableStateMapOf<String, String>() }
+    var contentRetryToken by remember { mutableIntStateOf(0) }
     var activeQueueIds by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var activeQueueFingerprint by rememberSaveable { mutableStateOf("") }
     var queueLoading by remember { mutableStateOf(true) }
@@ -190,6 +196,7 @@ fun StudyScreen(
         questionContentCache.clear()
         questionPartsCache.clear()
         questionPartsErrors.clear()
+        questionContentErrors.clear()
     }
 
     LaunchedEffect(studySection, mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken) {
@@ -254,7 +261,7 @@ fun StudyScreen(
         }
     }
 
-    LaunchedEffect(activeQuestions, index, studySection, mode) {
+    LaunchedEffect(activeQuestions, index, studySection, mode, contentRetryToken) {
         if (studySection != "Review" || mode == "Exam" || activeQuestions.isEmpty()) return@LaunchedEffect
         val start = index.coerceIn(0, activeQuestions.lastIndex)
         val preload = activeQuestions.drop(start).take(2)
@@ -262,30 +269,57 @@ fun StudyScreen(
         questionContentCache.keys.toList().filterNot { it in keepIds }.forEach { questionContentCache.remove(it) }
         questionPartsCache.keys.toList().filterNot { it in keepIds }.forEach { questionPartsCache.remove(it) }
         questionPartsErrors.keys.toList().filterNot { it in keepIds }.forEach { questionPartsErrors.remove(it) }
-        // Load the current card first, followed by one card ahead. The next card is then
-        // usually ready before the learner taps Next.
+        questionContentErrors.keys.toList().filterNot { it in keepIds }.forEach { questionContentErrors.remove(it) }
+
+        // Hydrate each card's two independent payloads concurrently. The cache stays bounded
+        // to the visible card plus one look-ahead card. A slow or failed query becomes a
+        // visible retry state instead of leaving an indeterminate spinner on screen forever.
         preload.forEach { question ->
-            if (!questionContentCache.containsKey(question.id)) {
-                val blocks = try {
-                    loadContentBlocks(question.id).sortedBy { it.position }
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    emptyList()
-                }
-                questionContentCache[question.id] = blocks
-            }
-            if (question.type == "Multipart" && !questionPartsCache.containsKey(question.id)) {
-                try {
-                    questionPartsCache[question.id] = loadQuestionParts(listOf(question.id))
-                        .filter { it.questionId == question.id }
-                        .sortedBy { it.position }
-                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    questionPartsErrors[question.id] = error.message ?: "Unable to load multipart parts."
-                    questionPartsCache[question.id] = emptyList()
-                }
+            coroutineScope {
+                val blocksTask = if (!questionContentCache.containsKey(question.id)) async {
+                    try {
+                        val blocks = withTimeoutOrNull(10_000L) {
+                            loadContentBlocks(question.id).sortedBy { it.position }
+                        }
+                        if (blocks == null) {
+                            questionContentErrors[question.id] = "Question content took too long to load."
+                            questionContentCache[question.id] = emptyList()
+                        } else {
+                            questionContentErrors.remove(question.id)
+                            questionContentCache[question.id] = blocks
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        questionContentErrors[question.id] = error.message ?: "Unable to load question content."
+                        questionContentCache[question.id] = emptyList()
+                    }
+                } else null
+
+                val partsTask = if (question.type == "Multipart" && !questionPartsCache.containsKey(question.id)) async {
+                    try {
+                        val parts = withTimeoutOrNull(10_000L) {
+                            loadQuestionParts(listOf(question.id))
+                                .filter { it.questionId == question.id }
+                                .sortedBy { it.position }
+                        }
+                        if (parts == null) {
+                            questionPartsErrors[question.id] = "Multipart parts took too long to load."
+                            questionPartsCache[question.id] = emptyList()
+                        } else {
+                            questionPartsErrors.remove(question.id)
+                            questionPartsCache[question.id] = parts
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        questionPartsErrors[question.id] = error.message ?: "Unable to load multipart parts."
+                        questionPartsCache[question.id] = emptyList()
+                    }
+                } else null
+
+                blocksTask?.await()
+                partsTask?.await()
             }
         }
     }
@@ -613,8 +647,8 @@ fun StudyScreen(
                 )
                 if (q.type == "Multipart") {
                     when {
-                        !questionPartsLoaded -> LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        questionPartsLoadError != null -> Text(questionPartsLoadError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                        !questionPartsLoaded && questionPartsLoadError == null -> Unit // Combined loading state is rendered below.
+                        questionPartsLoadError != null -> Unit // The combined error and retry action are rendered below.
                         activeQuestionParts.isEmpty() -> Text("This multipart question has no saved parts. Edit it in Library to add its subquestions.", color = MaterialTheme.colorScheme.error)
                         else -> activeQuestionParts.forEachIndexed { partIndex, part ->
                             HorizontalDivider()
@@ -628,7 +662,27 @@ fun StudyScreen(
                         }
                     }
                 }
-                if (!contentBlocksLoaded) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                val contentLoadError = questionContentErrors[q.id]
+                val questionDetailsLoading = (!contentBlocksLoaded && contentLoadError == null) ||
+                    (q.type == "Multipart" && !questionPartsLoaded && questionPartsLoadError == null)
+                if (questionDetailsLoading) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    Text("Loading question details…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (contentLoadError != null || questionPartsLoadError != null) {
+                    Text(
+                        listOfNotNull(contentLoadError, questionPartsLoadError).joinToString(" "),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    TextButton(onClick = {
+                        questionContentCache.remove(q.id)
+                        questionPartsCache.remove(q.id)
+                        questionContentErrors.remove(q.id)
+                        questionPartsErrors.remove(q.id)
+                        contentRetryToken++
+                    }) { Text("Retry loading question") }
+                }
                 activeQuestionBlocks.forEach { block ->
                     when (block.kind.uppercase()) {
                         "LATEX" -> if (block.text.isNotBlank()) LatexFormulaView(block.text)

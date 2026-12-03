@@ -949,3 +949,12 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Restored the full available width to Library and other destinations, addressing the extreme text wrapping caused by the narrow content column in the user's screenshot.
 - Preserved current/next rich-content preloading and question scroll reset behavior. No database, backup, FSRS, scheduling, version, package/signing or original-plan changes.
 - Updated navigation and saved-session CI source verifiers for the overlay-based controls. Android Compose compilation and physical-device validation remain required.
+
+## V3.2 Batch 41.6 — Study question loading recovery (2026-12-03)
+
+- Addressed the user's report that Study cards occasionally take too long to load or appear stuck. The previous preloader awaited rich-content blocks and Multipart parts sequentially and had no timeout/retry state.
+- Kept the full-width overlay navigation and bounded current/next cache. For each card, content blocks and Multipart parts now fetch concurrently, each with a 10-second timeout. Parent cancellation is propagated when the learner changes cards.
+- Failed/timed-out reads exit the loading state and show an actionable Retry button. The two separate progress rows are consolidated into one question-details loading indicator.
+- Added `verify_study_question_loading.py` to Android CI. It passes 10/10; the existing Study performance verifier passes. The current workflow's 79 Python verifiers/benchmarks all pass when executed in bounded groups; see `BUILD_BATCH41_6_CI_VERIFIER_SWEEP.log`.
+- Android Compose/Kotlin compile, lint, JUnit, Room instrumentation, APK and device performance are not verified locally and remain pending. No schema, migration, app version, FSRS/scheduling, signing, package or original-plan change.
+- Details: `V3.2_BATCH_41_6_STUDY_LOADING_RECOVERY.md`; report: `BUILD_BATCH41_6_VERIFICATION_REPORT.md`.
