@@ -26,7 +26,8 @@ checks = {
         ("Numerical", "numericalPracticeRenders"), ("Image Occlusion", "imageOcclusionRenders")]),
     "base renderer becomes ready independently of supplemental payloads": 'testTag("study-question-ready")' in study and "val questionDetailsLoading" not in study,
     "loading regression cases keep base card usable during delayed I/O": "slowOptionalContentDoesNotBlockBaseQuestionRenderer" in ui_test and "slowMultipartPartsDoNotBlockParentQuestionPrompt" in ui_test,
-    "failed payload read is recoverable through the UI Retry action": "failedOptionalContentLoadShowsRetryAndRecovers" in ui_test and "performClick()" in ui_test,
+    "optional payload failure does not block a standard card": "failedOptionalContentLoadDoesNotBlockBaseQuestion" in ui_test,
+    "required Derivation payload failure remains retryable": "failedRequiredDerivationContentCanBeRetried" in ui_test and "Retry loading question" in ui_test and "performClick()" in ui_test,
     "Multipart child content is prioritized over stalled optional blocks": "multipartPartsRenderBeforeSlowOptionalContentFinishes" in ui_test and "expectedTextTimeoutMillis = 2_000L" in ui_test,
     "all registered formats have real Compose render assertions": all(token in ui_test for token in ["Show answer", "Check answer", "Select all correct answers", "Match each item with its corresponding pair", "Arrange the items in the correct order", "Derivation practice", "Numerical Practice", "Image Occlusion"]),
     "legacy type casing is canonicalized at queue boundary": "question.copy(type = format.type)" in study,
@@ -49,3 +50,9 @@ ui_test_source = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQu
 assert "import androidx.compose.ui.test.assertExists" not in ui_test_source
 assert "import androidx.compose.ui.test.assertDoesNotExist" not in ui_test_source
 assert ".assertExists()" in ui_test_source and ".assertDoesNotExist()" in ui_test_source
+
+
+# Optional rich-content failure is non-blocking for standard question formats.
+study_source = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text(encoding="utf-8")
+assert 'q.type in setOf("Derivation", "Image Occlusion", "Numerical")' in study_source
+assert "failedOptionalContentLoadDoesNotBlockBaseQuestion" in ui_test_source

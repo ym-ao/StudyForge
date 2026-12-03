@@ -717,9 +717,16 @@ fun StudyScreen(
                         modifier = Modifier.testTag("study-rich-content-loading")
                     )
                 }
-                if (contentLoadError != null || questionPartsLoadError != null) {
+                // Rich-content blocks are optional for ordinary card formats. A failed
+                // supplemental read must never interrupt Flashcard/MCQ/etc. Required
+                // format payloads (Derivation/Image Occlusion) and Multipart parts retain
+                // an explicit retry path.
+                val requiredContentLoadError = contentLoadError.takeIf {
+                    q.type in setOf("Derivation", "Image Occlusion", "Numerical")
+                }
+                if (requiredContentLoadError != null || questionPartsLoadError != null) {
                     Text(
-                        listOfNotNull(contentLoadError, questionPartsLoadError).joinToString(" "),
+                        listOfNotNull(requiredContentLoadError, questionPartsLoadError).joinToString(" "),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )

@@ -981,3 +981,4 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Kept all 15 Compose format-rendering and loading tests and their assertions.
 - No production code or dependencies changed from Batch 41.7.1.
 - Android test compilation remains pending GitHub Actions.
+\n\n## Batch 41.7.3 — Optional-content failure isolation\n- Standard question formats no longer display a blocking retry state when optional rich-content loading fails.\n- Derivation, Image Occlusion, Numerical supplemental payloads and Multipart parts retain explicit retry handling.\n- Replaced the outdated Flashcard retry test with a regression test asserting the base card remains answerable after optional-content failure.\n- No database/schema, FSRS, scheduling, navigation, or package identity changes. Android instrumentation remains pending CI.\n

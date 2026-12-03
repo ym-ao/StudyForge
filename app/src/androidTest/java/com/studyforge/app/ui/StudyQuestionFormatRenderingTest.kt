@@ -95,6 +95,24 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Show answer").assertExists()
     }
 
+    @Test fun failedRequiredDerivationContentCanBeRetried() {
+        val attempts = AtomicInteger(0)
+        renderReviewQuestion(
+            QuestionEntity("ui-retry-derivation", "Derive acceleration from Newton's second law.", "a = F/m", type = "Derivation"),
+            "Retry loading question",
+            contentLoader = {
+                if (attempts.incrementAndGet() == 1) error("temporary derivation content read failure")
+                emptyList()
+            }
+        )
+        composeRule.onNodeWithText("temporary derivation content read failure", substring = true).assertExists()
+        composeRule.onNodeWithText("Retry loading question").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            attempts.get() >= 2 && composeRule.onAllNodesWithText("Retry loading question").fetchSemanticsNodes().isEmpty()
+        }
+        composeRule.onNodeWithText("Derive acceleration from Newton's second law.").assertExists()
+    }
+
     @Test fun slowMultipartPartsDoNotBlockParentQuestionPrompt() {
         renderReviewQuestion(
             QuestionEntity("ui-slow-parts", "A vehicle travels 100 m. Calculate speed.", "", type = "Multipart"),
@@ -105,21 +123,15 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-question-ready").assertExists()
     }
 
-    @Test fun failedOptionalContentLoadShowsRetryAndRecovers() {
-        val attempts = AtomicInteger(0)
+    @Test fun failedOptionalContentLoadDoesNotBlockBaseQuestion() {
         renderReviewQuestion(
-            QuestionEntity("ui-retry-content", "Define momentum.", "Mass multiplied by velocity.", type = "Flashcard"),
-            "Retry loading question",
-            contentLoader = {
-                if (attempts.incrementAndGet() == 1) error("temporary content read failure")
-                emptyList()
-            }
+            QuestionEntity("ui-optional-content-failure", "Define momentum.", "Mass multiplied by velocity.", type = "Flashcard"),
+            "Show answer",
+            contentLoader = { error("temporary optional content read failure") }
         )
-        composeRule.onNodeWithText("temporary content read failure", substring = true).assertExists()
-        composeRule.onNodeWithText("Retry loading question").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
-            attempts.get() >= 2 && composeRule.onAllNodesWithText("Retry loading question").fetchSemanticsNodes().isEmpty()
-        }
+        // A Flashcard does not depend on rich-content blocks. Optional I/O failure
+        // must not expose a blocking retry state or prevent answering the card.
+        composeRule.onNodeWithText("Retry loading question").assertDoesNotExist()
         composeRule.onNodeWithText("Show answer").assertExists()
     }
 
