@@ -23,14 +23,14 @@ required = [
     "newSessionPerformance = preset.performance",
     "newSessionCollectionId = preset.collectionId",
     "newSessionLimit = preset.questionLimit.coerceIn(1, 500).toString()",
-    'Text("Study mode", style = MaterialTheme.typography.labelMedium)',
+    'Text("Study mode", fontWeight = FontWeight.SemiBold)',
     'FilterChip(selected = mode == option, onClick = { mode = option }',
     "editingSessionPresetId = null",
 ]
 for item in required:
     assert item in source, f"Saved-session edit workflow missing: {item}"
 
-assert 'DropdownMenuItem(\n                            text = { Text("Edit ${preset.name}") }' in source, "Saved-session menu must expose an Edit action"
+assert 'DropdownMenuItem(text = { Text("Edit ${preset.name}") }' in source, "Saved-session menu must expose an Edit action"
 assert "sessionPresetNameConflict" in source and "!sessionPresetNameConflict" in source, "Conflicting rename must be blocked visibly"
 assert "sessionPresetPendingDelete = preset" in source, "Delete must require confirmation"
 assert "Delete saved session?" in source, "Delete confirmation dialog is missing"
@@ -41,8 +41,8 @@ assert "if (editingPresetId != null)" in rules, "Editing must resolve by stable 
 for case in ("editingCannotRenameOverAnotherPreset", "editingOwnNameIsNotAConflictAndKeepsStableId", "creatingWithExistingNameUpdatesThatPreset", "missingEditedPresetDoesNotHijackSameNamedPreset"):
     assert case in tests, f"Missing preset safety regression: {case}"
 assert 'Text("Delete ${preset.name}", color = MaterialTheme.colorScheme.error)' in source, "Saved-session menu must expose a delete action"
-assert 'onClick = { sessionsMenuExpanded = true }' in source, "Saved sessions must remain accessible from the compact control row"
-assert 'OutlinedButton(onClick = {' in source and 'showSaveSessionDialog = true' in source, "Creating a new preset must remain available"
+assert 'sessionsMenuExpanded = true' in source and 'Saved sessions (${sessionPresets.size})' in source, "Saved sessions must remain accessible from the overflow menu"
+assert 'Text("Save current session")' in source and 'showSaveSessionDialog = true' in source, "Creating a new preset must remain available from the overflow menu"
 print("PASS: saved study-session presets can be edited, renamed by stable ID, and retain all filter fields")
 print("PASS: saved-session edit dialog exposes all saved criteria, including study mode")
 print("PASS: conflicting renames are blocked and deletion requires confirmation")

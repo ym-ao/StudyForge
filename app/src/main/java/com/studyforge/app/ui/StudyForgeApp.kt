@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -36,11 +35,10 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.ImportExport
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -53,8 +51,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -88,7 +84,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.room.withTransaction
 import com.studyforge.app.data.CollectionEntity
 import com.studyforge.app.data.CollectionMembershipRules
@@ -133,13 +128,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-private data class NavItem(
-    val label: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val destination: Int,
-    val contentDescription: String = label,
-    val studySection: String? = null
-)
 private data class PendingTableImport(val uri: Uri, val anki: Boolean, val preview: QuestionInterchange.ImportPreview)
 private data class TableImportResult(val imported: Int, val updated: Int, val skipped: Int, val issues: List<QuestionInterchange.ImportIssue>)
 private data class PendingQuestionPack(val preview: QuestionPackCodec.Preview)
@@ -202,6 +190,7 @@ fun StudyForgeApp(
     var pendingQuestionPack by remember { mutableStateOf<PendingQuestionPack?>(null) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var studySection by rememberSaveable { mutableStateOf("Review") }
+    var appNavigationExpanded by remember { mutableStateOf(false) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var editorQuestion by remember { mutableStateOf<QuestionEntity?>(null) }
     val questionVersions by dao.observeQuestionVersions(editorId ?: "").collectAsState(initial = emptyList())
@@ -310,30 +299,59 @@ fun StudyForgeApp(
         return
     }
 
-    // The left navigation rail replaces the space-hungry bottom bar. Review and
-    // Numerical Practice are separate vertical destinations within the Study area.
-    val navItems = listOf(
-        NavItem("Home", Icons.Default.Home, destination = 0),
-        NavItem("Library", Icons.Default.Book, destination = 1),
-        NavItem("Folders", Icons.Default.Folder, destination = 2, contentDescription = "Collections"),
-        NavItem("Review", Icons.Default.School, destination = 3, contentDescription = "Study review", studySection = "Review"),
-        NavItem("Numerical", Icons.Default.Quiz, destination = 3, contentDescription = "Numerical Practice", studySection = "Numerical Practice"),
-        NavItem("Backup", Icons.Default.ImportExport, destination = 4),
-        NavItem("Stats", Icons.Default.Insights, destination = 5, contentDescription = "Progress"),
-        NavItem("Settings", Icons.Default.Settings, destination = 6)
+    // All app destinations live in a three-dot overflow menu. The menu overlays
+    // the page instead of reserving a permanent rail or bottom-navigation strip.
+    val appDestinations = listOf(
+        "Home" to 0,
+        "Library" to 1,
+        "Folders" to 2,
+        "Review" to 3,
+        "Numerical Practice" to 3,
+        "Backup" to 4,
+        "Stats" to 5,
+        "Settings" to 6
     )
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
-        // The Study workspace stays free of a duplicate brand header; the vertical
-        // navigation rail names the current destination without consuming bottom space.
         topBar = {
             if (selectedTab != 3) {
                 TopAppBar(
                     title = {
-                        Column {
-                            Text("StudyForge", fontWeight = FontWeight.Bold)
-                            Text("Build your own learning system", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            when (selectedTab) {
+                                0 -> "StudyForge"
+                                1 -> "Library"
+                                2 -> "Folders"
+                                4 -> "Backup"
+                                5 -> "Stats"
+                                6 -> "Settings"
+                                else -> "StudyForge"
+                            },
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    },
+                    actions = {
+                        Box {
+                            IconButton(onClick = { appNavigationExpanded = true }) {
+                                Icon(Icons.Default.MoreVert, contentDescription = "Open app navigation")
+                            }
+                            DropdownMenu(
+                                expanded = appNavigationExpanded,
+                                onDismissRequest = { appNavigationExpanded = false }
+                            ) {
+                                appDestinations.forEach { (label, destination) ->
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        onClick = {
+                                            selectedTab = destination
+                                            if (label == "Review") studySection = "Review"
+                                            if (label == "Numerical Practice") studySection = "Numerical Practice"
+                                            appNavigationExpanded = false
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 )
@@ -347,26 +365,8 @@ fun StudyForgeApp(
             }
         }
     ) { padding ->
-        Row(Modifier.fillMaxSize().padding(padding)) {
-            NavigationRail(
-                modifier = Modifier.fillMaxHeight(),
-                containerColor = MaterialTheme.colorScheme.surface
-            ) {
-                navItems.forEach { item ->
-                    NavigationRailItem(
-                        selected = selectedTab == item.destination &&
-                            (item.studySection == null || studySection == item.studySection),
-                        onClick = {
-                            selectedTab = item.destination
-                            item.studySection?.let { studySection = it }
-                        },
-                        icon = { Icon(item.icon, contentDescription = item.contentDescription) },
-                        label = { Text(item.label, maxLines = 1, softWrap = false, fontSize = 10.sp) },
-                        alwaysShowLabel = true
-                    )
-                }
-            }
-            Column(Modifier.weight(1f).fillMaxHeight()) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize()) {
                 when (selectedTab) {
                 0 -> HomeScreen(
                     questionCount = homeStats.questionCount,
@@ -516,6 +516,7 @@ fun StudyForgeApp(
                 3 -> StudyScreen(
                     topics = studyTopics,
                     studySection = studySection,
+                    onStudySectionChange = { studySection = it },
                     createStudyQueueIds = { query, now -> questionRepository.createStudyQueueSnapshot(query, now) },
                     loadStudyQueueCards = { ids -> questionRepository.loadStudyQueueCards(ids) },
                     newReviewedToday = dailyQuotaStats.newReviewed,
@@ -594,6 +595,31 @@ fun StudyForgeApp(
                     onSave = { updated ->
                     scope.launch { dao.upsertSettings(updated); snackbar.showSnackbar("Study settings saved") }
                 })
+                }
+            }
+            // Study stays truly full-screen: the global destination menu floats
+            // over the workspace rather than reserving a toolbar row.
+            if (selectedTab == 3) {
+                Box(Modifier.align(Alignment.TopEnd).padding(end = 4.dp, top = 2.dp)) {
+                    IconButton(onClick = { appNavigationExpanded = true }) {
+                        Icon(Icons.Default.MoreVert, contentDescription = "Open app navigation")
+                    }
+                    DropdownMenu(
+                        expanded = appNavigationExpanded,
+                        onDismissRequest = { appNavigationExpanded = false }
+                    ) {
+                        appDestinations.forEach { (label, destination) ->
+                            DropdownMenuItem(
+                                text = { Text(label) },
+                                onClick = {
+                                    selectedTab = destination
+                                    if (label == "Review") studySection = "Review"
+                                    if (label == "Numerical Practice") studySection = "Numerical Practice"
+                                    appNavigationExpanded = false
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }

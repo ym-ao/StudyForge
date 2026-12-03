@@ -941,3 +941,11 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Fixed Android Kotlin compilation in `NumericalPracticeScreen.kt` by importing the Compose semantics `role` and `contentDescription` properties used by the tappable Draft card.
 - No runtime behavior, persistence schema, app version, or backup format changed.
 - Verification: confirmed both semantics imports are present and the existing Draft card remains clickable; Android compilation must be confirmed by GitHub Actions.
+
+## V3.2 Batch 41.5 — Overlay navigation and full-width workspace (2026-12-03)
+
+- Replaced the permanent left NavigationRail with a three-dot app-navigation menu. Home, Library, Folders, Review, Numerical Practice, Backup, Stats and Settings are available from an overlay; no persistent left rail or bottom navigation reserves space.
+- Kept Study full-screen: the global app menu floats at the top-right without a toolbar row. The Study overflow menu sits at the top-left and contains Review/Numerical Practice, queue modes, saved-session selection/edit/delete, and Save current session.
+- Restored the full available width to Library and other destinations, addressing the extreme text wrapping caused by the narrow content column in the user's screenshot.
+- Preserved current/next rich-content preloading and question scroll reset behavior. No database, backup, FSRS, scheduling, version, package/signing or original-plan changes.
+- Updated navigation and saved-session CI source verifiers for the overlay-based controls. Android Compose compilation and physical-device validation remain required.

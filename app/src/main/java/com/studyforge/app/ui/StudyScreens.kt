@@ -1,5 +1,7 @@
 package com.studyforge.app.ui
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.horizontalScroll
@@ -19,6 +21,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -110,6 +114,7 @@ data class NumericalPracticeItem(
 fun StudyScreen(
     topics: List<String>,
     studySection: String,
+    onStudySectionChange: (String) -> Unit,
     createStudyQueueIds: suspend (StudyQueueQuery, Long) -> List<String>,
     loadStudyQueueCards: suspend (List<String>) -> List<QuestionEntity>,
     newReviewedToday: Int,
@@ -128,7 +133,7 @@ fun StudyScreen(
 ) {
     var mode by rememberSaveable { mutableStateOf("Due") }
     val reviewScrollState = rememberScrollState()
-    var modeMenuExpanded by remember { mutableStateOf(false) }
+    var studyOverflowExpanded by remember { mutableStateOf(false) }
     var sessionsMenuExpanded by remember { mutableStateOf(false) }
     var index by rememberSaveable { mutableIntStateOf(0) }
     var dueCompletedCount by rememberSaveable { mutableIntStateOf(0) }
@@ -398,8 +403,107 @@ fun StudyScreen(
         )
     }
 
+    // Study sub-destinations and queue/session actions are available from a
+    // three-dot overlay. The menu does not reserve a tab row or chip strip.
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box {
+            IconButton(onClick = { studyOverflowExpanded = true }) {
+                Icon(Icons.Default.MoreVert, contentDescription = "Open study options")
+            }
+            DropdownMenu(
+                expanded = studyOverflowExpanded,
+                onDismissRequest = { studyOverflowExpanded = false }
+            ) {
+                DropdownMenuItem(text = { Text("Study section", fontWeight = FontWeight.SemiBold) }, enabled = false, onClick = {})
+                DropdownMenuItem(text = { Text("Review") }, onClick = {
+                    onStudySectionChange("Review")
+                    studyOverflowExpanded = false
+                })
+                DropdownMenuItem(text = { Text("Numerical Practice") }, onClick = {
+                    onStudySectionChange("Numerical Practice")
+                    studyOverflowExpanded = false
+                })
+                if (studySection != "Numerical Practice") {
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Study mode", fontWeight = FontWeight.SemiBold) }, enabled = false, onClick = {})
+                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam").forEach { item ->
+                        DropdownMenuItem(text = { Text(if (mode == item) "✓  $item" else item) }, onClick = {
+                            activeSessionPresetId = null
+                            mode = item
+                            if (item == "Topic" && selectedTopic.isBlank()) selectedTopic = topics.firstOrNull().orEmpty()
+                            studyOverflowExpanded = false
+                        })
+                    }
+                    HorizontalDivider()
+                    DropdownMenuItem(text = { Text("Saved sessions (${sessionPresets.size})") }, onClick = {
+                        studyOverflowExpanded = false
+                        sessionsMenuExpanded = true
+                    })
+                    DropdownMenuItem(text = { Text("Save current session") }, onClick = {
+                        editingSessionPresetId = null
+                        newSessionName = ""
+                        newSessionLimit = "20"
+                        newSessionSubject = ""
+                        newSessionChapter = ""
+                        newSessionTag = ""
+                        newSessionDifficulty = "All"
+                        newSessionExam = ""
+                        newSessionType = "All"
+                        newSessionStatus = "All"
+                        newSessionPerformance = "All"
+                        newSessionCollectionId = ""
+                        showSaveSessionDialog = true
+                        studyOverflowExpanded = false
+                    })
+                }
+            }
+            DropdownMenu(expanded = sessionsMenuExpanded, onDismissRequest = { sessionsMenuExpanded = false }) {
+                if (sessionPresets.isEmpty()) {
+                    DropdownMenuItem(text = { Text("No saved sessions yet") }, onClick = { sessionsMenuExpanded = false })
+                } else sessionPresets.forEach { preset ->
+                    DropdownMenuItem(
+                        text = { Text("${preset.name} • ${preset.questionLimit}") },
+                        onClick = {
+                            activeSessionPresetId = preset.id
+                            mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
+                            selectedTopic = preset.topic
+                            index = 0
+                            sessionsMenuExpanded = false
+                        }
+                    )
+                    DropdownMenuItem(text = { Text("Edit ${preset.name}") }, onClick = {
+                        activeSessionPresetId = preset.id
+                        editingSessionPresetId = preset.id
+                        mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
+                        selectedTopic = preset.topic
+                        newSessionName = preset.name
+                        newSessionLimit = preset.questionLimit.coerceIn(1, 500).toString()
+                        newSessionSubject = preset.subject
+                        newSessionChapter = preset.chapter
+                        newSessionTag = preset.tag
+                        newSessionDifficulty = preset.difficulty
+                        newSessionExam = preset.exam
+                        newSessionType = preset.questionType
+                        newSessionStatus = preset.status
+                        newSessionPerformance = preset.performance
+                        newSessionCollectionId = preset.collectionId
+                        showSaveSessionDialog = true
+                        sessionsMenuExpanded = false
+                    })
+                    DropdownMenuItem(text = { Text("Delete ${preset.name}", color = MaterialTheme.colorScheme.error) }, onClick = {
+                        sessionPresetPendingDelete = preset
+                        sessionsMenuExpanded = false
+                    })
+                }
+            }
+        }
+    }
+
     if (studySection == "Numerical Practice") {
-        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             NumericalPracticeScreen(loadItems = loadNumericalPracticeItems, onOpenQuestion = onOpenNumericalQuestion, modifier = Modifier.weight(1f))
         }
         return
@@ -422,98 +526,8 @@ fun StudyScreen(
         return
     }
 
-    // The left rail contains Review / Numerical Practice. Keep the secondary queue
-    // selectors in a compact top-right menu instead of several stacked chip rows.
-    Column(Modifier.fillMaxSize().verticalScroll(reviewScrollState).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Spacer(Modifier.weight(1f))
-            Box {
-                OutlinedButton(
-                    onClick = { modeMenuExpanded = true },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                ) { Text("$mode ▾", maxLines = 1, softWrap = false) }
-                DropdownMenu(expanded = modeMenuExpanded, onDismissRequest = { modeMenuExpanded = false }) {
-                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam").forEach { item ->
-                        DropdownMenuItem(
-                            text = { Text(item) },
-                            onClick = {
-                                activeSessionPresetId = null
-                                mode = item
-                                if (item == "Topic" && selectedTopic.isBlank()) selectedTopic = topics.firstOrNull().orEmpty()
-                                modeMenuExpanded = false
-                            }
-                        )
-                    }
-                }
-            }
-            Box {
-                OutlinedButton(
-                    onClick = { sessionsMenuExpanded = true },
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)
-                ) { Text("Sessions (${sessionPresets.size})", maxLines = 1, softWrap = false) }
-                DropdownMenu(expanded = sessionsMenuExpanded, onDismissRequest = { sessionsMenuExpanded = false }) {
-                    if (sessionPresets.isEmpty()) {
-                        DropdownMenuItem(text = { Text("No saved sessions yet") }, onClick = { sessionsMenuExpanded = false })
-                    } else sessionPresets.forEach { preset ->
-                        DropdownMenuItem(
-                            text = { Text("${preset.name} • ${preset.questionLimit}") },
-                            onClick = {
-                                activeSessionPresetId = preset.id
-                                mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
-                                selectedTopic = preset.topic
-                                index = 0
-                                sessionsMenuExpanded = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Edit ${preset.name}") },
-                            onClick = {
-                                activeSessionPresetId = preset.id
-                                editingSessionPresetId = preset.id
-                                mode = preset.mode.takeIf { it in StudySessionRules.supportedModes } ?: "Practice"
-                                selectedTopic = preset.topic
-                                newSessionName = preset.name
-                                newSessionLimit = preset.questionLimit.coerceIn(1, 500).toString()
-                                newSessionSubject = preset.subject
-                                newSessionChapter = preset.chapter
-                                newSessionTag = preset.tag
-                                newSessionDifficulty = preset.difficulty
-                                newSessionExam = preset.exam
-                                newSessionType = preset.questionType
-                                newSessionStatus = preset.status
-                                newSessionPerformance = preset.performance
-                                newSessionCollectionId = preset.collectionId
-                                showSaveSessionDialog = true
-                                sessionsMenuExpanded = false
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text("Delete ${preset.name}", color = MaterialTheme.colorScheme.error) },
-                            onClick = { sessionPresetPendingDelete = preset; sessionsMenuExpanded = false }
-                        )
-                    }
-                }
-            }
-            OutlinedButton(onClick = {
-                editingSessionPresetId = null
-                newSessionName = ""
-                newSessionLimit = "20"
-                newSessionSubject = ""
-                newSessionChapter = ""
-                newSessionTag = ""
-                newSessionDifficulty = "All"
-                newSessionExam = ""
-                newSessionType = "All"
-                newSessionStatus = "All"
-                newSessionPerformance = "All"
-                newSessionCollectionId = ""
-                showSaveSessionDialog = true
-            }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp)) { Text("Save") }
-        }
+    // Review content starts immediately; modes and saved sessions stay inside the overflow overlay.
+    Column(Modifier.fillMaxSize().verticalScroll(reviewScrollState).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (activeSessionPreset != null) {
             Text("Session: ${activeSessionPreset.name} • filters active", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
         }

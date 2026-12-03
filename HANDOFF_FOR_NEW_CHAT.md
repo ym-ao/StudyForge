@@ -192,3 +192,13 @@ GitHub Actions failed compiling `StudyDatabaseRuntimeTest.kt` because `assertFal
 
 ## Latest follow-up — Batch 41.3.1
 The GitHub Actions Kotlin compile error in `NumericalPracticeScreen.kt` was caused by missing imports for Compose semantics properties `role` and `contentDescription`. Both imports have been added. The Draft card still uses `Modifier.clickable` and retains its accessible button role and description. No Android build is claimed locally; rerun GitHub Actions to confirm.
+
+# Current continuation directive — V3.2 Batch 41.5 overlay navigation (2026-12-03)
+
+Continue from cumulative Batch 41.5. The user rejected Batch 41.4's permanent left NavigationRail because it narrowed the content pane and caused Library text and controls to wrap vertically. The user specifically wants file-manager-style three-dot menus that overlay content when opened and do not reserve a permanent rail/bottom-bar area.
+
+Batch 41.5 removes the NavigationRail and persistent bottom navigation. Global destinations are in a top-right three-dot menu; on Study that button floats over the workspace and does not reserve a toolbar row. A separate top-left Study three-dot menu contains Review/Numerical Practice, all Study queue modes, saved-session selection/edit/delete and Save current session. Library and all destinations regain full content width. Current/next rich-content preloading and question scroll reset remain in place.
+
+Important: user specifically objected to the prior left-rail layout; do not reintroduce a permanent rail or bottom navigation unless explicitly requested. Prefer overlay menus. Verify Library full-width layout on a narrow phone, menu dismissal, destination changes, Review/Numerical Practice switching, all nine queue modes, saved-session load/edit/delete/save and FAB access. Then test rapid transitions across Matching, MCQ, Multipart and rich-content cards for flicker. Android compile/device testing remains outstanding because this environment has no Gradle, wrapper or Android SDK.
+
+Preserve app version 2.1.24/code 28, Room schema 16, backup schema 15, FSRS/scheduling, migrations, signing/package identity, offline-first behavior and original `StudyForge_Plan.txt`; V4 capabilities remain planning-only. V3 is not release-ready until Android/JUnit/Room/APK/device acceptance passes.
