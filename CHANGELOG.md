@@ -974,3 +974,10 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Removed invalid top-level imports for `waitUntil` and `fetchSemanticsNodes`; both are accessed as test-rule/collection members.
 - Preserved the 15 format-rendering and loading regression tests without changing production behavior.
 - Android test compilation remains pending GitHub Actions.
+
+
+## Batch 41.7.2 — Compose assertion import fix
+- Removed invalid top-level imports for `assertExists` and `assertDoesNotExist`; both are invoked as `SemanticsNodeInteraction` member functions.
+- Kept all 15 Compose format-rendering and loading tests and their assertions.
+- No production code or dependencies changed from Batch 41.7.1.
+- Android test compilation remains pending GitHub Actions.

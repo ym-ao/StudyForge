@@ -41,3 +41,11 @@ failed = [name for name, passed in checks.items() if not passed]
 print(f"{len(checks) - len(failed)}/{len(checks)} checks passed")
 if failed:
     raise SystemExit(1)
+
+
+# Compose SemanticsNodeInteraction assertion helpers are member calls; importing
+# them as top-level symbols breaks Android-test Kotlin compilation.
+ui_test_source = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text(encoding="utf-8")
+assert "import androidx.compose.ui.test.assertExists" not in ui_test_source
+assert "import androidx.compose.ui.test.assertDoesNotExist" not in ui_test_source
+assert ".assertExists()" in ui_test_source and ".assertDoesNotExist()" in ui_test_source
