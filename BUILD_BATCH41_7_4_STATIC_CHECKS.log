@@ -1,0 +1,394 @@
+[1/79] tools/verify_migration_7_8.py
+Migration 7->8 SQLite smoke test: 7 checks passed
+
+[2/79] tools/verify_migration_8_9.py
+PASS: migration 8->9 preserves rows and adds all six grading/session criteria columns
+
+[3/79] tools/verify_migration_9_10.py
+PASS: migration 9->10 creates indexed attempt history, preserves existing rows, and keeps attempts independent of question deletion
+
+[4/79] tools/verify_migration_10_11.py
+PASS: exact migration 10->11 SQL preserves sessions and adds collection filtering
+
+[5/79] tools/verify_migration_11_12.py
+PASS: exact migration 11->12 SQL adds indexed version history without changing existing tables
+
+[6/79] tools/verify_migration_12_13.py
+PASS: exact migration 12->13 adds source fields, preserves existing question data, and supports provenance values
+
+[7/79] tools/verify_migration_13_14.py
+PASS: exact migration 13->14 preserves existing presets and adds source filter fields
+
+[8/79] tools/verify_migration_14_15.py
+PASS: exact migration 14->15 preserves existing presets and adds all four date-range fields
+
+[9/79] tools/verify_migration_15_16.py
+PASS: exact migration 15->16 adds both indexes without losing populated question rows
+PASS: Library and Due query plans use their intended indexes without temporary sorting
+
+[10/79] tools/verify_backup_schema_15.py
+PASS: schema-15 backup export/import and saved source/date filters
+
+[11/79] tools/verify_backup_media_import.py
+PASS: backup image import validates Base64 and enforces the 1.5 MB decoded limit
+LIMIT: this is a source contract check; Android JSON backup/restore has not run
+
+[12/79] tools/verify_backup_snapshot.py
+PASS: all 12 backup data sources are captured in one Room transaction
+
+[13/79] tools/verify_bulk_tagging.py
+PASS: bulk tag add/remove is transactional, avoids comma-format corruption, and snapshots changed question content
+
+[14/79] tools/verify_bulk_collection.py
+PASS: bulk collection add/remove validates targets, sanitizes stale links, snapshots prior membership, and commits atomically
+PASS: pure membership rules cover duplicate, no-op, removal, whitespace and ordering cases
+
+[15/79] tools/verify_live_smart_filters.py
+PASS: active Library saved-filter counts are recalculated through Room count queries
+PASS: stale/deleted collection references safely show zero matches
+LIMIT: static source contract only; Android JUnit/UI execution not performed
+
+[16/79] tools/verify_bulk_selection.py
+PASS: paged Library bulk actions retain stable IDs across loaded pages and hydrate selected records in bounded chunks
+PASS: regression source covers order, stale IDs and empty selections
+LIMIT: static source contract only; Android JUnit/UI execution not performed
+
+[17/79] tools/verify_v3_library_bulk_actions_compact.py
+PASS: bulk actions are collapsed by default
+PASS: selection bar exposes a bulk-actions toggle
+PASS: bulk action panel is vertically bounded and scrollable
+PASS: status controls scroll horizontally
+PASS: difficulty controls remain available in expanded panel
+PASS: tag and collection controls share a horizontally scrollable row
+PASS: successful status/difficulty action clears selection and collapses panel
+PASS: successful tag/collection dialog action clears selection and collapses panel
+PASS: selection mode exit collapses bulk panel
+9/9 checks passed
+
+[18/79] tools/verify_session_preset_edit.py
+PASS: saved study-session presets can be edited, renamed by stable ID, and retain all filter fields
+PASS: saved-session edit dialog exposes all saved criteria, including study mode
+PASS: conflicting renames are blocked and deletion requires confirmation
+PASS: deleting the active preset clears its active selection
+PASS: new preset creation and preset deletion remain available
+
+[19/79] tools/verify_study_ui_performance.py
+PASS: Study uses bounded Room queue snapshots, daily Due quotas, a bounded current/next rich-content cache and top-reset question transitions
+PASS: Study renders one active card with queue progress and rating-driven Due navigation
+PASS: Again/Hard/Good/Easy labels remain single-line with compact button padding
+PASS: active Library uses debounced Room Paging, database-backed counts, stable projection rows and no in-memory full-list filtering
+PASS: LaTeX renderer caches results and falls back safely for malformed/oversized input
+LIMIT: static source checks do not replace Android Compose runtime and physical-device tests
+
+[20/79] tools/verify_study_question_loading.py
+PASS: preload is bounded to visible and next card
+PASS: cache invalidation is tied to the hydration effect generation
+PASS: the former sibling cache-clearing effect is gone
+PASS: content query is batched for visible and next cards
+PASS: multipart query is batched for visible and next cards
+PASS: independent content tables load concurrently
+PASS: multipart payload is committed before supplemental content
+PASS: base question card renders without waiting for supplemental blocks
+PASS: multipart loading is local to the parts area
+PASS: both payload queries have a finite deadline
+PASS: the main study queue also has a finite deadline
+PASS: parent cancellation is propagated by bounded loader
+PASS: timeouts and exceptions become visible failures
+PASS: content errors leave the loading state and expose retry
+PASS: multipart errors leave the loading state and expose retry
+PASS: retry removes both cached payloads and errors
+PASS: queue format names are normalized before rendering
+PASS: exam payload reads are bounded and concurrent
+PASS: numerical catalogue load is bounded
+19/19 checks passed
+
+[21/79] tools/verify_study_format_rendering.py
+PASS: Flashcard review UI tested
+PASS: MCQ review UI tested
+PASS: True/False review UI tested
+PASS: Multi-select review UI tested
+PASS: Cloze review UI tested
+PASS: Matching review UI tested
+PASS: Ordering review UI tested
+PASS: Multipart review UI tested
+PASS: Derivation review UI tested
+PASS: Numerical Practice UI tested
+PASS: Image Occlusion review UI tested
+PASS: all registry types are covered in UI tests
+PASS: base renderer becomes ready independently of supplemental payloads
+PASS: loading regression cases keep base card usable during delayed I/O
+PASS: optional payload failure does not block a standard card
+PASS: required Derivation payload failure remains retryable
+PASS: Multipart child content is prioritized over stalled optional blocks
+PASS: all registered formats have real Compose render assertions
+PASS: legacy type casing is canonicalized at queue boundary
+PASS: large image decoding is off the Compose main thread
+PASS: Image Occlusion UI test waits for decoded diagram bitmap
+PASS: Compose JUnit4 and direct UI-test APIs are installed
+PASS: Compose test helpers use rule and collection members without invalid imports
+23/23 checks passed
+
+[22/79] tools/verify_navigation_layout.py
+PASS: all 8 app destinations use a global three-dot overlay
+PASS: Review/Numerical Practice and all queue/session actions use Study overflow menus
+PASS: no permanent navigation rail or bottom bar reserves width/height
+
+[23/79] tools/verify_cloze_reimplementation.py
+PASS: bounded Cloze parser, indexed masking, hint parsing, and malformed-input safety are present
+PASS: CSV import validates Cloze content and derives canonical answers from source markers
+PASS: Study/editor Cloze display uses cached masked text and parsed answers
+PASS: parser, CSV, version-history, and Room collection regression coverage is wired
+LIMIT: static source contract only; Android unit/instrumentation and physical-device tests are still required
+
+[24/79] tools/verify_release_2_1_24.py
+PASS: 2.1.24 version/workflow metadata and pinned FSRS-6 v6.0.0 compatibility regression coverage
+
+[25/79] tools/verify_v2_source_integrity.py
+PASS: version 2.1.24 / code 28 consistency
+PASS: maintained PROJECT_PLAN technical baseline matches current source
+PASS: Room schema 16 and registered additive migrations 1->2 through 15->16
+PASS: JSON backup schema 15 export and import compatibility 1..15
+PASS: current CI verifier, migration checks, artifacts, and signing contract
+PASS: Room Android instrumentation tests and emulator CI execution are wired
+PASS: CI runs Android lint before unit and emulator tests
+PASS: CSV/TSV parser rejects malformed quote placement and has regression coverage
+PASS: Cloze parser/import/version/collection regression checks are wired into CI
+PASS: structured table/graph authoring validation and regression tests are present
+PASS: imported image Base64 is validated against the 1.5 MB editor limit
+PASS: Progress screen displays recorded 14-day review activity and streak analytics
+PASS: FSRS-6 matches pinned py-fsrs v6.0.0 defaults, memory updates and scheduler policies
+PASS: bulk tag add/remove is transactional and preserves question version history
+PASS: bulk collection add/remove is transactional and preserves membership version history
+PASS: saved smart filters show live counts recalculated from current questions and links
+PASS: active paged Library retains stable ID selections across loaded pages and resolves bulk records in bounded chunks
+PASS: saved study-session presets support editing and stable-ID renaming
+PASS: Study is one-card-at-a-time; active Library filtering/counts are Room-backed; math previews are guarded
+PASS: vertical app navigation rail keeps full destination names available to accessibility
+LIMIT: instrumentation tests are source-added but have not run in this local environment
+
+[26/79] tools/verify_v3_paging_foundation.py
+PASS: V3 paging dependencies, DAO/repository/ViewModel/UI contracts, stable queue tests, and SQLite page/count SQL checks
+
+[27/79] tools/verify_v3_batch2_readiness.py
+PASS: Room PagingSource query exists
+PASS: database count query exists
+PASS: repository exposes Pager
+PASS: criteria-driven ViewModel exists
+PASS: production Library no longer accepts full question list
+PASS: production Library destination is wired to paged screen
+PASS: production Library collects LazyPagingItems
+PASS: production Library no longer filters full list in Compose
+PASS: Library saved-preset counts use Room count queries
+PASS: bulk selection stores stable IDs across loaded pages
+PASS: global tag manager CRUD is restored
+PASS: tag usage counts are database-backed
+
+Production Library paging integration static gate passed.
+
+[28/79] tools/verify_v3_batch3_readiness.py
+PASS: database-side bounded ID snapshot
+PASS: saved-session filters
+PASS: mode-specific deterministic ordering
+PASS: validated bounded query contract
+PASS: on-demand hydration retains snapshot order
+PASS: Room runtime coverage
+PASS: query validation unit coverage
+V3 Batch 3 source readiness: 7/7 checks passed
+
+[29/79] tools/verify_v3_batch4_readiness.py
+PASS: StudyScreen no longer accepts the full question table
+PASS: StudyScreen obtains IDs then hydrates only selected cards
+PASS: active app wires repository snapshot plus ordered hydration
+PASS: topic choices are database distinct values
+PASS: Due queue is split to preserve separate daily caps
+PASS: Room supports separate New and Review due partitions
+PASS: queue loading and retry states are present
+PASS: active queue IDs and fingerprint survive saved-state recreation
+PASS: Room runtime covers Due partition and Weakest ordering
+PASS: Exam queue filters eligible types and multipart records in Room
+PASS: query contract validates internal Due modes, Exam mode and ordering
+V3 Batch 4 source readiness: 11/11 checks passed
+
+[30/79] tools/verify_v3_batch5_readiness.py
+PASS: Home dashboard has a compact Room aggregate projection
+PASS: Home totals and due count are computed in SQLite
+PASS: Home route consumes aggregate values rather than deriving its metrics from question rows
+PASS: Progress headline stats have a compact aggregate projection
+PASS: Progress counts and scored accuracy are database aggregates
+PASS: Progress recent-window and active-day metrics are database aggregates
+PASS: Progress screen receives the Room aggregate projection
+PASS: Progress UI reads aggregate counts instead of recounting full question and log lists
+PASS: Room runtime test verifies dashboard and Progress aggregates
+PASS: Batch 5 baseline preserved schema 15 without an app-version bump
+V3 Batch 5 source readiness: 10/10 checks passed
+
+[31/79] tools/verify_v3_batch6_readiness.py
+PASS: type accuracy grouped in Room
+PASS: weak topic/subject/chapter aggregates in Room
+PASS: mistake category counts in Room
+PASS: recent review history bounded to eight joined prompt rows
+PASS: daily trend grouped in SQLite
+PASS: exam aggregates and median/trend in Room
+PASS: exam history bounded to ten attempts
+PASS: daily Study quotas are scalar counts, not review-log lists
+PASS: root UI no longer observes full questions, review logs or exam attempts
+PASS: legacy CSV tags are discovered by a recursive Room query
+PASS: Progress UI no longer receives full questions/review logs/exam history
+PASS: Room runtime test covers analytics, exam projections and SQL tag discovery
+PASS: Study daily quota query is wired into production
+V3 Batch 6 source readiness: 13/13 checks passed
+
+[32/79] tools/verify_v3_batch7_readiness.py
+PASS: root app no longer observes all rich content blocks
+PASS: root app no longer observes all multipart question parts
+PASS: active Study card renders its own ordered rich blocks from the bounded current/next cache
+PASS: exam multipart parts are hydrated only for bounded active queue IDs
+PASS: exam start waits for multipart hydration and exposes load errors
+PASS: Room runtime test verifies per-question and bounded multi-question content reads
+PASS: synthetic 10k/50k SQLite benchmark covers paging, queue, collection, recent history and rich content
+PASS: benchmark reports EXPLAIN QUERY PLAN and labels host-only limitations
+PASS: CI executes the benchmark and Batch 7 source gate
+V3 Batch 7 source readiness: 9/9 checks passed
+
+[33/79] tools/verify_v3_batch8_readiness.py
+PASS: Room schema advanced additively to 16
+PASS: questions entity declares descending Library sort index
+PASS: questions entity declares Due ordering index
+PASS: migration creates both indexes without table rebuild
+PASS: Due snapshot preserves null-first semantics with index-compatible order
+PASS: host benchmark mirrors indexes and checks query plans
+PASS: Android Room test checks indexes and null-first Due order
+PASS: migration and Batch 8 gates are wired into CI
+PASS: current project baseline records Room 16 and backup 15 separately
+V3 Batch 8 source readiness: 9/9 checks passed
+
+[34/79] tools/verify_v3_final_acceptance.py
+PASS: application identity remains 2.1.24 / code 28
+PASS: Room schema is 16
+PASS: 15->16 migration is registered
+PASS: no destructive migration fallback
+PASS: backup schema remains 15
+PASS: CI includes Android lint, JUnit and emulator instrumentation
+PASS: CI includes all current V3.0 readiness gates
+PASS: CI includes 10k/50k synthetic benchmark
+PASS: final Android acceptance runbook exists
+PASS: original plan file exists
+PASS: signing contract retains expected alias
+V3 final acceptance preparation: 11/11 checks passed
+LIMIT: this is a static preparation gate; Android compilation, JUnit, Room runtime, populated migration, backup/restore and device acceptance require CI/device execution.
+
+[35/79] tools/verify_v31_numerical_engine.py
+PASS versioned template model
+PASS typed bounded variables
+PASS safe parser without eval
+PASS deterministic seeded generation
+PASS cross-variable constraints
+PASS unit conversion and tolerance
+PASS rounding and significant figures
+PASS explanation substitution
+PASS deterministic distractors
+PASS legacy numerical path untouched
+PASS regression tests cover safety and reproducibility
+RESULT 11/11
+
+[36/79] tools/verify_v31_expression_precedence.py
+PASS: multiplication and division consume unary expressions
+PASS: unary signs delegate to exponentiation
+PASS: power parses a primary and right-associative unary exponent
+PASS: parenthesized expressions remain supported
+PASS: negative-base grouping has a regression test
+PASS: leading negative exponent precedence has a regression test
+PASS: negative exponent has a regression test
+PASS: right-associative exponent chain has a regression test
+PASS: precedence verifier is part of Android CI static gates
+9/9 checks passed
+
+[37/79] tools/verify_v31_scientific_notation.py
+PASS: numeric literals recognize integer and decimal starts
+PASS: decimal literals require at least one digit
+PASS: scientific notation accepts e and E
+PASS: scientific exponent accepts an optional sign
+PASS: scientific exponent requires digits
+PASS: numeric literal is parsed and checked for finiteness
+PASS: variable-reference scan excludes exponent markers
+PASS: negative exponent notation has regression coverage
+PASS: positive exponent notation has regression coverage
+PASS: malformed exponent forms are rejected by regression tests
+PASS: scientific notation verifier is wired into CI
+11/11 checks passed
+
+[38/79] tools/verify_v31_template_persistence.py
+PASS dedicated structured content block
+PASS bounded versioned JSON envelope
+PASS strict validation on encode and decode
+PASS repository persistence and retrieval
+PASS backup export includes generic content blocks
+PASS backup import preserves dedicated block kind
+PASS version snapshots preserve content blocks
+PASS legacy numerical card grading unchanged
+PASS round-trip and malformed-payload tests
+RESULT 9/9
+
+[39/79] tools/verify_v31_template_editor.py
+PASS numerical editor integrated in question editor
+PASS question save blocks invalid template drafts
+PASS variable and constraint authoring
+PASS formula and units authoring
+PASS seeded variant preview
+PASS draft and verified states
+PASS status persisted in template codec
+PASS status constrained by engine
+PASS status round-trip regression test
+9/9 checks passed
+
+[40/79] tools/verify_v31_numerical_integration.py
+PASS: Numerical format is routed out of standard Review
+PASS: Numerical template block is never rendered as generic rich text
+PASS: Dedicated Numerical Practice screen owns generated variants
+PASS: Numerical Practice loads all numerical templates for Draft and Verified lanes
+PASS: Only verified templates generate practice variants
+PASS: Exam loads numerical and diagram blocks only for bounded exam questions
+PASS: Exam grading uses generated attempt variant
+PASS: Exam attempt snapshot records seed and generated answer
+PASS: Stable attempt key reconstructs seed
+PASS: Regression tests cover resume, isolation and units
+10/10 checks passed
+
+[41/79] tools/verify_v31_numerical_mcq.py
+PASS: MCQ result model exposes choices and correct index
+PASS: MCQ choices use deterministic seeded ordering
+PASS: MCQ rejects formatted collisions and retries
+PASS: Distractors stay outside grading tolerance
+PASS: Choice labels share the configured answer unit
+PASS: Exam numerical templates render generated choices
+PASS: Exam MCQ correctness uses generated correct option
+PASS: Exam result displays exact generated answer
+PASS: Exam snapshot persists generated choice labels and correctness
+PASS: Tests cover stable options, units and single correct answer
+PASS: Tests cover collision/failure and tolerance boundary
+11/11 checks passed
+
+[42/79] tools/verify_v31_exam_history_review.py
+PASS: Exam history parses saved generated numerical choices
+PASS: Generated choice review marks the correct option
+PASS: Generated choice review identifies the selected option
+PASS: Correct selected choice is explicitly identified
+PASS: Legacy MCQ choices remain reviewable from optionsJson
+PASS: History retains expected answer and saved response
+PASS: History remains expandable by saved attempt ID
+7/7 checks passed
+
+[43/79] tools/verify_v31_study_mcq_flow.py
+PASS Numerical questions are excluded from the normal Review renderer
+PASS Numerical template payload cannot fall through to generic rich text
+PASS Numerical variant generation remains in the dedicated Numerical Practice screen
+PASS Exam numerical MCQ options remain generated from the stable retried exam attempt
+PASS Exam numerical answer controls remain available
+PASS Numerical Practice requires an answer before checking
+PASS Numerical Practice checks answers with tolerance-aware engine
+PASS Exam reveals generated answer after checking
+PASS Numerical Practice reveals generated explanation after checking
+PASS Normal Review queue is kept separate from numerical templates
+PASS MCQ distractors are rejected when within accepted tolerance
+RESULT 11/11
+

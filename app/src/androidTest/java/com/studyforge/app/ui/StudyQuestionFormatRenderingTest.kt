@@ -97,12 +97,27 @@ class StudyQuestionFormatRenderingTest {
 
     @Test fun failedRequiredDerivationContentCanBeRetried() {
         val attempts = AtomicInteger(0)
+        val question = QuestionEntity(
+            "ui-retry-derivation",
+            "Derive acceleration from Newton's second law.",
+            "a = F/m",
+            type = "Derivation"
+        )
+        val recoveredBlock = QuestionContentBlockEntity(
+            "ui-retry-derivation-block",
+            question.id,
+            0,
+            "DERIVATION",
+            DerivationRules.serialize(
+                listOf(DerivationRules.Step("Rearrange Newton's second law", "a = F/m", "Divide both sides by mass."))
+            )
+        )
         renderReviewQuestion(
-            QuestionEntity("ui-retry-derivation", "Derive acceleration from Newton's second law.", "a = F/m", type = "Derivation"),
+            question,
             "Retry loading question",
             contentLoader = {
                 if (attempts.incrementAndGet() == 1) error("temporary derivation content read failure")
-                emptyList()
+                listOf(recoveredBlock)
             }
         )
         composeRule.onNodeWithText("temporary derivation content read failure", substring = true).assertExists()
@@ -110,7 +125,8 @@ class StudyQuestionFormatRenderingTest {
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             attempts.get() >= 2 && composeRule.onAllNodesWithText("Retry loading question").fetchSemanticsNodes().isEmpty()
         }
-        composeRule.onNodeWithText("Derive acceleration from Newton's second law.").assertExists()
+        composeRule.onNodeWithText("Derivation practice").assertExists()
+        composeRule.onNodeWithText("Rearrange Newton's second law").assertExists()
     }
 
     @Test fun slowMultipartPartsDoNotBlockParentQuestionPrompt() {
