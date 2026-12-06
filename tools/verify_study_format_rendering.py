@@ -28,6 +28,8 @@ checks = {
     "loading regression cases keep base card usable during delayed I/O": "slowOptionalContentDoesNotBlockBaseQuestionRenderer" in ui_test and "slowMultipartPartsDoNotBlockParentQuestionPrompt" in ui_test,
     "optional payload failure does not block a standard card": "failedOptionalContentLoadDoesNotBlockBaseQuestion" in ui_test,
     "required Derivation payload failure remains retryable": "failedRequiredDerivationContentCanBeRetried" in ui_test and "Retry loading question" in ui_test and "performClick()" in ui_test,
+    "required-content error and retry expose stable Compose test targets": 'testTag("study-question-content-error")' in study and 'testTag("study-question-content-retry")' in study and 'onNodeWithTag("study-question-content-retry").performClick()' in ui_test,
+    "Derivation retry verifies a successful structured-payload recovery": "attempts.get() >= 2" in ui_test and 'onAllNodesWithText("Derivation practice", substring = true)' in ui_test and "Rearrange Newton's second law" in ui_test,
     "Multipart child content is prioritized over stalled optional blocks": "multipartPartsRenderBeforeSlowOptionalContentFinishes" in ui_test and "expectedTextTimeoutMillis = 2_000L" in ui_test,
     "all registered formats have real Compose render assertions": all(token in ui_test for token in ["Show answer", "Check answer", "Select all correct answers", "Match each item with its corresponding pair", "Arrange the items in the correct order", "Derivation practice", "Numerical Practice", "Image Occlusion"]),
     "legacy type casing is canonicalized at queue boundary": "question.copy(type = format.type)" in study,

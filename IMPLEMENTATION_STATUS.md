@@ -948,3 +948,7 @@ The source now includes Android instrumentation coverage for current Room schema
 - Template payload remains in the dedicated structured content block; legacy Numerical questions remain compatible.
 - Source verification: 35/35 workflow Python checks passed; standalone numerical engine Kotlin compile passed. Android Gradle/Compose/JUnit and device verification remain pending.
 - Dynamic Study/Exam grading integration is not yet implemented.
+
+## 2026-12-06 — Batch 41.7.4 status
+
+The Derivation required-content retry path now has stable Compose test targets, and its instrumentation regression verifies that a failed first content read can be retried into a valid structured Derivation payload with the interactive step UI restored. Ordinary optional rich-content failure behavior remains unchanged. All 79 non-benchmark workflow Python verifiers passed locally; Android/Compose/Room runtime acceptance is still pending the next GitHub Actions run. The overlay-only, full-width Study navigation layout remains unchanged and has been reviewed at source level only.

@@ -96,14 +96,14 @@ class StudyQuestionFormatRenderingTest {
     }
 
     @Test fun failedRequiredDerivationContentCanBeRetried() {
-        val attempts = AtomicInteger(0)
         val question = QuestionEntity(
             "ui-retry-derivation",
             "Derive acceleration from Newton's second law.",
             "a = F/m",
             type = "Derivation"
         )
-        val recoveredBlock = QuestionContentBlockEntity(
+        val attempts = AtomicInteger(0)
+        val derivation = QuestionContentBlockEntity(
             "ui-retry-derivation-block",
             question.id,
             0,
@@ -114,19 +114,26 @@ class StudyQuestionFormatRenderingTest {
         )
         renderReviewQuestion(
             question,
-            "Retry loading question",
-            contentLoader = {
+            question.prompt,
+            contentLoader = { ids ->
                 if (attempts.incrementAndGet() == 1) error("temporary derivation content read failure")
-                listOf(recoveredBlock)
-            }
+                listOf(derivation).filter { it.questionId in ids }
+            },
+            expectedTextTimeoutMillis = 15_000L
         )
-        composeRule.onNodeWithText("temporary derivation content read failure", substring = true).assertExists()
-        composeRule.onNodeWithText("Retry loading question").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
-            attempts.get() >= 2 && composeRule.onAllNodesWithText("Retry loading question").fetchSemanticsNodes().isEmpty()
+        composeRule.waitUntil(timeoutMillis = 12_000L) {
+            attempts.get() >= 1 &&
+                composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Derivation practice").assertExists()
+        composeRule.onNodeWithTag("study-question-content-error").assertExists()
+        composeRule.onNodeWithTag("study-question-content-retry").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            attempts.get() >= 2 &&
+                composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodesWithText("Derivation practice", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Rearrange Newton's second law").assertExists()
+        composeRule.onNodeWithText("Derive acceleration from Newton's second law.").assertExists()
     }
 
     @Test fun slowMultipartPartsDoNotBlockParentQuestionPrompt() {

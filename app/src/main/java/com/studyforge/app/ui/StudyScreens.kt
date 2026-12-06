@@ -728,15 +728,19 @@ fun StudyScreen(
                     Text(
                         listOfNotNull(requiredContentLoadError, questionPartsLoadError).joinToString(" "),
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.testTag("study-question-content-error")
                     )
-                    TextButton(onClick = {
-                        questionContentCache.remove(q.id)
-                        questionPartsCache.remove(q.id)
-                        questionContentErrors.remove(q.id)
-                        questionPartsErrors.remove(q.id)
-                        contentRetryToken++
-                    }) { Text("Retry loading question") }
+                    TextButton(
+                        onClick = {
+                            questionContentCache.remove(q.id)
+                            questionPartsCache.remove(q.id)
+                            questionContentErrors.remove(q.id)
+                            questionPartsErrors.remove(q.id)
+                            contentRetryToken++
+                        },
+                        modifier = Modifier.testTag("study-question-content-retry")
+                    ) { Text("Retry loading question") }
                 }
                 activeQuestionBlocks.forEach { block ->
                     when (block.kind.uppercase()) {

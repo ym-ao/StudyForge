@@ -951,3 +951,11 @@ All 74 Python commands in the Android workflow passed locally, including the 10k
 The user reported that Batch 41.6 still appeared stuck and asked to test every format. Source inspection found that the complete card remained gated on the optional rich-content query; Multipart hydration also awaited that query before committing child-part rows. The implementation now renders the base question independently, commits Multipart parts first, keeps part loading local, and retains bounded error/retry handling. Embedded images decode away from the Compose main thread.
 
 Added 15 Android Compose instrumentation tests covering all 11 registry formats and four loading/recovery cases, including a fast-deadline case proving Multipart parts are displayed before a suspended rich-content callback completes. All 80 workflow Python checks pass. Android Gradle, lint, JUnit, Room/Compose instrumentation, APK and phone testing remain pending; this container has no Gradle or Android SDK.
+
+## 2026-12-06 — V3.2 Batch 41.7.4: required Derivation retry test and UI audit
+
+Investigated the user's `:app:connectedDebugAndroidTest` failure: one Compose test, `failedRequiredDerivationContentCanBeRetried`, timed out while the other tests in the 32-test run completed. The existing production branch already preserves required-content retry for Derivation; ordinary formats keep the earlier optional-content isolation behavior. Added stable test tags to the required-content error and Retry control and strengthened the test to require a real structured Derivation payload to load after retry, with the interactive step shown.
+
+Reviewed the current navigation and Study source layout. The accepted file-manager-style overlay menus and full-width workspace remain; no permanent rail or bottom bar has returned. Study remains a one-question vertical scroll and resets to top on question change. This is a source review only, not a device screenshot check.
+
+All 79 non-benchmark Python commands in the Android workflow passed in bounded groups; focused Study/loading/navigation/Derivation checks and Python compileall passed. Android Gradle/Compose compilation, lint, JUnit, Room instrumentation, connected Compose tests, APK assembly and device UI tests remain pending because this environment has no Gradle/Wrapper or Android SDK/ADB.

@@ -849,3 +849,13 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 - Added `tools/verify_study_question_loading.py` to Android workflow. New verifier 10/10; existing Study UI performance verifier passed. All 79 workflow Python commands/benchmark checks passed in six bounded groups after a single combined run exceeded the container's execution limit.
 - This is source/static verification only. Android compile/lint, JUnit, Room instrumentation, APK assembly and physical-device wait/flicker checks remain pending. Do not change the Batch 41.5 overlay navigation/full-width design; user explicitly approved that layout.
 - Protected values remain unchanged: app 2.1.24/code 28, Room schema 16, backup schema 15, signing/package identity, FSRS/scheduling, offline-first architecture, V4 planning-only status, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+
+## Build status addendum — Batch 41.7.4 required Derivation retry regression (2026-12-06)
+
+- Investigated the reported single `:app:connectedDebugAndroidTest` timeout in `failedRequiredDerivationContentCanBeRetried` (one failure in a 32-test run).
+- Kept required-payload retry behavior for Derivation, Image Occlusion and Numerical separate from non-blocking optional rich-content failures on standard question types.
+- Added stable Compose tags for the required-content error/Retry action. The test now waits for the tagged action and retries into a valid serialized Derivation block, asserting that the interactive step UI returns.
+- Audited the current navigation/Study layout in source: overlay menus remain, no persistent rail/bottom bar is present, the workspace remains full-width, and the question column remains vertically scrollable with scroll-to-top on card changes.
+- All 79 non-benchmark Android workflow Python commands passed in four bounded groups; focused Study/loading/navigation/Derivation checks and `python3 -m compileall -q tools` passed. The benchmark was not rerun because no database/performance path changed.
+- Android Gradle/Compose compilation, lint, JUnit, Room instrumentation, connected Compose instrumentation, APK assembly and device screenshot checks remain unrun; this environment has no Gradle/Wrapper or Android SDK/ADB. Rerun GitHub Actions before considering the timeout resolved.
+- App 2.1.24/code 28, Room 16, backup schema 15, migrations, FSRS/scheduling, package/signing identity, offline-first behavior, accepted overlay navigation and the original plan file remain unchanged.
