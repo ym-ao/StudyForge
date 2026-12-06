@@ -987,3 +987,10 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Strengthened the Derivation retry regression: the first structured-content read fails; the retry returns a valid serialized Derivation block; the test asserts the interactive step UI recovers.
 - Preserved the non-blocking optional-content behavior for ordinary formats and the required retry behavior for Derivation/Image Occlusion/Numerical and Multipart parts.
 - Source review confirms the full-width overlay navigation remains unchanged; Android/device visual validation is still pending.
+
+
+## Batch 41.7.5 — Derivation retry diagnostics
+
+- Split the flaky Derivation retry Compose wait into separate loader-invocation and Retry-UI publication stages.
+- Preserve connected Android test XML/HTML and emulator output as a GitHub Actions artifact, even when connected tests fail.
+- Focused renderer verifier: 27/27; Python compileall passed. Android runtime acceptance remains pending GitHub Actions.

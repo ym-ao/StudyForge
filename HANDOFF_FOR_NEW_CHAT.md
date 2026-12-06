@@ -1,3 +1,17 @@
+# Current continuation directive — V3.2 Batch 41.7.5 Derivation retry diagnostics (2026-12-07)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user supplied the GitHub Actions log archive for Batch 41.7.4. It confirms `failedRequiredDerivationContentCanBeRetried` timed out at `StudyQuestionFormatRenderingTest.kt:124`; 31/32 connected tests passed, including all 16 Room runtime tests. The failing wait combined loader invocation and Retry-node visibility, so the archive could not identify which condition was missing.
+
+Batch 41.7.5 splits that wait into two stages (loader invocation, then Retry UI publication) without weakening the required-content retry contract. It also adds an `if: always()` GitHub Actions upload step retaining connected-test XML, HTML and emulator additional output for 14 days. The focused renderer verifier now guards both diagnostic stages and report retention.
+
+Verification: renderer verifier 27/27; `python3 -m compileall -q tools` passed. No Gradle executable/wrapper or Android SDK/ADB is available locally. Android compilation, lint, JUnit, Room instrumentation, connected Compose tests and APK assembly were not rerun. **Do not claim the retry defect fixed.** Push this ZIP and rerun GitHub Actions. If it fails, download the new `StudyForge-android-connected-test-reports` artifact; the split failure will reveal whether the loader never ran or the UI failed to publish Retry.
+
+Preserve app `2.1.24` / version code `28`, Room schema `16`, backup schema `15`, migrations, FSRS/scheduling, signing/package identity, offline-first behavior, approved overlay navigation, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. No production Kotlin or database behavior changed. V4 remains planning-only.
+
+Details: `V3.2_BATCH_41_7_5_DERIVATION_RETRY_DIAGNOSTICS.md`.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.4 Derivation retry and UI audit (2026-12-06)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user's latest GitHub Actions run completed the `:app:connectedDebugAndroidTest` suite with one Compose timeout: `StudyQuestionFormatRenderingTest.failedRequiredDerivationContentCanBeRetried` did not reach its expected UI condition within 10 seconds. The 32-test run reported no other failure.

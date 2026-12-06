@@ -138,6 +138,20 @@ jobs:
           disable-animations: true
           script: gradle --no-daemon :app:connectedDebugAndroidTest
 
+      # Keep the exact XML and HTML reports even when connected tests fail. This
+      # makes Compose waitUntil failures diagnosable without rerunning locally.
+      - name: Upload Android connected-test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: StudyForge-android-connected-test-reports
+          path: |
+            app/build/outputs/androidTest-results/connected/debug/**
+            app/build/reports/androidTests/connected/debug/**
+            app/build/outputs/connected_android_test_additional_output/debugAndroidTest/**
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
 

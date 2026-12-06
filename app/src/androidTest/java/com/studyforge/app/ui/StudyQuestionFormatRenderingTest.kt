@@ -121,9 +121,12 @@ class StudyQuestionFormatRenderingTest {
             },
             expectedTextTimeoutMillis = 15_000L
         )
-        composeRule.waitUntil(timeoutMillis = 12_000L) {
-            attempts.get() >= 1 &&
-                composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
+        // Separate the asynchronous loader invocation from UI-state publication.
+        // A single combined wait hid whether the coroutine never ran or the renderer
+        // failed to publish the resulting required-content error state.
+        composeRule.waitUntil(timeoutMillis = 12_000L) { attempts.get() >= 1 }
+        composeRule.waitUntil(timeoutMillis = 4_000L) {
+            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("study-question-content-error").assertExists()
         composeRule.onNodeWithTag("study-question-content-retry").performClick()

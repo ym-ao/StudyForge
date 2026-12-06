@@ -1,0 +1,28 @@
+PASS: Flashcard review UI tested
+PASS: MCQ review UI tested
+PASS: True/False review UI tested
+PASS: Multi-select review UI tested
+PASS: Cloze review UI tested
+PASS: Matching review UI tested
+PASS: Ordering review UI tested
+PASS: Multipart review UI tested
+PASS: Derivation review UI tested
+PASS: Numerical Practice UI tested
+PASS: Image Occlusion review UI tested
+PASS: all registry types are covered in UI tests
+PASS: base renderer becomes ready independently of supplemental payloads
+PASS: loading regression cases keep base card usable during delayed I/O
+PASS: optional payload failure does not block a standard card
+PASS: required Derivation payload failure remains retryable
+PASS: required-content error and retry expose stable Compose test targets
+PASS: Derivation retry verifies a successful structured-payload recovery
+PASS: Derivation retry separately diagnoses loader invocation and error UI publication
+PASS: CI preserves connected Android test XML and HTML reports on failure
+PASS: Multipart child content is prioritized over stalled optional blocks
+PASS: all registered formats have real Compose render assertions
+PASS: legacy type casing is canonicalized at queue boundary
+PASS: large image decoding is off the Compose main thread
+PASS: Image Occlusion UI test waits for decoded diagram bitmap
+PASS: Compose JUnit4 and direct UI-test APIs are installed
+PASS: Compose test helpers use rule and collection members without invalid imports
+27/27 checks passed
