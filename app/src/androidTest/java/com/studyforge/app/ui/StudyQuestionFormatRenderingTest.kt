@@ -26,6 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import kotlinx.coroutines.awaitCancellation
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Real Compose rendering smoke tests for every registered study format and Numerical Practice. */
@@ -103,6 +104,10 @@ class StudyQuestionFormatRenderingTest {
             type = "Derivation"
         )
         val attempts = AtomicInteger(0)
+        // Keep every automatic/restarted load failing until the test explicitly taps Retry.
+        // A fail-once loader is nondeterministic because Compose may legitimately restart
+        // the hydration effect; a second automatic read would otherwise hide the error UI.
+        val allowSuccessfulRetry = AtomicBoolean(false)
         val derivation = QuestionContentBlockEntity(
             "ui-retry-derivation-block",
             question.id,
@@ -116,19 +121,21 @@ class StudyQuestionFormatRenderingTest {
             question,
             question.prompt,
             contentLoader = { ids ->
-                if (attempts.incrementAndGet() == 1) error("temporary derivation content read failure")
+                attempts.incrementAndGet()
+                if (!allowSuccessfulRetry.get()) error("temporary derivation content read failure")
                 listOf(derivation).filter { it.questionId in ids }
-            },
-            expectedTextTimeoutMillis = 15_000L
+            }
         )
-        // Separate the asynchronous loader invocation from UI-state publication.
-        // A single combined wait hid whether the coroutine never ran or the renderer
-        // failed to publish the resulting required-content error state.
+        // The base prompt must remain usable while the required payload has failed.
+        // Keep the loader failing until the explicit Retry interaction so a restarted
+        // hydration effect cannot accidentally turn this into an automatic recovery test.
         composeRule.waitUntil(timeoutMillis = 12_000L) { attempts.get() >= 1 }
-        composeRule.waitUntil(timeoutMillis = 4_000L) {
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
             composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("study-question-content-error").assertExists()
+        composeRule.onAllNodesWithText("Rearrange Newton's second law").assertDoesNotExist()
+        allowSuccessfulRetry.set(true)
         composeRule.onNodeWithTag("study-question-content-retry").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000L) {
             attempts.get() >= 2 &&

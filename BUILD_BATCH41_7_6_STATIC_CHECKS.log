@@ -1,0 +1,77 @@
+=== verify_study_format_rendering.py ===
+PASS: Flashcard review UI tested
+PASS: MCQ review UI tested
+PASS: True/False review UI tested
+PASS: Multi-select review UI tested
+PASS: Cloze review UI tested
+PASS: Matching review UI tested
+PASS: Ordering review UI tested
+PASS: Multipart review UI tested
+PASS: Derivation review UI tested
+PASS: Numerical Practice UI tested
+PASS: Image Occlusion review UI tested
+PASS: all registry types are covered in UI tests
+PASS: base renderer becomes ready independently of supplemental payloads
+PASS: loading regression cases keep base card usable during delayed I/O
+PASS: optional payload failure does not block a standard card
+PASS: required Derivation payload failure remains retryable
+PASS: required-content error and retry expose stable Compose test targets
+PASS: Derivation retry verifies a successful structured-payload recovery
+PASS: Derivation retry remains failed until the user explicitly retries
+PASS: Derivation retry waits for the required-content error after loader invocation
+PASS: Derivation failure UI is verified before structured content is allowed
+PASS: CI preserves connected Android test XML and HTML reports on failure
+PASS: Multipart child content is prioritized over stalled optional blocks
+PASS: all registered formats have real Compose render assertions
+PASS: legacy type casing is canonicalized at queue boundary
+PASS: large image decoding is off the Compose main thread
+PASS: Image Occlusion UI test waits for decoded diagram bitmap
+PASS: Compose JUnit4 and direct UI-test APIs are installed
+PASS: Compose test helpers use rule and collection members without invalid imports
+29/29 checks passed
+=== verify_study_question_loading.py ===
+PASS: preload is bounded to visible and next card
+PASS: cache invalidation is tied to the hydration effect generation
+PASS: the former sibling cache-clearing effect is gone
+PASS: content query is batched for visible and next cards
+PASS: multipart query is batched for visible and next cards
+PASS: independent content tables load concurrently
+PASS: multipart payload is committed before supplemental content
+PASS: base question card renders without waiting for supplemental blocks
+PASS: multipart loading is local to the parts area
+PASS: both payload queries have a finite deadline
+PASS: the main study queue also has a finite deadline
+PASS: parent cancellation is propagated by bounded loader
+PASS: timeouts and exceptions become visible failures
+PASS: content errors leave the loading state and expose retry
+PASS: multipart errors leave the loading state and expose retry
+PASS: retry removes both cached payloads and errors
+PASS: queue format names are normalized before rendering
+PASS: exam payload reads are bounded and concurrent
+PASS: numerical catalogue load is bounded
+19/19 checks passed
+=== verify_v32_derivation_practice.py ===
+PASS: legacy three-column derivations remain parseable
+PASS: optional step hints are parsed and length-bounded
+PASS: learner can reveal and hide a hint
+PASS: hint state resets on step navigation
+PASS: accepted alternatives are bounded
+PASS: textual checking explicitly avoids symbolic algebra
+PASS: normalization handles common LaTeX wrappers
+PASS: blank attempts are rejected
+PASS: learner can enter a step
+PASS: learner can check a step
+PASS: learner can reveal expected step
+PASS: learner must complete the active step before advancing
+PASS: step navigation resets transient answer and hint state
+PASS: authoring help documents optional alternatives
+PASS: legacy and new formats have unit tests
+PASS: answer matching and validation edge cases have tests
+PASS: learner sees overall derivation progress
+PASS: learner can revisit numbered steps
+PASS: completed steps remain complete when revisited
+PASS: attempt counts are tracked per step
+PASS: completion requires every derivation step
+21/21 checks passed
+=== python3 -m compileall -q tools ===
+PASS

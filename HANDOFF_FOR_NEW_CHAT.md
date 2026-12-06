@@ -1,3 +1,17 @@
+# Current continuation directive — V3.2 Batch 41.7.6 Derivation retry test determinism (2026-12-07)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user supplied the Batch 41.7.5 Android connected-test report artifact. Its XML confirms 31/32 connected tests passed and the only failure is `StudyQuestionFormatRenderingTest.failedRequiredDerivationContentCanBeRetried`, at test line 128: the 4-second wait for `study-question-content-retry` timed out. The preceding wait for `attempts >= 1` succeeded. All 16 Room runtime tests and the other question-format tests passed.
+
+Source review found the test's injected loader failed only on its first invocation and returned a valid Derivation block on every later invocation. If the Compose hydration effect is restarted and invokes the loader again before the error UI is observed, the second automatic read can succeed and remove the Retry UI. The test was therefore not holding the failure condition stable until the explicit retry interaction. Batch 41.7.6 changes only the instrumentation fixture: it now keeps failing until an `AtomicBoolean` is enabled immediately before the test clicks Retry; it asserts the structured step is absent before retry and verifies it appears after retry. The base question prompt remains the initial expected text. No production Kotlin, persistence, schema, scheduling or UI behavior changed.
+
+The Batch 41.7.5 CI artifact upload remains in place. Focused renderer verifier: 29/29; `python3 -m compileall -q tools` passed. No Gradle executable/wrapper or Android SDK/ADB is available locally. Android test compilation and emulator execution remain unverified; do not claim the retry test passes until GitHub Actions reruns this batch.
+
+Preserve app `2.1.24` / version code `28`, Room schema `16`, backup schema `15`, migrations, FSRS/scheduling, signing/package identity, offline-first behavior, approved overlay navigation, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+
+Details: `V3.2_BATCH_41_7_6_DERIVATION_RETRY_TEST_DETERMINISM.md`.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.5 Derivation retry diagnostics (2026-12-07)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user supplied the GitHub Actions log archive for Batch 41.7.4. It confirms `failedRequiredDerivationContentCanBeRetried` timed out at `StudyQuestionFormatRenderingTest.kt:124`; 31/32 connected tests passed, including all 16 Room runtime tests. The failing wait combined loader invocation and Retry-node visibility, so the archive could not identify which condition was missing.

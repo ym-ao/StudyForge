@@ -994,3 +994,11 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Split the flaky Derivation retry Compose wait into separate loader-invocation and Retry-UI publication stages.
 - Preserve connected Android test XML/HTML and emulator output as a GitHub Actions artifact, even when connected tests fail.
 - Focused renderer verifier: 27/27; Python compileall passed. Android runtime acceptance remains pending GitHub Actions.
+
+
+## V3.2 Batch 41.7.6 — Derivation retry test determinism (2026-12-07)
+
+- Used the connected-test XML artifact to identify that the loader-invocation wait passed but the Retry UI wait timed out.
+- Made the test fixture keep failing until the explicit Retry action is clicked, preventing an automatic second load from hiding the failure state.
+- Asserted the Derivation step is absent before retry and rendered after successful retry.
+- No production Kotlin, persistence, database, scheduling or UI behavior changed. Focused renderer verifier 29/29; Android runtime verification remains pending GitHub Actions.

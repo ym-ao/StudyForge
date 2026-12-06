@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 41.7.6 (2026-12-07)
+
+- Used the uploaded connected-test XML/logcat artifact to isolate the remaining failure: `failedRequiredDerivationContentCanBeRetried` reaches the loader-invocation wait, then times out waiting for Retry UI at test line 128. The other 31/32 tests passed, including all 16 Room runtime tests.
+- Fixed the regression fixture's nondeterminism: automatic/restarted content reads continue to fail until the test explicitly enables recovery immediately before clicking Retry. The test asserts the Derivation step is absent before retry and rendered after the successful structured-payload retry. No production Kotlin changed.
+- Focused renderer verifier: 29/29; Python compileall passed. Batch 41.7.5's CI report artifact upload remains enabled.
+- Not run: Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly or device tests. No Gradle executable/wrapper or Android SDK/ADB is available here. GitHub Actions must confirm the fix.
+- Protected invariants unchanged: app 2.1.24/code 28, Room 16, backup 15, migrations, FSRS/scheduling, signing/package identity, offline-first behavior, approved overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_6_DERIVATION_RETRY_TEST_DETERMINISM.md`.
+
+---
+
 # Build and verification status — V3.2 Batch 41.7 (2026-12-03)
 
 - Corrected the remaining Study loading gate. The base question card now renders while supplemental rich-content blocks load; Multipart child parts are committed first and do not wait for the rich-content query. Multipart loading/error/retry state is local to the parts area. Image decoding is off the Compose UI thread.
