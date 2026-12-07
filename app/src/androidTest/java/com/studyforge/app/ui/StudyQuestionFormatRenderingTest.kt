@@ -25,6 +25,7 @@ import org.json.JSONArray
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -96,6 +97,74 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Show answer").assertExists()
     }
 
+    @Test fun failedMultipartPartsCanBeRetriedWithoutHidingParentPrompt() {
+        val question = QuestionEntity(
+            "ui-retry-multipart",
+            "A vehicle travels 100 m. Calculate speed and state its SI unit.",
+            "",
+            type = "Multipart"
+        )
+        val attempts = AtomicInteger(0)
+        val retryStarted = AtomicBoolean(false)
+        val allowSuccessfulRetry = AtomicBoolean(false)
+        val retryGate = CompletableDeferred<Unit>()
+        val parts = listOf(
+            QuestionPartEntity(
+                "ui-retry-multipart-part-a",
+                question.id,
+                0,
+                "Part A: Calculate the average speed.",
+                "10 m/s"
+            ),
+            QuestionPartEntity(
+                "ui-retry-multipart-part-b",
+                question.id,
+                1,
+                "Part B: State the SI unit of speed.",
+                "m/s"
+            )
+        )
+
+        renderReviewQuestion(
+            question,
+            question.prompt,
+            partsLoader = { ids ->
+                attempts.incrementAndGet()
+                if (!allowSuccessfulRetry.get()) error("temporary multipart parts read failure")
+                retryStarted.set(true)
+                retryGate.await()
+                parts.filter { it.questionId in ids }
+            }
+        )
+
+        composeRule.waitUntil(timeoutMillis = 12_000L) { attempts.get() >= 1 }
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("study-question-ready").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertExists()
+        composeRule.onNodeWithTag("study-question-content-error").assertExists()
+        check(composeRule.onAllNodesWithText("Part A: Calculate the average speed.").fetchSemanticsNodes().isEmpty()) {
+            "Multipart child prompts must not appear before the failed parts query is retried."
+        }
+
+        allowSuccessfulRetry.set(true)
+        composeRule.onNodeWithTag("study-question-content-retry").performClick()
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            attempts.get() >= 2 && retryStarted.get() &&
+                composeRule.onAllNodesWithTag("study-multipart-parts-loading").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Retrying child rows must not replace or hide the already-rendered parent question.
+        composeRule.onNodeWithTag("study-question-ready").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertExists()
+        retryGate.complete(Unit)
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodesWithText("Part A: Calculate the average speed.").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Part B: State the SI unit of speed.").assertExists()
+    }
+
     @Test fun failedRequiredDerivationContentCanBeRetried() {
         val question = QuestionEntity(
             "ui-retry-derivation",
@@ -104,6 +173,8 @@ class StudyQuestionFormatRenderingTest {
             type = "Derivation"
         )
         val attempts = AtomicInteger(0)
+        val retryStarted = AtomicBoolean(false)
+        val retryGate = CompletableDeferred<Unit>()
         // Keep every automatic/restarted load failing until the test explicitly taps Retry.
         // A fail-once loader is nondeterministic because Compose may legitimately restart
         // the hydration effect; a second automatic read would otherwise hide the error UI.
@@ -123,6 +194,8 @@ class StudyQuestionFormatRenderingTest {
             contentLoader = { ids ->
                 attempts.incrementAndGet()
                 if (!allowSuccessfulRetry.get()) error("temporary derivation content read failure")
+                retryStarted.set(true)
+                retryGate.await()
                 listOf(derivation).filter { it.questionId in ids }
             }
         )
@@ -134,16 +207,45 @@ class StudyQuestionFormatRenderingTest {
             composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("study-question-content-error").assertExists()
-        composeRule.onAllNodesWithText("Rearrange Newton's second law").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-question-ready").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertExists()
+        check(composeRule.onAllNodesWithText("Rearrange Newton's second law").fetchSemanticsNodes().isEmpty()) {
+            "Derivation steps must not appear before the user retries the failed required payload."
+        }
         allowSuccessfulRetry.set(true)
         composeRule.onNodeWithTag("study-question-content-retry").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            attempts.get() >= 2 &&
-                composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty() &&
+            attempts.get() >= 2 && retryStarted.get() &&
+                composeRule.onAllNodesWithTag("study-rich-content-loading").fetchSemanticsNodes().isNotEmpty()
+        }
+        // The same question card remains visible while only its Derivation details retry.
+        composeRule.onNodeWithTag("study-question-ready").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertExists()
+        retryGate.complete(Unit)
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty() &&
                 composeRule.onAllNodesWithText("Derivation practice", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Rearrange Newton's second law").assertExists()
         composeRule.onNodeWithText("Derive acceleration from Newton's second law.").assertExists()
+    }
+
+
+    @Test fun missingRequiredDerivationPayloadShowsRecoveryInsteadOfBlankContent() {
+        val question = QuestionEntity(
+            "ui-missing-derivation",
+            "Derive the equation for momentum.",
+            "p = mv",
+            type = "Derivation"
+        )
+        renderReviewQuestion(question, question.prompt, contentLoader = { emptyList() })
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("study-question-ready").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertExists()
+        composeRule.onNodeWithTag("study-question-content-error").assertExists()
+        composeRule.onNodeWithTag("study-question-content-retry").assertExists()
     }
 
     @Test fun slowMultipartPartsDoNotBlockParentQuestionPrompt() {
@@ -164,7 +266,9 @@ class StudyQuestionFormatRenderingTest {
         )
         // A Flashcard does not depend on rich-content blocks. Optional I/O failure
         // must not expose a blocking retry state or prevent answering the card.
-        composeRule.onNodeWithText("Retry loading question").assertDoesNotExist()
+        check(composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty()) {
+            "Optional rich-content failures must not expose a blocking retry action."
+        }
         composeRule.onNodeWithText("Show answer").assertExists()
     }
 

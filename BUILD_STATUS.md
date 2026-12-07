@@ -1,3 +1,15 @@
+# Build and verification status — V3.2 Batch 41.7.7 (2026-12-07)
+
+- Fixed the exact compile blocker in the supplied Actions log: `StudyQuestionFormatRenderingTest.kt:137:73` called `assertDoesNotExist()` on an `onAllNodesWithText` collection. It now uses `fetchSemanticsNodes().isEmpty()`; single-node `assertDoesNotExist()` assertions remain valid.
+- This batch changes the actual Study UI, unlike 41.7.6: the parent question card stays visible while Derivation/Image Occlusion details or Multipart child parts load/retry. The indicator and status are local to the missing details. Retry now says `Retry details` / `Retry parts` and invalidates only the failed payload source.
+- Empty or malformed required Derivation payloads and invalid/missing Image Occlusion image payloads now become explicit retryable errors instead of a blank success state. Added controlled, gated Compose retry tests for Derivation and Multipart, plus a missing-required-Derivation case.
+- Focused static checks: renderer 32/32; Study loading 23/23; `python3 -m compileall -q tools` passed. Full output: `BUILD_BATCH41_7_7_STATIC_CHECKS.log`.
+- Not run: Android Kotlin/Compose compile, lint, JUnit, Room/connected instrumentation or APK assembly. The Android toolchain bootstrap stopped because `apt-get update` timed out against the configured Debian repositories; Gradle/Android SDK/ADB are still unavailable. GitHub Actions must confirm compilation and runtime behavior.
+- Protected invariants unchanged: app 2.1.24/code 28, Room 16, backup 15, migrations, FSRS/scheduling, signing/package identity, offline-first behavior, approved overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_7_STUDY_LOADING_RETRY_UI_FIX.md`; report: `BUILD_BATCH41_7_7_VERIFICATION_REPORT.md`.
+
+---
+
 # Build and verification status — V3.2 Batch 41.7.6 (2026-12-07)
 
 - Used the uploaded connected-test XML/logcat artifact to isolate the remaining failure: `failedRequiredDerivationContentCanBeRetried` reaches the loader-invocation wait, then times out waiting for Retry UI at test line 128. The other 31/32 tests passed, including all 16 Room runtime tests.

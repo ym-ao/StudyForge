@@ -1,3 +1,39 @@
+# Current continuation directive — V3.2 Batch 41.7.7 Study loading and retry UI (2026-12-07)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. User provided the Batch 41.7.6 source ZIP and `logs_128975196812.zip`. Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.
+
+## Latest evidence
+
+The supplied Actions log fails during `:app:compileDebugAndroidTestKotlin`, before emulator tests begin. Exact compiler diagnostic: `StudyQuestionFormatRenderingTest.kt:137:73 Unresolved reference 'assertDoesNotExist'`. The invalid call was applied to an `onAllNodesWithText(...)` collection. Batch 41.7.7 now uses `fetchSemanticsNodes().isEmpty()` for that collection; single-node `assertDoesNotExist()` remains valid. This is distinct from the earlier Compose timeout in Batch 41.7.5/41.7.6.
+
+The handoff confirms Batch 41.7.6 changed only the test fixture, not production Study UI behavior. The underlying loading report concerns the parent Multipart prompt being visible while child parts and/or rich content continue loading. The intended behavior is **not** to replace the whole card or show the entire question reloading. Keep the base question visible and show loading/retry only in the missing detail area.
+
+## Batch 41.7.7 implementation
+
+- Production `StudyScreens.kt`: local spinner/progress text for Derivation steps, Image Occlusion diagram and Multipart child rows; base question card/prompt stays mounted while supplemental payload reads are pending.
+- Failure UI offers `Retry details` or `Retry parts`. Retry invalidates only the source that failed, retaining healthy content/parts cache and the existing question/session.
+- Missing/invalid required Derivation steps and invalid/missing Image Occlusion diagram payloads become explicit recoverable errors rather than successful blank caches. Heavy payload validation executes on `Dispatchers.Default`.
+- Retains finite per-query 8-second `BoundedLoad`, cancellation propagation, current/next prefetch, concurrent content/parts queries, Multipart-first commit behavior and Batch 41.7.5 CI report artifact upload (14-day retention).
+- Test source fixes the compile error and adds gated retry tests for both Derivation and Multipart. Each test holds the successful retry response until after asserting that the same question/prompt remains visible during the in-place loading state. Empty required Derivation content also has explicit recovery coverage.
+
+## Current checks and limitations
+
+- `tools/verify_study_format_rendering.py`: 32/32.
+- `tools/verify_study_question_loading.py`: 23/23.
+- `python3 -m compileall -q tools`: passed.
+- See `BUILD_BATCH41_7_7_STATIC_CHECKS.log` and `BUILD_BATCH41_7_7_VERIFICATION_REPORT.md`.
+- Android Kotlin/Compose compile, lint, JUnit, Room instrumentation, connected Compose tests and APK assembly were not run. A required toolchain-bootstrap attempt timed out in `apt-get update`; no Gradle executable/wrapper or Android SDK/ADB is available locally. Do not represent static checks as Android build/runtime acceptance.
+
+## Next action / acceptance
+
+Push this batch and rerun GitHub Actions. First require `:app:compileDebugAndroidTestKotlin` to pass. Then inspect the connected-test reports and require the Derivation and Multipart retry tests, all Room runtime tests, the full connected test suite and APK assembly to pass. Install the APK on the user's phone and verify a slow/failing Derivation and Multipart load. Do not close the loading issue before both CI and device checks succeed.
+
+Preserve app `2.1.24` / version code `28`, Room schema `16`, backup schema `15`, migrations, FSRS/scheduling, signing/package identity, offline-first behavior, approved overlay navigation and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+
+Details: `V3.2_BATCH_41_7_7_STUDY_LOADING_RETRY_UI_FIX.md`.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.6 Derivation retry test determinism (2026-12-07)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. The user supplied the Batch 41.7.5 Android connected-test report artifact. Its XML confirms 31/32 connected tests passed and the only failure is `StudyQuestionFormatRenderingTest.failedRequiredDerivationContentCanBeRetried`, at test line 128: the 4-second wait for `study-question-content-retry` timed out. The preceding wait for `attempts >= 1` succeeded. All 16 Room runtime tests and the other question-format tests passed.

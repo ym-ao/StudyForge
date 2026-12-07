@@ -1,3 +1,15 @@
+## V3.2 Batch 41.7.7 — Study loading and in-place retry UI (2026-12-07)
+
+- Responded to the Batch 41.7.6 follow-up Actions log: fixed the Android-test Kotlin compile error at `StudyQuestionFormatRenderingTest.kt:137:73` by replacing the invalid collection-level `assertDoesNotExist()` with `fetchSemanticsNodes().isEmpty()`.
+- Changed the actual Study screen loading experience. The parent question remains visible while only Derivation/Image Occlusion details or Multipart child parts load. A local spinner/progress bar and clear status appear in the corresponding area; retry actions are `Retry details` or `Retry parts`.
+- Retry invalidates only the failed payload source, not the whole question or healthy supplemental cache. Missing/invalid required Derivation and Image Occlusion payloads are surfaced as recoverable errors rather than a blank success state.
+- Added gated Compose regression tests for Derivation and Multipart retry, checking that the question card/prompt remains visible during the retry and the structured content appears after the load completes. Added missing-required-Derivation recovery coverage.
+- Focused verifiers: renderer 32/32; Study loading 23/23; Python compileall passed. Android build/emulator tests/APK remain unverified because local toolchain bootstrap timed out during `apt-get update`; rerun GitHub Actions before treating this as accepted.
+- No app version/code, schema, migration, FSRS/scheduling, signing/package identity, navigation identity or original plan changes.
+- Details: `V3.2_BATCH_41_7_7_STUDY_LOADING_RETRY_UI_FIX.md`; report: `BUILD_BATCH41_7_7_VERIFICATION_REPORT.md`.
+
+---
+
 ## V3.2 Batch 41.4 — Study workspace navigation and question transitions (2026-12-03)
 
 - Replaced the persistent bottom navigation bar with a vertical left NavigationRail. Review and Numerical Practice now have distinct rail destinations; the Study section choice is owned by app-level state.

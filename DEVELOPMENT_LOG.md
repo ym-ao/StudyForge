@@ -1,3 +1,13 @@
+## V3.2 Batch 41.7.7 — Study loading and in-place retry UI (2026-12-07)
+
+- Read the user's Batch 41.7.6 handoff and the new Actions log archive. Confirmed 41.7.6 changed only the Derivation test fixture. The new failure is a compile-time issue at `StudyQuestionFormatRenderingTest.kt:137:73`: collection `onAllNodesWithText(...)` was incorrectly followed by `assertDoesNotExist()`. Changed it to `fetchSemanticsNodes().isEmpty()`.
+- Implemented the requested screen behavior: Study keeps the parent question/prompt visible while supplemental Derivation/Image Occlusion content or Multipart children load. Loading and failure states occupy only the details area. Retrying a detail read no longer suggests the entire question is reloading.
+- Added explicit in-place loading labels and progress indicators; targeted Retry details/Retry parts controls; retry invalidates only the failed data source; required empty/malformed Derivation and invalid/missing Image Occlusion content are shown as recoverable errors.
+- Added controlled retry tests for both Derivation and Multipart. Each holds the second read open so the test can assert that the base question remains rendered during active retry. Also covered empty required Derivation payload recovery.
+- Renderer verifier 32/32; loading verifier 23/23; Python compileall passed. Android Kotlin/Compose compilation and emulator tests remain pending; attempted Android toolchain setup hit an apt repository timeout before installation. Full log: `BUILD_BATCH41_7_7_STATIC_CHECKS.log`.
+
+---
+
 ## V3.2 Batch 41.3 — Numerical template lifecycle and Exam generation fix (2026-12-03)
 
 - Device evidence tied three symptoms to the persisted rich-content block kind: Draft cards could not be opened; after Library save as Verified, numerical templates disappeared because the DAO retrieved `NUMERICAL_TEMPLATE` but the codec only accepted lowercase; Exam admitted generic Numerical cards and rendered unsubstituted placeholders / generic answer text.

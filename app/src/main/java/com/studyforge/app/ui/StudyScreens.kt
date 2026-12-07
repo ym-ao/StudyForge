@@ -26,6 +26,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.DropdownMenu
@@ -93,9 +94,11 @@ import com.studyforge.app.data.NumericalTemplateCodec
 import com.studyforge.app.data.NumericalTemplateEngine
 import com.studyforge.app.data.NumericalTemplateAttemptRules
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -345,9 +348,43 @@ fun StudyScreen(
                 when (result) {
                     is com.studyforge.app.data.BoundedLoad.Result.Success -> {
                         val grouped = result.value.groupBy { it.questionId }
+                        val questionsById = preload.associateBy { it.id }
+                        // Payload validation can parse large text blocks or decode image
+                        // metadata. Keep that work off the Compose UI thread.
+                        val requiredPayloadIssues = withContext(Dispatchers.Default) {
+                            missingContentIds.associateWith { id ->
+                                val blocks = grouped[id].orEmpty()
+                                val question = questionsById[id]
+                                // A successful Room query can still return an unusable empty
+                                // or malformed required payload. Surface it as recoverable
+                                // content failure instead of silently marking it ready.
+                                when (question?.type) {
+                                    "Derivation" -> {
+                                        val derivationBlocks = blocks.filter { it.kind.equals("DERIVATION", ignoreCase = true) }
+                                        when {
+                                            derivationBlocks.isEmpty() -> "Required derivation steps are missing. Edit this question in Library, then retry its details."
+                                            derivationBlocks.any { DerivationRules.validate(DerivationRules.parse(it.text)) != null } ->
+                                                "The saved derivation steps are invalid. Edit this question in Library, then retry its details."
+                                            else -> null
+                                        }
+                                    }
+                                    "Image Occlusion" -> question?.let {
+                                        QuestionAuthoringRules.validateImportedImageOcclusion(it, blocks)
+                                    }
+                                    else -> null
+                                }
+                            }
+                        }
                         missingContentIds.forEach { id ->
-                            questionContentCache[id] = grouped[id].orEmpty()
-                            questionContentErrors.remove(id)
+                            val blocks = grouped[id].orEmpty()
+                            val requiredPayloadIssue = requiredPayloadIssues[id]
+                            if (requiredPayloadIssue != null) {
+                                questionContentErrors[id] = requiredPayloadIssue
+                                questionContentCache[id] = emptyList()
+                            } else {
+                                questionContentCache[id] = blocks
+                                questionContentErrors.remove(id)
+                            }
                         }
                     }
                     is com.studyforge.app.data.BoundedLoad.Result.Failure -> missingContentIds.forEach { id ->
@@ -667,8 +704,11 @@ fun StudyScreen(
         val maskedClozePrompt = remember(q.id, q.prompt) { ClozeRules.mask(q.prompt) }
         val contentLoadError = questionContentErrors[q.id]
         val questionPartsLoading = q.type == "Multipart" && !questionPartsLoaded && questionPartsLoadError == null
+        val requiredContentLoading = !contentBlocksLoaded && contentLoadError == null &&
+            q.type in setOf("Derivation", "Image Occlusion")
         // The base question is always usable before supplemental Room payloads arrive.
-        // Multipart's own prompt is also rendered immediately while its child parts load.
+        // Loading and retry indicators below describe only the missing details, never a
+        // replacement/loading state for the question card itself.
         Text("Card $progressPosition of $progressTotal", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
             progress = progressPosition.toFloat() / progressTotal.toFloat(),
@@ -702,20 +742,42 @@ fun StudyScreen(
                     }
                 }
                 if (questionPartsLoading) {
-                    Text(
-                        "Loading multipart parts…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("study-multipart-parts-loading")
-                    )
+                    Column(
+                        modifier = Modifier.fillMaxWidth().testTag("study-multipart-parts-loading"),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Text(
+                                "Loading multipart parts…",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            )
+                        }
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
                 }
-                if (!contentBlocksLoaded && contentLoadError == null && q.type in setOf("Derivation", "Image Occlusion")) {
-                    Text(
-                        "Loading extra question content…",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("study-rich-content-loading")
-                    )
+                if (requiredContentLoading) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().testTag("study-rich-content-loading"),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                            Text(
+                                when (q.type) {
+                                    "Derivation" -> "Question is ready. Loading derivation steps…"
+                                    "Image Occlusion" -> "Question is ready. Loading its diagram…"
+                                    else -> "Question is ready. Loading extra details…"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            )
+                        }
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
                 }
                 // Rich-content blocks are optional for ordinary card formats. A failed
                 // supplemental read must never interrupt Flashcard/MCQ/etc. Required
@@ -725,22 +787,42 @@ fun StudyScreen(
                     q.type in setOf("Derivation", "Image Occlusion", "Numerical")
                 }
                 if (requiredContentLoadError != null || questionPartsLoadError != null) {
-                    Text(
-                        listOfNotNull(requiredContentLoadError, questionPartsLoadError).joinToString(" "),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.testTag("study-question-content-error")
-                    )
-                    TextButton(
-                        onClick = {
-                            questionContentCache.remove(q.id)
-                            questionPartsCache.remove(q.id)
-                            questionContentErrors.remove(q.id)
-                            questionPartsErrors.remove(q.id)
-                            contentRetryToken++
-                        },
-                        modifier = Modifier.testTag("study-question-content-retry")
-                    ) { Text("Retry loading question") }
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                            .testTag("study-question-content-recovery")
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            "The question is ready, but some details could not be loaded.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.testTag("study-question-content-error")
+                        )
+                        Text(
+                            listOfNotNull(requiredContentLoadError, questionPartsLoadError).joinToString(" "),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        TextButton(
+                            onClick = {
+                                // Retry only the payload sources that actually failed. A
+                                // healthy Multipart/content cache should not be discarded.
+                                if (contentLoadError != null) {
+                                    questionContentCache.remove(q.id)
+                                    questionContentErrors.remove(q.id)
+                                }
+                                if (questionPartsLoadError != null) {
+                                    questionPartsCache.remove(q.id)
+                                    questionPartsErrors.remove(q.id)
+                                }
+                                contentRetryToken++
+                            },
+                            modifier = Modifier.testTag("study-question-content-retry")
+                        ) {
+                            Text(if (questionPartsLoadError != null && requiredContentLoadError == null) "Retry parts" else "Retry details")
+                        }
+                    }
                 }
                 activeQuestionBlocks.forEach { block ->
                     when (block.kind.uppercase()) {

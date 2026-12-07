@@ -1,3 +1,13 @@
+# Implementation status — V3.2 Batch 41.7.7
+
+- Current cumulative source baseline: Batch 41.7.7, including the actual Study loading/retry UI changes and Android-test Kotlin compile correction.
+- During supplemental loading/retry, the parent question remains visible. Only its Derivation/Image Occlusion details or Multipart child parts show the local loading state. Retry clears only the failing payload cache/error.
+- Required empty/malformed Derivation and invalid/missing Image Occlusion content is surfaced as a recoverable error. Gated Compose test coverage now includes Derivation and Multipart retry with the question held visible, plus empty Derivation payload handling.
+- Focused static checks: renderer 32/32; Study loading 23/23; Python compileall passed. Android compile, emulator instrumentation and APK remain unverified pending GitHub Actions; local toolchain setup timed out during package repository access.
+- V3 remains incomplete. Preserve app 2.1.24/code 28, Room 16, backup 15, migrations, FSRS/scheduling, package/signing identity and original blueprint.
+
+---
+
 # Implementation status — V3.2 Batch 41.3
 
 - Fixed the numerical template lifecycle break caused by uppercasing content-block kinds on Library save. The decoder, repository, editor and Question Pack now accept legacy uppercase blocks; new saves canonicalize to lowercase without truncating numerical payloads.
