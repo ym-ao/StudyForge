@@ -1,3 +1,57 @@
+# Current continuation directive — V3.2 Batch 41.7.10 timeout clock isolation (2026-12-08)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`.
+Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.
+
+## Latest connected-test evidence and diagnosis
+
+The user's Batch 41.7.9 connected-test rerun still failed only at
+`StudyQuestionFormatRenderingTest.requiredDerivationTimeoutIsLoggedAsTimeout`.
+The `TIMEOUT` category assertion passed, but `durationMillis >= 2,500 ms` failed.
+Batch 41.7.9 had moved the injected delay to `Dispatchers.Default` and changed
+elapsed measurement to `SystemClock.elapsedRealtime()`, but the shared
+`BoundedLoad.run` still created `withTimeoutOrNull` in the caller's context.
+That left the timeout timer potentially coupled to the Compose caller/frame
+dispatcher while the injected delay used a real background dispatcher.
+
+## Batch 41.7.10 correction
+
+- `BoundedLoad.run` now wraps the bounded operation in `withContext(Dispatchers.IO)`
+  before creating `withTimeoutOrNull`. The timeout timer and payload read therefore
+  use the IO dispatcher rather than inheriting the Compose caller dispatcher.
+- The instrumentation test uses a plain cancellable five-second `delay`; the
+  shared production helper supplies the IO dispatcher boundary.
+- Parent cancellation remains propagated; exceptions remain visible failures.
+- Study content and Multipart duration measurement still uses monotonic
+  `SystemClock.elapsedRealtime()`.
+- The production deadline remains **3,000 ms** and the instrumentation assertion
+  remains `durationMillis >= 2,500L`. Do not weaken either value.
+
+## Verification and limitations
+
+- Renderer verifier 33/33; Study loading verifier 22/22; Study Failure Log verifier
+  13/13; Python compileall exit 0. The original plan SHA-256 remains
+  `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Gradle executable, wrapper, Android SDK and ADB are absent in this environment.
+  Android compile, lint, JUnit, Room instrumentation, connected emulator tests,
+  APK assembly and physical-device tests were not run.
+- Details: `V3.2_BATCH_41_7_10_TIMEOUT_CLOCK_ISOLATION.md`.
+
+## Next acceptance action
+
+Push this ZIP and rerun GitHub Actions. Require
+`requiredDerivationTimeoutIsLoggedAsTimeout`, all 16 Room runtime tests, and the
+complete connected suite to pass. Then perform separate physical-device
+acceptance. Do not increase the 3-second timeout or redesign the Study screen.
+
+Preserve app 2.1.24/code 28, Room 17, backup schema 15, all prior migrations,
+FSRS/scheduling, signing/package identity, offline-first behavior, overlay
+navigation and original `StudyForge_Plan.txt` SHA-256
+`8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+V4 remains planning-only.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.9 timeout duration reliability (2026-12-08)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.

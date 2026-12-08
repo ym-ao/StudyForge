@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 registry = (ROOT / "app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt").read_text(encoding="utf-8")
 study = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text(encoding="utf-8")
 ui_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text(encoding="utf-8")
+bounded_load = (ROOT / "app/src/main/java/com/studyforge/app/data/BoundedLoad.kt").read_text(encoding="utf-8")
 content = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyContent.kt").read_text(encoding="utf-8")
 checks = {
     "Flashcard review UI tested": "flashcardRendersAnswerRevealInsteadOfLoadingForever" in ui_test,
@@ -31,7 +32,8 @@ checks = {
     "required Derivation failure is logged and skipped": "failedRequiredDerivationIsLoggedAndSkippedWithoutShowingPartialQuestion" in ui_test and '"LOAD_ERROR"' in ui_test and "activeQuestions.filterNot { it.id == q.id }" in study,
     "required payloads are gated behind a preparing state": 'testTag("study-question-preparing")' in study and "Loading required question content…" in study,
     "Derivation timeout is logged with the timeout category": "requiredDerivationTimeoutIsLoggedAsTimeout" in ui_test and '"TIMEOUT"' in ui_test and "3-second loading limit" in study,
-    "timeout regression uses a real background delay and monotonic duration measurement": "withContext(Dispatchers.Default) { delay(5_000L) }" in ui_test and "android.os.SystemClock.elapsedRealtime()" in study and "System.currentTimeMillis() - contentLoadStartedAt" not in study and "System.currentTimeMillis() - partsLoadStartedAt" not in study,
+    "bounded timeout timer is isolated from the Compose caller dispatcher": "withContext(Dispatchers.IO)" in bounded_load and "withTimeoutOrNull(timeoutMillis) { block() }" in bounded_load,
+    "timeout regression uses a real delay and monotonic elapsed-duration measurement": "contentLoader = { delay(5_000L); emptyList() }" in ui_test and "android.os.SystemClock.elapsedRealtime()" in study and "System.currentTimeMillis() - contentLoadStartedAt" not in study and "System.currentTimeMillis() - partsLoadStartedAt" not in study,
     "invalid Derivation payload is logged and skipped": "missingRequiredDerivationPayloadIsLoggedAsInvalidAndSkipped" in ui_test and '"RENDER_ERROR"' in study,
     "retry from Study Log reloads the selected question": "retryFromStudyLogLoadsOnlyTheRequestedQuestion" in ui_test and "loadStudyQueueCards(listOf(requestedId))" in study,
     "automatic skip does not show a partial Derivation or Multipart prompt": 'onNodeWithText(question.prompt).assertDoesNotExist()' in ui_test and '"study-question-preparing"' in study,

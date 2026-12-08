@@ -1,3 +1,13 @@
+## V3.2 Batch 41.7.10 — timeout clock isolation (2026-12-08)
+
+- Reviewed the user's Batch 41.7.9 project baseline after the connected-test failure persisted. Confirmed the timeout test had a real background delay but `BoundedLoad.run` still created its timeout in the Compose caller context.
+- Moved the entire bounded operation into `withContext(Dispatchers.IO)` before starting `withTimeoutOrNull`, ensuring the timer and loader use the same real-time dispatcher and do not inherit the Compose test/frame dispatcher.
+- Simplified the test loader to a cancellable five-second `delay`; retained the `TIMEOUT` category assertion, `durationMillis >= 2,500L`, the 3-second production deadline and monotonic elapsed measurement.
+- Parent cancellation remains propagated and exception/timeout results remain visible failures. No Room/backup schema, app version, signing, package identity, queue policy, Log, retry or FSRS changes.
+- Renderer verifier 33/33; Study loading verifier 22/22; Study Failure Log verifier 13/13; Python compileall exit 0. Android compile and connected tests remain pending because Gradle/wrapper/SDK/ADB are absent. See `BUILD_BATCH41_7_10_VERIFICATION_REPORT.md`.
+
+---
+
 ## V3.2 Batch 41.7.9 — timeout duration reliability (2026-12-08)
 
 - Read the Batch 41.7.8 handoff, tooling/testing strategy and the supplied project ZIP. Inspected the connected-test report diagnosis: 36/37 passed; the only failure was the Derivation timeout test's elapsed-duration assertion at line 191 after its `TIMEOUT` category assertion had passed.

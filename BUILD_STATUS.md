@@ -1,3 +1,16 @@
+# Build and verification status — V3.2 Batch 41.7.10 (2026-12-08)
+
+- Investigated the Batch 41.7.9 connected-test rerun: the Derivation timeout test still recorded `TIMEOUT`, but its elapsed-duration assertion remained below 2,500 ms.
+- Identified that `BoundedLoad.run` created `withTimeoutOrNull` in the Compose caller context even though the test's artificial delay ran on a background dispatcher. This could mix a caller/test clock for the timeout with real elapsed time for the delay.
+- Updated `BoundedLoad.run` to establish `Dispatchers.IO` before creating the timeout scope. The timeout timer and the suspending payload read now share the IO real-time dispatcher. Parent cancellation and visible failure handling are preserved.
+- Simplified the timeout test fixture to a cancellable five-second delay; the production helper now owns the dispatcher boundary. The 3,000 ms deadline and 2,500 ms minimum-duration assertion remain unchanged. Monotonic `SystemClock.elapsedRealtime()` measurements from Batch 41.7.9 remain.
+- Focused checks: renderer 33/33; Study loading 22/22; Study Failure Log 13/13; Python compileall exit 0. The unrelated spreadsheet-runtime warm-up warning appeared on stderr, but all commands returned exit 0. See `BUILD_BATCH41_7_10_STATIC_CHECKS.log` and `BUILD_BATCH41_7_10_VERIFICATION_REPORT.md`.
+- Android Kotlin/Compose compilation, lint, JUnit, Room instrumentation, connected tests, APK assembly and physical-device acceptance were not run. Gradle, wrapper, Android SDK and ADB are absent in this environment.
+- Preserve app 2.1.24/code 28, Room 17, backup schema 15, migrations, FSRS/scheduling, signing/package identity, offline-first behavior, overlay navigation and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_10_TIMEOUT_CLOCK_ISOLATION.md`.
+
+---
+
 # Build and verification status — V3.2 Batch 41.7.9 (2026-12-08)
 
 - Investigated the supplied connected-test report: 36/37 tests passed. The sole failure was `requiredDerivationTimeoutIsLoggedAsTimeout` at line 191; its `TIMEOUT` category assertion passed, but the recorded elapsed-duration assertion failed.
