@@ -1,0 +1,24 @@
+StudyForge V3.2 Batch 41.7.11 static checks (2026-12-08)
+
+$ python3 tools/verify_bounded_load_contract.py
+exit_code=0
+11/11 checks passed
+
+$ python3 tools/verify_study_format_rendering.py
+exit_code=0
+33/33 checks passed
+
+$ python3 tools/verify_study_question_loading.py
+exit_code=0
+22/22 checks passed
+
+$ python3 tools/verify_study_failure_log.py
+exit_code=0
+13/13 checks passed
+
+$ python3 -m compileall -q tools
+exit_code=0
+
+BoundedLoadTest source now contains 7 JUnit test methods. Android JUnit execution was not performed.
+StudyForge_Plan.txt SHA-256:
+8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc

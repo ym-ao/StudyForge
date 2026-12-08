@@ -1,3 +1,48 @@
+# Current continuation directive — V3.2 Batch 41.7.11 bounded-load contract hardening (2026-12-08)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`.
+Read `TOOLING.md` and `TESTING_STRATEGY.md` before continuing.
+
+## User/device status
+
+The user reports that the app is installed and all question formats have been
+tested on device. Treat format-rendering/device smoke coverage as completed for
+the user's current acceptance pass; do not ask them to repeat every format unless
+a new regression warrants it. This does not by itself prove the timed-out
+Derivation path, Room migration tests or the full connected suite passed.
+
+## Latest source update
+
+Batch 41.7.10 isolated the `BoundedLoad` timeout timer from the Compose caller
+by wrapping the bounded operation in `withContext(Dispatchers.IO)`. The production
+required-payload deadline remains 3,000 ms and the instrumentation test retains
+its `durationMillis >= 2,500L` assertion.
+
+Batch 41.7.11 adds unit-test source coverage for timeout cancellation cleanup,
+ordinary exception mapping, blank-message fallback and rejection of non-positive
+timeout values. It adds `tools/verify_bounded_load_contract.py` to the existing
+CI static-verification phase. No production behavior changed.
+
+## Verification and limitations
+
+Run `python3 tools/verify_bounded_load_contract.py` and the existing focused
+Study renderer/loading/Failure Log verifiers. These are source checks, not Android
+JUnit or runtime evidence. No Gradle/emulator tests were run for Batch 41.7.11.
+
+The prior Batch 41.7.10 handoff still requires GitHub Actions to pass
+`StudyQuestionFormatRenderingTest.requiredDerivationTimeoutIsLoggedAsTimeout`,
+all 16 Room runtime tests and the complete connected suite. Do not weaken the
+3-second production timeout or the 2,500 ms duration assertion. Inspect fresh
+XML/logcat if the test fails again.
+
+Preserve app 2.1.24/code 28, Room 17, backup schema 15, all prior migrations,
+FSRS/scheduling, signing/package identity, offline-first behavior, overlay
+navigation and original `StudyForge_Plan.txt` SHA-256
+`8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+V4 remains planning-only.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.10 timeout clock isolation (2026-12-08)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`.

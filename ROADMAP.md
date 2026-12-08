@@ -1,3 +1,8 @@
+## V3.2 Batch 41.7.11 — bounded-load contract hardening (2026-12-08)
+
+- Added unit-test source coverage for cancellation of timed-out reads, visible exception failures, safe fallback messages and positive timeout validation. Added `verify_bounded_load_contract.py` to the CI static checks.
+- This is regression-coverage hardening only; no production behavior changed. Android JUnit execution remains a CI gate. The previous Batch 41.7.10 timeout test, Room runtime tests and full connected suite still require a successful GitHub Actions run.
+
 # Approved V4 product direction — planning only (2026-11-28)
 
 See [`V4_PRODUCT_ARCHITECTURE_SPEC.md`](V4_PRODUCT_ARCHITECTURE_SPEC.md) for the standalone approved specification. Confirmed requirements: separately installable plugins; offline processing plus optional cloud AI for AI Import; automatic Image Occlusion suggestions plus manual editing; and individual review/approval of every generated question. Roadmap: V4.0 Plugin Foundation, V4.1 Offline OCR Foundation, V4.2 Intelligent Image Occlusion, V4.3 AI Import Center, V4.4 Question Review Workspace, V4.5 Advanced Learning Plugins, V4.6 Plugin Ecosystem.

@@ -53,6 +53,7 @@ jobs:
           python3 tools/verify_session_preset_edit.py
           python3 tools/verify_study_ui_performance.py
           python3 tools/verify_study_question_loading.py
+          python3 tools/verify_bounded_load_contract.py
           python3 tools/verify_study_failure_log.py
           python3 tools/verify_study_format_rendering.py
           python3 tools/verify_navigation_layout.py

@@ -1,3 +1,10 @@
+
+## Build status addendum — Batch 41.7.11 bounded-load contract hardening (2026-12-08)
+
+- Added BoundedLoad unit-test cases for cancellation cleanup after timeout, exception-to-visible-failure mapping, blank-message fallback and rejection of non-positive deadlines. Existing success, timeout and caller-cancellation cases are retained.
+- Added `tools/verify_bounded_load_contract.py` to the workflow's lightweight verifier phase.
+- This batch adds test source and a static source-contract check only. It does not establish that Android JUnit tests compiled or executed. No Gradle/emulator run was started for this isolated test-coverage change.
+- The earlier Batch 41.7.10 acceptance gate remains open: GitHub Actions must pass `requiredDerivationTimeoutIsLoggedAsTimeout`, all 16 Room runtime tests and the complete connected suite.
 # Build and verification status — V3.2 Batch 41.7.10 (2026-12-08)
 
 - Investigated the Batch 41.7.9 connected-test rerun: the Derivation timeout test still recorded `TIMEOUT`, but its elapsed-duration assertion remained below 2,500 ms.

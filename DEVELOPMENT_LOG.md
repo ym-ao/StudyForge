@@ -1,3 +1,10 @@
+## V3.2 Batch 41.7.11 — bounded-load contract hardening (2026-12-08)
+
+- Added unit regression coverage that timeout cancels the in-flight payload read, ordinary exceptions remain visible failures, blank exception messages use a stable fallback, and non-positive deadlines are rejected. Existing success, timeout and parent-cancellation tests remain.
+- Added `verify_bounded_load_contract.py` and wired it into the lightweight Android CI static-verification phase.
+- Production behavior is unchanged: Batch 41.7.10 IO dispatcher isolation and the 3-second required-payload deadline remain intact. Android JUnit execution is not claimed; no heavy Gradle/emulator run was performed for this isolated test-contract batch.
+- The Batch 41.7.10 connected-test acceptance gate remains open until GitHub Actions confirms the timeout regression, 16 Room runtime tests and full connected suite.
+
 ## V3.2 Batch 41.7.10 — timeout clock isolation (2026-12-08)
 
 - Reviewed the user's Batch 41.7.9 project baseline after the connected-test failure persisted. Confirmed the timeout test had a real background delay but `BoundedLoad.run` still created its timeout in the Compose caller context.

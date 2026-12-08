@@ -1,3 +1,8 @@
+## V3.2 Batch 41.7.11 — bounded-load contract hardening (2026-12-08)
+
+- Strengthened BoundedLoad regression tests for timeout cancellation cleanup, exception-to-failure mapping, safe fallback messages and invalid timeout rejection.
+- Added a CI-wired static contract verifier. No production runtime behavior or persistence/scheduling identity changed.
+
 ## V3.2 Batch 41.7.7 — Study loading and in-place retry UI (2026-12-07)
 
 - Responded to the Batch 41.7.6 follow-up Actions log: fixed the Android-test Kotlin compile error at `StudyQuestionFormatRenderingTest.kt:137:73` by replacing the invalid collection-level `assertDoesNotExist()` with `fetchSemanticsNodes().isEmpty()`.
