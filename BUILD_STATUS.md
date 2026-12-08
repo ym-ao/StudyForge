@@ -1,3 +1,16 @@
+# Build and verification status — V3.2 Batch 41.7.9 (2026-12-08)
+
+- Investigated the supplied connected-test report: 36/37 tests passed. The sole failure was `requiredDerivationTimeoutIsLoggedAsTimeout` at line 191; its `TIMEOUT` category assertion passed, but the recorded elapsed-duration assertion failed.
+- Updated the timeout test fixture to run its artificial five-second cancellable delay on `Dispatchers.Default`, independent of Compose/UI-thread scheduling.
+- Replaced wall-clock elapsed-duration calculations for Study rich-content and Multipart payload reads with monotonic Android `SystemClock.elapsedRealtime()`.
+- Preserved the 3-second deadline, automatic skip, persistent Study Log, selected-question retry, source question, and FSRS/review behavior. No schema, backup, version, signing, or package identity changes.
+- Focused checks: renderer 32/32; Study loading 22/22; Study Log architecture 13/13; Python compileall exit 0. See `BUILD_BATCH41_7_9_STATIC_CHECKS.log` and `BUILD_BATCH41_7_9_VERIFICATION_REPORT.md`.
+- Android Kotlin/Compose compilation, lint, JUnit, Room instrumentation, connected tests, APK assembly and physical-device acceptance were not run. Java/Javac 21.0.12.1 are present; Gradle, wrapper, Android SDK and ADB are absent. `/dev/kvm` is absent. A 60-second bootstrap attempt timed out during Debian APT repository refresh.
+- Preserve app 2.1.24/code 28, Room 17, backup schema 15, all prior migrations, FSRS/scheduling, signing/package identity, offline-first behavior, overlay navigation and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_9_TIMEOUT_DURATION_FIX.md`.
+
+---
+
 # Build and verification status — V3.2 Batch 41.7.8 (2026-12-08)
 
 - Implemented the user-approved 3-second timed payload-loading policy and persistent Study Log. Required payload failures/timeouts are recorded with question metadata, failure category, reason, duration and timestamp; failed questions are removed only from the active in-memory session queue, not deleted from Library or graded. No FSRS/review update occurs for a skipped question.

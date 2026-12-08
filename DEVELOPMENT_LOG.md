@@ -1,3 +1,14 @@
+## V3.2 Batch 41.7.9 — timeout duration reliability (2026-12-08)
+
+- Read the Batch 41.7.8 handoff, tooling/testing strategy and the supplied project ZIP. Inspected the connected-test report diagnosis: 36/37 passed; the only failure was the Derivation timeout test's elapsed-duration assertion at line 191 after its `TIMEOUT` category assertion had passed.
+- Made the timeout fixture's artificial five-second cancellable delay run on `Dispatchers.Default`, avoiding reliance on Compose/UI-thread scheduling for the delay.
+- Changed Study rich-content and Multipart duration measurement to Android monotonic `SystemClock.elapsedRealtime()` rather than wall-clock `System.currentTimeMillis()`.
+- Preserved the 3-second required-payload deadline, automatic skip, persistent Log, one-question retry and no-FSRS-update contract. No Room/backup schema, app version, signing or package identity changes.
+- Renderer verifier 32/32; Study loading verifier 22/22; Study Log verifier 13/13; Python compileall exit 0. The original plan SHA-256 is unchanged.
+- Android build and connected instrumentation remain pending: Gradle/wrapper/Android SDK/ADB are absent; bootstrap attempt timed out during APT refresh. See `BUILD_BATCH41_7_9_VERIFICATION_REPORT.md`.
+
+---
+
 ## V3.2 Batch 41.7.7 — Study loading and in-place retry UI (2026-12-07)
 
 - Read the user's Batch 41.7.6 handoff and the new Actions log archive. Confirmed 41.7.6 changed only the Derivation test fixture. The new failure is a compile-time issue at `StudyQuestionFormatRenderingTest.kt:137:73`: collection `onAllNodesWithText(...)` was incorrectly followed by `assertDoesNotExist()`. Changed it to `fetchSemanticsNodes().isEmpty()`.
@@ -397,10 +408,10 @@ This log is append-only in spirit: new dated entries are added at the top; histo
 
 ## Historical source snapshot — 2.1.0 (retained)
 
-**Date:** 2026-11-23  
-**App versionCode:** 5  
-**Room database version:** 2  
-**JSON backup schema:** 2  
+**Date:** 2026-11-23
+**App versionCode:** 5
+**Room database version:** 2
+**JSON backup schema:** 2
 **Release status:** Source package and project handoff docs prepared. Successful CI build not yet evidenced in the supplied material.
 
 ### Project documentation and handoff package — 2026-11-23

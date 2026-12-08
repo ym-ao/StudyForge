@@ -31,6 +31,7 @@ checks = {
     "required Derivation failure is logged and skipped": "failedRequiredDerivationIsLoggedAndSkippedWithoutShowingPartialQuestion" in ui_test and '"LOAD_ERROR"' in ui_test and "activeQuestions.filterNot { it.id == q.id }" in study,
     "required payloads are gated behind a preparing state": 'testTag("study-question-preparing")' in study and "Loading required question content…" in study,
     "Derivation timeout is logged with the timeout category": "requiredDerivationTimeoutIsLoggedAsTimeout" in ui_test and '"TIMEOUT"' in ui_test and "3-second loading limit" in study,
+    "timeout regression uses a real background delay and monotonic duration measurement": "withContext(Dispatchers.Default) { delay(5_000L) }" in ui_test and "android.os.SystemClock.elapsedRealtime()" in study and "System.currentTimeMillis() - contentLoadStartedAt" not in study and "System.currentTimeMillis() - partsLoadStartedAt" not in study,
     "invalid Derivation payload is logged and skipped": "missingRequiredDerivationPayloadIsLoggedAsInvalidAndSkipped" in ui_test and '"RENDER_ERROR"' in study,
     "retry from Study Log reloads the selected question": "retryFromStudyLogLoadsOnlyTheRequestedQuestion" in ui_test and "loadStudyQueueCards(listOf(requestedId))" in study,
     "automatic skip does not show a partial Derivation or Multipart prompt": 'onNodeWithText(question.prompt).assertDoesNotExist()' in ui_test and '"study-question-preparing"' in study,

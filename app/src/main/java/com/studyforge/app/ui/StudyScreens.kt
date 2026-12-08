@@ -338,7 +338,7 @@ fun StudyScreen(
         // Fetch both payload tables in at most two bounded Room queries. Each query runs
         // concurrently; this avoids serial per-card round trips and the prior queue/cache race.
         supervisorScope {
-            val contentLoadStartedAt = System.currentTimeMillis()
+            val contentLoadStartedAt = android.os.SystemClock.elapsedRealtime()
             val blocksTask = if (missingContentIds.isNotEmpty()) async {
                 com.studyforge.app.data.BoundedLoad.run(
                     timeoutMillis = 3_000L,
@@ -349,7 +349,7 @@ fun StudyScreen(
                         .sortedWith(compareBy<QuestionContentBlockEntity>({ it.questionId }, { it.position }))
                 }
             } else null
-            val partsLoadStartedAt = System.currentTimeMillis()
+            val partsLoadStartedAt = android.os.SystemClock.elapsedRealtime()
             val partsTask = if (missingPartIds.isNotEmpty()) async {
                 com.studyforge.app.data.BoundedLoad.run(
                     timeoutMillis = 3_000L,
@@ -379,7 +379,7 @@ fun StudyScreen(
                                         questionPrompt = question.prompt.take(500), questionType = question.type,
                                         subject = question.subject, chapter = question.chapter,
                                         failureCategory = "RENDER_ERROR", message = issue,
-                                        durationMillis = (System.currentTimeMillis() - partsLoadStartedAt).coerceAtLeast(0L),
+                                        durationMillis = (android.os.SystemClock.elapsedRealtime() - partsLoadStartedAt).coerceAtLeast(0L),
                                         occurredAt = System.currentTimeMillis()
                                     ))
                                 }
@@ -398,7 +398,7 @@ fun StudyScreen(
                                 questionPrompt = question.prompt.take(500), questionType = question.type,
                                 subject = question.subject, chapter = question.chapter,
                                 failureCategory = if (result.message.contains("3-second")) "TIMEOUT" else "LOAD_ERROR",
-                                message = result.message.take(1000), durationMillis = (System.currentTimeMillis() - partsLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
+                                message = result.message.take(1000), durationMillis = (android.os.SystemClock.elapsedRealtime() - partsLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
                             ))
                         }
                     }
@@ -450,7 +450,7 @@ fun StudyScreen(
                                     questionPrompt = question.prompt.take(500), questionType = question.type,
                                     subject = question.subject, chapter = question.chapter,
                                     failureCategory = "RENDER_ERROR", message = requiredPayloadIssue,
-                                    durationMillis = (System.currentTimeMillis() - contentLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
+                                    durationMillis = (android.os.SystemClock.elapsedRealtime() - contentLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
                                 )) }
                             } else {
                                 questionContentCache[id] = blocks
@@ -467,7 +467,7 @@ fun StudyScreen(
                                 questionPrompt = question.prompt.take(500), questionType = question.type,
                                 subject = question.subject, chapter = question.chapter,
                                 failureCategory = if (result.message.contains("3-second")) "TIMEOUT" else "LOAD_ERROR",
-                                message = result.message.take(1000), durationMillis = (System.currentTimeMillis() - contentLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
+                                message = result.message.take(1000), durationMillis = (android.os.SystemClock.elapsedRealtime() - contentLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
                             ))
                         }
                     }

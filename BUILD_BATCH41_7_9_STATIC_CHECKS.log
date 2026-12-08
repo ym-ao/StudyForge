@@ -1,0 +1,32 @@
+StudyForge V3.2 Batch 41.7.9 static verification
+Source baseline: user-uploaded StudyForge-V3.2-Batch-41.7.8-Timed-Study-Loading-Failure-Log.zip
+
+Connected-test evidence reviewed:
+- Previous connected report: 37 total; 36 passed; 1 failed.
+- Sole failure: requiredDerivationTimeoutIsLoggedAsTimeout, StudyQuestionFormatRenderingTest.kt:191.
+- TIMEOUT category assertion passed; durationMillis >= 2500 assertion failed.
+
+Changes:
+- Timeout fixture uses withContext(Dispatchers.Default) { delay(5_000L) }.
+- Study content and Multipart elapsed duration use android.os.SystemClock.elapsedRealtime().
+- 3-second bounded load deadlines are unchanged.
+
+Focused verification:
+PASS: python3 tools/verify_study_format_rendering.py — 32/32
+PASS: python3 tools/verify_study_question_loading.py — 22/22
+PASS: python3 tools/verify_study_failure_log.py — 13/13
+PASS: python3 -m compileall -q tools — exit 0
+PASS: StudyForge_Plan.txt SHA-256 unchanged
+
+Environment:
+- Java/Javac 21.0.12.1.
+- Gradle executable: absent.
+- Gradle wrapper: absent.
+- Android SDK / ADB: absent.
+- /dev/kvm: absent.
+- `timeout 60 bash scripts/bootstrap_android_tools.sh`: timed out during Debian APT repository refresh.
+
+Not run:
+- Android Kotlin/Compose compilation, lint, JUnit, Room instrumentation, connected Android tests, APK assembly, emulator/device tests.
+
+Conclusion: focused source verifiers pass; Android runtime acceptance remains pending GitHub Actions and device testing.

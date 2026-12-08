@@ -28,8 +28,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicReference
 
 /** Real Compose rendering smoke tests for every registered study format and Numerical Practice. */
@@ -183,7 +185,7 @@ class StudyQuestionFormatRenderingTest {
         renderReviewQuestion(
             question,
             expectedText = null,
-            contentLoader = { delay(5_000L); emptyList() },
+            contentLoader = { withContext(Dispatchers.Default) { delay(5_000L) }; emptyList() },
             onStudyFailure = { failure.set(it) }
         )
         composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }

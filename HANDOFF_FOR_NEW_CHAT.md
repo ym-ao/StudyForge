@@ -1,3 +1,34 @@
+# Current continuation directive — V3.2 Batch 41.7.9 timeout duration reliability (2026-12-08)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.
+
+## Latest connected-test evidence
+
+The supplied Batch 41.7.8 Android connected-test report contains 37 tests: 36 passed and one failed. The sole failure is `StudyQuestionFormatRenderingTest.requiredDerivationTimeoutIsLoggedAsTimeout` at line 191. The `TIMEOUT` failure-category assertion passed; the elapsed-duration assertion `durationMillis >= 2,500 ms` failed.
+
+## Batch 41.7.9 source correction
+
+- The Derivation timeout test now runs its injected five-second cancellable delay on `Dispatchers.Default`, rather than inheriting the Compose/UI-thread coroutine context.
+- Study rich-content and Multipart elapsed-duration measurement now uses monotonic `android.os.SystemClock.elapsedRealtime()` rather than wall-clock `System.currentTimeMillis()`.
+- The test still asserts both `TIMEOUT` classification and a minimum recorded duration. Do not weaken or delete this assertion.
+- The production timeout remains exactly **3,000 ms**. Automatic skip, persistent Log, one-question retry, source question retention, and no-review/no-FSRS-update behavior remain unchanged.
+- No Room/backup schema, app version, package/signing identity, or scheduling changes.
+
+## Verification and limitations
+
+- Renderer verifier 32/32; Study loading verifier 22/22; Study Failure Log verifier 13/13; `python3 -m compileall -q tools` exit 0.
+- Original `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Java/Javac 21.0.12.1 are present. Gradle executable, Gradle wrapper, Android SDK and ADB are absent; `/dev/kvm` is absent. A 60-second bootstrap attempt timed out during Debian APT repository refresh.
+- Android Kotlin/Compose compilation, lint, JUnit, Room instrumentation, connected emulator tests, APK assembly and physical-device checks were not run. Static verifier success is not Android runtime acceptance.
+
+## Next acceptance action
+
+Push this ZIP and rerun GitHub Actions. Require the timeout test and the full connected suite to pass. If it fails again, inspect the new XML and logcat before changing the implementation. Do not increase the 3-second timeout or redesign the Study screen.
+
+Details: `V3.2_BATCH_41_7_9_TIMEOUT_DURATION_FIX.md`; report: `BUILD_BATCH41_7_9_VERIFICATION_REPORT.md`.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.8 Timed Study loading and persistent failure Log (2026-12-08)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.
