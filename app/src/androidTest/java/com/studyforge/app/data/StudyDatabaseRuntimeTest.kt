@@ -102,6 +102,12 @@ class StudyDatabaseRuntimeTest {
             id = "runtime-f1", name = "Runtime filter", sourceTitle = "Runtime test",
             createdAfter = "2026-01-01"
         ))
+        dao.insertStudyFailureLog(StudyFailureLogEntity(
+            id = "runtime-log1", questionId = question.id, questionPrompt = question.prompt,
+            questionType = "Derivation", subject = question.subject, chapter = "Chapter 1",
+            failureCategory = "TIMEOUT", message = "Exceeded 3 seconds", durationMillis = 3_000L,
+            occurredAt = 300L
+        ))
 
         assertNotNull(dao.getQuestion(question.id))
         assertEquals(listOf("runtime-c1"), dao.getCollectionIds(question.id))
@@ -113,6 +119,10 @@ class StudyDatabaseRuntimeTest {
         assertEquals(1, dao.getAllQuestionVersions().size)
         assertEquals(1, dao.getAllTags().size)
         assertEquals(1, dao.getAllSavedFilterPresets().size)
+        assertEquals(1, dao.observeStudyFailureLogs().first().size)
+        assertEquals(1, dao.observeUnreadStudyFailureCount().first())
+        dao.markStudyFailureLogRead("runtime-log1")
+        assertEquals(0, dao.observeUnreadStudyFailureCount().first())
         assertEquals(0.92, dao.getSettings()?.desiredRetention ?: 0.0, 0.0)
 
         firstOpen.close()

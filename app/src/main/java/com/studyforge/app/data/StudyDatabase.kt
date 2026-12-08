@@ -219,6 +219,23 @@ data class QuestionPartEntity(
     @ColumnInfo(defaultValue = "") val acceptedAnswers: String = ""
 )
 
+
+@Entity(tableName = "study_failure_logs", indices = [Index("occurredAt"), Index("isRead")])
+data class StudyFailureLogEntity(
+    @PrimaryKey val id: String,
+    val questionId: String,
+    val questionPrompt: String,
+    val questionType: String,
+    val subject: String,
+    val chapter: String,
+    val failureCategory: String,
+    val message: String,
+    val durationMillis: Long,
+    val occurredAt: Long,
+    val isRead: Boolean = false,
+    val isResolved: Boolean = false
+)
+
 @Entity(tableName = "study_session_presets")
 data class StudySessionPresetEntity(
     @PrimaryKey val id: String,
@@ -327,6 +344,27 @@ data class ProgressExamStats(
 
 @Dao
 interface StudyDao {
+    @Query("SELECT * FROM study_failure_logs ORDER BY occurredAt DESC")
+    fun observeStudyFailureLogs(): Flow<List<StudyFailureLogEntity>>
+
+    @Query("SELECT COUNT(*) FROM study_failure_logs WHERE isRead = 0")
+    fun observeUnreadStudyFailureCount(): Flow<Int>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertStudyFailureLog(log: StudyFailureLogEntity)
+
+    @Query("UPDATE study_failure_logs SET isRead = 1 WHERE id = :id")
+    suspend fun markStudyFailureLogRead(id: String)
+
+    @Query("UPDATE study_failure_logs SET isRead = 1")
+    suspend fun markAllStudyFailureLogsRead()
+
+    @Query("UPDATE study_failure_logs SET isResolved = 1 WHERE id = :id")
+    suspend fun markStudyFailureLogResolved(id: String)
+
+    @Query("DELETE FROM study_failure_logs WHERE isResolved = 1")
+    suspend fun deleteResolvedStudyFailureLogs()
+
     @Query("SELECT * FROM questions ORDER BY updatedAt DESC")
     fun observeQuestions(): Flow<List<QuestionEntity>>
 
@@ -794,8 +832,8 @@ interface StudyDao {
 }
 
 @Database(
-    entities = [QuestionEntity::class, CollectionEntity::class, QuestionCollectionCrossRef::class, ReviewLogEntity::class, StudySettingsEntity::class, SavedFilterPresetEntity::class, TagEntity::class, QuestionContentBlockEntity::class, QuestionPartEntity::class, StudySessionPresetEntity::class, ExamAttemptEntity::class, QuestionVersionEntity::class],
-    version = 16,
+    entities = [QuestionEntity::class, CollectionEntity::class, QuestionCollectionCrossRef::class, ReviewLogEntity::class, StudySettingsEntity::class, SavedFilterPresetEntity::class, TagEntity::class, QuestionContentBlockEntity::class, QuestionPartEntity::class, StudySessionPresetEntity::class, ExamAttemptEntity::class, QuestionVersionEntity::class, StudyFailureLogEntity::class],
+    version = 17,
     exportSchema = false
 )
 abstract class StudyDatabase : RoomDatabase() {
@@ -929,13 +967,21 @@ abstract class StudyDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS study_failure_logs (id TEXT NOT NULL, questionId TEXT NOT NULL, questionPrompt TEXT NOT NULL, questionType TEXT NOT NULL, subject TEXT NOT NULL, chapter TEXT NOT NULL, failureCategory TEXT NOT NULL, message TEXT NOT NULL, durationMillis INTEGER NOT NULL, occurredAt INTEGER NOT NULL, isRead INTEGER NOT NULL, isResolved INTEGER NOT NULL, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_study_failure_logs_occurredAt ON study_failure_logs(occurredAt)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_study_failure_logs_isRead ON study_failure_logs(isRead)")
+            }
+        }
+
         @Volatile private var INSTANCE: StudyDatabase? = null
         fun get(context: Context): StudyDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(
                 context.applicationContext,
                 StudyDatabase::class.java,
                 "studyforge.db"
-            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16).build().also { INSTANCE = it }
+            ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14, MIGRATION_14_15, MIGRATION_15_16, MIGRATION_16_17).build().also { INSTANCE = it }
         }
     }
 }

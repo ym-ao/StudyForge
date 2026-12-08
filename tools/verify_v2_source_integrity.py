@@ -51,14 +51,14 @@ current_plan = read("PROJECT_PLAN.md")
 assert 'versionName = "2.1.24"' in app_gradle, "Unexpected app versionName"
 assert "Version 2.1.24 • StudyForge learning system" in app_ui, "Dashboard release label is stale"
 assert re.search(r"versionCode\s*=\s*28\b", app_gradle), "Unexpected versionCode"
-assert re.search(r"version\s*=\s*16\s*,", database), "Current Room schema must be 16"
-assert "Current Room database schema version 16" in current_plan, "PROJECT_PLAN Room baseline is stale"
+assert re.search(r"version\s*=\s*17\s*,", database), "Current Room schema must be 17"
+assert "Current Room database schema version 17" in current_plan, "PROJECT_PLAN Room baseline is stale"
 assert "Backup JSON schema version 15" in current_plan, "PROJECT_PLAN backup baseline is stale"
-assert "1 -> 2` through `15 -> 16" in current_plan, "PROJECT_PLAN migration baseline is stale"
+assert "1 -> 2` through `16 -> 17" in current_plan, "PROJECT_PLAN migration baseline is stale"
 
 # Every additive Room migration from the original schema to the current schema
 # must be declared, and every migration must be registered in the builder.
-migration_pairs = [(n, n + 1) for n in range(1, 16)]
+migration_pairs = [(n, n + 1) for n in range(1, 17)]
 for old, new in migration_pairs:
     name = f"MIGRATION_{old}_{new}"
     assert name in database, f"Missing Room migration {old}->{new}"
@@ -74,7 +74,7 @@ assert "python3 tools/verify_cloze_reimplementation.py" in workflow
 assert "python3 tools/verify_release_2_1_24.py" in workflow
 assert "python3 tools/verify_v2_source_integrity.py" in workflow
 assert "verify_release_2_1_23.py" not in workflow
-for old, new in [(n, n + 1) for n in range(7, 16)]:
+for old, new in [(n, n + 1) for n in range(7, 17)]:
     assert f"verify_migration_{old}_{new}.py" in workflow, f"CI omits SQLite migration check {old}->{new}"
 assert "verify_backup_schema_15.py" in workflow
 assert "verify_backup_media_import.py" in workflow
@@ -174,7 +174,7 @@ assert len(plan.strip()) > 1000, "Original project blueprint is unexpectedly emp
 
 print("PASS: version 2.1.24 / code 28 consistency")
 print("PASS: maintained PROJECT_PLAN technical baseline matches current source")
-print("PASS: Room schema 16 and registered additive migrations 1->2 through 15->16")
+print("PASS: Room schema 17 and registered additive migrations 1->2 through 16->17")
 print("PASS: JSON backup schema 15 export and import compatibility 1..15")
 print("PASS: current CI verifier, migration checks, artifacts, and signing contract")
 print("PASS: Room Android instrumentation tests and emulator CI execution are wired")

@@ -20,15 +20,17 @@ import com.studyforge.app.data.QuestionContentBlockEntity
 import com.studyforge.app.data.QuestionEntity
 import com.studyforge.app.data.QuestionPartEntity
 import com.studyforge.app.data.StudyQueueQuery
+import com.studyforge.app.data.StudyFailureLogEntity
 import com.studyforge.app.data.StudySettingsEntity
 import org.json.JSONArray
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
-import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.delay
+import java.util.concurrent.atomic.AtomicReference
 
 /** Real Compose rendering smoke tests for every registered study format and Numerical Practice. */
 @RunWith(AndroidJUnit4::class)
@@ -38,12 +40,14 @@ class StudyQuestionFormatRenderingTest {
 
     private fun renderReviewQuestion(
         question: QuestionEntity,
-        expectedText: String,
+        expectedText: String?,
         blocks: List<QuestionContentBlockEntity> = emptyList(),
         parts: List<QuestionPartEntity> = emptyList(),
         contentLoader: suspend (List<String>) -> List<QuestionContentBlockEntity> = { ids -> blocks.filter { it.questionId in ids } },
         partsLoader: suspend (List<String>) -> List<QuestionPartEntity> = { ids -> parts.filter { it.questionId in ids } },
-        expectedTextTimeoutMillis: Long = 10_000L
+        expectedTextTimeoutMillis: Long = 10_000L,
+        onStudyFailure: suspend (StudyFailureLogEntity) -> Unit = {},
+        retryQuestionId: String? = null
     ) {
         composeRule.setContent {
             MaterialTheme {
@@ -67,20 +71,24 @@ class StudyQuestionFormatRenderingTest {
                     onSaveSessionPreset = {},
                     onDeleteSessionPreset = {},
                     onSaveExamAttempt = {},
-                    onReview = { _, _, _, _, _ -> }
+                    onReview = { _, _, _, _, _ -> },
+                    onStudyFailure = onStudyFailure,
+                    retryQuestionId = retryQuestionId
                 )
             }
         }
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithTag("study-question-ready").fetchSemanticsNodes().isNotEmpty()
+        if (expectedText != null) {
+            composeRule.waitUntil(timeoutMillis = 10_000L) {
+                composeRule.onAllNodesWithTag("study-question-ready").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("study-question-ready").assertExists()
+            composeRule.onNodeWithTag("study-question-type").assertTextEquals(question.type.uppercase())
+            composeRule.onNodeWithTag("study-question-loading").assertDoesNotExist()
+            composeRule.waitUntil(timeoutMillis = expectedTextTimeoutMillis) {
+                composeRule.onAllNodesWithText(expectedText, substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText(expectedText, substring = true).assertExists()
         }
-        composeRule.onNodeWithTag("study-question-ready").assertExists()
-        composeRule.onNodeWithTag("study-question-type").assertTextEquals(question.type.uppercase())
-        composeRule.onNodeWithTag("study-question-loading").assertDoesNotExist()
-        composeRule.waitUntil(timeoutMillis = expectedTextTimeoutMillis) {
-            composeRule.onAllNodesWithText(expectedText, substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText(expectedText, substring = true).assertExists()
     }
 
     @Test fun flashcardRendersAnswerRevealInsteadOfLoadingForever() {
@@ -97,165 +105,144 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Show answer").assertExists()
     }
 
-    @Test fun failedMultipartPartsCanBeRetriedWithoutHidingParentPrompt() {
+    @Test fun failedMultipartPartsAreLoggedAndSkippedWithoutShowingPartialQuestion() {
         val question = QuestionEntity(
             "ui-retry-multipart",
             "A vehicle travels 100 m. Calculate speed and state its SI unit.",
             "",
             type = "Multipart"
         )
-        val attempts = AtomicInteger(0)
-        val retryStarted = AtomicBoolean(false)
-        val allowSuccessfulRetry = AtomicBoolean(false)
-        val retryGate = CompletableDeferred<Unit>()
-        val parts = listOf(
-            QuestionPartEntity(
-                "ui-retry-multipart-part-a",
-                question.id,
-                0,
-                "Part A: Calculate the average speed.",
-                "10 m/s"
-            ),
-            QuestionPartEntity(
-                "ui-retry-multipart-part-b",
-                question.id,
-                1,
-                "Part B: State the SI unit of speed.",
-                "m/s"
-            )
-        )
-
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
         renderReviewQuestion(
             question,
-            question.prompt,
-            partsLoader = { ids ->
-                attempts.incrementAndGet()
-                if (!allowSuccessfulRetry.get()) error("temporary multipart parts read failure")
-                retryStarted.set(true)
-                retryGate.await()
-                parts.filter { it.questionId in ids }
-            }
+            expectedText = null,
+            partsLoader = { error("temporary multipart parts read failure") },
+            onStudyFailure = { failure.set(it) }
         )
-
-        composeRule.waitUntil(timeoutMillis = 12_000L) { attempts.get() >= 1 }
+        composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }
+        val logged = requireNotNull(failure.get())
+        assertEquals("LOAD_ERROR", logged.failureCategory)
+        assertEquals(question.id, logged.questionId)
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("study-question-preparing").fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodesWithText("You're caught up").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("study-question-ready").assertExists()
-        composeRule.onNodeWithText(question.prompt).assertExists()
-        composeRule.onNodeWithTag("study-question-content-error").assertExists()
-        check(composeRule.onAllNodesWithText("Part A: Calculate the average speed.").fetchSemanticsNodes().isEmpty()) {
-            "Multipart child prompts must not appear before the failed parts query is retried."
-        }
-
-        allowSuccessfulRetry.set(true)
-        composeRule.onNodeWithTag("study-question-content-retry").performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            attempts.get() >= 2 && retryStarted.get() &&
-                composeRule.onAllNodesWithTag("study-multipart-parts-loading").fetchSemanticsNodes().isNotEmpty()
-        }
-        // Retrying child rows must not replace or hide the already-rendered parent question.
-        composeRule.onNodeWithTag("study-question-ready").assertExists()
-        composeRule.onNodeWithText(question.prompt).assertExists()
-        retryGate.complete(Unit)
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty() &&
-                composeRule.onAllNodesWithText("Part A: Calculate the average speed.").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("Part B: State the SI unit of speed.").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertDoesNotExist()
     }
 
-    @Test fun failedRequiredDerivationContentCanBeRetried() {
+    @Test fun failedRequiredDerivationIsLoggedAndSkippedWithoutShowingPartialQuestion() {
         val question = QuestionEntity(
             "ui-retry-derivation",
             "Derive acceleration from Newton's second law.",
             "a = F/m",
             type = "Derivation"
         )
-        val attempts = AtomicInteger(0)
-        val retryStarted = AtomicBoolean(false)
-        val retryGate = CompletableDeferred<Unit>()
-        // Keep every automatic/restarted load failing until the test explicitly taps Retry.
-        // A fail-once loader is nondeterministic because Compose may legitimately restart
-        // the hydration effect; a second automatic read would otherwise hide the error UI.
-        val allowSuccessfulRetry = AtomicBoolean(false)
-        val derivation = QuestionContentBlockEntity(
-            "ui-retry-derivation-block",
-            question.id,
-            0,
-            "DERIVATION",
-            DerivationRules.serialize(
-                listOf(DerivationRules.Step("Rearrange Newton's second law", "a = F/m", "Divide both sides by mass."))
-            )
-        )
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
         renderReviewQuestion(
             question,
-            question.prompt,
-            contentLoader = { ids ->
-                attempts.incrementAndGet()
-                if (!allowSuccessfulRetry.get()) error("temporary derivation content read failure")
-                retryStarted.set(true)
-                retryGate.await()
-                listOf(derivation).filter { it.questionId in ids }
-            }
+            expectedText = null,
+            contentLoader = { error("temporary derivation content read failure") },
+            onStudyFailure = { failure.set(it) }
         )
-        // The base prompt must remain usable while the required payload has failed.
-        // Keep the loader failing until the explicit Retry interaction so a restarted
-        // hydration effect cannot accidentally turn this into an automatic recovery test.
-        composeRule.waitUntil(timeoutMillis = 12_000L) { attempts.get() >= 1 }
+        composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }
+        val logged = requireNotNull(failure.get())
+        assertEquals("LOAD_ERROR", logged.failureCategory)
+        assertEquals(question.id, logged.questionId)
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("study-question-preparing").fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodesWithText("You're caught up").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("study-question-content-error").assertExists()
-        composeRule.onNodeWithTag("study-question-ready").assertExists()
-        composeRule.onNodeWithText(question.prompt).assertExists()
-        check(composeRule.onAllNodesWithText("Rearrange Newton's second law").fetchSemanticsNodes().isEmpty()) {
-            "Derivation steps must not appear before the user retries the failed required payload."
-        }
-        allowSuccessfulRetry.set(true)
-        composeRule.onNodeWithTag("study-question-content-retry").performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            attempts.get() >= 2 && retryStarted.get() &&
-                composeRule.onAllNodesWithTag("study-rich-content-loading").fetchSemanticsNodes().isNotEmpty()
-        }
-        // The same question card remains visible while only its Derivation details retry.
-        composeRule.onNodeWithTag("study-question-ready").assertExists()
-        composeRule.onNodeWithText(question.prompt).assertExists()
-        retryGate.complete(Unit)
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isEmpty() &&
-                composeRule.onAllNodesWithText("Derivation practice", substring = true).fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("Rearrange Newton's second law").assertExists()
-        composeRule.onNodeWithText("Derive acceleration from Newton's second law.").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertDoesNotExist()
     }
 
-
-    @Test fun missingRequiredDerivationPayloadShowsRecoveryInsteadOfBlankContent() {
+    @Test fun emptyMultipartPartsAreLoggedAsInvalidAndSkipped() {
         val question = QuestionEntity(
-            "ui-missing-derivation",
-            "Derive the equation for momentum.",
-            "p = mv",
-            type = "Derivation"
+            "ui-empty-multipart", "A vehicle travels 100 m. Calculate speed.", "", type = "Multipart"
         )
-        renderReviewQuestion(question, question.prompt, contentLoader = { emptyList() })
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
+        renderReviewQuestion(
+            question,
+            expectedText = null,
+            partsLoader = { emptyList() },
+            onStudyFailure = { failure.set(it) }
+        )
+        composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }
+        assertEquals("RENDER_ERROR", requireNotNull(failure.get()).failureCategory)
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("study-question-preparing").fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodesWithText("You're caught up").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("study-question-ready").assertExists()
-        composeRule.onNodeWithText(question.prompt).assertExists()
-        composeRule.onNodeWithTag("study-question-content-error").assertExists()
-        composeRule.onNodeWithTag("study-question-content-retry").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertDoesNotExist()
     }
 
-    @Test fun slowMultipartPartsDoNotBlockParentQuestionPrompt() {
-        renderReviewQuestion(
-            QuestionEntity("ui-slow-parts", "A vehicle travels 100 m. Calculate speed.", "", type = "Multipart"),
-            "Loading multipart parts…",
-            partsLoader = { awaitCancellation() }
+    @Test fun requiredDerivationTimeoutIsLoggedAsTimeout() {
+        val question = QuestionEntity(
+            "ui-timeout-derivation", "Derive acceleration.", "a = F/m", type = "Derivation"
         )
-        composeRule.onNodeWithText("A vehicle travels 100 m. Calculate speed.").assertExists()
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
+        renderReviewQuestion(
+            question,
+            expectedText = null,
+            contentLoader = { delay(5_000L); emptyList() },
+            onStudyFailure = { failure.set(it) }
+        )
+        composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }
+        assertEquals("TIMEOUT", requireNotNull(failure.get()).failureCategory)
+        assertTrue(requireNotNull(failure.get()).durationMillis >= 2_500L)
+    }
+
+    @Test fun retryFromStudyLogLoadsOnlyTheRequestedQuestion() {
+        val question = QuestionEntity(
+            "ui-log-retry-question", "Derive velocity.", "v = d/t", type = "Derivation"
+        )
+        val block = QuestionContentBlockEntity(
+            "ui-log-retry-block", question.id, 0, "DERIVATION",
+            DerivationRules.serialize(listOf(DerivationRules.Step("Rearrange the equation", "v = d/t", "Divide distance by time.")))
+        )
+        val loadedIds = mutableListOf<String>()
+        renderReviewQuestion(
+            question,
+            expectedText = "Rearrange the equation",
+            contentLoader = { ids -> loadedIds += ids; listOf(block).filter { it.questionId in ids } },
+            retryQuestionId = question.id
+        )
+        assertTrue(loadedIds.all { it == question.id })
         composeRule.onNodeWithTag("study-question-ready").assertExists()
+        composeRule.onNodeWithText(question.prompt).assertExists()
+    }
+
+    @Test fun missingRequiredDerivationPayloadIsLoggedAsInvalidAndSkipped() {
+        val question = QuestionEntity(
+            "ui-missing-derivation", "Derive the equation for momentum.", "p = mv", type = "Derivation"
+        )
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
+        renderReviewQuestion(question, expectedText = null, contentLoader = { emptyList() }, onStudyFailure = { failure.set(it) })
+        composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }
+        assertEquals("RENDER_ERROR", requireNotNull(failure.get()).failureCategory)
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithTag("study-question-preparing").fetchSemanticsNodes().isEmpty() &&
+                composeRule.onAllNodesWithText("You're caught up").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(question.prompt).assertDoesNotExist()
+    }
+
+    @Test fun multipartQuestionWaitsForRequiredPartsBeforeRendering() {
+        val question = QuestionEntity(
+            "ui-slow-parts", "A vehicle travels 100 m. Calculate speed.", "", type = "Multipart"
+        )
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
+        renderReviewQuestion(
+            question,
+            expectedText = null,
+            partsLoader = { delay(5_000L); emptyList() },
+            onStudyFailure = { failure.set(it) }
+        )
+        composeRule.waitUntil(timeoutMillis = 2_000L) {
+            composeRule.onAllNodesWithText("Loading question parts…").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText(question.prompt).assertDoesNotExist()
+        composeRule.waitUntil(timeoutMillis = 10_000L) { failure.get() != null }
+        assertEquals("TIMEOUT", requireNotNull(failure.get()).failureCategory)
     }
 
     @Test fun failedOptionalContentLoadDoesNotBlockBaseQuestion() {

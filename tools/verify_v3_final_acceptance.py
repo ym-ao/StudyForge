@@ -14,8 +14,8 @@ runbook = (ROOT / "V3_FINAL_ACCEPTANCE_RUNBOOK.md").read_text()
 plan = ROOT / "StudyForge_Plan.txt"
 
 check("application identity remains 2.1.24 / code 28", 'versionName = "2.1.24"' in app_gradle and "versionCode = 28" in app_gradle)
-check("Room schema is 16", "version = 16" in db)
-check("15->16 migration is registered", "MIGRATION_15_16" in db and "Migration(15, 16)" in db)
+check("Room schema is 17", "version = 17" in db)
+check("16->17 migration is registered", "MIGRATION_16_17" in db and "Migration(16, 17)" in db)
 check("no destructive migration fallback", "fallbackToDestructiveMigration" not in db)
 backup_source = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
 check("backup schema remains 15", '.put("schemaVersion", 15)' in backup_source and "schemaVersion in 1..15" in backup_source)

@@ -137,7 +137,10 @@ fun StudyScreen(
     onSaveSessionPreset: (StudySessionPresetEntity) -> Unit,
     onDeleteSessionPreset: (StudySessionPresetEntity) -> Unit,
     onSaveExamAttempt: (ExamAttemptEntity) -> Unit,
-    onReview: (QuestionEntity, String, Boolean?, String?, String) -> Unit
+    onReview: (QuestionEntity, String, Boolean?, String?, String) -> Unit,
+    onStudyFailure: suspend (com.studyforge.app.data.StudyFailureLogEntity) -> Unit = {},
+    retryQuestionId: String? = null,
+    onRetryQuestionConsumed: () -> Unit = {}
 ) {
     var mode by rememberSaveable { mutableStateOf("Due") }
     val reviewScrollState = rememberScrollState()
@@ -186,6 +189,7 @@ fun StudyScreen(
     var queueLoading by remember { mutableStateOf(true) }
     var queueError by remember { mutableStateOf<String?>(null) }
     var queueRefreshToken by remember { mutableIntStateOf(0) }
+    var isLogRetrySession by rememberSaveable { mutableStateOf(false) }
     val activeQueueLimit = activeSessionPreset?.questionLimit?.coerceIn(1, 500) ?: 500
     val activeNewQuota = if (mode == "Due") remainingNew else -1
     val activeReviewQuota = if (mode == "Due") remainingReviews else -1
@@ -196,7 +200,8 @@ fun StudyScreen(
         activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize
     ).joinToString("|")
 
-    LaunchedEffect(studySection, mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken) {
+    LaunchedEffect(studySection, mode, selectedTopic, activeSessionPreset, activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize, queueRefreshToken, retryQuestionId, isLogRetrySession) {
+        if (retryQuestionId != null || isLogRetrySession) return@LaunchedEffect
         if (studySection == "Numerical Practice") {
             queueLoading = false
             queueError = null
@@ -273,6 +278,35 @@ fun StudyScreen(
         }
     }
 
+    LaunchedEffect(retryQuestionId) {
+        val requestedId = retryQuestionId ?: return@LaunchedEffect
+        queueLoading = true
+        queueError = null
+        val retryResult = com.studyforge.app.data.BoundedLoad.run(
+            timeoutMillis = 3_000L,
+            timeoutMessage = "Retry question exceeded the 3-second loading limit."
+        ) { loadStudyQueueCards(listOf(requestedId)) }
+        when (retryResult) {
+            is com.studyforge.app.data.BoundedLoad.Result.Success -> {
+                val question = retryResult.value.firstOrNull()
+                if (question != null) {
+                    isLogRetrySession = true
+                    activeQuestions = listOf(question)
+                    activeQueueIds = listOf(question.id)
+                    activeQueueFingerprint = queueFingerprint
+                    questionContentCache.remove(question.id); questionContentErrors.remove(question.id)
+                    questionPartsCache.remove(question.id); questionPartsErrors.remove(question.id)
+                    contentRetryToken++
+                    index = 0
+                    revealed = false; checked = false; selectedAnswer = null; mistakeCategory = ""; stepByStepStage = 0
+                }
+            }
+            is com.studyforge.app.data.BoundedLoad.Result.Failure -> Unit
+        }
+        queueLoading = false
+        onRetryQuestionConsumed()
+    }
+
     var hydratedPayloadGeneration by remember { mutableStateOf<Triple<String, Int, List<Pair<String, Long>>>?>(null) }
     val payloadGeneration = Triple(queueFingerprint, queueRefreshToken, activeQuestions.map { it.id to it.updatedAt })
 
@@ -304,20 +338,22 @@ fun StudyScreen(
         // Fetch both payload tables in at most two bounded Room queries. Each query runs
         // concurrently; this avoids serial per-card round trips and the prior queue/cache race.
         supervisorScope {
+            val contentLoadStartedAt = System.currentTimeMillis()
             val blocksTask = if (missingContentIds.isNotEmpty()) async {
                 com.studyforge.app.data.BoundedLoad.run(
-                    timeoutMillis = 8_000L,
-                    timeoutMessage = "Question content took too long to load. Tap Retry."
+                    timeoutMillis = 3_000L,
+                    timeoutMessage = "Question content exceeded the 3-second loading limit."
                 ) {
                     loadContentBlocks(missingContentIds)
                         .filter { it.questionId in missingContentIds }
                         .sortedWith(compareBy<QuestionContentBlockEntity>({ it.questionId }, { it.position }))
                 }
             } else null
+            val partsLoadStartedAt = System.currentTimeMillis()
             val partsTask = if (missingPartIds.isNotEmpty()) async {
                 com.studyforge.app.data.BoundedLoad.run(
-                    timeoutMillis = 8_000L,
-                    timeoutMessage = "Multipart parts took too long to load. Tap Retry."
+                    timeoutMillis = 3_000L,
+                    timeoutMessage = "Multipart parts exceeded the 3-second loading limit."
                 ) {
                     loadQuestionParts(missingPartIds)
                         .filter { it.questionId in missingPartIds }
@@ -332,13 +368,39 @@ fun StudyScreen(
                     is com.studyforge.app.data.BoundedLoad.Result.Success -> {
                         val grouped = result.value.groupBy { it.questionId }
                         missingPartIds.forEach { id ->
-                            questionPartsCache[id] = grouped[id].orEmpty()
-                            questionPartsErrors.remove(id)
+                            val parts = grouped[id].orEmpty()
+                            if (parts.isEmpty()) {
+                                val issue = "Required Multipart parts are missing. Edit this question in Library, then retry it."
+                                questionPartsErrors[id] = issue
+                                questionPartsCache[id] = emptyList()
+                                preload.firstOrNull { it.id == id }?.let { question ->
+                                    onStudyFailure(com.studyforge.app.data.StudyFailureLogEntity(
+                                        id = java.util.UUID.randomUUID().toString(), questionId = id,
+                                        questionPrompt = question.prompt.take(500), questionType = question.type,
+                                        subject = question.subject, chapter = question.chapter,
+                                        failureCategory = "RENDER_ERROR", message = issue,
+                                        durationMillis = (System.currentTimeMillis() - partsLoadStartedAt).coerceAtLeast(0L),
+                                        occurredAt = System.currentTimeMillis()
+                                    ))
+                                }
+                            } else {
+                                questionPartsCache[id] = parts
+                                questionPartsErrors.remove(id)
+                            }
                         }
                     }
                     is com.studyforge.app.data.BoundedLoad.Result.Failure -> missingPartIds.forEach { id ->
                         questionPartsErrors[id] = result.message
                         questionPartsCache[id] = emptyList()
+                        preload.firstOrNull { it.id == id }?.let { question ->
+                            onStudyFailure(com.studyforge.app.data.StudyFailureLogEntity(
+                                id = java.util.UUID.randomUUID().toString(), questionId = id,
+                                questionPrompt = question.prompt.take(500), questionType = question.type,
+                                subject = question.subject, chapter = question.chapter,
+                                failureCategory = if (result.message.contains("3-second")) "TIMEOUT" else "LOAD_ERROR",
+                                message = result.message.take(1000), durationMillis = (System.currentTimeMillis() - partsLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
+                            ))
+                        }
                     }
                 }
             }
@@ -371,6 +433,8 @@ fun StudyScreen(
                                     "Image Occlusion" -> question?.let {
                                         QuestionAuthoringRules.validateImportedImageOcclusion(it, blocks)
                                     }
+                                    "Numerical" -> if (NumericalTemplateCodec.fromContentBlocks(id, blocks).getOrNull() == null)
+                                        "The required numerical template is missing or invalid. Edit this question in Library, then retry it." else null
                                     else -> null
                                 }
                             }
@@ -381,6 +445,13 @@ fun StudyScreen(
                             if (requiredPayloadIssue != null) {
                                 questionContentErrors[id] = requiredPayloadIssue
                                 questionContentCache[id] = emptyList()
+                                questionsById[id]?.let { question -> onStudyFailure(com.studyforge.app.data.StudyFailureLogEntity(
+                                    id = java.util.UUID.randomUUID().toString(), questionId = id,
+                                    questionPrompt = question.prompt.take(500), questionType = question.type,
+                                    subject = question.subject, chapter = question.chapter,
+                                    failureCategory = "RENDER_ERROR", message = requiredPayloadIssue,
+                                    durationMillis = (System.currentTimeMillis() - contentLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
+                                )) }
                             } else {
                                 questionContentCache[id] = blocks
                                 questionContentErrors.remove(id)
@@ -390,6 +461,15 @@ fun StudyScreen(
                     is com.studyforge.app.data.BoundedLoad.Result.Failure -> missingContentIds.forEach { id ->
                         questionContentErrors[id] = result.message
                         questionContentCache[id] = emptyList()
+                        preload.firstOrNull { it.id == id }?.let { question ->
+                            onStudyFailure(com.studyforge.app.data.StudyFailureLogEntity(
+                                id = java.util.UUID.randomUUID().toString(), questionId = id,
+                                questionPrompt = question.prompt.take(500), questionType = question.type,
+                                subject = question.subject, chapter = question.chapter,
+                                failureCategory = if (result.message.contains("3-second")) "TIMEOUT" else "LOAD_ERROR",
+                                message = result.message.take(1000), durationMillis = (System.currentTimeMillis() - contentLoadStartedAt).coerceAtLeast(0L), occurredAt = System.currentTimeMillis()
+                            ))
+                        }
                     }
                 }
             }
@@ -398,6 +478,7 @@ fun StudyScreen(
 
     LaunchedEffect(mode, selectedTopic, activeSessionPresetId) {
         dueCompletedCount = 0
+        isLogRetrySession = false
     }
 
     LaunchedEffect(mode, selectedTopic, activeSessionPresetId, queueFingerprint) {
@@ -705,10 +786,40 @@ fun StudyScreen(
         val contentLoadError = questionContentErrors[q.id]
         val questionPartsLoading = q.type == "Multipart" && !questionPartsLoaded && questionPartsLoadError == null
         val requiredContentLoading = !contentBlocksLoaded && contentLoadError == null &&
-            q.type in setOf("Derivation", "Image Occlusion")
-        // The base question is always usable before supplemental Room payloads arrive.
-        // Loading and retry indicators below describe only the missing details, never a
-        // replacement/loading state for the question card itself.
+            q.type in setOf("Derivation", "Image Occlusion", "Numerical")
+        LaunchedEffect(q.id, contentLoadError, questionPartsLoadError) {
+            val failedRequiredPayload = contentLoadError != null && q.type in setOf("Derivation", "Image Occlusion", "Numerical")
+            val failedMultipartParts = q.type == "Multipart" && questionPartsLoadError != null
+            if (failedRequiredPayload || failedMultipartParts) {
+                // Remove only from this in-memory session queue. The question remains in
+                // Room, receives no review/FSRS update, and can be retried from Study Log.
+                val remaining = activeQuestions.filterNot { it.id == q.id }
+                activeQuestions = remaining
+                activeQueueIds = activeQueueIds.filterNot { it == q.id }
+                index = safeIndex.coerceAtMost((remaining.size - 1).coerceAtLeast(0))
+                revealed = false; checked = false; selectedAnswer = null; mistakeCategory = ""; stepByStepStage = 0
+            }
+        }
+        val requiredPayloadPending = requiredContentLoading || questionPartsLoading ||
+            (contentLoadError != null && q.type in setOf("Derivation", "Image Occlusion", "Numerical")) ||
+            (questionPartsLoadError != null && q.type == "Multipart")
+        if (requiredPayloadPending) {
+            // Do not expose a partially hydrated advanced question as the active card.
+            // The current/next prefetch has a 3-second deadline; success reveals the card,
+            // while timeout/error is logged and the failed question is skipped.
+            Card(modifier = Modifier.fillMaxWidth().testTag("study-question-preparing"), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    CircularProgressIndicator()
+                    Text("Preparing question $progressPosition of $progressTotal", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        if (q.type == "Multipart") "Loading question parts…" else "Loading required question content…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+            }
+        } else {
         Text("Card $progressPosition of $progressTotal", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         LinearProgressIndicator(
             progress = progressPosition.toFloat() / progressTotal.toFloat(),
@@ -726,8 +837,8 @@ fun StudyScreen(
                 )
                 if (q.type == "Multipart") {
                     when {
-                        !questionPartsLoaded && questionPartsLoadError == null -> Unit // Parent prompt remains usable while parts load.
-                        questionPartsLoadError != null -> Unit // The combined error and retry action are rendered below.
+                        !questionPartsLoaded && questionPartsLoadError == null -> Unit // The outer preparing state keeps incomplete Multipart cards hidden.
+                        questionPartsLoadError != null -> Unit // Failed Multipart questions are skipped and retained in Study Log.
                         activeQuestionParts.isEmpty() -> Text("This multipart question has no saved parts. Edit it in Library to add its subquestions.", color = MaterialTheme.colorScheme.error)
                         else -> activeQuestionParts.forEachIndexed { partIndex, part ->
                             HorizontalDivider()
@@ -738,89 +849,6 @@ fun StudyScreen(
                                 modifier = Modifier.semantics { heading() }
                             )
                             RichContentText(part.prompt, style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
-                }
-                if (questionPartsLoading) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().testTag("study-multipart-parts-loading"),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Text(
-                                "Loading multipart parts…",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                            )
-                        }
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                }
-                if (requiredContentLoading) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().testTag("study-rich-content-loading"),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                            Text(
-                                when (q.type) {
-                                    "Derivation" -> "Question is ready. Loading derivation steps…"
-                                    "Image Occlusion" -> "Question is ready. Loading its diagram…"
-                                    else -> "Question is ready. Loading extra details…"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                            )
-                        }
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
-                }
-                // Rich-content blocks are optional for ordinary card formats. A failed
-                // supplemental read must never interrupt Flashcard/MCQ/etc. Required
-                // format payloads (Derivation/Image Occlusion) and Multipart parts retain
-                // an explicit retry path.
-                val requiredContentLoadError = contentLoadError.takeIf {
-                    q.type in setOf("Derivation", "Image Occlusion", "Numerical")
-                }
-                if (requiredContentLoadError != null || questionPartsLoadError != null) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                            .testTag("study-question-content-recovery")
-                            .semantics { liveRegion = LiveRegionMode.Polite },
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Text(
-                            "The question is ready, but some details could not be loaded.",
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.testTag("study-question-content-error")
-                        )
-                        Text(
-                            listOfNotNull(requiredContentLoadError, questionPartsLoadError).joinToString(" "),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                        TextButton(
-                            onClick = {
-                                // Retry only the payload sources that actually failed. A
-                                // healthy Multipart/content cache should not be discarded.
-                                if (contentLoadError != null) {
-                                    questionContentCache.remove(q.id)
-                                    questionContentErrors.remove(q.id)
-                                }
-                                if (questionPartsLoadError != null) {
-                                    questionPartsCache.remove(q.id)
-                                    questionPartsErrors.remove(q.id)
-                                }
-                                contentRetryToken++
-                            },
-                            modifier = Modifier.testTag("study-question-content-retry")
-                        ) {
-                            Text(if (questionPartsLoadError != null && requiredContentLoadError == null) "Retry parts" else "Retry details")
                         }
                     }
                 }
@@ -1197,6 +1225,7 @@ fun StudyScreen(
             }
         }
         Text("Ratings: Again, Hard, Good, and Easy update FSRS memory state. Practice mode does not record reviews.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

@@ -1,3 +1,31 @@
+# Current continuation directive — V3.2 Batch 41.7.8 Timed Study loading and persistent failure Log (2026-12-08)
+
+Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.
+
+## User-approved behavior
+
+The user explicitly chose: **skip automatically and offer retry later; initial payload timeout = 3 seconds**. Required payloads that fail or exceed 3 seconds are recorded in a persistent Study Log, then removed from the active in-memory study queue without a review/FSRS update. The original question remains in Room/Library. The Log destination is added to the existing overlay navigation, with a small red unread dot. Log entries can be retried individually in a one-question Study queue.
+
+## Batch 41.7.8 changes
+
+- Added Room `study_failure_logs`, entity/DAO flows/actions, indexes and additive migration `16 -> 17`. The backup JSON schema remains 15; diagnostics are not exported as question content. App remains 2.1.24/code 28.
+- Applied 3-second bounded reads to question content and Multipart parts. Required advanced question cards show a Preparing state instead of a partial prompt until payloads are ready; failed questions are logged and skipped. Logged `TIMEOUT`, `LOAD_ERROR` and `RENDER_ERROR` with question ID, prompt, type, subject/chapter, reason, elapsed duration and timestamp.
+- Required Derivation, Image Occlusion, Numerical-template and Multipart payload failures are skipped from the active in-memory session. They are not deleted, graded, or scheduled. Optional rich-content failures on ordinary base questions are logged but do not force a skip.
+- Added the Log destination, unread count/red dot, read/resolved actions, clear-resolved action and individual retry flow. Retry reloads only the selected question in an isolated one-question Study queue; it does not reload the rest of the active queue.
+- Added Room runtime coverage for log persistence/unread state and a host SQLite verifier that executes the exact 16->17 migration SQL.
+
+## Verification and limitations
+
+- Renderer 31/31; Study loading 22/22; Study Log architecture 13/13; SQLite migration smoke passed; Batch 8 readiness 9/9; V3 final acceptance preparation 11/11; V2 source integrity passed; Python compileall passed.
+- Android Gradle/Kotlin/Compose compilation, lint, JUnit, Room instrumentation, connected emulator tests, APK assembly and device tests were not run. The bootstrap script was attempted but APT repository access timed out. Java 21 is present; Gradle, Gradle wrapper, Android SDK and ADB are absent.
+- Next: push this ZIP and run GitHub Actions. Confirm the 16->17 Room upgrade and connected tests; then install on device and test forced slow/failing Derivation, Image Occlusion, Numerical and Multipart payloads. Do not mark accepted until CI and device checks pass.
+
+Preserve app 2.1.24/code 28, Room 17, backup schema 15, all prior migrations, FSRS/scheduling, signing/package identity, offline-first behavior, overlay navigation and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V4 remains planning-only.
+
+Details: `V3.2_BATCH_41_7_8_TIMED_STUDY_LOADING_AND_FAILURE_LOG.md`; report: `BUILD_BATCH41_7_8_VERIFICATION_REPORT.md`.
+
+---
+
 # Current continuation directive — V3.2 Batch 41.7.7 Study loading and retry UI (2026-12-07)
 
 Continue from this cumulative ZIP; top-level project folder remains `StudyForge/`. User provided the Batch 41.7.6 source ZIP and `logs_128975196812.zip`. Read this directive, `TOOLING.md`, and `TESTING_STRATEGY.md` before continuing.
@@ -18,8 +46,8 @@ The handoff confirms Batch 41.7.6 changed only the test fixture, not production 
 
 ## Current checks and limitations
 
-- `tools/verify_study_format_rendering.py`: 32/32.
-- `tools/verify_study_question_loading.py`: 23/23.
+- `tools/verify_study_format_rendering.py`: 31/31.
+- `tools/verify_study_question_loading.py`: 22/22.
 - `python3 -m compileall -q tools`: passed.
 - See `BUILD_BATCH41_7_7_STATIC_CHECKS.log` and `BUILD_BATCH41_7_7_VERIFICATION_REPORT.md`.
 - Android Kotlin/Compose compile, lint, JUnit, Room instrumentation, connected Compose tests and APK assembly were not run. A required toolchain-bootstrap attempt timed out in `apt-get update`; no Gradle executable/wrapper or Android SDK/ADB is available locally. Do not represent static checks as Android build/runtime acceptance.

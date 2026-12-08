@@ -1,3 +1,15 @@
+# Build and verification status — V3.2 Batch 41.7.8 (2026-12-08)
+
+- Implemented the user-approved 3-second timed payload-loading policy and persistent Study Log. Required payload failures/timeouts are recorded with question metadata, failure category, reason, duration and timestamp; failed questions are removed only from the active in-memory session queue, not deleted from Library or graded. No FSRS/review update occurs for a skipped question.
+- Added a Log destination to the existing overlay navigation and a small red unread indicator on the navigation control and Log menu item. Log entries can be marked read/resolved, resolved entries can be cleared, and an individual question can be retried from Log in an isolated one-question Study queue.
+- Added Room `study_failure_logs`, indexes, and additive migration 16->17. Backup JSON schema remains 15; app version 2.1.24/code 28 remains unchanged.
+- Focused checks: renderer 31/31; loading 22/22; Study Log architecture 13/13; exact migration SQL SQLite smoke passed; Batch 8 readiness 9/9; V3 final acceptance preparation 11/11; V2 source integrity passed; Python compileall passed.
+- Android Gradle/Compose compilation, lint, JUnit, Room runtime/connected instrumentation, APK assembly and physical-device acceptance were not run. `bash scripts/bootstrap_android_tools.sh` was attempted but APT repository refresh timed out; Java 21 is present but Gradle, wrapper, Android SDK and ADB are absent. See `BUILD_BATCH41_7_8_VERIFICATION_REPORT.md`.
+- Preserve original `StudyForge_Plan.txt` unchanged; V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_8_TIMED_STUDY_LOADING_AND_FAILURE_LOG.md`.
+
+---
+
 # Build and verification status — V3.2 Batch 41.7.7 (2026-12-07)
 
 - Fixed the exact compile blocker in the supplied Actions log: `StudyQuestionFormatRenderingTest.kt:137:73` called `assertDoesNotExist()` on an `onAllNodesWithText` collection. It now uses `fetchSemanticsNodes().isEmpty()`; single-node `assertDoesNotExist()` assertions remain valid.

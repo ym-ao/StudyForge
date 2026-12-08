@@ -1,0 +1,14 @@
+StudyForge V3.2 Batch 41.7.8 static verification
+
+Question-format renderer: 31/31
+Study question loading: 22/22
+Study failure Log architecture: 13/13
+Room migration 16->17 SQLite execution: PASS
+V3 Batch 8 readiness: 9/9
+V3 final acceptance preparation: 11/11 (static preparation only)
+V2 source integrity: PASS
+Python compileall: PASS
+
+Android Gradle/Compose/Kotlin build, lint, JUnit, Room instrumentation, connected emulator suite, APK assembly and physical-device checks: NOT RUN.
+Toolchain bootstrap attempt: `timeout 60 bash scripts/bootstrap_android_tools.sh`; timed out during APT repository refresh. Environment has Java 21 but no Gradle, Gradle wrapper, Android SDK or ADB.
+Navigation layout verifier: PASS (existing overlay-menu navigation preserved; no permanent rail/bottom bar introduced).

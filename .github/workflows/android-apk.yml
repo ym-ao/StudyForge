@@ -41,6 +41,7 @@ jobs:
           python3 tools/verify_migration_13_14.py
           python3 tools/verify_migration_14_15.py
           python3 tools/verify_migration_15_16.py
+          python3 tools/verify_migration_16_17.py
           python3 tools/verify_backup_schema_15.py
           python3 tools/verify_backup_media_import.py
           python3 tools/verify_backup_snapshot.py
@@ -52,6 +53,7 @@ jobs:
           python3 tools/verify_session_preset_edit.py
           python3 tools/verify_study_ui_performance.py
           python3 tools/verify_study_question_loading.py
+          python3 tools/verify_study_failure_log.py
           python3 tools/verify_study_format_rendering.py
           python3 tools/verify_navigation_layout.py
           python3 tools/verify_cloze_reimplementation.py

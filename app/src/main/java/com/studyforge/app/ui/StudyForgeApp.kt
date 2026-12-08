@@ -169,6 +169,8 @@ fun StudyForgeApp(
     val progressExamStats by dao.observeProgressExamStats().collectAsState(initial = com.studyforge.app.data.ProgressExamStats(0, 0.0, 0.0, 0.0, null, 0, 0, 0, 0))
     val progressExamResponseStats by dao.observeProgressExamResponseStats().collectAsState(initial = com.studyforge.app.data.ProgressExamResponseStats(0, 0))
     val recentExamAttempts by dao.observeRecentExamAttempts().collectAsState(initial = emptyList())
+    val studyFailureLogs by dao.observeStudyFailureLogs().collectAsState(initial = emptyList())
+    val unreadStudyFailureCount by dao.observeUnreadStudyFailureCount().collectAsState(initial = 0)
     val links by dao.observeLinks().collectAsState(initial = emptyList())
     val savedFilterPresets by dao.observeSavedFilterPresets().collectAsState(initial = emptyList())
     val tags by dao.observeTags().collectAsState(initial = emptyList())
@@ -189,6 +191,7 @@ fun StudyForgeApp(
     var pendingTableImport by remember { mutableStateOf<PendingTableImport?>(null) }
     var pendingQuestionPack by remember { mutableStateOf<PendingQuestionPack?>(null) }
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var retryQuestionId by rememberSaveable { mutableStateOf<String?>(null) }
     var studySection by rememberSaveable { mutableStateOf("Review") }
     var appNavigationExpanded by remember { mutableStateOf(false) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -309,7 +312,8 @@ fun StudyForgeApp(
         "Numerical Practice" to 3,
         "Backup" to 4,
         "Stats" to 5,
-        "Settings" to 6
+        "Settings" to 6,
+        "Log" to 7
     )
 
     Scaffold(
@@ -326,6 +330,7 @@ fun StudyForgeApp(
                                 4 -> "Backup"
                                 5 -> "Stats"
                                 6 -> "Settings"
+                                7 -> "Log"
                                 else -> "StudyForge"
                             },
                             fontWeight = FontWeight.SemiBold
@@ -334,7 +339,13 @@ fun StudyForgeApp(
                     actions = {
                         Box {
                             IconButton(onClick = { appNavigationExpanded = true }) {
-                                Icon(Icons.Default.MoreVert, contentDescription = "Open app navigation")
+                                Box {
+                                    Icon(Icons.Default.MoreVert, contentDescription = "Open app navigation")
+                                    if (unreadStudyFailureCount > 0) Box(
+                                        Modifier.align(Alignment.TopEnd).size(7.dp)
+                                            .background(androidx.compose.ui.graphics.Color(0xFFD32F2F), androidx.compose.foundation.shape.CircleShape)
+                                    )
+                                }
                             }
                             DropdownMenu(
                                 expanded = appNavigationExpanded,
@@ -342,7 +353,14 @@ fun StudyForgeApp(
                             ) {
                                 appDestinations.forEach { (label, destination) ->
                                     DropdownMenuItem(
-                                        text = { Text(label) },
+                                        text = {
+                                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                                Text(label)
+                                                if (label == "Log" && unreadStudyFailureCount > 0) Box(
+                                                    Modifier.size(7.dp).background(androidx.compose.ui.graphics.Color(0xFFD32F2F), androidx.compose.foundation.shape.CircleShape)
+                                                )
+                                            }
+                                        },
                                         onClick = {
                                             selectedTab = destination
                                             if (label == "Review") studySection = "Review"
@@ -549,7 +567,10 @@ fun StudyForgeApp(
                     onSaveExamAttempt = { attempt -> scope.launch { dao.upsertExamAttempt(attempt); snackbar.showSnackbar("Exam attempt saved") } },
                     onReview = { question, rating, wasCorrect, mistakeCategory, reviewMode ->
                         scope.launch { database.recordGradedReview(question.id, rating, wasCorrect, mistakeCategory.orEmpty(), reviewMode, settings = studySettings) }
-                    }
+                    },
+                    onStudyFailure = { log -> dao.insertStudyFailureLog(log) },
+                    retryQuestionId = retryQuestionId,
+                    onRetryQuestionConsumed = { retryQuestionId = null }
                 )
                 4 -> BackupScreen(
                     onExport = { uri -> scope.launch { exportBackup(appContext, database, uri); snackbar.showSnackbar("Backup exported") } },
@@ -595,6 +616,17 @@ fun StudyForgeApp(
                     onSave = { updated ->
                     scope.launch { dao.upsertSettings(updated); snackbar.showSnackbar("Study settings saved") }
                 })
+                7 -> StudyLogScreen(
+                    logs = studyFailureLogs,
+                    onMarkRead = { id -> scope.launch { dao.markStudyFailureLogRead(id) } },
+                    onMarkResolved = { id -> scope.launch { dao.markStudyFailureLogResolved(id); dao.markStudyFailureLogRead(id) } },
+                    onClearResolved = { scope.launch { dao.deleteResolvedStudyFailureLogs() } },
+                    onRetryQuestion = { id ->
+                        retryQuestionId = id
+                        selectedTab = 3
+                        studySection = "Review"
+                    }
+                )
                 }
             }
             // Study stays truly full-screen: the global destination menu floats
@@ -610,7 +642,14 @@ fun StudyForgeApp(
                     ) {
                         appDestinations.forEach { (label, destination) ->
                             DropdownMenuItem(
-                                text = { Text(label) },
+                                text = {
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Text(label)
+                                        if (label == "Log" && unreadStudyFailureCount > 0) Box(
+                                            Modifier.size(7.dp).background(androidx.compose.ui.graphics.Color(0xFFD32F2F), androidx.compose.foundation.shape.CircleShape)
+                                        )
+                                    }
+                                },
                                 onClick = {
                                     selectedTab = destination
                                     if (label == "Review") studySection = "Review"

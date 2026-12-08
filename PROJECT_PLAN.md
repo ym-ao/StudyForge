@@ -127,7 +127,7 @@ Avoid scope creep: keep dynamic numerical templates for Version 3, AI/API workfl
 - Minimum SDK 26; compile SDK 36; target SDK 35.
 - Java 17 target.
 - Android Gradle Plugin 8.13.2; Gradle 8.13 in GitHub Actions.
-- Current Room database schema version 16; additive migrations `1 -> 2` through `15 -> 16` are registered in `StudyDatabase.kt`.
+- Current Room database schema version 17; additive migrations `1 -> 2` through `16 -> 17` are registered in `StudyDatabase.kt`.
 - Backup JSON schema version 15; import accepts schema versions 1 through 15.
 - Current scheduler code `ReviewScheduler.kt` matches the pinned py-fsrs v6.0.0 21-parameter vector and passes the pinned `test_memo_state` fixture in a standalone Kotlin harness. Full upstream-suite parity and Android Gradle/JUnit/device verification remain outstanding.
 - GitHub Actions workflow: `.github/workflows/android-apk.yml`.
