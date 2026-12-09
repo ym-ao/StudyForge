@@ -1,3 +1,51 @@
+## V3.2 Batch 41.7.29 — Study Log mark-visible-resolved action (2026-12-09)
+
+- Added a bulk `Mark visible resolved` action for narrowed Study Log results. It targets only unresolved records in `visibleLogs`, protecting already-resolved matches and unresolved records hidden by search/filtering.
+- Made the action row horizontally scrollable to prevent the additional control from crowding narrow layouts.
+- Added a Compose regression and CI-wired 11-check source verifier. All Study Log verifiers passed 152/152; Failure Log architecture passed 13/13 and format-rendering source checks passed 33/33.
+- Android compilation/instrumentation remain unrun locally. Toolchain bootstrap stopped because JDK 17 is missing and the current process is non-root; OpenJDK 21 is present but Gradle/SDK/ADB are absent. User's intermediate phone testing remains deferred until V3.10.
+
+## V3.2 Batch 41.7.28 — Study Log mark-visible-unread action (2026-12-09)
+
+- Added a bulk `Mark visible unread` action for a narrowed Study Log result set. It targets only currently visible entries that are marked read, so hidden records and already-unread matches are not changed.
+- Added Compose coverage for search combined with the Resolved filter, plus a CI-wired 10-check source verifier. No database schema, migration, scheduling, or backup behavior changed.
+- Focused checks passed 187/187 across 15 scripts; Python compileall passed. Android build/instrumentation remains a CI gate; intermediate phone testing remains deferred to V3.10.
+
+## V3.2 Batch 41.7.26 — Study Log mark-unread action (2026-12-08)
+
+- Added an individual read-state reversal in Study Log. A read entry now offers `Mark unread`; an unread entry offers `Mark read`. The Room DAO updates only the selected row's `isRead` value.
+- Added Compose coverage for both transitions and confirmed the test fixture keeps resolution independent from read state. Added a CI-wired 10-check source verifier.
+- Focused Study Log checks passed 131/131; Python compileall passed. Android compile/runtime remains pending CI; no intermediate phone test requested.
+
+## V3.2 Batch 41.7.18 — Study Log resolution filters (2026-12-08)
+
+- Added All/Open/Resolved filters with live counts; filtering only changes the visible list and does not mutate Room records or read/resolved state.
+- Added a distinct empty state for a selected filter with no entries, plus Compose interaction regressions for filter switching and the empty Open state.
+- Added a focused Python source-contract verifier to the Android workflow. Android execution remains deferred to the consolidated V3 testing process; the user does not need to test this intermediate patch.
+
+## V3.2 Batch 41.7.17 — Study Log cleanup confirmation regressions (2026-12-08)
+
+- Added Compose instrumentation coverage for Cancel and Confirm in the Study Log's resolved-entry cleanup dialog. Cancel must leave the cleanup callback untouched; Confirm must call it once. Tests verify singular/plural counts and that unresolved rows remain visible.
+- No production behavior or database query changed. The existing `connectedDebugAndroidTest` workflow runs the expanded test class.
+- Focused checks: 99/99 across cleanup confirmation, retry accessibility, Study loading, Failure Log architecture and format rendering; Python compileall passed. Android compile/runtime execution remains pending GitHub Actions.
+
+## V3.2 Batch 41.7.14 — Study Log retry accessibility (2026-12-08)
+
+- Promoted the Study Log screen title and per-question titles to semantic headings for TalkBack navigation.
+- Marked Study queue loading and retry/load errors as polite live regions so asynchronous status changes are announced. Retry labels, selected-question-only recovery, and consume-on-success behavior are unchanged.
+- Added `verify_v32_study_log_retry_accessibility.py` (8/8) to CI. Focused checks: Study loading 28/28, Study Failure Log 13/13, format rendering 33/33; Python compileall passed.
+- No Android Gradle/Compose compile, lint, JUnit, Room/Compose instrumentation, APK or device/TalkBack test was run locally; GitHub Actions remains the Android verification gate.
+- No Room/backup schema, app version, FSRS/scheduling, package/signing identity, timeout, or original plan changes.
+
+## V3.2 Batch 41.7.12 — Study Log retry failure recovery (2026-12-08)
+
+- Fixed a silent failure in the one-question Study Log retry path: a failed or empty card hydration previously consumed the retry request and fell through to the generic empty-queue state.
+- Failed retries now show the actual loading error (or a clear missing-question message), retain the selected question ID, and expose `Retry this question`. Pressing it repeats only that same question's bounded load; the retry request is consumed only after successful hydration.
+- Added a Compose regression covering first-attempt failure followed by successful retry, asserting that the request remains available after failure and that both attempts target only the selected question.
+- Extended the Study loading source verifier with retry-failure, retained-ID, same-question retry and consume-on-success checks.
+- No schema, backup, app version, package/signing identity, FSRS/scheduling, timeout or navigation changes. The production required-payload deadline remains 3,000 ms.
+- Android Compose instrumentation/build is not run locally because this environment has no Gradle wrapper/executable or Android SDK/ADB. The new runtime regression must be confirmed by GitHub Actions; source checks are not runtime proof.
+
 ## V3.2 Batch 41.7.11 — bounded-load contract hardening (2026-12-08)
 
 - Added unit regression coverage that timeout cancels the in-flight payload read, ordinary exceptions remain visible failures, blank exception messages use a stable fallback, and non-positive deadlines are rejected. Existing success, timeout and parent-cancellation tests remain.
@@ -997,3 +1045,56 @@ Investigated the user's `:app:connectedDebugAndroidTest` failure: one Compose te
 Reviewed the current navigation and Study source layout. The accepted file-manager-style overlay menus and full-width workspace remain; no permanent rail or bottom bar has returned. Study remains a one-question vertical scroll and resets to top on question change. This is a source review only, not a device screenshot check.
 
 All 79 non-benchmark Python commands in the Android workflow passed in bounded groups; focused Study/loading/navigation/Derivation checks and Python compileall passed. Android Gradle/Compose compilation, lint, JUnit, Room instrumentation, connected Compose tests, APK assembly and device UI tests remain pending because this environment has no Gradle/Wrapper or Android SDK/ADB.
+
+## 2026-12-08 — V3.2 Batch 41.7.15 Study Log action semantics
+
+Extended the Study Log accessibility pass beyond headings and live regions. Retry and Mark resolved now expose question-specific accessible action labels, and each failure entry announces whether it is resolved or unresolved. Visible labels, action callbacks, selected-question retry behavior, data/schema, FSRS and timeout behavior are unchanged. The dedicated accessibility verifier was extended. Toolchain bootstrap was attempted but timed out during APT repository refresh; Android compilation and runtime checks remain for GitHub Actions. Details: `V3.2_BATCH_41_7_15_STUDY_LOG_ACTION_SEMANTICS.md`.
+
+
+## 2026-12-08 — V3.2 Batch 41.7.19: Study Log search
+
+- Added case-insensitive search across question ID, prompt, question type, subject, chapter, failure category and error message. Search combines with All/Open/Resolved filters and includes a clear action plus a dedicated no-match state.
+- Added Compose regressions for metadata search, resolution-filter composition, no-match feedback and clearing the search. Wired `verify_v32_study_log_search.py` into Android CI.
+- Focused static checks passed 125/125 across the new search verifier and the existing Study Log/loading/rendering verifiers; Python compileall passed. These are source checks, not Android runtime results.
+- Android Gradle/Compose build, lint, JUnit, Room/Compose instrumentation, APK and device tests were not run locally because JDK 17, Gradle/Wrapper, Android SDK and ADB are unavailable. The user defers intermediate personal testing until V3 is complete.
+- No database/backup schema, migration, app version, FSRS/scheduling, timeout, package/signing or navigation changes. Original plan hash preserved; V4 remains planning-only.
+
+
+## 2026-12-08 — V3.2 Batch 41.7.20: Study Log unread-only filter
+
+- Added an `Unread (n)` filter derived from the existing `isRead` state. It composes with All/Open/Resolved and text search; it is presentation-only and does not mutate read/resolved state or retry behavior.
+- Added a Compose regression for unread/read visibility, resolution/search composition and restoring read entries, plus `verify_v32_study_log_unread_filter.py` in Android CI.
+- Lightweight source verification is recorded in `BUILD_BATCH41_7_20_VERIFICATION_REPORT.md`. Android compilation and instrumentation remain CI gates; no intermediate phone test requested.
+- No schema, migration, app version, FSRS/scheduling, timeout, package/signing, navigation or original plan changes.
+
+
+## 2026-12-08 — V3.2 Batch 41.7.21: Study Log chronological sorting
+
+Added newest-first default and oldest-first toggle to Study Log. Sorting follows resolution/unread/search filtering and uses deterministic ID tie-breaking for equal timestamps. Added a Compose card-position regression and CI-wired source verifier. Focused source checks passed 144/144 and Python compileall passed. Android Gradle/Compose build, lint, JUnit, instrumentation, APK and device checks remain unrun locally; GitHub Actions is required. User personal testing remains deferred until V3.10. No protected invariant changes. Details: `V3.2_BATCH_41_7_21_STUDY_LOG_SORT.md`.
+
+## 2026-12-08 — V3.2 Batch 41.7.22: Study Log mark-all-read
+
+Added a conditional `Mark all read` header action that sends only unread log IDs through the existing per-record read callback. Added count-aware accessibility semantics and a Compose regression covering already-read, unread-open and unread-resolved records. Wired a 10-check source verifier into Android CI. Focused checks passed: mark-all-read 10/10, sort 10/10, unread 9/9, search 13/13, resolution filters 13/13, cleanup confirmation 14/14 and retry accessibility 11/11; Python compileall passed. Android compilation/instrumentation remains for CI. No protected invariants changed; user testing remains deferred until V3.10.
+
+
+## 2026-12-08 — V3.2 Batch 41.7.23: Study Log expandable diagnostics
+
+Added per-entry Show/Hide details controls to reveal the complete question prompt, full failure message, full question ID and failure category while retaining compact previews by default. Expansion state is keyed to each stable log ID; the control exposes question-specific accessibility text and expanded/collapsed state. Added a Compose expansion/collapse regression and a 10-check CI-wired source verifier. Android build/instrumentation remains unrun locally and must be validated by GitHub Actions. No protected invariants changed; user testing remains deferred until V3.10. Details: `V3.2_BATCH_41_7_23_STUDY_LOG_EXPANDABLE_DIAGNOSTICS.md`.
+
+
+## V3.2 Batch 41.7.24 — Study Log copy diagnostics (2026-12-08)
+
+- Added a per-entry `Copy details` action inside expanded Study Log diagnostics. The clipboard payload contains complete question identity/type, subject/chapter, failure category, occurrence timestamp, duration, read/resolved state, full prompt and full failure message.
+- Added question-specific accessibility text and a Compose instrumentation test that checks actual clipboard contents. Added a 10-check source verifier to Android CI.
+- Focused checks: 174/174 across twelve verifiers; release metadata and backup schema checks passed; Python compileall passed.
+- Android compilation, lint, JUnit, Room/Compose instrumentation, APK and device verification remain pending GitHub Actions. No protected version/schema/FSRS/signing/navigation/original-plan changes.
+- Details: `V3.2_BATCH_41_7_24_STUDY_LOG_COPY_DIAGNOSTICS.md`; report: `BUILD_BATCH41_7_24_VERIFICATION_REPORT.md`.
+
+
+## 2026-12-08 — V3.2 Batch 41.7.25: Study Log filtered bulk diagnostics export
+
+Added `Copy visible (n)` to export exactly the Study Log records currently visible after resolution, unread, search and sorting controls. Each entry reuses the complete single-record diagnostic payload and is separated in a readable plain-text report with a total count. Added count-aware accessibility text and a Compose regression proving a search-hidden record is not copied. Added an 11-check source verifier to Android CI. Focused checks passed 185/185; release and backup-schema checks and Python compileall passed. Android compilation and instrumentation remain unrun locally and must pass in GitHub Actions. Protected version/schema/FSRS/signing/navigation/original-plan invariants remain unchanged; user device testing remains deferred until V3.10. Details: `V3.2_BATCH_41_7_25_STUDY_LOG_BULK_EXPORT.md`.
+
+## 2026-12-08 — V3.2 Batch 41.7.27
+
+Implemented Study Log `Mark visible read (n)` for narrowed visible results. The operation uses the composed visible list and touches only unread IDs in that list; the global Mark all read action is unchanged. Added a Compose regression for search plus Resolved filtering and a 10-check CI source verifier. Study Log checks passed 141/141, Failure Log architecture 13/13, format-rendering source checks 33/33, release/backup/migration/integrity preparation checks passed, and Python compileall passed. Android compilation and runtime instrumentation remain pending CI; no phone testing requested before V3.10.

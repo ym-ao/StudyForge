@@ -1,3 +1,13 @@
+## V3.2 Batch 41.8 — Forgotten-question recovery (2026-12-09)
+- Added a dedicated database-backed Forgotten mode for cards with at least one prior lapse. It prioritizes repeated lapses, then incorrect-answer count and due time; it remains bounded and uses the existing Study card-loading path.
+- Saved sessions can retain the new mode. Opening it is read-only; choosing a review rating is the point at which existing FSRS scheduling changes.
+- Added query-contract and Room runtime regression source; Android execution remains a CI gate.
+
+## V3.2 Batch 41.7.44 — Study Log feature closure (2026-12-09)
+- The two-update Study Log completion request is fulfilled: Batch 41.7.43 delivered recurring-incident comparison; Batch 41.7.44 delivers final date-range, state-cleanup and regression polish.
+- Custom inclusive date ranges are supported and compose with all existing list filters and exports. Invalid/partial dates cannot silently reveal an unfiltered list.
+- Routine Study Log expansion is complete. Only concrete CI/milestone/user-acceptance defects should reopen this area. V3.10 consolidated acceptance remains open; V4 remains planning-only.
+
 ## V3.2 Batch 41.7.11 — bounded-load contract hardening (2026-12-08)
 
 - Added unit-test source coverage for cancellation of timed-out reads, visible exception failures, safe fallback messages and positive timeout validation. Added `verify_bounded_load_contract.py` to the CI static checks.

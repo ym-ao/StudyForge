@@ -1,0 +1,14 @@
+Batch: V3.2 41.7.32 — Study Log expand/collapse visible details
+Source: cumulative Batch 41.7.31 ZIP, updated in place
+
+Checks:
+- tools/verify_v32_study_log_expand_visible_details.py: 11/11 passed
+- All focused tools/verify_v32_study_log_*.py: 189 checks passed across 17 scripts
+- python3 -m compileall -q tools: passed
+- StudyForge_Plan.txt SHA-256: 8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc (unchanged)
+
+Not run locally:
+- Android Gradle/Kotlin/Compose compilation, lint, JVM unit tests
+- Room/Compose instrumentation, APK assembly, emulator, TalkBack, physical device
+
+Reason: no Gradle wrapper/global Gradle, Android SDK or ADB is available in this environment. GitHub Actions remains the required Android build and instrumentation gate.

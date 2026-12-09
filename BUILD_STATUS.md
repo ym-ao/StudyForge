@@ -1,3 +1,181 @@
+# Build and verification status — V3.2 Batch 41.8 (2026-12-09)
+
+- Added a Room-backed Forgotten Study mode for previously lapsed questions (`lapseCount > 0`), deterministic repeat-lapse priority, Study chip/overlay access, and saved-session support. Added unit and Room instrumentation regression source plus a 13-check verifier wired into CI.
+- Forgotten verifier passed 13/13; navigation and Study UI performance verifiers passed; host SQLite filter/order smoke passed; Python compileall, release 2.1.24, backup schema 15, V2 source integrity, V3 acceptance preparation and Study Log closure checks passed. Original plan checksum unchanged.
+- Android compile/lint/JUnit/Room instrumentation/APK/emulator/TalkBack/device tests were not run: no JDK 17, Gradle/Wrapper, Android SDK or ADB in this environment. GitHub Actions remains required.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry/timeout, package/signing identity, offline-first behavior and full-width overlay navigation. User testing remains deferred until V3.10; V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_8_FORGOTTEN_QUESTION_RECOVERY.md`; report: `BUILD_BATCH41_8_VERIFICATION_REPORT.md`; checks: `BUILD_BATCH41_8_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.44 (2026-12-09)
+
+- Final planned Study Log update after Batch 41.7.43. Added inclusive local-calendar custom date-range filtering (`YYYY-MM-DD`), invalid/partial/reversed-range handling (invalid input yields no records), composition with existing filters/search/sort/exports, clear/reset and quick-preset behavior, and stale incident comparison/investigation state cleanup. Added two Compose regressions and a 20-check CI-wired verifier.
+- Focused Study Log checks passed **361/361 across 28 scripts**; Python compileall passed; format rendering passed 33/33; navigation, release 2.1.24, backup schema 15, V2 source-integrity and V3 paging checks passed. Standalone Kotlin/JVM date-range helper smoke passed 5/5 in Asia/Karachi. Original plan checksum unchanged.
+- Environment: OpenJDK 21.0.12.1 and kotlinc-jvm 1.9.0; no JDK 17, Gradle executable/Wrapper, Android SDK or ADB. Android compile/lint/JUnit/instrumentation/APK/emulator/TalkBack/device checks were not run locally; GitHub Actions remains required.
+- User defers personal intermediate-patch testing until V3.10. The planned Study Log feature sequence is complete; no more routine Study Log batches unless a concrete defect is found. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_44_STUDY_LOG_FINAL_POLISH.md`; report: `BUILD_BATCH41_7_44_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_44_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.43 (2026-12-09)
+
+- Added a read-only comparison for two recurring Study Log incidents. It reports occurrence counts, resolved/unresolved totals, elapsed first-to-latest span and which incident is more frequent (duration breaks count ties). Added selection controls, a clear action, Compose regression coverage and a 13-check CI-wired source verifier. Corrected the aggregate summary's recurring-question-group count to output a numeric value.
+- Focused Study Log checks passed **341/341 across 27 scripts**; Python compileall passed; format rendering passed 33/33; navigation, release 2.1.24, backup schema 15, V2 source-integrity and V3 paging checks passed. Original plan checksum unchanged.
+- Environment: OpenJDK 21.0.12.1; no JDK 17, Gradle executable/Wrapper, Android SDK or ADB. Android compile/lint/JUnit/instrumentation/APK/emulator/TalkBack/device checks were not run locally; GitHub Actions remains required.
+- User defers personal intermediate-patch testing until V3.10. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_43_STUDY_LOG_INCIDENT_COMPARISON.md`; report: `BUILD_BATCH41_7_43_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_43_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.42 (2026-12-09)
+
+- Added Study Log recurring-incident navigation: Investigate latest, presentation-filter reset to expose the full incident, chronological Previous/Next traversal, scroll-to-target, active-entry highlight and Close. Stable log IDs are retained in the read-only timeline model. Added a Compose regression, a 15-check CI-wired navigation verifier, and updated timeline/sort verifiers.
+- All 26 focused Study Log source verifiers passed **328/328**; Python compileall passed; format rendering passed 33/33. Navigation layout, release 2.1.24, V2 source integrity, backup schema 15 and V3 paging checks passed. Original plan checksum unchanged.
+- Environment recheck: OpenJDK 21.0.12.1 present; JDK 17, Gradle executable/Wrapper, Android SDK and ADB unavailable. Android compile/lint/JUnit/instrumentation/APK/emulator/TalkBack/device checks were not run. GitHub Actions remains the Android build/runtime gate.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry behavior, 3-second required-payload timeout, package/signing identity, offline-first behavior, full-width overlay navigation and original plan checksum. User defers personal intermediate testing until V3.10. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_42_STUDY_LOG_INVESTIGATION_NAVIGATION.md`; report: `BUILD_BATCH41_7_42_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_42_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.41 (2026-12-09)
+
+- Added a read-only recurring-incident investigation timeline to Study Log Failure insights. Repeated exact `(questionId, failureCategory)` groups show first/latest timestamps, total occurrences, resolved/unresolved counts and up to three chronological event timestamps; groups are deterministically ordered and capped at five. Added a Compose regression and CI-wired 16-check verifier; refreshed the sort verifier for the helper's deterministic timestamp/ID ordering.
+- All 25 focused Study Log source verifiers passed **311/311**; Python compileall passed. Format rendering passed 33/33; navigation, release 2.1.24, V2 source integrity, backup schema 15 and V3 paging checks passed. Original plan checksum unchanged.
+- Toolchain bootstrap was attempted with the documented official Android command-line-tools URL but timed out after 90 seconds during `apt-get update` (`deb.debian.org` repeatedly returned `Ign`). OpenJDK 21.0.12.1 is present; JDK 17, Gradle/Wrapper, Android SDK and ADB remain unavailable. Android compile/lint/JUnit/instrumentation/APK/emulator/TalkBack/device checks were not run; GitHub Actions remains the Android build/runtime gate.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry behavior, 3-second required-payload timeout, package/signing identity, offline-first behavior, full-width overlay navigation and original plan checksum. User defers personal intermediate testing until V3.10. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_41_STUDY_LOG_INVESTIGATION_TIMELINE.md`; report: `BUILD_BATCH41_7_41_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_41_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.40 (2026-12-09)
+
+- Extended privacy-conscious Copy summary with counts of recurring `(questionId, failureCategory)` patterns and recurring categories (2+ visible occurrences), including deterministic aggregate category rows and explicit zero values for empty summaries. No question IDs, prompts, messages, pair identities or course labels are exported. Existing full diagnostics export is unchanged.
+- Extended Compose clipboard regression and the CI-wired summary verifier to 19 checks. See `V3.2_BATCH_41_7_40_STUDY_LOG_RECURRING_SUMMARY_EXPORT.md` and `BUILD_BATCH41_7_40_VERIFICATION_REPORT.md`.
+- Focused verifier totals and compileall results are recorded in `BUILD_BATCH41_7_40_STATIC_CHECKS.log` and the verification report. Original plan checksum unchanged; app 2.1.24/code 28, Room 17 and backup schema 15 preserved.
+- Environment: OpenJDK 21.0.12.1; no JDK 17, Gradle executable/Wrapper, Android SDK or ADB. Android compile/lint/JUnit/instrumentation/APK/emulator/TalkBack/device checks were not run locally; GitHub Actions remains required.
+- User defers personal intermediate-patch testing until V3.10. V4 remains planning-only; V3 acceptance remains open.
+
+---
+
+- Added per-category comparisons between the current and preceding seven-day UTC periods, including current/previous counts and deltas; previous-period-only categories remain visible with zero current failures. Added aggregate recurring-category alerts for categories with at least two recent failures, labeled increasing/decreasing/unchanged. Existing question-level insights and all Study Log actions remain.
+- Added/extended Compose regression coverage and CI verifier `verify_v32_study_log_category_trends.py` (15 checks). All 23 focused Study Log source verifiers passed **276/276**; Python compileall passed; format rendering passed 33/33; navigation, release 2.1.24, backup schema 15, V3 paging and V2 source-integrity checks passed.
+- Original `StudyForge_Plan.txt` SHA-256 unchanged; app 2.1.24/code 28, Room 17, backup schema 15 preserved. No migration, persistence, FSRS, scheduling, retry or required-payload timeout changes.
+- Environment: OpenJDK 21.0.12.1; no Gradle executable/Wrapper, Android SDK or ADB. Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, emulator, TalkBack and device checks were not run. GitHub Actions remains the Android compile/runtime gate.
+- User defers personal intermediate-patch testing until V3.10. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_38_STUDY_LOG_CATEGORY_TRENDS.md`; report: `BUILD_BATCH41_7_38_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_38_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.33 (2026-12-09)
+
+- Added a presentation-only Study Log failure-category filter with category counts, an All categories control, composability with resolution/unread/search/sort, category-specific empty-state guidance, reset-view integration, and stable Compose test tags. Added a Compose regression and a 13-check CI-wired verifier; updated existing search/unread source verifiers for the extended filter pipeline. No persistence or FSRS behavior changed.
+- All 18 focused Study Log source verifiers passed **202/202**; the new category-filter verifier passed 13/13. `python3 -m compileall -q tools` passed. Original plan checksum unchanged; app 2.1.24/code 28, Room 17 and backup schema 15 preserved.
+- Environment check: OpenJDK 21.0.12.1 is present; JDK 17, Gradle/Wrapper, Android SDK and ADB are unavailable. Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, emulator, TalkBack and device checks were not run. GitHub Actions remains the Android build/runtime gate.
+- User defers personal intermediate-patch testing until V3.10. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_33_STUDY_LOG_FAILURE_CATEGORY_FILTER.md`; report: `BUILD_BATCH41_7_33_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_33_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.29 (2026-12-09)
+
+- Added filtered-result `Mark visible resolved (n)` to Study Log. Only unresolved IDs from the current `visibleLogs` result reach the existing `onMarkResolved` callback; already-resolved matches and filtered-out unresolved records are protected. The bulk-action row is horizontally scrollable. Added a Compose regression and an 11-check CI-wired verifier.
+- All 14 Study Log verifiers passed **152/152**; Failure Log architecture 13/13; format-rendering source checks 33/33. Release 2.1.24, backup schema 15, V2 source integrity and V3 static acceptance-preparation checks passed. Python compileall exited 0. Original plan checksum unchanged.
+- Toolchain bootstrap was attempted but stopped because JDK 17 is missing and this process is non-root. OpenJDK 21 is present; no Gradle wrapper/global Gradle, Android SDK or ADB is available. Android compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack and device checks were not run. GitHub Actions must execute the new Compose regression and full connected suite.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior, full-width overlay navigation and original plan hash. Intermediate phone testing remains deferred until V3.10. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_29_STUDY_LOG_MARK_VISIBLE_RESOLVED.md`; report: `BUILD_BATCH41_7_29_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_29_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.28 (2026-12-09)
+
+- Added filtered-result `Mark visible unread (n)` to Study Log. It marks only read records in the current narrowed `visibleLogs` set using the existing Room-backed callback; search and resolution filters compose with the action. Added count-aware accessibility semantics, a Compose regression, and a 10-check verifier wired into Android CI. No schema/migration change.
+- Focused source checks passed **187/187 across 15 scripts**; release 2.1.24, backup schema 15, V2 source integrity and V3 static acceptance-preparation checks passed. Python compileall passed. Original plan checksum unchanged.
+- OpenJDK 21.0.12.1 is present; no executable Gradle wrapper, global Gradle or ADB is available. Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack and device tests were not run locally. GitHub Actions remains the Android execution gate.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migration chain, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior and full-width overlay navigation. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_28_STUDY_LOG_MARK_VISIBLE_UNREAD.md`; report: `BUILD_BATCH41_7_28_VERIFICATION_REPORT.md`; focused output: `BUILD_BATCH41_7_28_STATIC_CHECKS.log`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.27 (2026-12-08)
+
+- Added filtered-result `Mark visible read (n)` to Study Log. It marks only unread records in the current narrowed visible list after resolution filters and search; the existing global `Mark all read` remains unchanged. Added count-aware accessibility text, a Compose regression for search + Resolved filter composition, and a 10-check verifier wired into Android CI.
+- Study Log source verifiers passed 141/141 across 13 scripts; Failure Log architecture 13/13; format-rendering source checks 33/33. Release 2.1.24, backup schema 15, migration 16→17, V2 source integrity and V3 final-acceptance preparation verifiers passed. Python compileall passed. Original plan checksum unchanged.
+- Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack and device tests were not run locally. GitHub Actions must execute the new Compose regression and connected suite.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migration chain, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior and full-width overlay navigation. V4 remains planning-only; V3 acceptance remains open.
+- Details: `V3.2_BATCH_41_7_27_STUDY_LOG_MARK_VISIBLE_READ.md`; report: `BUILD_BATCH41_7_27_VERIFICATION_REPORT.md`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.26 (2026-12-08)
+
+- Added an individual `Mark unread` action for read Study Log entries, paired with the existing `Mark read` action for unread entries. Connected it to a targeted Room update of `isRead = 0`; no schema or migration change. Added a Compose regression for both transitions and resolved/unread independence, plus a 10-check CI-wired verifier.
+- Study Log focused source verifiers passed 131/131 across 12 scripts; `python3 -m compileall -q tools` passed. Original `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Android Gradle/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack and device tests were not run locally. GitHub Actions must compile and execute the new Compose regression and full connected suite.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior and full-width overlay navigation. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_26_STUDY_LOG_MARK_UNREAD.md`; report: `BUILD_BATCH41_7_26_VERIFICATION_REPORT.md`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.25 (2026-12-08)
+
+- Added `Copy visible (n)` to export the exact filtered/sorted Study Log result set, including complete diagnostics for each visible entry. Added a Compose clipboard regression proving search-filtered-out records are excluded, plus an 11-check CI-wired source verifier.
+- Focused source checks passed 185/185 across thirteen count-bearing verifiers; release metadata and backup-schema checks passed; Python compileall passed.
+- Android Gradle/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack and device tests were not run locally. No Gradle wrapper/global Gradle or Android SDK/ADB are available; GitHub Actions must run the new Compose regression and full connected suite.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior, full-width overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_25_STUDY_LOG_BULK_EXPORT.md`; report: `BUILD_BATCH41_7_25_VERIFICATION_REPORT.md`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.19 (2026-12-08)
+
+- Added Study Log text search across question ID, prompt, question type, subject, chapter, failure category and error message. Search composes with All/Open/Resolved filters; includes clear action and a no-match state. Added Compose regressions and CI source verifier.
+- Focused source checks: search 13/13, filters 13/13, cleanup confirmation 14/14, retry accessibility 11/11, Study loading 28/28, Failure Log 13/13, format rendering 33/33 (**125/125 total**). Python compileall passed; release/version, backup-schema, navigation-layout and V2 source-integrity gates also passed.
+- Not run locally: Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, TalkBack or physical-device tests. OpenJDK 21.0.12.1 is present; JDK 17, Gradle/Wrapper, Android SDK and ADB are absent. The documented `scripts/bootstrap_android_tools.sh` was attempted with the official command-line-tools archive URL, but timed out after 90 seconds during APT repository refresh (`deb.debian.org` returned repeated `Ign`). GitHub Actions remains responsible for Android compilation and connected-test execution. User defers personal testing of intermediate patches until V3 is complete.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior, overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_19_STUDY_LOG_SEARCH.md`; report: `BUILD_BATCH41_7_19_VERIFICATION_REPORT.md`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.18 (2026-12-08)
+
+- Added presentation-only Study Log filters (All/Open/Resolved), live category counts, horizontally scrollable controls, and a helpful empty state for a category with no entries. Added Compose regression tests and a CI-wired source verifier.
+- Filtering does not change stored logs, read/resolved status, retry behavior, or cleanup semantics.
+- Focused source checks passed: filters 13/13, cleanup confirmation 14/14, retry accessibility 11/11, Study loading 28/28, Failure Log 13/13 and format rendering 33/33 (**112/112**). Additional release/version, backup, Room migration, CI wiring and V2 integrity gates passed; Python compileall passed.
+- Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly and device/TalkBack checks were not run locally. The user has requested to defer personal testing until all V3 patches are complete; this batch does not ask for intermediate device testing.
+- Preserved app 2.1.24/code 28, Room 17, backup schema 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior, overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_18_STUDY_LOG_FILTERS.md`; report: `BUILD_BATCH41_7_18_VERIFICATION_REPORT.md`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.17 (2026-12-08)
+
+- Added two targeted Compose instrumentation regressions for Study Log resolved-entry cleanup: Cancel verifies no cleanup callback; confirmation verifies singular/plural count copy, exactly one callback invocation, and that unresolved entries remain visible. Production code/DAO are unchanged. Existing connected Android test workflow executes the test class.
+- Focused source checks: cleanup confirmation 14/14, retry accessibility 11/11, Study loading 28/28, Failure Log 13/13, format rendering 33/33 (**99/99 total**). Python compileall passed.
+- Not run locally: Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, TalkBack or physical-device tests. GitHub Actions must compile and execute the new Compose tests. User's all-format device testing remains accepted; no repeat requested.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior, overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_17_STUDY_LOG_CLEAR_CONFIRMATION_TESTS.md`; report: `BUILD_BATCH41_7_17_VERIFICATION_REPORT.md`.
+
+---
+
+# Build and verification status — V3.2 Batch 41.7.16 (2026-12-08)
+
+- Added a confirmation dialog to the Study Log's resolved-entry cleanup. `Clear resolved` is hidden when there are no resolved records; confirmation shows the current count, explains unresolved records are retained, and requires `Delete resolved`. Cancel/dismiss performs no deletion. Existing DAO SQL remains `WHERE isResolved = 1`.
+- Focused source checks: cleanup confirmation 8/8, retry accessibility 11/11, Study loading 28/28, Failure Log 13/13, format rendering 33/33 (93/93 total). Python compileall passed.
+- Not run: Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, TalkBack or physical-device tests. Local Android toolchain remains unavailable; GitHub Actions is required. The user has already tested all question formats on device, so no broad repeat is requested for this isolated Study Log change.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3-second required-payload timeout, package/signing identity, offline-first behavior, overlay navigation and original plan hash. V4 remains planning-only.
+- Details: `V3.2_BATCH_41_7_16_STUDY_LOG_CLEAR_CONFIRMATION.md`; report: `BUILD_BATCH41_7_16_VERIFICATION_REPORT.md`.
+
+---
+
+# Build status addendum — V3.2 Batch 41.7.12 (2026-12-08)
+
+- Fixed Study Log retry failure recovery. A failed/empty one-question hydration now displays a visible error, retains the requested question ID and offers `Retry this question`; the retry request is consumed only after successful hydration.
+- Added a Compose regression that forces the first retry attempt to return no card, presses the retry action, then verifies the same requested ID succeeds on the second attempt.
+- Focused source checks: Study loading 27/27, bounded-load contract 11/11, Study Failure Log 13/13, format rendering 33/33 — **84/84 passed**. `python3 -m compileall -q tools` passed.
+- Android build/Compose instrumentation not run locally: JDK 21 is present, but Gradle/Gradle Wrapper, Android SDK and ADB are absent. GitHub Actions must validate the new Compose regression. Static checks are not Android runtime evidence.
+- App 2.1.24/code 28, Room 17, backup schema 15, 3-second required-payload deadline, FSRS/scheduling, package/signing identity, migrations and original StudyForge_Plan.txt checksum remain unchanged.
+
 
 ## Build status addendum — Batch 41.7.11 bounded-load contract hardening (2026-12-08)
 
@@ -817,7 +995,7 @@ The Cloze source implementation has been replaced with the bounded scanner descr
 ## Actions completed here
 
 - Extracted and inspected the supplied V3.0 Batch 9 project archive and its tooling/handoff instructions.
-- Ran current source/static readiness gates: V3 final acceptance preparation (11/11), Batch 8 (9/9), Batch 7 (9/9), Batch 6 (13/13), Batch 5 (10/10), Batch 4 (11/11), Batch 3 (7/7), Batch 2, Paging foundation, backup schema 15, and V2 source integrity. All reported PASS.
+- Ran current source/static readiness gates: V3 final acceptance preparation (11/11), Batch 8 (9/9), Batch 7 (9/9), Batch 6 (15/15), Batch 5 (10/10), Batch 4 (11/11), Batch 3 (7/7), Batch 2, Paging foundation, backup schema 15, and V2 source integrity. All reported PASS.
 - `python3 -m compileall -q tools` passed. `MatchingOrderingRules.kt` passed an isolated Kotlin 1.9.0 syntax compile against signature-compatible `org.json` stubs; this does not replace Gradle compilation.
 - ZIP integrity check passed.
 - Added `scripts/bootstrap_android_tools.sh`, a reproducible Debian/Ubuntu bootstrap for JDK 17, checksum-verified Gradle 8.13, Android command-line tools, SDK Platform 36, Build Tools 36.0.0, ADB, Gradle Wrapper generation and a debug-build smoke test. The Google command-line-tools ZIP URL is supplied explicitly to avoid guessing a changing package revision.
@@ -927,3 +1105,51 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 - All 79 non-benchmark Android workflow Python commands passed in four bounded groups; focused Study/loading/navigation/Derivation checks and `python3 -m compileall -q tools` passed. The benchmark was not rerun because no database/performance path changed.
 - Android Gradle/Compose compilation, lint, JUnit, Room instrumentation, connected Compose instrumentation, APK assembly and device screenshot checks remain unrun; this environment has no Gradle/Wrapper or Android SDK/ADB. Rerun GitHub Actions before considering the timeout resolved.
 - App 2.1.24/code 28, Room 16, backup schema 15, migrations, FSRS/scheduling, package/signing identity, offline-first behavior, accepted overlay navigation and the original plan file remain unchanged.
+
+## Build status addendum — Batch 41.7.15 (2026-12-08)
+
+- Added question-specific accessibility labels to Study Log Retry and Mark resolved actions, plus semantic resolved/unresolved state descriptions. Visible labels and action callbacks are unchanged.
+- Extended `tools/verify_v32_study_log_retry_accessibility.py` to assert the new semantics.
+- Toolchain bootstrap was attempted using `scripts/bootstrap_android_tools.sh` and the documented official Android command-line-tools URL. It timed out after 60 seconds during `apt-get update` (`deb.debian.org` requests repeatedly returned `Ign`). JDK 17, Gradle, Android SDK and ADB remain unavailable; JDK 21 is present and `/dev/kvm` is absent.
+- Android compilation, lint, JUnit, Room/Compose instrumentation, APK assembly and TalkBack/device checks were not run. See `BUILD_BATCH41_7_15_VERIFICATION_REPORT.md`.
+
+
+## 2026-12-08 — Batch 41.7.21 local verification
+
+- Focused source-contract checks: 144/144 passed across nine Study Log/loading/rendering verifiers.
+- `python3 -m compileall -q tools`: passed.
+- Android Gradle/Kotlin/Compose build, lint, JUnit, Room/Compose instrumentation and APK assembly: not run locally; GitHub Actions remains required.
+- Physical-device testing: deferred by user until V3.10 consolidated acceptance.
+
+
+# Build and verification status — V3.2 Batch 41.7.23
+
+- Added expandable per-entry Study Log diagnostics and a Compose regression for full prompt/message visibility and collapse behavior. Added `verify_v32_study_log_expand_details.py` to Android CI.
+- Focused checks passed 164/164 across eleven count-bearing verifiers; release metadata and backup schema verifiers passed; Python compileall passed. See `BUILD_BATCH41_7_23_VERIFICATION_REPORT.md` for exact commands and limitations.
+- Android Gradle/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack and physical-device checks are not claimed locally; GitHub Actions remains authoritative.
+- Protected app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3,000 ms timeout, package/signing identity, offline-first behavior, full-width overlay navigation and original plan checksum remain unchanged.
+
+
+## Batch 41.7.24 status (2026-12-08)
+- Static checks: 174/174 focused source-contract checks passed; release 2.1.24 and backup schema 15 verifiers passed; Python compileall passed.
+- Android Gradle/Compose compile, lint, JUnit, Room/Compose instrumentation, APK assembly and device checks: not run locally; GitHub Actions required.
+- New required CI regression: `studyLogCopiesCompleteDiagnosticsToClipboard`.
+
+## 2026-12-09 — V3.2 Batch 41.7.35 Study Log failure insights
+
+- Added a collapsed-by-default, presentation-only Study Log insights panel with deterministic failure-category frequency counts and recurring-question frequency (question IDs with at least two records).
+- Added Compose instrumentation regression `studyLogFailureInsightsShowCategoryFrequencyAndRecurringQuestionsWithoutMutatingLogs` and CI verifier `tools/verify_v32_study_log_failure_insights.py` (14/14).
+- All 20 `verify_v32_study_log_*.py` scripts passed, including the new verifier; `python3 -m compileall -q tools` passed. Current release/source-integrity, V3 paging foundation, navigation layout, and study-format source verifiers passed.
+- Preserved app version 2.1.24/code 28, Room schema 17, backup schema 15, and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Environment: OpenJDK 21.0.12.1. No Gradle executable, Gradle Wrapper, Android SDK, or ADB available. Android Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK, emulator, TalkBack, and physical-device checks were not run. GitHub Actions remains the required Android verification gate.
+- Historical verifier scripts pinned to older backup/release versions (backup schema 10/12/13 and releases 2.1.16–2.1.23) are archival and naturally fail against the current 2.1.24/schema-15 source; current `verify_release_2_1_24.py` and `verify_v2_source_integrity.py` pass.
+
+
+## 2026-12-09 — Batch 41.7.39 Study Log recurring failure patterns
+
+- Added deterministic question/category recurrence grouping (two or more records) to the collapsed Study Log insights panel, showing count and latest occurrence for up to five patterns. Existing question-level summaries and category trends remain.
+- Added Compose regression `studyLogRecurringFailurePatternsGroupByQuestionAndCategory` and CI source verifier `tools/verify_v32_study_log_recurring_patterns.py` (15/15).
+- All 24 focused Study Log verifiers passed (291/291 checks); `python3 -m compileall -q tools` passed.
+- `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Environment inspection: OpenJDK 21.0.12.1 is present; JDK 17, Gradle executable, Gradle Wrapper, Android SDK and ADB are unavailable. Android compile/lint/JUnit/instrumentation/APK/emulator/TalkBack/physical-device checks were not run. GitHub Actions is required for Android verification.
+- App 2.1.24/code 28, Room 17, backup schema 15, FSRS/scheduling, retry behavior, 3,000 ms timeout, package/signing identity, offline-first behavior and full-width overlay navigation remain unchanged.

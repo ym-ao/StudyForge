@@ -2,6 +2,7 @@ package com.studyforge.app.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.paging.PagingSource
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -332,6 +333,38 @@ class StudyDatabaseRuntimeTest {
 
 
     @Test
+    fun savedStudySessionsObserveCreateRenameAndDeleteWithStableIds() = runBlocking {
+        val dao = openDatabase().dao()
+        val morning = StudySessionPresetEntity(
+            id = "session-morning", name = "Morning", mode = "Forgotten",
+            subject = "Biology", questionLimit = 25, createdAt = 100L, updatedAt = 100L
+        )
+        val evening = StudySessionPresetEntity(
+            id = "session-evening", name = "Evening", mode = "Practice",
+            subject = "Physics", questionLimit = 40, createdAt = 200L, updatedAt = 200L
+        )
+
+        dao.upsertStudySessionPreset(evening)
+        dao.upsertStudySessionPreset(morning)
+        val created = dao.observeStudySessionPresets().first()
+        assertEquals(listOf("session-evening", "session-morning"), created.map { it.id })
+        assertEquals("Forgotten", created.last().mode)
+
+        val renamed = morning.copy(name = "  Biology recovery  ".trim(), updatedAt = 300L)
+        dao.upsertStudySessionPreset(renamed)
+        val afterRename = dao.observeStudySessionPresets().first()
+        assertEquals(listOf("session-morning", "session-evening"), afterRename.map { it.id })
+        assertEquals("Biology recovery", afterRename.first().name)
+        assertEquals(100L, afterRename.first().createdAt)
+        assertEquals(300L, afterRename.first().updatedAt)
+        assertEquals("Forgotten", afterRename.first().mode)
+
+        dao.deleteStudySessionPreset("session-evening")
+        val afterDelete = dao.observeStudySessionPresets().first()
+        assertEquals(listOf("session-morning"), afterDelete.map { it.id })
+    }
+
+    @Test
     fun pagedLibraryUsesLightweightRowsStableOrderingAndDatabaseFilters() = runBlocking {
         val dao = openDatabase().dao()
         dao.upsertQuestions(listOf(
@@ -436,6 +469,287 @@ class StudyDatabaseRuntimeTest {
         assertEquals(listOf("sq-strong", "sq-weak", "sq-other"), ordered)
     }
 
+
+    @Test
+    fun forgottenRecoveryQueueIncludesOnlyLapsedCardsAndPrioritizesRepeatedLapses() = runBlocking {
+        val dao = openDatabase().dao()
+        dao.upsertQuestions(listOf(
+            QuestionEntity(id = "forgotten-one-lapse", prompt = "One lapse", answer = "A", type = "Flashcard", lapseCount = 1, incorrectCount = 2, dueAt = 10L, updatedAt = 10L),
+            QuestionEntity(id = "forgotten-many-lapses", prompt = "Many lapses", answer = "B", type = "MCQ", lapseCount = 4, incorrectCount = 6, dueAt = 50L, updatedAt = 20L),
+            QuestionEntity(id = "forgotten-two-lapses", prompt = "Two lapses", answer = "C", type = "Flashcard", lapseCount = 2, incorrectCount = 8, dueAt = 5L, updatedAt = 30L),
+            QuestionEntity(id = "never-lapsed", prompt = "Never lapsed", answer = "D", type = "Flashcard", lapseCount = 0, incorrectCount = 9, dueAt = 1L, updatedAt = 40L),
+            QuestionEntity(id = "forgotten-numerical", prompt = "Numerical", answer = "2", type = "Numerical", lapseCount = 8, dueAt = 1L, updatedAt = 50L)
+        ))
+        val ids = QuestionRepository(dao).createStudyQueueSnapshot(
+            StudyQueueQuery(mode = "Forgotten", limit = 20), now = 100L
+        )
+        assertEquals(listOf("forgotten-many-lapses", "forgotten-two-lapses", "forgotten-one-lapse"), ids)
+    }
+
+    @Test
+    fun forgottenRecoveryPreservesSavedSessionFiltersAndSessionLimit() = runBlocking {
+        val dao = openDatabase().dao()
+        dao.upsertQuestions(listOf(
+            QuestionEntity(id = "fr-match", prompt = "Matching lapsed", answer = "A", subject = "Math", chapter = "Algebra", tagsCsv = "core,exam", difficulty = "Hard", status = "Verified", type = "Flashcard", lapseCount = 5, incorrectCount = 7, dueAt = 20L),
+            QuestionEntity(id = "fr-wrong-subject", prompt = "Physics lapsed", answer = "B", subject = "Physics", chapter = "Algebra", tagsCsv = "core", difficulty = "Hard", status = "Verified", type = "Flashcard", lapseCount = 9, incorrectCount = 9, dueAt = 10L),
+            QuestionEntity(id = "fr-wrong-tag", prompt = "Missing tag", answer = "C", subject = "Math", chapter = "Algebra", tagsCsv = "extra", difficulty = "Hard", status = "Verified", type = "Flashcard", lapseCount = 8, incorrectCount = 8, dueAt = 10L),
+            QuestionEntity(id = "fr-strong", prompt = "Strong performance", answer = "D", subject = "Math", chapter = "Algebra", tagsCsv = "core", difficulty = "Hard", status = "Verified", type = "Flashcard", lapseCount = 7, incorrectCount = 1, correctCount = 4, reviewCount = 5, dueAt = 10L),
+            QuestionEntity(id = "fr-unlapsed", prompt = "Never lapsed", answer = "E", subject = "Math", chapter = "Algebra", tagsCsv = "core", difficulty = "Hard", status = "Verified", type = "Flashcard", lapseCount = 0, incorrectCount = 9, dueAt = 1L)
+        ))
+
+        val repository = QuestionRepository(dao)
+        val query = StudyQueueQuery(
+            mode = "Forgotten", subject = "Math", chapter = "Algebra", tag = "core",
+            difficulty = "Hard", status = "Verified", performance = "Weak", limit = 1
+        )
+        val firstSnapshot = repository.createStudyQueueSnapshot(query, now = 100L)
+        val secondSnapshot = repository.createStudyQueueSnapshot(query, now = 100L)
+
+        assertEquals(listOf("fr-match"), firstSnapshot)
+        assertEquals(firstSnapshot, secondSnapshot)
+    }
+
+    @Test
+    fun forgottenRecoverySavedSessionPersistsAcrossRoomReopenAndRestoresFilters() = runBlocking {
+        val firstDao = openDatabase().dao()
+        firstDao.upsertQuestions(listOf(
+            QuestionEntity(
+                id = "fr-persist-match", prompt = "Algebra recovery", answer = "A",
+                subject = "Math", chapter = "Algebra", tagsCsv = "core,exam",
+                difficulty = "Hard", status = "Verified", type = "Flashcard", exam = "Final",
+                lapseCount = 4, incorrectCount = 6, dueAt = 20L
+            ),
+            QuestionEntity(
+                id = "fr-persist-other", prompt = "Physics recovery", answer = "B",
+                subject = "Physics", chapter = "Mechanics", tagsCsv = "core",
+                difficulty = "Hard", status = "Verified", type = "Flashcard",
+                lapseCount = 9, incorrectCount = 9, dueAt = 10L
+            ),
+            QuestionEntity(
+                id = "fr-persist-unlapsed", prompt = "Not forgotten", answer = "C",
+                subject = "Math", chapter = "Algebra", tagsCsv = "core",
+                difficulty = "Hard", status = "Verified", type = "Flashcard",
+                lapseCount = 0, incorrectCount = 8, dueAt = 1L
+            )
+        ))
+        firstDao.upsertCollection(CollectionEntity("fr-persist-collection", "Recovery set"))
+        firstDao.insertLinks(listOf(QuestionCollectionCrossRef("fr-persist-match", "fr-persist-collection")))
+        val preset = StudySessionPresetEntity(
+            id = "fr-persist-session", name = "Algebra recovery", mode = "Forgotten",
+            subject = "Math", chapter = "Algebra", tag = "core", difficulty = "Hard",
+            exam = "Final", questionType = "Flashcard", status = "Verified",
+            performance = "Weak", collectionId = "fr-persist-collection", questionLimit = 1,
+            createdAt = 100L, updatedAt = 200L
+        )
+        firstDao.upsertStudySessionPreset(preset)
+
+        // A real close/reopen verifies the saved Forgotten mode and its filters are durable.
+        database!!.close()
+        database = null
+        val reopenedDao = openDatabase().dao()
+        val restored = reopenedDao.getAllStudySessionPresets().single()
+        assertEquals(preset, restored)
+
+        val restoredQuery = StudyQueueQuery(
+            mode = restored.mode, subject = restored.subject, chapter = restored.chapter,
+            tag = restored.tag, difficulty = restored.difficulty, exam = restored.exam,
+            questionType = restored.questionType, status = restored.status,
+            collectionId = restored.collectionId, performance = restored.performance,
+            limit = restored.questionLimit
+        )
+        assertEquals(
+            listOf("fr-persist-match"),
+            QuestionRepository(reopenedDao).createStudyQueueSnapshot(restoredQuery, now = 300L)
+        )
+    }
+
+    @Test
+    fun deletedCollectionClearsForgottenSessionFilterAcrossRoomReopen() = runBlocking {
+        val firstDb = openDatabase()
+        val firstDao = firstDb.dao()
+        firstDao.upsertQuestions(listOf(
+            QuestionEntity(
+                id = "fr-delete-collection-a", prompt = "Previously in collection", answer = "A",
+                subject = "Math", chapter = "Algebra", tagsCsv = "core", difficulty = "Hard",
+                status = "Verified", type = "Flashcard", reviewCount = 8, correctCount = 1, lapseCount = 5, incorrectCount = 6, dueAt = 10L
+            ),
+            QuestionEntity(
+                id = "fr-delete-collection-b", prompt = "Outside collection", answer = "B",
+                subject = "Math", chapter = "Algebra", tagsCsv = "core", difficulty = "Hard",
+                status = "Verified", type = "Flashcard", reviewCount = 6, correctCount = 1, lapseCount = 3, incorrectCount = 4, dueAt = 20L
+            ),
+            QuestionEntity(
+                id = "fr-delete-collection-c", prompt = "Wrong chapter", answer = "C",
+                subject = "Math", chapter = "Geometry", tagsCsv = "core", difficulty = "Hard",
+                status = "Verified", type = "Flashcard", lapseCount = 9, incorrectCount = 9, dueAt = 1L
+            )
+        ))
+        firstDao.upsertCollection(CollectionEntity("fr-delete-collection", "Temporary recovery set"))
+        firstDao.insertLinks(listOf(QuestionCollectionCrossRef("fr-delete-collection-a", "fr-delete-collection")))
+        val preset = StudySessionPresetEntity(
+            id = "fr-delete-collection-session", name = "Algebra forgotten",
+            mode = "Forgotten", subject = "Math", chapter = "Algebra", tag = "core",
+            difficulty = "Hard", status = "Verified", performance = "Weak",
+            collectionId = "fr-delete-collection", questionLimit = 10,
+            createdAt = 400L, updatedAt = 500L
+        )
+        firstDao.upsertStudySessionPreset(preset)
+
+        // Match the collection-delete UI transaction: clear the saved string
+        // reference before deleting the collection and its membership links.
+        firstDb.withTransaction {
+            firstDao.clearStudySessionCollection("fr-delete-collection")
+            firstDao.deleteCollection("fr-delete-collection")
+        }
+        firstDb.close()
+        database = null
+
+        val reopenedDao = openDatabase().dao()
+        val restored = reopenedDao.getAllStudySessionPresets().single()
+        assertEquals("", restored.collectionId)
+        assertEquals(preset.copy(collectionId = ""), restored)
+        assertTrue(reopenedDao.getAllCollections().isEmpty())
+
+        val restoredQuery = StudyQueueQuery(
+            mode = restored.mode, subject = restored.subject, chapter = restored.chapter,
+            tag = restored.tag, difficulty = restored.difficulty, status = restored.status,
+            performance = restored.performance, collectionId = restored.collectionId,
+            limit = restored.questionLimit
+        )
+        assertEquals(
+            listOf("fr-delete-collection-a", "fr-delete-collection-b"),
+            QuestionRepository(reopenedDao).createStudyQueueSnapshot(restoredQuery, now = 600L)
+        )
+    }
+
+    @Test
+    fun openingForgottenQueueDoesNotChangeReviewOrSchedulingMetadata() = runBlocking {
+        val dao = openDatabase().dao()
+        val original = QuestionEntity(
+            id = "fr-read-only", prompt = "Recover me", answer = "A", type = "Flashcard",
+            reviewCount = 8, correctCount = 2, incorrectCount = 6, lapseCount = 3,
+            dueAt = 123456L, intervalDays = 2.5, easeFactor = 1.8, repetitions = 4,
+            learningState = "Review", fsrsStability = 3.25, fsrsDifficulty = 6.5,
+            lastReviewedAt = 120000L
+        )
+        dao.upsertQuestions(listOf(original))
+
+        val ids = QuestionRepository(dao).createStudyQueueSnapshot(
+            StudyQueueQuery(mode = "Forgotten", limit = 20), now = 200000L
+        )
+        val after = dao.getQuestionsByIds(ids).single()
+
+        assertEquals(listOf(original.id), ids)
+        assertEquals(original.reviewCount, after.reviewCount)
+        assertEquals(original.correctCount, after.correctCount)
+        assertEquals(original.incorrectCount, after.incorrectCount)
+        assertEquals(original.lapseCount, after.lapseCount)
+        assertEquals(original.dueAt, after.dueAt)
+        assertEquals(original.intervalDays, after.intervalDays, 0.0)
+        assertEquals(original.easeFactor, after.easeFactor, 0.0)
+        assertEquals(original.repetitions, after.repetitions)
+        assertEquals(original.learningState, after.learningState)
+        assertEquals(original.fsrsStability, after.fsrsStability, 0.0)
+        assertEquals(original.fsrsDifficulty, after.fsrsDifficulty, 0.0)
+        assertEquals(original.lastReviewedAt, after.lastReviewedAt)
+    }
+
+    @Test
+    fun forgottenRecoveryExplicitRatingsPersistThroughExistingFsrsAndReviewLogPath() = runBlocking {
+        val db = openDatabase()
+        val dao = db.dao()
+        val ratings = listOf(ReviewScheduler.AGAIN, ReviewScheduler.HARD, ReviewScheduler.GOOD, ReviewScheduler.EASY)
+        val questions = ratings.mapIndexed { index, rating ->
+            QuestionEntity(
+                id = "fr-rating-$index", prompt = "Forgotten rating $rating", answer = "A",
+                type = "Flashcard", reviewCount = 4, incorrectCount = 2, lapseCount = 2,
+                dueAt = 10_000L, intervalDays = 3.0, repetitions = 3,
+                learningState = "Review", fsrsStability = 4.0, fsrsDifficulty = 5.0,
+                lastReviewedAt = 5_000L
+            )
+        }
+        dao.upsertQuestions(questions)
+
+        questions.forEachIndexed { index, question ->
+            db.recordGradedReview(
+                questionId = question.id,
+                rating = ratings[index],
+                wasCorrect = index != 0,
+                reviewMode = "Review",
+                reviewedAt = 20_000L + index * 1_000L,
+                settings = StudySettingsEntity.DEFAULT
+            )
+        }
+
+        val updated = dao.getQuestionsByIds(questions.map { it.id }).associateBy { it.id }
+        ratings.forEachIndexed { index, rating ->
+            val after = updated.getValue(questions[index].id)
+            assertEquals(questions[index].reviewCount + 1, after.reviewCount)
+            assertEquals(questions[index].lapseCount + if (rating == ReviewScheduler.AGAIN) 1 else 0, after.lapseCount)
+            assertTrue(after.dueAt!! > questions[index].dueAt!!)
+            assertTrue(after.fsrsStability > 0.0)
+            assertTrue(after.fsrsDifficulty > 0.0)
+        }
+        val logs = dao.getAllReviewLogs().associateBy { it.questionId }
+        ratings.forEachIndexed { index, rating ->
+            val log = logs.getValue(questions[index].id)
+            assertEquals(rating, log.rating)
+            assertEquals("Review", log.reviewMode)
+            assertEquals(20_000L + index * 1_000L, log.reviewedAt)
+        }
+    }
+
+    @Test
+    fun forgottenRecoveryFreshQueueReprioritizesAfterNewAgainRating() = runBlocking {
+        val db = openDatabase()
+        val dao = db.dao()
+        val repeatedlyLapsed = QuestionEntity(
+            id = "fr-live-a", prompt = "Previously lapsed", answer = "A", type = "Flashcard",
+            reviewCount = 3, incorrectCount = 2, lapseCount = 2, dueAt = 50L,
+            learningState = "Review", fsrsStability = 3.0, fsrsDifficulty = 5.0
+        )
+        val lessLapsed = QuestionEntity(
+            id = "fr-live-b", prompt = "Less lapsed", answer = "B", type = "Flashcard",
+            reviewCount = 2, incorrectCount = 1, lapseCount = 1, dueAt = 10L,
+            learningState = "Review", fsrsStability = 2.0, fsrsDifficulty = 5.0
+        )
+        dao.upsertQuestions(listOf(repeatedlyLapsed, lessLapsed))
+        val repository = QuestionRepository(dao)
+        val query = StudyQueueQuery(mode = "Forgotten", limit = 10)
+
+        val beforeReview = repository.createStudyQueueSnapshot(query, now = 100L)
+        assertEquals(listOf("fr-live-a", "fr-live-b"), beforeReview)
+
+        db.recordGradedReview(
+            questionId = lessLapsed.id,
+            rating = ReviewScheduler.AGAIN,
+            wasCorrect = false,
+            reviewMode = "Review",
+            reviewedAt = 200L,
+            settings = StudySettingsEntity.DEFAULT
+        )
+
+        // Existing session snapshots stay fixed; a newly opened recovery session uses the new lapse history.
+        val afterReview = repository.createStudyQueueSnapshot(query, now = 201L)
+        assertEquals(listOf("fr-live-b", "fr-live-a"), afterReview)
+        assertEquals(listOf("fr-live-a", "fr-live-b"), beforeReview)
+        assertEquals(2, dao.getQuestion(lessLapsed.id)!!.lapseCount)
+    }
+
+    @Test
+    fun forgottenRecoveryUsesStableQuestionIdForCompletePriorityTies() = runBlocking {
+        val dao = openDatabase().dao()
+        dao.upsertQuestions(listOf(
+            QuestionEntity(id = "fr-tie-c", prompt = "C", answer = "C", lapseCount = 2, incorrectCount = 4, dueAt = 10L),
+            QuestionEntity(id = "fr-tie-a", prompt = "A", answer = "A", lapseCount = 2, incorrectCount = 4, dueAt = 10L),
+            QuestionEntity(id = "fr-tie-b", prompt = "B", answer = "B", lapseCount = 2, incorrectCount = 4, dueAt = 10L)
+        ))
+
+        val ids = QuestionRepository(dao).createStudyQueueSnapshot(
+            StudyQueueQuery(mode = "Forgotten", limit = 2), now = 100L
+        )
+        assertEquals(listOf("fr-tie-a", "fr-tie-b"), ids)
+    }
 
     @Test
     fun numericalDraftsBelongToNumericalCatalogueAndNeverEnterStandardReview() = runBlocking {

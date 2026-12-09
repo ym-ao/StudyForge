@@ -1,0 +1,426 @@
+=== tools/verify_v32_study_log_bulk_export.py ===
+PASS: bulk export is only offered when filtered visible entries exist
+PASS: bulk export copies the visible list rather than the unfiltered source list
+PASS: bulk export uses the platform clipboard
+PASS: bulk export exposes count-aware accessibility text
+PASS: export includes a title and exact entry count
+PASS: export preserves each complete diagnostic record
+PASS: single-entry diagnostic formatter remains available
+PASS: Compose regression applies search before exporting
+PASS: Compose regression excludes records hidden by the active filter
+PASS: Compose regression imports the explicit negative assertion
+PASS: bulk export verifier is wired into Android CI
+Study Log bulk export: 11/11 checks passed
+=== tools/verify_v32_study_log_category_filter.py ===
+PASS: category options derive from current log records
+PASS: category filtering is presentation-only
+PASS: category filter composes with time range
+PASS: category filter composes with search
+PASS: category controls remain available to clear a stale selection
+PASS: category chips expose counts
+PASS: all categories option clears category selection
+PASS: category selection toggles
+PASS: category filter participates in reset visibility
+PASS: reset clears category selection
+PASS: category-specific empty state is provided
+PASS: category chips have stable test tags
+PASS: compose regression covers category filter and reset
+PASS: compose regression checks filtered visible count
+Result: 14/14 checks passed
+=== tools/verify_v32_study_log_category_trends.py ===
+PASS: category comparison model exposes current and previous counts
+PASS: category comparison delta is derived without stored mutable state
+PASS: previous-period records are isolated using the existing UTC window
+PASS: current category frequencies are aggregated
+PASS: previous category frequencies are aggregated
+PASS: categories present in either period are compared
+PASS: missing period counts safely default to zero
+PASS: category ordering is deterministic
+PASS: category comparison UI is capped at three rows
+PASS: category comparison UI exposes accessible change descriptions
+PASS: recurring category alerts require at least two recent failures
+PASS: recurring category alert UI is capped at three rows
+PASS: Compose regression covers category counts across both periods
+PASS: Compose regression covers a rising recurring category alert
+PASS: category trend verifier is wired into Android CI
+Study Log category trends: 15/15 checks passed
+=== tools/verify_v32_study_log_clear_confirmation.py ===
+PASS: resolved count is derived from currently observed log entries
+PASS: cleanup action is hidden when there are no resolved entries
+PASS: cleanup requires an explicit confirmation dialog
+PASS: confirmation states the deletion scope and preserves unresolved entries
+PASS: cancel dismisses without invoking cleanup
+PASS: destructive callback is invoked only by confirmation
+PASS: database deletion remains restricted to resolved rows
+PASS: screen callback still delegates to the resolved-only DAO operation
+PASS: Compose cancellation regression is present
+PASS: cancel regression verifies cleanup callback is never called
+PASS: Compose confirmation regression is present
+PASS: confirmation regression verifies cleanup is called exactly once
+PASS: Compose tests cover singular and plural resolved-entry counts
+PASS: Compose tests verify unresolved entries remain visible
+Study Log clear confirmation: 14/14 checks passed
+=== tools/verify_v32_study_log_copy_diagnostics.py ===
+PASS: copy action is only exposed in expanded diagnostic details
+PASS: copy action writes to the platform clipboard
+PASS: copy action has question-specific accessibility text
+PASS: diagnostic export includes full question ID and type
+PASS: diagnostic export includes subject and chapter
+PASS: diagnostic export includes failure category and timing
+PASS: diagnostic export includes read and resolved state
+PASS: diagnostic export includes complete prompt and message
+PASS: Compose regression checks actual clipboard content
+PASS: copy feature verifier is wired into Android workflow
+Study Log copy diagnostics: 10/10 checks passed
+=== tools/verify_v32_study_log_expand_details.py ===
+PASS: expansion state is isolated by stable log ID
+PASS: details action toggles only its own card
+PASS: details action exposes expanded and collapsed semantics
+PASS: details action has question-specific accessibility text
+PASS: full prompt is available without a line limit
+PASS: full failure message is available in expanded details
+PASS: expanded diagnostics include the full question ID
+PASS: expanded diagnostics include the failure category
+PASS: Compose regression covers expansion and collapse
+PASS: existing retry and resolution actions remain present
+Study Log expandable details: 10/10 checks passed
+=== tools/verify_v32_study_log_expand_visible_details.py ===
+PASS: expanded state is tracked by stable log ID
+PASS: visible expansion state is derived only from visible rows
+PASS: bulk action expands only current visible IDs
+PASS: bulk action collapses only current visible IDs
+PASS: bulk action exposes state-aware accessibility semantics
+PASS: bulk action has stable test tag
+PASS: individual detail toggle remains available
+PASS: details visibility follows tracked IDs
+PASS: Compose regression covers expand collapse and individual toggle
+PASS: Compose regression checks both visible detail panels
+PASS: verifier is wired into Android CI
+Result: 11/11 checks passed
+=== tools/verify_v32_study_log_failure_insights.py ===
+PASS: insights panel is present
+PASS: insights panel is initially collapsed
+PASS: insights visibility has an accessible toggle
+PASS: category frequency is grouped from log records
+PASS: category ranking is deterministic
+PASS: recurring questions are grouped by stable question ID
+PASS: single-occurrence questions are excluded from recurring list
+PASS: recurring questions are ordered by descending frequency
+PASS: insights are bounded to top five recurring questions
+PASS: insights do not mutate logs or scheduling
+PASS: recurring question rows have stable test tags
+PASS: Compose regression covers category and recurring frequency
+PASS: Compose regression protects read and resolved states
+PASS: verifier is wired into Android CI
+14/14 checks passed
+=== tools/verify_v32_study_log_filters.py ===
+PASS: filter defaults to all entries
+PASS: open filter excludes resolved entries
+PASS: resolved filter includes only resolved entries
+PASS: all filter displays the total count
+PASS: open filter displays unresolved count
+PASS: resolved filter displays resolved count
+PASS: filter controls remain horizontally scrollable on narrow screens
+PASS: empty selected filter has a distinct explanation
+PASS: list is rendered from filtered entries
+PASS: filter interaction regression test exists
+PASS: filter test checks each state and restores all entries
+PASS: empty-filter regression test exists
+PASS: filter test checks empty state copy
+Study Log filters: 13/13 checks passed
+=== tools/verify_v32_study_log_investigation_navigation.py ===
+PASS: lazy list has a stable scroll state
+PASS: navigation retains the selected question/category identity
+PASS: timeline action opens the latest occurrence
+PASS: opening an incident clears list filters to expose all related records
+PASS: related records are ordered chronologically with stable IDs
+PASS: selection scrolls the list to the requested related record
+PASS: previous and next controls stay within the incident bounds
+PASS: navigation reports the current occurrence and latest state
+PASS: selected occurrence is visually highlighted
+PASS: navigation can be closed without changing log records
+PASS: navigation controls expose stable test tags and descriptions
+PASS: Compose regression opens latest, resets active filters and traverses both directions
+PASS: Compose regression asserts the active target highlight and close action
+PASS: Compose regression verifies read/resolved state is unchanged
+PASS: navigation verifier is wired into Android CI
+Study Log investigation navigation: 15/15 checks passed
+=== tools/verify_v32_study_log_investigation_timeline.py ===
+PASS: timeline groups by exact question and failure category
+PASS: single-occurrence records are excluded from recurring incidents
+PASS: timeline sorts each incident chronologically with stable ID ties
+PASS: first and latest occurrence timestamps are retained
+PASS: recent event sequence is capped at the latest three timestamps
+PASS: timeline retains stable IDs for every related occurrence
+PASS: resolved and unresolved counts are reported independently
+PASS: incident groups have deterministic recency and identity ordering
+PASS: timeline helper is read-only and does not mutate source records
+PASS: timeline appears inside the expanded Failure insights panel
+PASS: timeline has an explicit empty state
+PASS: timeline rows expose stable test tags
+PASS: timeline UI includes first and latest timestamps
+PASS: timeline UI includes resolution-state counts and recent sequence
+PASS: Compose regression verifies chronology and state counts
+PASS: Compose regression verifies stable occurrence IDs
+PASS: Compose regression verifies UI and source states remain unchanged
+PASS: investigation timeline verifier is wired into Android CI
+Study Log investigation timeline: 18/18 checks passed
+=== tools/verify_v32_study_log_mark_all_read.py ===
+PASS: bulk action is visible only when unread entries exist
+PASS: bulk action selects only unread records
+PASS: bulk action uses existing per-record persistence callback
+PASS: bulk action does not alter resolution or retry callbacks
+PASS: bulk action has a count-aware accessible description
+PASS: regression includes an already-read record
+PASS: regression includes unread open and resolved records
+PASS: Compose regression asserts only unread IDs are marked
+PASS: existing filter and search controls remain
+PASS: existing sorting remains downstream of search
+Study Log mark-all-read: 10/10 checks passed
+=== tools/verify_v32_study_log_mark_unread.py ===
+PASS: single-entry read state control is always available
+PASS: read entries invoke the unread callback
+PASS: unread entries retain the existing mark-read callback
+PASS: read/unread action has state-specific accessibility text
+PASS: DAO persists unread state without a schema change
+PASS: screen callback is connected to the DAO
+PASS: Compose regression covers both state transitions
+PASS: unread restoration test uses a resolved entry too
+PASS: bulk mark-all-read behavior remains available
+PASS: mark-unread verifier is wired into Android CI
+Study Log mark unread: 10/10 checks passed
+=== tools/verify_v32_study_log_mark_visible_read.py ===
+PASS: visible unread count is derived from filtered visible entries
+PASS: bulk action is only offered for a narrowed visible set
+PASS: action marks only unread visible entries
+PASS: button label exposes affected count
+PASS: accessibility description exposes affected count
+PASS: stable test tag is present
+PASS: Compose regression covers search and resolution filter composition
+PASS: Compose regression checks only matching unread ID
+PASS: Compose regression protects already-read and hidden entries
+PASS: verifier is wired into Android CI
+10/10 checks passed
+=== tools/verify_v32_study_log_mark_visible_resolved.py ===
+PASS: visible unresolved count is derived from filtered visible entries
+PASS: bulk action is only offered for a narrowed visible set
+PASS: action marks only unresolved visible entries resolved
+PASS: button label exposes affected count
+PASS: accessibility description exposes affected count
+PASS: stable test tag is present
+PASS: bulk-action row remains horizontally scrollable on narrow screens
+PASS: Compose regression covers search-filtered subset
+PASS: Compose regression checks only matching unresolved ID
+PASS: Compose regression protects already-resolved and hidden entries
+PASS: verifier is wired into Android CI
+11/11 checks passed
+=== tools/verify_v32_study_log_mark_visible_unread.py ===
+PASS: visible read count is derived from filtered visible entries
+PASS: bulk action is only offered for a narrowed visible set
+PASS: action marks only read visible entries unread
+PASS: button label exposes affected count
+PASS: accessibility description exposes affected count
+PASS: stable test tag is present
+PASS: Compose regression covers search and resolution filter composition
+PASS: Compose regression checks only matching read ID
+PASS: Compose regression protects already-unread and hidden entries
+PASS: verifier is wired into Android CI
+10/10 checks passed
+=== tools/verify_v32_study_log_recurring_patterns.py ===
+PASS: pattern key combines question and failure category
+PASS: single-occurrence combinations are excluded
+PASS: group count is derived from source entries
+PASS: latest occurrence is retained
+PASS: ordering is deterministic after count and recency
+PASS: helper does not mutate log records
+PASS: insight panel labels recurring failure patterns
+PASS: empty state explains no repeated question-category pairs
+PASS: pattern rows expose stable test tags
+PASS: pattern display includes latest occurrence
+PASS: Compose regression covers same question and same category recurrence
+PASS: Compose regression distinguishes a different category and question
+PASS: Compose regression checks source state is unchanged
+PASS: Compose regression is included in Android test source
+PASS: recurring-pattern verifier is wired into Android CI
+Study Log recurring patterns: 15/15 checks passed
+=== tools/verify_v32_study_log_reopen_resolved.py ===
+PASS: screen exposes optional reopen callback
+PASS: visible resolved count is derived from filtered results
+PASS: bulk reopen appears only for narrowed visible subsets
+PASS: bulk reopen sends only visible resolved IDs
+PASS: bulk reopen has count-aware semantics and stable tag
+PASS: resolved entries expose reopen instead of resolve
+PASS: per-entry action label reflects current resolution state
+PASS: Room update changes only resolution state
+PASS: screen callback is wired to Room DAO
+PASS: Compose regression covers filtered bulk and per-entry reopen
+PASS: Compose regression protects read state and hidden records
+PASS: no schema version change introduced
+Result: 12/12 checks passed
+=== tools/verify_v32_study_log_reset_view.py ===
+PASS: active view options include resolution filter
+PASS: active view options include unread filter
+PASS: active view options include sort order
+PASS: active view options include search
+PASS: active view options include time range
+PASS: visible count reports current and total entries
+PASS: visible count has semantic announcement
+PASS: reset control is conditional
+PASS: reset clears search
+PASS: reset restores all resolution entries
+PASS: reset disables unread-only mode
+PASS: reset restores newest-first sorting
+PASS: reset restores all-time range
+PASS: reset action has accessibility description and stable tag
+PASS: compose regression verifies count and reset
+PASS: compose regression protects read and resolved state
+Result: 16/16 checks passed
+=== tools/verify_v32_study_log_retry_accessibility.py ===
+PASS: Study Log screen title is a semantic heading
+PASS: each logged question is a semantic heading
+PASS: retry action remains visibly labelled
+PASS: retry action exposes a question-specific accessible label
+PASS: resolution state is announced semantically
+PASS: resolution action exposes state-specific question label
+PASS: resolution action supports resolve and reopen labels
+PASS: queue loading status is announced politely
+PASS: retry/load error is announced politely
+PASS: retry still targets only the selected question
+PASS: retry request is consumed only after successful hydration
+Study Log retry accessibility: 11/11 checks passed
+=== tools/verify_v32_study_log_search.py ===
+PASS: search state is local to the Study Log screen
+PASS: search control has a clear accessible label
+PASS: search is case-insensitive and whitespace-trimmed
+PASS: search covers question identity and prompt
+PASS: search covers subject, chapter and type
+PASS: search covers failure category and error message
+PASS: search is applied after the selected resolution filter
+PASS: no-match state has a dedicated explanation
+PASS: clear action resets the search query
+PASS: Compose test covers chapter, prompt, message, ID and type search
+PASS: Compose test covers metadata search and filter composition
+PASS: Compose test covers clearing search
+PASS: Compose tests assert no-match state and restored entries
+Study Log search: 13/13 checks passed
+=== tools/verify_v32_study_log_sort.py ===
+PASS: newest-first is the default sort mode
+PASS: newest-first ordering uses descending occurrence time
+PASS: oldest-first ordering uses ascending occurrence time
+PASS: equal timestamps have deterministic ID tie-breaking
+PASS: sort is applied after search and filters
+PASS: sort toggle is presentation-only local state
+PASS: sort control communicates active direction
+PASS: cards expose stable test identity
+PASS: Compose regression checks both sort directions
+PASS: existing unread/search/resolution controls remain
+Study Log sort: 10/10 checks passed
+=== tools/verify_v32_study_log_summary_export.py ===
+PASS: summary export action is available for visible records
+PASS: summary export uses filtered visible records
+PASS: summary export uses platform clipboard
+PASS: summary action has count-aware privacy accessibility description
+PASS: summary identifies itself and reports exact entry count
+PASS: summary reports earliest and latest occurrence timestamps
+PASS: summary reports read and resolved aggregate counts
+PASS: summary reports deterministic category frequency
+PASS: summary reports recurring question group count without listing identities
+PASS: summary counts repeated question/category pairs without exposing pair identities
+PASS: summary reports count of categories with repeated failures
+PASS: summary lists repeated category names and aggregate counts only
+PASS: empty summary includes zero recurrence statistics
+PASS: summary formatter never writes question identifiers into the export
+PASS: summary formatter excludes prompts and failure messages
+PASS: summary formatter explicitly documents privacy scope
+PASS: Compose regression verifies aggregate content, date range and recurrence statistics
+PASS: Compose regression verifies question identifiers and content are omitted
+PASS: summary export verifier is wired into Android CI
+Study Log summary export: 19/19 checks passed
+=== tools/verify_v32_study_log_time_range.py ===
+PASS: time-range selection is local presentation state
+PASS: 24-hour, 7-day and 30-day cutoffs are supported
+PASS: range filtering excludes future-dated records
+PASS: time filtering composes after resolution unread and category filters
+PASS: search narrows the time-filtered records
+PASS: time presets display record counts
+PASS: all-time option is available
+PASS: time range participates in reset visibility and reset action
+PASS: empty state explains widening the date range
+PASS: Compose regression covers time/category/search composition and reset
+PASS: Compose regression checks 7-day filtering and reset counts
+PASS: Compose regression protects read and resolved records
+PASS: time-range verifier is wired into Android CI
+Result: 13/13 checks passed
+=== tools/verify_v32_study_log_trends.py ===
+PASS: trend panel is nested in the existing collapsed insights panel
+PASS: trend aggregates all logs independently of active filters
+PASS: trend compares the current and previous seven-day periods
+PASS: trend excludes future-dated entries
+PASS: trend uses stable UTC epoch-day boundaries
+PASS: trend produces seven daily buckets
+PASS: daily buckets are bounded by their day and current time
+PASS: trend computes increasing, decreasing and unchanged descriptions
+PASS: category trend counts are deterministic
+PASS: category display is capped at three rows
+PASS: trend UI has stable semantics and test tags
+PASS: Compose regression checks period comparison, daily buckets and categories
+PASS: Compose regression verifies unchanged total trend and category counts
+PASS: trend verifier is wired into Android CI
+Study Log trends: 14/14 checks passed
+=== tools/verify_v32_study_log_unread_filter.py ===
+PASS: unread filter is local UI state
+PASS: unread count is derived from persisted read state
+PASS: unread filter composes after resolution filtering
+PASS: search composes after unread filtering
+PASS: unread chip reports count and toggles without mutation
+PASS: empty unread state explains how to restore read entries
+PASS: Compose regression covers unread/read visibility
+PASS: Compose regression covers resolution and search composition
+PASS: existing search and resolution controls remain
+Study Log unread filter: 9/9 checks passed
+PASS: Flashcard review UI tested
+PASS: MCQ review UI tested
+PASS: True/False review UI tested
+PASS: Multi-select review UI tested
+PASS: Cloze review UI tested
+PASS: Matching review UI tested
+PASS: Ordering review UI tested
+PASS: Multipart review UI tested
+PASS: empty Multipart payload is logged and skipped
+PASS: Derivation review UI tested
+PASS: Numerical Practice UI tested
+PASS: Image Occlusion review UI tested
+PASS: all registry types are covered in UI tests
+PASS: base renderer becomes ready independently of optional supplemental payloads
+PASS: loading regression cases cover optional content and required Multipart wait state
+PASS: optional payload failure does not block a standard card
+PASS: required Derivation failure is logged and skipped
+PASS: required payloads are gated behind a preparing state
+PASS: Derivation timeout is logged with the timeout category
+PASS: bounded timeout timer is isolated from the Compose caller dispatcher
+PASS: timeout regression uses a real delay and monotonic elapsed-duration measurement
+PASS: invalid Derivation payload is logged and skipped
+PASS: retry from Study Log reloads the selected question
+PASS: automatic skip does not show a partial Derivation or Multipart prompt
+PASS: Log workflow tests retain structured failure metadata
+PASS: CI preserves connected Android test XML and HTML reports on failure
+PASS: Multipart child content is prioritized over stalled optional blocks
+PASS: all registered formats have real Compose render assertions
+PASS: legacy type casing is canonicalized at queue boundary
+PASS: large image decoding is off the Compose main thread
+PASS: Image Occlusion UI test waits for decoded diagram bitmap
+PASS: Compose JUnit4 and direct UI-test APIs are installed
+PASS: Compose test helpers use rule and collection members without invalid imports
+33/33 checks passed
+
+=== python3 -m compileall -q tools ===
+PASS (exit 0; run separately after the verifier sweep)
+=== adjacent project checks ===
+verify_navigation_layout.py: PASS
+verify_release_2_1_24.py: PASS
+verify_backup_schema_15.py: PASS
+verify_v2_source_integrity.py: PASS (with local instrumentation limitation stated by verifier)
+verify_v3_paging_foundation.py: PASS
+StudyForge_Plan.txt SHA-256: 8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc
+=== Android toolchain recheck ===
+OpenJDK 21.0.12.1 present; JDK 17 absent; Gradle executable absent; Gradle Wrapper absent; Android SDK unset; ADB absent. Android compilation and instrumentation not run.

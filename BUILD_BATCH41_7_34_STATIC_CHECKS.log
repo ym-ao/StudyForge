@@ -1,0 +1,24 @@
+StudyForge V3.2 Batch 41.7.34 — Static verification
+Date: 2026-12-09
+Baseline: cumulative Batch 41.7.33
+
+Feature: Study Log relative time-range filter (All time / 24 hours / 7 days / 30 days)
+
+Focused Study Log verification:
+- 19 verifier scripts executed.
+- 218/218 source-contract checks passed.
+
+Additional checks:
+- python3 -m compileall -q tools: PASS
+- StudyForge_Plan.txt SHA-256: 8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc (preserved)
+- App version remains 2.1.24 / version code 28.
+- Room schema remains 17; backup schema remains 15.
+- No database, backup, migration, FSRS, scheduling, retry, or navigation changes.
+
+Not run locally:
+- Gradle Android build / Kotlin and Compose compilation
+- Android lint and JUnit
+- Room or Compose instrumentation
+- APK assembly, emulator, TalkBack, physical-device acceptance
+
+Environment limitation: no Gradle executable/wrapper or Android SDK/ADB is available. GitHub Actions must compile the UI and test changes and run the new Compose regression plus the existing connected suite. Do not report these checks as passed until CI evidence is available.

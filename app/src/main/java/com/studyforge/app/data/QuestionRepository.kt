@@ -58,7 +58,7 @@ data class StudyQueueQuery(
     val limit: Int = 20
 ) {
     fun validate() {
-        require(mode in setOf("Due", "DueNew", "DueReview", "All", "New", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam"))
+        require(mode in setOf("Due", "DueNew", "DueReview", "All", "New", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam"))
         require(reviewOrder in setOf("Oldest", "Weakest", "Random", "Due first"))
         require(limit in 1..QuestionRepository.MAX_STUDY_SESSION_SIZE)
     }

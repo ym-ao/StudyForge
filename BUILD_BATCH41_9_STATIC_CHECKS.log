@@ -1,0 +1,27 @@
+PASS: Forgotten is a supported saved-session mode
+PASS: Room filters recovery to questions with at least one lapse
+PASS: Room prioritizes repeated lapses before incorrect count and due date
+PASS: Forgotten ordering has a stable ID tie-break
+PASS: Forgotten mode is excluded from the generic updated-time ordering
+PASS: Study selector offers Forgotten in the mode chips
+PASS: Study overflow menu offers Forgotten
+PASS: Recovery guidance explains lapse prioritization and explicit rating behavior
+PASS: Saved-session backup/import accepts Forgotten mode
+PASS: Unit query contract accepts Forgotten
+PASS: Room regression excludes non-lapsed and numerical cards and asserts priority
+PASS: Forgotten queue retains saved-session filters and the configured session limit
+PASS: Opening Forgotten is read-only for review and FSRS scheduling metadata
+PASS: Complete Forgotten priority ties use stable question ID ordering
+PASS: Navigation regression inventory includes Forgotten
+PASS: Recovery verifier is wired into Android CI
+Result: 16/16 checks passed
+PASS: all 8 app destinations use a global three-dot overlay
+PASS: Review/Numerical Practice and all queue/session actions use Study overflow menus
+PASS: no permanent navigation rail or bottom bar reserves width/height
+PASS: Study uses bounded Room queue snapshots, daily Due quotas, a bounded current/next rich-content cache and top-reset question transitions
+PASS: Study renders one active card with queue progress and rating-driven Due navigation
+PASS: Again/Hard/Good/Easy labels remain single-line with compact button padding
+PASS: active Library uses debounced Room Paging, database-backed counts, stable projection rows and no in-memory full-list filtering
+PASS: LaTeX renderer caches results and falls back safely for malformed/oversized input
+LIMIT: static source checks do not replace Android Compose runtime and physical-device tests
+PASS: Python compileall

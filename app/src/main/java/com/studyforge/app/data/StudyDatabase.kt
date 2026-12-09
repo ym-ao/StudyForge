@@ -356,11 +356,17 @@ interface StudyDao {
     @Query("UPDATE study_failure_logs SET isRead = 1 WHERE id = :id")
     suspend fun markStudyFailureLogRead(id: String)
 
+    @Query("UPDATE study_failure_logs SET isRead = 0 WHERE id = :id")
+    suspend fun markStudyFailureLogUnread(id: String)
+
     @Query("UPDATE study_failure_logs SET isRead = 1")
     suspend fun markAllStudyFailureLogsRead()
 
     @Query("UPDATE study_failure_logs SET isResolved = 1 WHERE id = :id")
     suspend fun markStudyFailureLogResolved(id: String)
+
+    @Query("UPDATE study_failure_logs SET isResolved = 0 WHERE id = :id")
+    suspend fun reopenStudyFailureLog(id: String)
 
     @Query("DELETE FROM study_failure_logs WHERE isResolved = 1")
     suspend fun deleteResolvedStudyFailureLogs()
@@ -553,6 +559,7 @@ interface StudyDao {
         WHERE (:mode NOT IN ('Due', 'DueNew', 'DueReview') OR q.dueAt IS NULL OR q.dueAt <= :now)
           AND (:mode NOT IN ('New', 'DueNew') OR q.learningState = 'New')
           AND (:mode != 'DueReview' OR q.learningState != 'New')
+          AND (:mode != 'Forgotten' OR q.lapseCount > 0)
           AND (:mode != 'Topic' OR :topic = '' OR lower(q.topic) = lower(:topic))
           AND (:subject = '' OR lower(q.subject) = lower(:subject))
           AND (:chapter = '' OR lower(q.chapter) = lower(:chapter))
@@ -582,9 +589,12 @@ interface StudyDao {
           CASE WHEN :mode = 'Ordered' THEN q.createdAt END ASC,
           CASE WHEN :mode = 'Weakest' THEN q.incorrectCount END DESC,
           CASE WHEN :mode = 'Weakest' THEN q.fsrsDifficulty END DESC,
+          CASE WHEN :mode = 'Forgotten' THEN q.lapseCount END DESC,
+          CASE WHEN :mode = 'Forgotten' THEN q.incorrectCount END DESC,
+          CASE WHEN :mode = 'Forgotten' THEN q.dueAt END ASC,
           CASE WHEN :mode = 'Random' OR (:mode = 'Exam' AND :randomize) THEN random() END,
           CASE WHEN :mode = 'Exam' AND NOT :randomize THEN q.createdAt END ASC,
-          CASE WHEN :mode NOT IN ('Due', 'DueNew', 'DueReview', 'Ordered', 'Weakest', 'Random', 'Exam') THEN q.updatedAt END DESC,
+          CASE WHEN :mode NOT IN ('Due', 'DueNew', 'DueReview', 'Ordered', 'Weakest', 'Forgotten', 'Random', 'Exam') THEN q.updatedAt END DESC,
           q.id ASC
         LIMIT :limit
     """)

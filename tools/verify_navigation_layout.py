@@ -24,7 +24,7 @@ assert "NavigationBar {" not in source and "bottomBar =" not in source
 assert 'contentDescription = "Open study options"' in study
 assert 'onStudySectionChange("Review")' in study
 assert 'onStudySectionChange("Numerical Practice")' in study
-for mode in ("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam"):
+for mode in ("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam"):
     assert f'"{mode}"' in study, f"Missing Study mode: {mode}"
 assert '"Saved sessions (${sessionPresets.size})"' in study
 assert '"Save current session"' in study

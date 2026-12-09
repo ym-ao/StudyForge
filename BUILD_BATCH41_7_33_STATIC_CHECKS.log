@@ -1,0 +1,11 @@
+Batch 41.7.33 static verification summary
+
+All 18 tools/verify_v32_study_log_*.py scripts passed: 202/202 checks.
+New category filter verifier: 13/13 checks passed.
+python3 -m compileall -q tools: passed.
+StudyForge_Plan.txt SHA-256: 8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc
+App version: 2.1.24 (code 28)
+Room schema: 17
+Backup schema: 15
+
+Android Gradle/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, emulator, TalkBack and physical-device checks: NOT RUN. OpenJDK 21.0.12.1 is installed; JDK 17, Gradle/Wrapper, Android SDK and ADB are unavailable.

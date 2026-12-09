@@ -13,6 +13,7 @@ class StudyQueueQueryTest {
         StudyQueueQuery(mode = "New").validate()
         StudyQueueQuery(mode = "DueNew").validate()
         StudyQueueQuery(mode = "DueReview", reviewOrder = "Weakest").validate()
+        StudyQueueQuery(mode = "Forgotten").validate()
         StudyQueueQuery(mode = "Exam", randomize = true).validate()
     }
 

@@ -55,6 +55,40 @@ jobs:
           python3 tools/verify_study_question_loading.py
           python3 tools/verify_bounded_load_contract.py
           python3 tools/verify_study_failure_log.py
+          python3 tools/verify_v32_study_log_retry_accessibility.py
+          python3 tools/verify_v32_study_log_clear_confirmation.py
+          python3 tools/verify_v32_study_log_filters.py
+          python3 tools/verify_v32_study_log_search.py
+          python3 tools/verify_v32_study_log_unread_filter.py
+          python3 tools/verify_v32_study_log_sort.py
+          python3 tools/verify_v32_study_log_mark_all_read.py
+          python3 tools/verify_v32_study_log_expand_details.py
+          python3 tools/verify_v32_study_log_copy_diagnostics.py
+          python3 tools/verify_v32_study_log_bulk_export.py
+          python3 tools/verify_v32_study_log_mark_unread.py
+          python3 tools/verify_v32_study_log_mark_visible_read.py
+          python3 tools/verify_v32_study_log_mark_visible_unread.py
+          python3 tools/verify_v32_study_log_mark_visible_resolved.py
+          python3 tools/verify_v32_study_log_reset_view.py
+          python3 tools/verify_v32_study_log_reopen_resolved.py
+          python3 tools/verify_v32_study_log_expand_visible_details.py
+          python3 tools/verify_v32_study_log_category_filter.py
+          python3 tools/verify_v32_study_log_time_range.py
+          python3 tools/verify_v32_study_log_failure_insights.py
+          python3 tools/verify_v32_study_log_summary_export.py
+          python3 tools/verify_v32_study_log_investigation_timeline.py
+          python3 tools/verify_v32_study_log_investigation_navigation.py
+          python3 tools/verify_v32_study_log_incident_comparison.py
+          python3 tools/verify_v32_study_log_final_polish.py
+          python3 tools/verify_v32_forgotten_recovery_queue.py
+          python3 tools/verify_v32_forgotten_backup_roundtrip.py
+          python3 tools/verify_v32_saved_session_lifecycle.py
+          python3 tools/verify_v32_forgotten_saved_session_filter_roundtrip.py
+          python3 tools/verify_v32_forgotten_deleted_collection_recovery.py
+          python3 tools/verify_v32_forgotten_recovery_context.py
+          python3 tools/verify_v32_study_log_trends.py
+          python3 tools/verify_v32_study_log_category_trends.py
+          python3 tools/verify_v32_study_log_recurring_patterns.py
           python3 tools/verify_study_format_rendering.py
           python3 tools/verify_navigation_layout.py
           python3 tools/verify_cloze_reimplementation.py

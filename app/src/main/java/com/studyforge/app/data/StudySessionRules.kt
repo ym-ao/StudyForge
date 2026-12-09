@@ -1,7 +1,7 @@
 package com.studyforge.app.data
 
 object StudySessionRules {
-    val supportedModes = setOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam")
+    val supportedModes = setOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam")
 
     fun filterQuestions(
         questions: List<QuestionEntity>,

@@ -1,0 +1,15 @@
+V3.2 Batch 41.8 — Forgotten-question recovery queue
+
+PASS: tools/verify_v32_forgotten_recovery_queue.py — 13/13
+PASS: tools/verify_navigation_layout.py
+PASS: tools/verify_study_ui_performance.py
+PASS: host SQLite smoke — lapseCount > 0 filter; lapseCount/incorrectCount/dueAt/id ordering; numerical excluded
+PASS: Python compileall
+PASS: tools/verify_release_2_1_24.py
+PASS: tools/verify_v2_source_integrity.py
+PASS: tools/verify_backup_schema_15.py
+PASS: tools/verify_v3_final_acceptance.py
+PASS: tools/verify_v32_study_log_final_polish.py — 20/20
+PASS: StudyForge_Plan.txt SHA-256 unchanged
+
+NOT RUN: Android Gradle compile/lint/JUnit/Room instrumentation/APK/emulator/TalkBack/physical-device tests; no Gradle/Wrapper, JDK 17, Android SDK or ADB available.

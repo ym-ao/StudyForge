@@ -189,6 +189,7 @@ fun StudyScreen(
     var queueLoading by remember { mutableStateOf(true) }
     var queueError by remember { mutableStateOf<String?>(null) }
     var queueRefreshToken by remember { mutableIntStateOf(0) }
+    var retryLoadToken by remember { mutableIntStateOf(0) }
     var isLogRetrySession by rememberSaveable { mutableStateOf(false) }
     val activeQueueLimit = activeSessionPreset?.questionLimit?.coerceIn(1, 500) ?: 500
     val activeNewQuota = if (mode == "Due") remainingNew else -1
@@ -278,7 +279,7 @@ fun StudyScreen(
         }
     }
 
-    LaunchedEffect(retryQuestionId) {
+    LaunchedEffect(retryQuestionId, retryLoadToken) {
         val requestedId = retryQuestionId ?: return@LaunchedEffect
         queueLoading = true
         queueError = null
@@ -299,12 +300,18 @@ fun StudyScreen(
                     contentRetryToken++
                     index = 0
                     revealed = false; checked = false; selectedAnswer = null; mistakeCategory = ""; stepByStepStage = 0
+                    queueError = null
+                    onRetryQuestionConsumed()
+                } else {
+                    queueError = "This question could not be found in the Library. Retry after checking that it still exists."
                 }
             }
-            is com.studyforge.app.data.BoundedLoad.Result.Failure -> Unit
+            is com.studyforge.app.data.BoundedLoad.Result.Failure -> {
+                // Keep the requested ID so the user can retry this exact question again.
+                queueError = retryResult.message
+            }
         }
         queueLoading = false
-        onRetryQuestionConsumed()
     }
 
     var hydratedPayloadGeneration by remember { mutableStateOf<Triple<String, Int, List<Pair<String, Long>>>?>(null) }
@@ -500,7 +507,7 @@ fun StudyScreen(
                     if (sessionPresetNameConflict) Text("Another saved session already uses this name. Choose a different name.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(newSessionLimit, { newSessionLimit = it.filter(Char::isDigit).take(3) }, label = { Text("Question limit (1–500)") }, singleLine = true)
                     Text("Study mode", style = MaterialTheme.typography.labelMedium)
-                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam").chunked(3).forEach { rowModes ->
+                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam").chunked(3).forEach { rowModes ->
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             rowModes.forEach { option ->
                                 FilterChip(selected = mode == option, onClick = { mode = option }, label = { Text(option) })
@@ -616,7 +623,7 @@ fun StudyScreen(
                 if (studySection != "Numerical Practice") {
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text("Study mode", fontWeight = FontWeight.SemiBold) }, enabled = false, onClick = {})
-                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam").forEach { item ->
+                    listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam").forEach { item ->
                         DropdownMenuItem(text = { Text(if (mode == item) "✓  $item" else item) }, onClick = {
                             activeSessionPresetId = null
                             mode = item
@@ -722,6 +729,7 @@ fun StudyScreen(
             "Due" -> Text("Due: ${activeQuestions.size} in this session • New remaining today: $remainingNew • Reviews remaining today: $remainingReviews", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             "Practice" -> Text("Practice mode never changes your FSRS schedule or review history.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             "Weakest" -> Text("Questions with the most recorded incorrect answers appear first.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            "Forgotten" -> Text("Recover previously lapsed questions, prioritizing the highest lapse count. Ratings update FSRS only when you choose Again, Hard, Good, or Easy.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             "Ordered" -> Text("Questions are grouped by subject, chapter, and topic.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             "Topic" -> Text("Focused topic: ${selectedTopic.ifBlank { "choose a topic" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             "Step-by-step" -> Text("Reveal the answer first, then reveal the explanation as a separate step.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -730,18 +738,29 @@ fun StudyScreen(
 
         if (queueLoading) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-            Text("Loading study queue…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Loading study queue…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             return@Column
         }
         if (queueError != null) {
-            Text(queueError.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = { activeQueueFingerprint = ""; queueRefreshToken++ }) { Text("Retry") }
+            Text(queueError.orEmpty(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            OutlinedButton(onClick = {
+                if (retryQuestionId != null) retryLoadToken++
+                else { activeQueueFingerprint = ""; queueRefreshToken++ }
+            }) { Text(if (retryQuestionId != null) "Retry this question" else "Retry") }
             return@Column
         }
         if (activeQuestions.isEmpty()) {
             StudyEmptyState(
-                title = if (mode == "Due") "You're caught up" else "Nothing to study yet",
-                message = if (mode == "Due") "No cards are due within today's configured limits. Try Practice or return tomorrow." else "Add flashcards or MCQs in your library, then return here."
+                title = when (mode) {
+                    "Due" -> "You're caught up"
+                    "Forgotten" -> "No forgotten questions"
+                    else -> "Nothing to study yet"
+                },
+                message = when (mode) {
+                    "Due" -> "No cards are due within today's configured limits. Try Practice or return tomorrow."
+                    "Forgotten" -> "There are no questions with a recorded lapse in this session. Questions enter Forgotten mode after an Again rating; this view does not change your schedule."
+                    else -> "Add flashcards or MCQs in your library, then return here."
+                }
             )
             return@Column
         }
@@ -830,6 +849,14 @@ fun StudyScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(q.type.uppercase(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("study-question-type"))
                     Spacer(Modifier.weight(1f))
+                }
+                if (mode == "Forgotten") {
+                    Text(
+                        "Forgotten • ${q.lapseCount} ${if (q.lapseCount == 1) "lapse" else "lapses"} • ${q.incorrectCount} incorrect ${if (q.incorrectCount == 1) "answer" else "answers"}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("forgotten-question-history")
+                    )
                 }
                 RichContentText(
                     if (q.type == "Cloze" && !revealed) maskedClozePrompt else displayPrompt,

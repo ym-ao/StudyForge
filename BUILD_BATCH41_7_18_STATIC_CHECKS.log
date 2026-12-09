@@ -1,0 +1,143 @@
+Batch 41.7.18 focused verification
+PASS: filter defaults to all entries
+PASS: open filter excludes resolved entries
+PASS: resolved filter includes only resolved entries
+PASS: all filter displays the total count
+PASS: open filter displays unresolved count
+PASS: resolved filter displays resolved count
+PASS: filter controls remain horizontally scrollable on narrow screens
+PASS: empty selected filter has a distinct explanation
+PASS: list is rendered from filtered entries
+PASS: filter interaction regression test exists
+PASS: filter test checks each state and restores all entries
+PASS: empty-filter regression test exists
+PASS: filter test checks empty state copy
+Study Log filters: 13/13 checks passed
+PASS: resolved count is derived from currently observed log entries
+PASS: cleanup action is hidden when there are no resolved entries
+PASS: cleanup requires an explicit confirmation dialog
+PASS: confirmation states the deletion scope and preserves unresolved entries
+PASS: cancel dismisses without invoking cleanup
+PASS: destructive callback is invoked only by confirmation
+PASS: database deletion remains restricted to resolved rows
+PASS: screen callback still delegates to the resolved-only DAO operation
+PASS: Compose cancellation regression is present
+PASS: cancel regression verifies cleanup callback is never called
+PASS: Compose confirmation regression is present
+PASS: confirmation regression verifies cleanup is called exactly once
+PASS: Compose tests cover singular and plural resolved-entry counts
+PASS: Compose tests verify unresolved entries remain visible
+Study Log clear confirmation: 14/14 checks passed
+PASS: Study Log screen title is a semantic heading
+PASS: each logged question is a semantic heading
+PASS: retry action remains visibly labelled
+PASS: retry action exposes a question-specific accessible label
+PASS: resolution state is announced semantically
+PASS: resolve action exposes a question-specific accessible label
+PASS: resolved action remains visibly labelled
+PASS: queue loading status is announced politely
+PASS: retry/load error is announced politely
+PASS: retry still targets only the selected question
+PASS: retry request is consumed only after successful hydration
+Study Log retry accessibility: 11/11 checks passed
+PASS: preload is bounded to visible and next card
+PASS: cache invalidation is tied to the hydration effect generation
+PASS: the former sibling cache-clearing effect is gone
+PASS: content query is batched for visible and next cards
+PASS: multipart query is batched for visible and next cards
+PASS: independent content tables load concurrently
+PASS: multipart payload is committed before supplemental content
+PASS: optional supplemental blocks do not gate ordinary base questions
+PASS: Multipart cards use a dedicated preparing state while child parts load
+PASS: both payload queries have a finite deadline
+PASS: the main study queue also has a finite deadline
+PASS: parent cancellation is propagated by bounded loader
+PASS: timeouts and exceptions become visible failures
+PASS: required empty or malformed payloads become logged failures
+PASS: required rich-content cards are withheld until their payload is ready
+PASS: Derivation and Multipart failures are logged and skipped instead of exposing in-card Retry
+PASS: 3-second required-content timeout has runtime test coverage
+PASS: Log retry reloads a single selected question
+PASS: failed Log retry remains visible instead of becoming an empty queue
+PASS: failed Log retry keeps the requested question ID for another attempt
+PASS: retry action reloads only the same requested question
+PASS: retry request is consumed only after successful hydration
+PASS: empty-result Log retry has Compose recovery coverage
+PASS: database-exception Log retry has Compose recovery coverage
+PASS: multipart failures leave a recoverable log record
+PASS: queue format names are normalized before rendering
+PASS: exam payload reads are bounded and concurrent
+PASS: numerical catalogue load is bounded
+28/28 checks passed
+PASS: Room persists structured study failure records
+PASS: failure records include question identity, type, location, category, reason and duration
+PASS: database provides unread count and read/resolved lifecycle
+PASS: 16 to 17 additive migration is registered
+PASS: supplemental payload loading uses requested three-second deadline
+PASS: timeouts and query failures are written to the persistent log
+PASS: required payload render/validations are classified separately
+PASS: failed required questions are removed from only the active queue without FSRS review
+PASS: log retry reloads one question and clears only its payload cache
+PASS: one-question retry is isolated from automatic full-queue reload
+PASS: Log destination is reachable through app navigation
+PASS: small red unread indicator appears on navigation and Log destination
+PASS: log screen shows failure metadata and offers retry/resolution
+Study failure log architecture: 13/13 checks passed
+PASS: Flashcard review UI tested
+PASS: MCQ review UI tested
+PASS: True/False review UI tested
+PASS: Multi-select review UI tested
+PASS: Cloze review UI tested
+PASS: Matching review UI tested
+PASS: Ordering review UI tested
+PASS: Multipart review UI tested
+PASS: empty Multipart payload is logged and skipped
+PASS: Derivation review UI tested
+PASS: Numerical Practice UI tested
+PASS: Image Occlusion review UI tested
+PASS: all registry types are covered in UI tests
+PASS: base renderer becomes ready independently of optional supplemental payloads
+PASS: loading regression cases cover optional content and required Multipart wait state
+PASS: optional payload failure does not block a standard card
+PASS: required Derivation failure is logged and skipped
+PASS: required payloads are gated behind a preparing state
+PASS: Derivation timeout is logged with the timeout category
+PASS: bounded timeout timer is isolated from the Compose caller dispatcher
+PASS: timeout regression uses a real delay and monotonic elapsed-duration measurement
+PASS: invalid Derivation payload is logged and skipped
+PASS: retry from Study Log reloads the selected question
+PASS: automatic skip does not show a partial Derivation or Multipart prompt
+PASS: Log workflow tests retain structured failure metadata
+PASS: CI preserves connected Android test XML and HTML reports on failure
+PASS: Multipart child content is prioritized over stalled optional blocks
+PASS: all registered formats have real Compose render assertions
+PASS: legacy type casing is canonicalized at queue boundary
+PASS: large image decoding is off the Compose main thread
+PASS: Image Occlusion UI test waits for decoded diagram bitmap
+PASS: Compose JUnit4 and direct UI-test APIs are installed
+PASS: Compose test helpers use rule and collection members without invalid imports
+33/33 checks passed
+PASS: 2.1.24 version/workflow metadata and pinned FSRS-6 v6.0.0 compatibility regression coverage
+PASS: schema-15 backup export/import and saved source/date filters
+PASS: version 2.1.24 / code 28 consistency
+PASS: maintained PROJECT_PLAN technical baseline matches current source
+PASS: Room schema 17 and registered additive migrations 1->2 through 16->17
+PASS: JSON backup schema 15 export and import compatibility 1..15
+PASS: current CI verifier, migration checks, artifacts, and signing contract
+PASS: Room Android instrumentation tests and emulator CI execution are wired
+PASS: CI runs Android lint before unit and emulator tests
+PASS: CSV/TSV parser rejects malformed quote placement and has regression coverage
+PASS: Cloze parser/import/version/collection regression checks are wired into CI
+PASS: structured table/graph authoring validation and regression tests are present
+PASS: imported image Base64 is validated against the 1.5 MB editor limit
+PASS: Progress screen displays recorded 14-day review activity and streak analytics
+PASS: FSRS-6 matches pinned py-fsrs v6.0.0 defaults, memory updates and scheduler policies
+PASS: bulk tag add/remove is transactional and preserves question version history
+PASS: bulk collection add/remove is transactional and preserves membership version history
+PASS: saved smart filters show live counts recalculated from current questions and links
+PASS: active paged Library retains stable ID selections across loaded pages and resolves bulk records in bounded chunks
+PASS: saved study-session presets support editing and stable-ID renaming
+PASS: Study is one-card-at-a-time; active Library filtering/counts are Room-backed; math previews are guarded
+PASS: vertical app navigation rail keeps full destination names available to accessibility
+LIMIT: instrumentation tests are source-added but have not run in this local environment
+PASS: python3 -m compileall -q tools

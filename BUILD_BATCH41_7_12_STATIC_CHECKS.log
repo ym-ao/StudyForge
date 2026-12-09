@@ -1,0 +1,19 @@
+V3.2 Batch 41.7.12 focused source verification
+
+python3 tools/verify_study_question_loading.py
+27/27 passed
+
+python3 tools/verify_bounded_load_contract.py
+11/11 passed
+
+python3 tools/verify_study_failure_log.py
+13/13 passed
+
+python3 tools/verify_study_format_rendering.py
+33/33 passed
+
+python3 -m compileall -q tools
+exit 0
+
+Total focused source-contract checks: 84/84.
+Android Gradle/Compose/JUnit/Room/connected instrumentation not run locally; no Gradle wrapper/executable, Android SDK or ADB available.

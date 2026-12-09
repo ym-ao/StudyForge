@@ -625,7 +625,9 @@ fun StudyForgeApp(
                         retryQuestionId = id
                         selectedTab = 3
                         studySection = "Review"
-                    }
+                    },
+                    onMarkUnread = { id -> scope.launch { dao.markStudyFailureLogUnread(id) } },
+                    onReopenResolved = { id -> scope.launch { dao.reopenStudyFailureLog(id) } }
                 )
                 }
             }
@@ -1809,7 +1811,7 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
         val name = o.optString("name").trim().take(50)
         if (name.isNotBlank()) importedSessionPresets += StudySessionPresetEntity(
             id = o.optString("id").ifBlank { UUID.randomUUID().toString() }, name = name,
-            mode = o.optString("mode", "Practice").take(30).takeIf { it in setOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Step-by-step", "Exam") } ?: "Practice", subject = o.optString("subject").take(120),
+            mode = o.optString("mode", "Practice").take(30).takeIf { it in setOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam") } ?: "Practice", subject = o.optString("subject").take(120),
             chapter = o.optString("chapter").take(120), topic = o.optString("topic").take(120),
             tag = o.optString("tag").take(80), difficulty = o.optString("difficulty", "All").take(20),
             exam = o.optString("exam").take(120), questionType = o.optString("questionType", "All").take(30),

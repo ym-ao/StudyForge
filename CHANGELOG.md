@@ -1,3 +1,69 @@
+## V3.2 Batch 41.8 — Forgotten-question recovery queue (2026-12-09)
+- Added a dedicated Forgotten Study mode backed by Room (`lapseCount > 0`), ordered by lapse frequency, incorrect-answer count, due time and stable ID.
+- Added the mode to Study chips/overlay navigation and saved sessions. Opening the queue is read-only; FSRS changes only when the learner chooses a rating.
+- Added a unit query-contract regression, Room instrumentation regression and a 13-check CI-wired source verifier. Android runtime execution remains pending CI. No schema/version/FSRS/signing/plan changes.
+
+## V3.2 Batch 41.7.44 — Study Log final completion and polish (2026-12-09)
+- Added custom inclusive local-calendar date-range filtering with `YYYY-MM-DD` inputs, timezone-aware day boundaries, invalid/partial/reversed-date handling, filter/search/sort/export composition, independent clear, and integration with quick presets, Reset view and incident investigation. Invalid custom input shows no entries instead of silently removing the filter.
+- Pruned stale recurring-incident comparison selections and closes investigation navigation when source incidents are removed. Existing bulk actions remain scoped to the narrowed visible subset.
+- Added two Compose regressions and CI-wired `verify_v32_study_log_final_polish.py` (20 checks). All 28 focused Study Log verifiers passed 361/361; Python compileall passed; standalone Kotlin/JVM date helper smoke passed 5/5; format rendering passed 33/33. Android compile/instrumentation remain CI gates. No schema, persistence, FSRS, retry, release identity or plan changes. This is the final planned Study Log batch unless a concrete defect is found.
+
+## V3.2 Batch 41.7.43 — Study Log recurring-incident comparison (2026-12-09)
+
+- Added read-only comparison of up to two recurring question/category incidents, including occurrence counts, resolved/unresolved counts, elapsed span and deterministic persistence comparison. Added selection, replacement/removal, clear action and Compose regression; wired a 13-check source verifier into Android CI.
+- Corrected privacy-conscious summary export to report the recurring-question-group count as a number.
+- Focused Study Log source checks passed 341/341 across 27 scripts; Python compileall and format rendering 33/33 passed. Android compile/instrumentation remain CI gates. No schema, persistence, FSRS, retry, release identity or plan changes.
+
+## V3.2 Batch 41.7.42 — Study Log recurring-incident investigation navigation (2026-12-09)
+
+- Added **Investigate latest** for recurring question/category incidents, a Previous/Next navigator across all related records, automatic scroll-to-target, latest-position indication, active-record highlight and Close.
+- Opening an incident clears only presentation filters/search/sort that could hide related entries. Stable occurrence IDs are retained in the read-only timeline model; no record, read/resolved, retry, persistence or FSRS state is changed.
+- Added Compose navigation regression and a 15-check CI-wired verifier; extended timeline coverage and refreshed the sort verifier. All 26 focused Study Log verifiers passed 328/328; Python compileall and format rendering 33/33 passed. Android compilation/instrumentation remain CI gates.
+
+## V3.2 Batch 41.7.41 — Study Log recurring incident investigation timeline (2026-12-09)
+
+- Added a chronological investigation view for repeated exact question/category incidents, including first/latest timestamps, resolved/unresolved counts and the latest three occurrences in order. Up to five deterministic groups are displayed in the expanded Failure insights panel.
+- Added a Compose regression and a 16-check source verifier wired into Android CI; refreshed the sort verifier for the additional stable chronological ordering.
+- Study Log source verifiers passed 311/311 across 25 scripts; Python compileall passed. Android compilation and instrumentation remain CI gates. No persistence, schema, retry, FSRS, scheduling, app identity or navigation changes.
+
+## V3.2 Batch 41.7.37 — Study Log failure trends (2026-12-09)
+
+- Added aggregate daily failure counts for the last seven days, a comparison against the previous seven days, and deterministic recent category counts inside the existing collapsed Failure insights panel. Future-dated records are excluded; trend insights explicitly use all log entries independent of active list filters.
+- Added a Compose regression for period comparison, daily buckets, increasing trend and category frequency, plus a 14-check source verifier wired into Android CI.
+- No persistence, schema, retry, read/resolved, FSRS, scheduling, app identity or navigation changes. Android compilation/instrumentation remain CI gates.
+
+## V3.2 Batch 41.7.29 — Study Log mark visible resolved (2026-12-09)
+
+- Added `Mark visible resolved (n)` for narrowed Study Log results; only unresolved IDs in the current visible result are passed to the existing resolution callback.
+- Added count-aware accessibility semantics, a Compose regression protecting already-resolved and filtered-out entries, and an 11-check verifier wired into Android CI.
+- Kept the bulk-action row horizontally scrollable for narrow screens. No schema, backup, FSRS, scheduling, app identity or navigation changes.
+- Study Log source verifiers passed 152/152; adjacent architecture/format, release, backup, source-integrity and static acceptance-preparation checks passed. Android build/instrumentation remain CI gates.
+
+## V3.2 Batch 41.7.28 — Study Log mark visible unread (2026-12-09)
+
+- Added `Mark visible unread (n)` for narrowed search/filter results containing read entries; it marks only read IDs in the visible set. Existing per-entry and global read actions remain unchanged.
+- Added a Compose regression for search + Resolved filter composition and a 10-check source verifier wired into Android CI.
+- Focused checks passed 187/187 across 15 scripts; release, backup, V2 integrity, V3 static acceptance-preparation and Python compile checks passed. Android compile/instrumentation remain CI gates.
+
+## V3.2 Batch 41.7.26 — Study Log mark-unread action (2026-12-08)
+
+- Added a per-entry `Mark unread` action for read Study Log entries; unread entries retain `Mark read`. Both states have question-specific accessibility descriptions.
+- Added a Room DAO update for the selected log's `isRead` flag only; resolution/retry state and database schema are unchanged. Added a Compose state-transition regression and a 10-check verifier wired into Android CI.
+- Study Log focused verifiers passed 131/131 across 12 scripts; Python compileall passed. Android compile/instrumentation remain CI gates.
+
+## V3.2 Batch 41.7.25 — Study Log filtered bulk diagnostics export (2026-12-08)
+
+- Added `Copy visible (n)` to copy the exact current Study Log result set after resolution, unread, search and sort filters. The report contains a count and complete per-entry diagnostics.
+- Added a Compose clipboard regression proving filtered-out records are excluded and an 11-check source verifier wired into Android CI.
+- Focused checks passed 185/185; release metadata, backup schema and Python compile checks passed. Android compilation/instrumentation remain CI gates. No protected version, schema, migration, FSRS, signing, navigation or original plan changes.
+
+## V3.2 Batch 41.7.23 — Study Log expandable diagnostics (2026-12-08)
+
+- Added per-entry Show/Hide details controls so long question prompts and failure messages can be inspected in full without making every Study Log card taller by default.
+- Expanded details include full question ID and failure category; expansion is independent per log entry and exposes accessible expanded/collapsed state.
+- Added a Compose expansion/collapse regression and a 10-check source verifier wired into Android CI. Android compilation and instrumentation remain CI gates.
+- No persistence, schema, scheduling, retry, version, signing, navigation or original plan changes.
+
 ## V3.2 Batch 41.7.11 — bounded-load contract hardening (2026-12-08)
 
 - Strengthened BoundedLoad regression tests for timeout cancellation cleanup, exception-to-failure mapping, safe fallback messages and invalid timeout rejection.
@@ -1019,3 +1085,59 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Made the test fixture keep failing until the explicit Retry action is clicked, preventing an automatic second load from hiding the failure state.
 - Asserted the Derivation step is absent before retry and rendered after successful retry.
 - No production Kotlin, persistence, database, scheduling or UI behavior changed. Focused renderer verifier 29/29; Android runtime verification remains pending GitHub Actions.
+
+## V3.2 Batch 41.7.19 — Study Log search (2026-12-08)
+
+- Added case-insensitive search over question ID, prompt, question type, subject, chapter, failure category and error message.
+- Search composes with All/Open/Resolved filters, supports clearing, and explains when no entries match.
+- Added Compose regressions and a CI-wired source-contract verifier. User testing remains deferred until the V3 patch set is complete.
+
+
+## V3.2 Batch 41.7.21 — Study Log chronological sorting (2026-12-08)
+
+- Added newest-first default ordering and an Oldest-first toggle to Study Log.
+- Sorting composes with existing resolution, unread and search filters; equal timestamps use stable ID tie-breaking.
+- Added a Compose ordering regression and a CI-wired source-contract verifier.
+- Focused source checks passed 144/144; Python compileall passed. Android compilation/instrumentation remain for GitHub Actions.
+- No schema, app version, FSRS/scheduling, timeout, package/signing or navigation changes.
+
+
+## V3.2 Batch 41.7.24
+- Added copy-to-clipboard export for complete expanded Study Log diagnostics, with question-specific accessibility and Compose clipboard regression coverage.
+
+## V3.2 Batch 41.7.27 — Study Log mark visible read
+
+- Added a filtered-result `Mark visible read (n)` action that affects only unread records currently visible after resolution filters and search.
+- Preserved the existing global `Mark all read` behavior.
+- Added a count-aware accessibility description and Compose regression coverage for combined search/resolution filtering.
+- Added the focused source verifier to Android CI.
+
+
+## 2026-12-09 — Batch 41.7.40 Study Log recurring-pattern summary export
+
+- Extended privacy-conscious summary export with recurring exact question/category-pair counts and category recurrence counts/aggregate rows for categories with at least two visible entries.
+- Empty summaries explicitly report zero recurrence counts. Question identifiers, prompts, messages, pair identities and course labels remain excluded; existing full diagnostics export is unchanged.
+- Extended the Compose clipboard regression and CI-wired summary verifier to 19 source checks.
+
+## V3.2 Batch 41.9 — Forgotten queue regression hardening (2026-12-09)
+
+- Added Room instrumentation coverage for Forgotten queue saved-session filters and session limits.
+- Added read-only snapshot assertions for review history counters and FSRS/scheduling metadata.
+- Added deterministic stable-ID tie-break coverage for complete priority ties.
+- Expanded the Forgotten source verifier to 16 checks; focused source, navigation, performance and Python compile checks passed.
+- Android build, JUnit, Room instrumentation, APK and device acceptance remain pending GitHub Actions / V3.10.
+
+## V3.2 Batch 41.10 — Forgotten recovery context
+
+- Added a dedicated Forgotten-mode empty state that explains lapse eligibility and confirms the queue view itself does not change scheduling.
+- Added read-only per-question lapse and incorrect-answer history context in Forgotten mode.
+- Added a CI-wired seven-check source verifier. No queue, scheduling, schema, backup or navigation behavior changed.
+- Android build/instrumentation and physical-device acceptance remain pending; user testing stays deferred until V3.10.
+
+
+## V3.2 Batch 41.12 — Forgotten recovery live reprioritization
+
+- Added Room runtime coverage proving a newly recorded Again rating updates Forgotten priority for newly opened sessions.
+- Verified existing session-start ID snapshots remain unchanged after the review transaction.
+- Extended the Forgotten CI source verifier.
+- No production behavior, schema, migration, backup, FSRS or UI changes.

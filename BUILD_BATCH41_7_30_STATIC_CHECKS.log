@@ -1,0 +1,11 @@
+Batch 41.7.30 — Study Log reset view
+Environment: host Python 3; Android toolchain not available in this environment.
+
+Command:
+for f in tools/verify_v32_study_log_*.py; do python3 "$f"; done
+
+Result: all 15 Study Log source verifiers passed, 166/166 checks.
+Command: python3 -m compileall -q tools
+Result: exit 0.
+
+The new Compose instrumentation regression is present and wired into .github/workflows/android-apk.yml. It was NOT executed locally. Android Gradle/Kotlin/Compose compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, emulator, TalkBack and physical-device checks were NOT run. GitHub Actions remains the required Android execution gate.

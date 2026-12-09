@@ -1,3 +1,63 @@
+# Implementation status — V3.2 Batch 41.8
+
+- Current cumulative source baseline: Batch 41.8, based on Batch 41.7.44. The Study screen now offers a Forgotten recovery queue that includes previously lapsed standard-review questions, prioritizes repeated lapses, and can be saved as a named session. Merely opening it does not mutate scheduling/history; explicit rating actions use the existing FSRS path.
+- Focused source verifier passed 13/13; navigation and Study performance checks, host SQLite query smoke, Python compileall, release, backup, V2 source-integrity, V3 acceptance-preparation and Study Log closure checks passed. Android compilation/instrumentation/device acceptance remain pending CI and V3.10.
+- Preserved app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry/timeout, package/signing identity, offline-first behavior, overlay navigation and original plan checksum. V4 remains planning-only; V3 acceptance remains open.
+
+---
+
+# Implementation status — V3.2 Batch 41.7.44
+
+- Current cumulative source baseline: Batch 41.7.44, the final planned Study Log feature batch. Custom inclusive local-calendar date ranges now compose with resolution, unread, category, search, sort and visible exports. Invalid or incomplete ranges return no entries and provide validation guidance; reset/preset/investigation actions clear conflicting date state. Stale incident comparison/navigation selections are cleaned up when their recurring source incident disappears.
+- Study Log focused source verifiers passed **361/361 across 28 scripts**; Python compileall, Kotlin/JVM date helper smoke (5/5), format rendering, navigation, release, backup, V2 source-integrity and V3 paging checks passed. Android compilation/instrumentation and device acceptance remain pending CI and V3.10.
+- The two-update Study Log completion request is fulfilled (41.7.43 comparison + 41.7.44 final polish). Stop routine Study Log expansion unless a concrete defect is identified. App 2.1.24/code 28, Room 17, backup 15, FSRS/scheduling, retry, timeout, package identity, offline-first behavior, overlay navigation and original plan checksum preserved. V4 remains planning-only; V3 acceptance remains open.
+
+---
+
+# Implementation status — V3.2 Batch 41.7.43
+
+- Current cumulative source baseline: Batch 41.7.43. Study Log now includes a read-only comparison workflow for two recurring incidents, including occurrence frequency, resolution counts, elapsed span and a deterministic persistence conclusion. The summary export recurring-question-group count is now numeric.
+- Study Log source verifiers passed 341/341 across 27 scripts; Python compileall, format rendering, navigation, release, backup, V2 source-integrity and V3 paging checks passed. Android compilation/instrumentation and device acceptance remain pending CI and V3.10.
+- Environment has OpenJDK 21 but no JDK 17, Gradle/Wrapper, Android SDK or ADB. V3 remains incomplete. Preserve app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry behavior, 3,000 ms timeout, signing identity and original plan checksum. V4 remains planning-only.
+
+---
+
+# Implementation status — V3.2 Batch 41.7.42
+
+- Current cumulative source baseline: Batch 41.7.42, including actionable Study Log recurring-incident navigation. Users can open the latest occurrence, traverse every matching occurrence chronologically, and see the selected record scrolled into view and highlighted.
+- Study Log source verifiers passed 328/328 across 26 scripts; Python compileall, format rendering, navigation, release, backup, V2 source-integrity and V3 paging checks passed. Android compilation/instrumentation and device acceptance remain pending CI and V3.10.
+- Environment has OpenJDK 21 but no JDK 17, Gradle/Wrapper, Android SDK or ADB. V3 remains incomplete. Preserve app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry behavior, 3,000 ms timeout, signing identity and original plan checksum. V4 remains planning-only.
+
+---
+
+# Implementation status — V3.2 Batch 41.7.41
+
+- Current cumulative source baseline: Batch 41.7.41, including the Study Log recurring incident investigation timeline. Repeated exact question/category groups now show first/latest occurrence, resolved/unresolved counts and up to three chronological event timestamps.
+- Study Log source verifiers passed 311/311 across 25 scripts; Python compileall and adjacent format/navigation/release/backup/paging source checks passed. Android compilation/instrumentation and device acceptance remain pending CI and V3.10.
+- Environment bootstrap was attempted but timed out during Debian APT repository refresh. OpenJDK 21 is present; JDK 17, Gradle/Wrapper, Android SDK and ADB remain unavailable.
+- V3 remains incomplete. Preserve app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, retry behavior, 3,000 ms timeout, signing identity and original plan checksum. V4 remains planning-only.
+
+---
+
+# Implementation status — V3.2 Batch 41.7.26
+
+- Current cumulative source baseline: Batch 41.7.26 (includes Batch 41.7.25 and all prior V3.2/V3.1 work).
+- Study Log now supports restoring an individual read entry to unread. The per-entry action toggles the correct callback based on current state; Room persists only `isRead`. A Compose regression covers both directions, including a resolved unread record.
+- Study Log focused source checks passed 131/131 across 12 verifiers; Python compileall passed. Android compilation/instrumentation and device acceptance remain pending GitHub Actions and V3.10 acceptance.
+- V3 remains incomplete. Protected: app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, signing identity, 3-second required-payload timeout and original project plan. V4 remains planning-only.
+
+---
+
+# Implementation status — V3.2 Batch 41.7.23
+
+- Current cumulative source baseline: Batch 41.7.23, including expandable per-entry Study Log diagnostics.
+- Each failure card can expand to show the complete question prompt, full failure message, full question ID and failure category; the default compact preview remains. Expansion state is isolated by log ID and has accessible state semantics.
+- Added Compose expansion/collapse regression and CI-wired 10-check source verifier. Android build, lint, JUnit, instrumentation, APK and device acceptance remain pending CI/checkpoints.
+- V3 remains incomplete; personal intermediate testing remains deferred until V3.10.
+- Protected: app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, 3,000 ms required-payload timeout, package/signing identity, offline-first behavior, full-width overlay navigation and original plan checksum. V4 remains planning-only.
+
+---
+
 # Implementation status — V3.2 Batch 41.7.7
 
 - Current cumulative source baseline: Batch 41.7.7, including the actual Study loading/retry UI changes and Android-test Kotlin compile correction.
@@ -962,3 +1022,8 @@ The source now includes Android instrumentation coverage for current Room schema
 ## 2026-12-06 — Batch 41.7.4 status
 
 The Derivation required-content retry path now has stable Compose test targets, and its instrumentation regression verifies that a failed first content read can be retried into a valid structured Derivation payload with the interactive step UI restored. Ordinary optional rich-content failure behavior remains unchanged. All 79 non-benchmark workflow Python verifiers passed locally; Android/Compose/Room runtime acceptance is still pending the next GitHub Actions run. The overlay-only, full-width Study navigation layout remains unchanged and has been reviewed at source level only.
+
+## 2026-12-08 continuation — Study Log unread filter (Batch 41.7.20)
+
+- Added a presentation-only unread filter based on existing `isRead` state. It composes with resolution filters and search without changing persisted data or retry semantics.
+- Added focused Compose coverage and an Android-workflow static verifier. Android compilation/instrumentation remain unverified until CI.
