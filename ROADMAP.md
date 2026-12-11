@@ -1,6 +1,16 @@
-# Roadmap — current focus: V3.2 Batch 42.09
+# Roadmap — current focus: V3.2 Batch 42.10
 
-- Batch 42.09 repairs Android instrumentation-test source compilation after the supplied CI run passed all 378 JVM unit tests and Android lint, but stopped before connected tests. Next gate: confirm Android-test compilation and execute connected Room/UI tests in GitHub Actions.
+## V3.2 Batch 42.10 — Compose semantics collection API correction (2026-12-12)
+
+- Inspected the newly uploaded GitHub Actions archive. Migration/backup checks, Android lint and all **378 JVM unit tests** passed; the Android emulator booted. Connected tests still did not execute because `:app:compileDebugAndroidTestKotlin` failed at `StudyQuestionFormatRenderingTest.kt:927` with `Unresolved reference 'onFirst'`.
+- Batch 42.09's replacement used `.onFirst()`, which is not part of the Compose `SemanticsNodeInteractionCollection` API available to this project. Replaced the invalid call with indexed collection access: `composeRule.onAllNodesWithText("Show details")[0].performClick()`. This selects the first matching semantics node using the supported collection indexing API and leaves production code unchanged.
+- Updated the handoff-consistency verifier to require the supported `onAllNodesWithText(...)[0]` form and reject the unsupported `.onFirst()` call. This is a targeted test-source and verifier correction only.
+- CI evidence: `:app:testDebugUnitTest` **BUILD SUCCESSFUL** (378 tests); `:app:lintDebug` **passed**; emulator boot **successful**; connected test compilation **failed before execution**. This environment did not run Gradle/Android SDK or the emulator; GitHub Actions must confirm the correction and run the connected Room/Compose tests.
+- Protected app identity/version, Room schema, backup schema, FSRS/scheduling, signing, offline-first behavior and original `StudyForge_Plan.txt` remain unchanged. App 2.1.24/code 28, Room schema 17 and backup schema 15 are preserved. No phone testing before V3.10.
+
+# Roadmap — current focus: V3.2 Batch 42.10
+
+- Batch 42.10 corrects the Compose semantics collection call that blocked Android-test compilation in the Batch 42.09 rerun. Next gate: confirm Android-test compilation and execute connected Room/UI tests in GitHub Actions.
 - Batch 42.08 fixed the shared numerical placeholder-display defect; the uploaded CI run subsequently passed all 378 JVM unit tests.
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)

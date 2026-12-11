@@ -924,7 +924,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-details-expand-one").assertDoesNotExist()
         composeRule.onNodeWithTag("study-log-details-expand-two").assertDoesNotExist()
 
-        composeRule.onNodeWithText("Show details").onFirst().performClick()
+        composeRule.onAllNodesWithText("Show details")[0].performClick()
         composeRule.onNodeWithTag("study-log-details-expand-one").assertExists()
         composeRule.onNodeWithTag("study-log-details-expand-two").assertDoesNotExist()
     }
