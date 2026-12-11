@@ -1,6 +1,7 @@
-# Roadmap — current focus: V3.2 Batch 42.06
+# Roadmap — current focus: V3.2 Batch 42.07
 
-- Batch 42.06 aligns the Exam-history verifier with the existing safe Image Occlusion label lookup. Focused source checks pass; the next gate is a fresh GitHub Actions run, not yet Android build certification.
+- Batch 42.07 addresses four reported unit-test failures across backup version restore, Image Occlusion response status and Numerical display/distractor behavior. Focused checks and a Numerical Kotlin/JVM smoke pass; the next gate is a fresh GitHub Actions run.
+- Batch 42.06 aligns the Exam-history verifier with the existing safe Image Occlusion label lookup. Android build certification remains pending.
 
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)

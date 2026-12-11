@@ -1,4 +1,11 @@
-# Build and verification status — V3.2 Batch 42.06 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.07 (2026-12-12)
+
+## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display
+
+- Backup question-version integrity: **26/26**; identity/collision remapping: **22/22**.
+- Response-grading parity: **19/19**; Numerical MCQ source checks: **11/11**; Exam-history parity: **33/33**.
+- Direct Kotlin/JVM Numerical smoke: **7/7 assertions passed**.
+- Full `:app:testDebugUnitTest` and Android Gradle/Kotlin/KSP/APK build: **not run locally**; GitHub Actions rerun is required. The supplied CI log reported 376 tests with four failures before these changes; no post-fix JUnit pass is claimed.
 
 ## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment
 

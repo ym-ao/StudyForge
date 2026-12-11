@@ -27,6 +27,15 @@ class ImageOcclusionRulesTest {
         assertTrue(ImageOcclusionRules.isCorrect(correct, correct))
         assertFalse(ImageOcclusionRules.isCorrect(correct, ImageOcclusionRules.encodeResponse(mapOf("A" to "Nucleus", "B" to "Cell wall"))))
     }
+    @Test fun attemptCompletenessRequiresEveryAuthoredRegionButFlagsUnknownIdsForGrading() {
+        val regionsJson = ImageOcclusionRules.encodeRegions(ImageOcclusionRules.parseRows(rows).regions)
+        val responseWithExtraId = ImageOcclusionRules.encodeResponse(
+            mapOf("A" to "Nucleus", "B" to "Membrane", "C" to "Extra")
+        )
+        assertTrue(ImageOcclusionRules.hasAllRegionsAnswered(regionsJson, responseWithExtraId))
+        assertFalse(ImageOcclusionRules.hasCompleteResponse(regionsJson, responseWithExtraId))
+    }
+
     @Test fun rejectsBlankAndUnknownRegionResponses() {
         val parsed = ImageOcclusionRules.parseRows(rows)
         val regionsJson = ImageOcclusionRules.encodeRegions(parsed.regions)

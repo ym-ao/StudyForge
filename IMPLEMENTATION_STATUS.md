@@ -1,4 +1,11 @@
-# Implementation status — V3.2 Batch 42.06 (2026-12-12)
+# Implementation status — V3.2 Batch 42.07 (2026-12-12)
+
+## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display (2026-12-12)
+
+- Corrected backup version-history test identity setup without weakening stable-ID mutation rejection; restore collision remapping remains append-only.
+- Separated Image Occlusion attempt completeness from strict payload completeness so extra region IDs are graded incorrect rather than unanswered.
+- Preserved fixed decimal precision in Numerical output and updated MCQ tolerance-boundary regressions.
+- Focused verifiers passed: 26/26, 22/22, 19/19, 11/11 and 33/33 respectively; Numerical Kotlin/JVM smoke passed 7/7. Full Android JUnit and APK build remain pending GitHub Actions rerun.
 
 ## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment (2026-12-12)
 

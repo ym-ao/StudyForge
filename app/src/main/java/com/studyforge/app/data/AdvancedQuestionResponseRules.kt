@@ -15,7 +15,7 @@ object AdvancedQuestionResponseRules {
             val items = decodeStringArray(optionsJson)
             MatchingOrderingRules.hasOrderingResponse(responseEncoded, items)
         }
-        "Image Occlusion" -> ImageOcclusionRules.hasCompleteResponse(optionsJson, responseEncoded)
+        "Image Occlusion" -> ImageOcclusionRules.hasAllRegionsAnswered(optionsJson, responseEncoded)
         else -> responseEncoded.isNotBlank()
     }
 

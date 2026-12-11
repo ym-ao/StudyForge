@@ -22,7 +22,7 @@ checks = {
     "blank and duplicate identity cases have JVM coverage": 'rejectsBlankAndDuplicateIncomingIdentities' in tests,
     "identity and content conflicts have JVM coverage": 'rejectsStableIdReassignmentAndHistoricalContentMutation' in tests,
     "same-slot exact duplicate imports are idempotent": 'sameSlotAndSameSnapshotWithDifferentBackupIdIsIdempotent' in tests,
-    "different historical content is preserved as new history": 'sameSlotWithDifferentSnapshotIsPreservedAsNewHistory' in tests,
+    "different historical content is preserved as new history": 'sameSlotWithDifferentSnapshotAndDifferentIdsIsPreservedAsNewHistory' in tests,
     "relevant existing history is read inside transaction": 'dao.getQuestionVersionIdentityRowsForQuestions(it)' in transaction and 'dao.getQuestionVersionIdentityRowsByIds(it)' in transaction,
     "validation precedes version writes": transaction.index('BackupQuestionVersionRules.validateAgainstIdentityRows') < transaction.index('dao.insertQuestionVersions(versionsToInsert)'),
     "exact historical repeats are skipped": 'snapshotSlot in existingSnapshotSlots' in transaction,

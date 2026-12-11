@@ -39,9 +39,11 @@ class BackupQuestionVersionRulesTest {
         assertTrue(BackupQuestionVersionRules.isAlreadyPresent(imported, listOf(stored)))
     }
 
-    @Test fun sameSlotWithDifferentSnapshotIsPreservedAsNewHistory() {
-        val imported = version(snapshot = "new-snapshot")
-        val stored = version(snapshot = "old-snapshot")
+    @Test fun sameSlotWithDifferentSnapshotAndDifferentIdsIsPreservedAsNewHistory() {
+        // A backup may carry a different stable ID for the same historical slot.
+        // The restore path remaps that occupied slot to the next append-only version.
+        val imported = version(id = "backup-copy", snapshot = "new-snapshot")
+        val stored = version(id = "local-copy", snapshot = "old-snapshot")
         assertNull(BackupQuestionVersionRules.validate(listOf(imported), listOf(stored)))
         assertFalse(BackupQuestionVersionRules.isAlreadyPresent(imported, listOf(stored)))
     }

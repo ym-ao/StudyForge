@@ -161,7 +161,10 @@ object NumericalTemplateEngine {
         } else {
             BigDecimal.valueOf(value).setScale(decimalPlaces.coerceIn(0, 10), RoundingMode.HALF_UP)
         }
-        return rounded.stripTrailingZeros().toPlainString()
+        // Decimal-place settings are a display precision, not only a rounding cap.
+        // Keep trailing zeroes so the value shown in practice and persisted in history
+        // retains the exact configured precision (for example, 12.00 rather than 12).
+        return rounded.toPlainString()
     }
 
     fun deterministicDistractors(answer: Double, seed: Long, count: Int = 3, tolerance: Double = 0.0): List<Double> {

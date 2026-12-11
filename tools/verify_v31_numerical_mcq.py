@@ -15,7 +15,7 @@ checks = {
     'Exam result displays exact generated answer': 'generatedMcq?.options?.firstOrNull { it.isCorrect }?.label' in ui,
     'Exam snapshot persists generated choice labels and correctness': 'generatedNumericalOptions' in ui,
     'Tests cover stable options, units and single correct answer': 'generatedMcqIsStableUnitConsistentAndHasOneCorrectChoice' in tests,
-    'Tests cover collision/failure and tolerance boundary': 'mcqFailsSafelyWhenFormattedChoicesCannotBeSeparated' in tests and 'toleranceBoundaryAndEquivalentExpressionsAreHonored' in tests,
+    'Tests cover large tolerance success, finite failure and tolerance boundary': 'mcqFindsDistinctChoicesOutsideLargeToleranceBands' in tests and 'mcqFailsSafelyWhenFiniteFormattedChoicesCannotBeSeparated' in tests and 'toleranceBoundaryAndEquivalentExpressionsAreHonored' in tests,
 }
 for name, ok in checks.items(): print(('PASS' if ok else 'FAIL') + ': ' + name)
 print(f'{sum(checks.values())}/{len(checks)} checks passed')

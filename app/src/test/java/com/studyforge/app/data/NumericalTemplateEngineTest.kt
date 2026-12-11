@@ -248,8 +248,9 @@ class NumericalTemplateEngineTest {
         assertFalse(NumericalTemplateEngine.isCorrect(verified, variant, "10 m/s"))
     }
 
-    @Test fun formattingSupportsDecimalPlacesAndSignificantFigures() {
+    @Test fun formattingSupportsFixedDecimalPlacesAndSignificantFigures() {
         assertEquals("12.35", NumericalTemplateEngine.format(12.345, 2, 0))
+        assertEquals("12.00", NumericalTemplateEngine.format(12.0, 2, 0))
         assertEquals("1200", NumericalTemplateEngine.format(1234.0, 2, 2))
     }
 
@@ -266,11 +267,24 @@ class NumericalTemplateEngineTest {
         assertTrue(first.options.filterNot { it.isCorrect }.all { kotlin.math.abs(it.value - first.question.answer) > .01 })
     }
 
-    @Test fun mcqFailsSafelyWhenFormattedChoicesCannotBeSeparated() {
-        val t = template().copy(decimalPlaces = 0, absoluteTolerance = 1.0)
-        // A tiny answer and large tolerance leave no safe distinct distractor set.
-        val tiny = t.copy(answerExpression = "0.01", absoluteTolerance = 1000.0)
-        assertTrue(NumericalTemplateEngine.generateMultipleChoice(tiny, 9L).isFailure)
+    @Test fun mcqFindsDistinctChoicesOutsideLargeToleranceBands() {
+        val tiny = template().copy(
+            decimalPlaces = 0, answerExpression = "0.01", absoluteTolerance = 1000.0
+        )
+        val generated = NumericalTemplateEngine.generateMultipleChoice(tiny, 9L).getOrThrow()
+        assertEquals(4, generated.options.size)
+        assertEquals(4, generated.options.map { it.label }.toSet().size)
+        assertEquals(1, generated.options.count { it.isCorrect })
+        assertTrue(generated.options.filterNot { it.isCorrect }.all {
+            kotlin.math.abs(it.value - generated.question.answer) > tiny.absoluteTolerance
+        })
+    }
+
+    @Test fun mcqFailsSafelyWhenFiniteFormattedChoicesCannotBeSeparated() {
+        val impossible = template().copy(
+            decimalPlaces = 0, answerExpression = "0.01", absoluteTolerance = Double.MAX_VALUE
+        )
+        assertTrue(NumericalTemplateEngine.generateMultipleChoice(impossible, 9L).isFailure)
     }
 
     @Test fun toleranceBoundaryAndEquivalentExpressionsAreHonored() {

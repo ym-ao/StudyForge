@@ -94,6 +94,17 @@ object ImageOcclusionRules {
         return ids.isNotEmpty() && response.keys == ids && response.values.all(String::isNotBlank)
     }
 
+    /** A response is attempted once every authored region has a nonblank answer.
+     * Extra/unknown IDs remain an incorrect response rather than making it unanswered;
+     * isCorrect still requires an exact region-ID set.
+     */
+    fun hasAllRegionsAnswered(regionsJson: String, responseJson: String): Boolean {
+        val ids = decodeRegions(regionsJson).map { it.id }.toSet()
+        val response = decodeResponse(responseJson)
+        return ids.isNotEmpty() && response.keys.containsAll(ids) &&
+            ids.all { !response[it].isNullOrBlank() }
+    }
+
     /** Normalize accidental leading, trailing, and repeated whitespace without changing case. */
     private fun normalizeLabel(value: String): String = value.trim().replace(Regex("\\s+"), " ")
 

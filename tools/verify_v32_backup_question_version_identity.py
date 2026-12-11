@@ -25,7 +25,7 @@ checks = {
     "JVM coverage rejects blank and duplicate identities": "rejectsBlankAndDuplicateIncomingIdentities" in tests,
     "JVM coverage rejects stable-ID reassignment and content mutation": "rejectsStableIdReassignmentAndHistoricalContentMutation" in tests,
     "JVM coverage handles same-slot exact repeats idempotently": "sameSlotAndSameSnapshotWithDifferentBackupIdIsIdempotent" in tests,
-    "JVM coverage preserves different snapshots as new history": "sameSlotWithDifferentSnapshotIsPreservedAsNewHistory" in tests,
+    "JVM coverage preserves different snapshots as new history": "sameSlotWithDifferentSnapshotAndDifferentIdsIsPreservedAsNewHistory" in tests,
     "backup parser requires stable version IDs": "require(versionId.isNotBlank())" in app,
     "snapshot structure is validated before restore": "QuestionVersionRules.validateSnapshot(snapshot, questionId)" in app,
     "relevant history is loaded inside the restore transaction": "val relevantQuestionVersionRows" in transaction and "dao.getQuestionVersionIdentityRowsForQuestions(it)" in transaction,
