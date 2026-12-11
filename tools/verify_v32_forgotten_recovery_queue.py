@@ -15,7 +15,7 @@ workflow = read(".github/workflows/android-apk.yml")
 checks = {
     "Forgotten is a supported saved-session mode": '"Forgotten"' in rules and '"Forgotten"' in repo,
     "Room filters recovery to questions with at least one lapse": ":mode != 'Forgotten' OR q.lapseCount > 0" in dao,
-    "Room prioritizes repeated lapses before incorrect count and due date": all(x in dao for x in ["CASE WHEN :mode = 'Forgotten' THEN q.lapseCount END DESC", "CASE WHEN :mode = 'Forgotten' THEN q.incorrectCount END DESC", "CASE WHEN :mode = 'Forgotten' THEN q.dueAt END ASC"]),
+    "Room prioritizes lapse history, recent recovery ratings, then due date": all(x in dao for x in ["CASE WHEN :mode = 'Forgotten' THEN q.lapseCount END DESC", "CASE WHEN :mode = 'Forgotten' THEN q.incorrectCount END DESC", "CASE WHEN :mode = 'Forgotten' THEN q.lastReviewedAt END DESC", "CASE WHEN :mode = 'Forgotten' THEN q.dueAt END ASC"]),
     "Forgotten ordering has a stable ID tie-break": "q.id ASC" in dao,
     "Forgotten mode is excluded from the generic updated-time ordering": "'Ordered', 'Weakest', 'Forgotten', 'Random', 'Exam'" in dao,
     "Study selector offers Forgotten in the mode chips": 'listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam").chunked(3)' in screen,

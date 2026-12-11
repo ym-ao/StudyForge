@@ -10,10 +10,10 @@ ui = (ROOT / "app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt
 checks = {
     "numerical row projection declared": "data class NumericalQuestionRow(val id: String, val subject: String, val chapter: String, val topic: String, val prompt: String)" in dao,
     "DAO selects only displayed question fields": "SELECT q.id, q.subject, q.chapter, q.topic, q.prompt FROM questions q" in dao,
-    "numerical type filter retained": "lower(q.type) = 'numerical'" in dao,
-    "template existence filter retained": "lower(trim(b.kind)) = 'numerical_template'" in dao,
+    "numerical type filter trims ASCII whitespace and canonicalizes case": "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical'" in dao,
+    "template existence filter trims ASCII whitespace and canonicalizes case": "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in dao,
     "stable ordering and 1000-row safety cap retained": "ORDER BY q.subject COLLATE NOCASE, q.chapter COLLATE NOCASE, q.topic COLLATE NOCASE, q.id" in dao and "LIMIT :limit" in dao and "getNumericalQuestionRows(limit: Int)" in dao,
-    "template-only block projection declared": "getNumericalTemplateBlocksForQuestions(questionIds: List<String>)" in dao and "AND lower(trim(kind)) = 'numerical_template'" in dao,
+    "template-only block projection uses the same ASCII whitespace normalization": "getNumericalTemplateBlocksForQuestions(questionIds: List<String>)" in dao and "AND trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in dao,
     "screen model uses lightweight row": "val question: NumericalQuestionRow" in screens,
     "loader uses projected questions": "dao.getNumericalQuestionRows(1000)" in app,
     "loader batches ID filters below SQLite bind limit": "questions.chunked(900).flatMap { chunk -> dao.getNumericalTemplateBlocksForQuestions(chunk.map { it.id }) }" in app,

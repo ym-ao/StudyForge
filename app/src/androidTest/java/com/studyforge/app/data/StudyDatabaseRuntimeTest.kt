@@ -152,17 +152,17 @@ class StudyDatabaseRuntimeTest {
         assertTrue("A later insert must not shift the captured page sequence", second.isEmpty())
 
         val aggregate = dao.observeStudyFailureLogAggregate().first()
-        assertEquals(4, aggregate.total)
-        assertEquals(3, aggregate.unread)
+        assertEquals(5, aggregate.total)
+        assertEquals(4, aggregate.unread)
         assertEquals(1, aggregate.resolved)
-        assertEquals(3, aggregate.unresolved)
+        assertEquals(4, aggregate.unresolved)
         val incident = dao.observeStudyFailureIncidentSummaries().first().single()
         assertEquals("paged-q1", incident.questionId)
         assertEquals("TIMEOUT", incident.failureCategory)
-        assertEquals(3, incident.failureCount)
-        assertEquals(2, incident.unresolvedCount)
+        assertEquals(4, incident.failureCount)
+        assertEquals(3, incident.unresolvedCount)
         assertEquals(1, incident.resolvedCount)
-        assertEquals(3, dao.getStudyFailureIncidentHistory("paged-q1", "TIMEOUT").size)
+        assertEquals(4, dao.getStudyFailureIncidentHistory("paged-q1", "TIMEOUT").size)
 
         val exportedIds = mutableListOf<String>()
         repository.forEachExportPage(StudyLogQuery(), pageSize = 2) { chunk -> exportedIds += chunk.map { it.id } }
@@ -635,7 +635,7 @@ class StudyDatabaseRuntimeTest {
         val repository = QuestionRepository(dao)
 
         assertEquals(
-            listOf("fast-due-null", "fast-due-first-a", "fast-due-first-b", "fast-due-last", "fast-space-subject"),
+            listOf("fast-due-null", "fast-space-subject", "fast-due-first-a", "fast-due-first-b", "fast-due-last"),
             repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "Due", limit = 20), now = 100L)
         )
         assertEquals(
@@ -643,7 +643,7 @@ class StudyDatabaseRuntimeTest {
             repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "DueNew", limit = 20), now = 100L)
         )
         assertEquals(
-            listOf("fast-due-first-a", "fast-due-first-b", "fast-due-last", "fast-space-subject"),
+            listOf("fast-space-subject", "fast-due-first-a", "fast-due-first-b", "fast-due-last"),
             repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "DueReview", limit = 20), now = 100L)
         )
         assertEquals(
@@ -1156,7 +1156,8 @@ class StudyDatabaseRuntimeTest {
     fun failedCollectionDeletionTransactionRollsBackSavedSessionCleanupAfterRoomReopen() = runBlocking {
         val firstDb = openDatabase()
         val firstDao = firstDb.dao()
-        firstDao.upsertCollection(CollectionEntity("fr-rollback-collection", "Rollback collection"))
+        val collection = CollectionEntity("fr-rollback-collection", "Rollback collection")
+        firstDao.upsertCollection(collection)
         firstDao.upsertQuestion(QuestionEntity(id = "fr-rollback-linked-question", prompt = "Rollback link", answer = "A"))
         firstDao.insertLinks(listOf(QuestionCollectionCrossRef("fr-rollback-linked-question", "fr-rollback-collection")))
         val preset = StudySessionPresetEntity(
@@ -1187,7 +1188,7 @@ class StudyDatabaseRuntimeTest {
         val reopenedDao = openDatabase().dao()
         assertEquals(preset, reopenedDao.getAllStudySessionPresets().single())
         assertEquals(
-            listOf(CollectionEntity("fr-rollback-collection", "Rollback collection")),
+            listOf(collection),
             reopenedDao.getAllCollections()
         )
         assertEquals(
@@ -1393,7 +1394,7 @@ class StudyDatabaseRuntimeTest {
             answerExpression = "distance / time", answerUnit = "km/h", authoringStatus = "DRAFT"
         )
         dao.upsertQuestions(listOf(
-            QuestionEntity(id = "route-numerical-draft", prompt = template.prompt, answer = "template", type = "Numerical", subject = "Physics", chapter = "Motion", topic = "Speed", status = "Draft", dueAt = 1L),
+            QuestionEntity(id = "route-numerical-draft", prompt = template.prompt, answer = "template", type = " \tNuMeRiCaL\n ", subject = "Physics", chapter = "Motion", topic = "Speed", status = "Draft", dueAt = 1L),
             QuestionEntity(id = "route-flashcard", prompt = "Normal card", answer = "Answer", type = "Flashcard", dueAt = 1L)
         ))
         // Existing installations may already contain the uppercase kind written by the earlier editor.

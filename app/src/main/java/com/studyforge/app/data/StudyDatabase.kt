@@ -449,16 +449,17 @@ interface StudyDao {
     /** All numerical templates, including Drafts that need review, using only fields shown by the practice UI. */
     @Query("""
         SELECT q.id, q.subject, q.chapter, q.topic, q.prompt FROM questions q
-        WHERE lower(q.type) = 'numerical'
+        WHERE trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical'
           AND EXISTS (SELECT 1 FROM question_content_blocks b
-                      WHERE b.questionId = q.id AND lower(trim(b.kind)) = 'numerical_template')
+                      WHERE b.questionId = q.id
+                        AND trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template')
         ORDER BY q.subject COLLATE NOCASE, q.chapter COLLATE NOCASE, q.topic COLLATE NOCASE, q.id
         LIMIT :limit
     """)
     suspend fun getNumericalQuestionRows(limit: Int): List<NumericalQuestionRow>
 
     /** Numerical practice needs only the template payload, not every content block attached to each question. */
-    @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) AND lower(trim(kind)) = 'numerical_template' ORDER BY questionId, position")
+    @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) AND trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template' ORDER BY questionId, position")
     suspend fun getNumericalTemplateBlocksForQuestions(questionIds: List<String>): List<QuestionContentBlockEntity>
 
     @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) ORDER BY questionId, position")
@@ -691,6 +692,7 @@ interface StudyDao {
           CASE WHEN :mode = 'Weakest' THEN q.fsrsDifficulty END DESC,
           CASE WHEN :mode = 'Forgotten' THEN q.lapseCount END DESC,
           CASE WHEN :mode = 'Forgotten' THEN q.incorrectCount END DESC,
+          CASE WHEN :mode = 'Forgotten' THEN q.lastReviewedAt END DESC,
           CASE WHEN :mode = 'Forgotten' THEN q.dueAt END ASC,
           CASE WHEN :mode = 'Random' OR (:mode = 'Exam' AND :randomize) THEN random() END,
           CASE WHEN :mode = 'Exam' AND NOT :randomize THEN q.createdAt END ASC,

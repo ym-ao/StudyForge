@@ -23,7 +23,7 @@ checks = {
     "Exam remains a separate supported processing path": "(:mode = 'Exam' OR trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') IN (:standardReviewTypes))" in dao,
     "hydrated stale snapshots are checked by the router": 'val allowed = if (mode == "Exam") format.examSupported' in study and 'format.destination == QuestionFormatRegistry.Destination.STANDARD_REVIEW' in study and 'question.copy(type = format.type)' in study,
     "serialized numerical template blocks never fall through to generic text": '"NUMERICAL_TEMPLATE" -> Unit' in study,
-    "all numerical templates are loaded into the Numerical section": "dao.getNumericalQuestionRows(1000)" in app and "lower(trim(kind)) = 'numerical_template'" in dao,
+    "all numerical templates are loaded into the Numerical section with ASCII whitespace normalization": "dao.getNumericalQuestionRows(1000)" in app and "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in dao,
     "Numerical section separates Drafts from Verified practice": 'items.filter { it.template.authoringStatus == "VERIFIED" }' in practice and 'items.filter { it.template.authoringStatus != "VERIFIED" }' in practice,
     "Draft numerical templates have a dedicated review lane": 'Needs review (${draftItems.size})' in practice and "Open this question in Library" in practice,
     "unit tests cover registry contracts": "questionFormatsHaveExplicitProcessorsAndDestinations" in unit,
