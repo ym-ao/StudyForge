@@ -1403,3 +1403,9 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Added CI-wired `tools/verify_v32_numerical_practice_ui_acceptance.py` (**10/10**) to keep the UI test, chapter-scoped queue, answered-only regeneration control, and distinct-prior-variant generation contract connected. CI Python verifier inventory is now **198** unique commands (**4/4** inventory checks). Python `compileall` passed.
 - This closes a missing *runtime-test source* for two user-visible Numerical Practice promises: chapter filtering and fresh values after an answered attempt. It does not claim that Compose/Android execution has passed; the new test will execute at the V3.5 Android CI checkpoint.
 - No production behavior, Room/backup schema, migration, app version/code, FSRS/scheduling, signing/package identity, offline-first behavior, or original blueprint was changed. Phone testing remains deferred until V3.10.
+
+## Follow-up maintenance — Termux updater synchronization (2026-12-11)
+
+- Added a complete root-level `update.sh` replacement for copying to `~/update.sh`. It validates ZIP integrity and archive paths before modifying the project, stages extraction in a temporary directory, removes obsolete root-level Markdown files absent from the incoming ZIP, preserves the signing key, `.git`, `.github` and other local files, retains the existing `app/src` replacement behavior, marks the ZIP `.used`, and invokes the existing `~/ship.sh` with the supplied commit message.
+- `ship.sh` is intentionally unchanged. Historical entries in `DEVELOPMENT_LOG.md` are not removed; cleanup applies only to separate obsolete root-level Markdown files.
+- Validation: Bash syntax passed. Android build/runtime gates were not run.
