@@ -1,3 +1,8 @@
+## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
+
+- Strengthened the handoff-consistency CI guard to validate the exact 13 maintained root Markdown documents, catching both unexpected stale files and missing required documents. CI failure output now names the precise files to add/remove.
+- No app runtime, database, backup, FSRS, signing or offline-first behavior changed.
+
 ## V3.2 Batch 41.98 — V3.5 CI source-preflight guard alignment (2026-12-11)
 
 - Reconciled eleven stale CI source verifiers with the current bounded Study Log UI, canonical question-format routing, Numerical template query, retry identity, export projection and multipart accessibility implementation. Added a 9/9 CI-wired preflight alignment guard; inventory is 197 Python commands.

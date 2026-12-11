@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 41.99"
+BATCH = "V3.2 Batch 42.00"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-11)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-11)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0].endswith(BATCH + " — Numerical Practice UI acceptance coverage (2026-12-11)"))
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 41.98 (2026-12-11)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.00 (2026-12-11)")
 check("development log preserves Batch 41.83 entry", "## V3.2 Batch 41.83 — canonical runtime routing" in log)
 check("development log preserves Batch 41.82 entry", "## V3.2 Batch 41.82 — derivation payload integrity and lossless editor serialization" in log)
 check("development log preserves Batch 41.81 entry", "## V3.2 Batch 41.81 — canonical advanced-format dispatch and import validation" in log)
@@ -43,8 +43,20 @@ check("V3.5 Android checkpoint remains explicit", "V3.5" in roadmap and "V3.5 re
 check("V3.10 device acceptance remains explicit", "V3.10" in handoff and "V3.10" in roadmap)
 actual_plan_sha = hashlib.sha256((ROOT / "StudyForge_Plan.txt").read_bytes()).hexdigest()
 check("original plan checksum remains protected", actual_plan_sha == EXPECTED_PLAN_SHA256)
-root_markdown = list(ROOT.glob("*.md"))
-check("active root Markdown document count remains 13", len(root_markdown) == 13)
+EXPECTED_ROOT_MARKDOWN = {
+    "BUILD_STATUS.md", "CHANGELOG.md", "DEVELOPMENT_LOG.md",
+    "HANDOFF_FOR_NEW_CHAT.md", "IMPLEMENTATION_STATUS.md", "PROJECT_PLAN.md",
+    "README.md", "ROADMAP.md", "SIGNING_SETUP.md", "TESTING_STRATEGY.md",
+    "THIRD_PARTY_NOTICES.md", "TOOLING.md", "VERSION_3_DELIVERY_PLAN.md",
+}
+actual_root_markdown = {path.name for path in ROOT.glob("*.md")}
+unexpected_root_markdown = sorted(actual_root_markdown - EXPECTED_ROOT_MARKDOWN)
+missing_root_markdown = sorted(EXPECTED_ROOT_MARKDOWN - actual_root_markdown)
+check("active root Markdown inventory matches the 13 maintained documents", actual_root_markdown == EXPECTED_ROOT_MARKDOWN)
+if unexpected_root_markdown:
+    print("Unexpected root Markdown files: " + ", ".join(unexpected_root_markdown))
+if missing_root_markdown:
+    print("Missing maintained root Markdown files: " + ", ".join(missing_root_markdown))
 check("current project plan no longer reports stale Batch 41.71", "Current source development is V3.2 Batch 41.71" not in project)
 check("advanced-format canonicalization verifier remains in CI", "tools/verify_v32_format_type_canonicalization.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
 check("numerical physics unit and distractor regression tests are present", "physicsDerivedUnitsAndCommonAliasesConvertWithinTheirDimensions" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text() and "distractorsRemainDistinctForSmallAnswersAndLargeToleranceBands" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text())

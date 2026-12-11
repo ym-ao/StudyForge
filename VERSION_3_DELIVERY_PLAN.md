@@ -1,3 +1,7 @@
+## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
+
+Strengthened the handoff-consistency CI guard to compare the exact 13 maintained root Markdown filenames and print unexpected/missing entries on mismatch. This catches same-count substitutions as well as stale extras. It does not relax the clean-root invariant or change app behavior. Android integration remains at V3.5; broad regression at V3.9; device acceptance at V3.10.
+
 ## V3.2 Batch 41.99 — Numerical Practice UI acceptance coverage (2026-12-11)
 
 Added a production Compose regression for chapter-scoped Numerical Practice and fresh-value regeneration after answer submission. The CI-wired source guard passed 10/10 and the CI verifier inventory now contains 198 unique commands. Android/Compose execution remains part of V3.5; no phone testing before V3.10.

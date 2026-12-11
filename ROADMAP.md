@@ -1,4 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 41.99
+# Roadmap — current focus: V3.2 Batch 42.00
+
+## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
+
+- The CI handoff guard now verifies the exact 13 maintained root Markdown filenames and reports any unexpected or missing entries. This makes repository cleanup failures diagnosable without weakening the invariant.
+- Next strategic evidence remains the V3.5 Android integration checkpoint. V3.9 remains broad regression/performance verification and V3.10 remains physical-device acceptance.
+
 
 ## V3.2 Batch 41.99 — Numerical Practice UI acceptance coverage (2026-12-11)
 

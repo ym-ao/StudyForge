@@ -1,4 +1,13 @@
-# Build and verification status — V3.2 Batch 41.99 (2026-12-11)
+# Build and verification status — V3.2 Batch 42.00 (2026-12-11)
+
+## V3.2 Batch 42.00 — root Markdown inventory diagnostics
+
+- `python3 tools/verify_current_handoff_consistency.py`: **73/73 passed**. The verifier compares the exact maintained 13-file root Markdown set and reports unexpected/missing filenames.
+- `python3 tools/verify_ci_python_command_inventory.py`: **4/4 passed**; **198** unique CI Python commands remain registered.
+- `python3 -m compileall -q tools`: passed.
+- Local verification is recorded below after execution. This is a Python source guard, not Android build/runtime evidence.
+- Android Gradle/Kotlin/KSP, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator and phone acceptance remain pending their planned V3.5/V3.9/V3.10 checkpoints. No phone testing before V3.10.
+
 
 ## V3.2 Batch 41.99 — Numerical Practice UI acceptance source (2026-12-11)
 

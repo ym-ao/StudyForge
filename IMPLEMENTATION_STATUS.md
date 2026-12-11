@@ -1,4 +1,11 @@
-# Implementation status — V3.2 Batch 41.99 (2026-12-11)
+# Implementation status — V3.2 Batch 42.00 (2026-12-11)
+
+## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
+
+- The handoff-consistency verifier now checks the exact 13 maintained root Markdown filenames, not only the total count. It reports unexpected and missing names on failure.
+- This prevents a same-count substitution from passing the root-document guard and makes stale root files diagnosable from the CI log.
+- CI source guard only; no app runtime or data contract changed. Android build/runtime acceptance remains pending at V3.5/V3.9/V3.10.
+
 
 ## V3.2 Batch 41.99 — Numerical Practice UI acceptance coverage (2026-12-11)
 

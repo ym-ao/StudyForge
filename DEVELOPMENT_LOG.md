@@ -1,3 +1,12 @@
+# Development log — V3.2 Batch 42.00 (2026-12-11)
+
+## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
+
+- Replaced the count-only root Markdown assertion in `verify_current_handoff_consistency.py` with an exact allowlist of the 13 maintained root-level documents. This catches stale extras and accidental removal/replacement of a required document, including same-count substitutions.
+- Added actionable CI diagnostics that list unexpected and missing root Markdown filenames. The check remains strict and does not mask repository drift.
+- Updated current-batch markers and delivery notes. Preserved the chronological history of prior batches and the original `StudyForge_Plan.txt` checksum.
+- This is source/CI guardrail work. Android Gradle/Kotlin/KSP, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions and device acceptance were not run locally. The planned V3.5/V3.9/V3.10 verification cadence remains unchanged; no phone testing before V3.10.
+
 # Development log — V3.2 Batch 41.98 (2026-12-11)
 
 ## V3.2 Batch 41.98 — V3.5 CI source-preflight guard alignment (2026-12-11)
