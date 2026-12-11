@@ -1,4 +1,13 @@
-# Development log — V3.2 Batch 42.03 (2026-12-12)
+# Development log — V3.2 Batch 42.04 (2026-12-12)
+
+## V3.2 Batch 42.04 — backup optional-row verifier alignment (2026-12-12)
+
+- Investigated the reported `verify_backup_optional_row_recovery.py` result (60/66). All six failures were stale source-shape assertions: production code uses bounded `for (questionIdChunk in restoredQuestionIds.toList().chunked(900))` loops, while the verifier expected the previous `forEach(dao::delete...)` spelling.
+- Updated the verifier to assert the current guarded chunked-loop form for both content blocks and question parts. Retained checks for completeness guards, guarded upserts, valid empty-array clearing, preservation of existing rows on incomplete payloads, pre-transaction completeness determination, version-diff suppression, transaction boundaries and schema ceiling.
+- Focused reruns: optional-row recovery 66/66; required-payload safety 16/16; Kotlin compile regression 7/7; handoff consistency 75/75; CI inventory 4/4 (199 commands); Python compileall passed.
+- Verifier-only change; no production Kotlin, backup schema, Room schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed.
+- Android Gradle/Kotlin/KSP, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator and phone acceptance remain unrun locally. A new GitHub Actions run is required. No phone testing before V3.10.
+- Protected values remain App 2.1.24/code 28, Room schema 17 and backup schema 15.
 
 ## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)
 

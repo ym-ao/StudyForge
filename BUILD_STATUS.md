@@ -1,8 +1,11 @@
-# Build and verification status — V3.2 Batch 42.03 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.04 (2026-12-12)
 
-## V3.2 Batch 42.03 — Kotlin compile regression repairs
+## V3.2 Batch 42.04 — backup verifier alignment
 
-- `python3 tools/verify_v32_kotlin_compile_regressions.py`: **7/7 passed**.
+- `python3 tools/verify_backup_optional_row_recovery.py`: **66/66 passed**.\n- `python3 tools/verify_v32_backup_restore_required_payload_safety.py`: **16/16 passed**.\n- `python3 tools/verify_v32_kotlin_compile_regressions.py`: **7/7 passed** (inherited Batch 42.03 source check).
+- `python3 tools/verify_current_handoff_consistency.py`: **75/75 passed**.
+- `python3 tools/verify_ci_python_command_inventory.py`: **4/4 passed** (199 commands).
+- `python3 -m compileall`: **passed**.
 - Focused existing checks: backup question identity **8/8**; Study Log paged UI **23/23**; Image Occlusion **31/31**; Image Occlusion feedback **10/10**; Image Occlusion geometry **11/11**; handoff consistency **73/73**; CI inventory **4/4** (**199** unique commands); Python `compileall` passed.
 - **Not run:** Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. Gradle, wrapper, Android SDK and ADB are absent in this environment. Static source checks do not prove Android compilation.
 - The uploaded workflow log reported the pre-fix compile errors. A fresh GitHub Actions run on this exact source is required to verify the repair.

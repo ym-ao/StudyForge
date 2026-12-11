@@ -1,3 +1,9 @@
+## V3.2 Batch 42.04 — backup optional-row verifier alignment (2026-12-12)
+
+- Updated `verify_backup_optional_row_recovery.py` and `verify_v32_backup_restore_required_payload_safety.py` to recognize the actual bounded `for`-loop deletion implementation guarded by payload completeness.
+- Preserved all safety requirements; focused checks pass 66/66 and 16/16. No production runtime or schema changes.
+- Android build and full GitHub Actions remain pending; a new CI run is required.
+
 ## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)
 
 - Fixed the missing `QuestionFormatRegistry` and `BackupQuestionIdentityRules` imports in `StudyForgeApp.kt`, resolving the reported unresolved references and the dependent type-inference diagnostic.

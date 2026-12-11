@@ -1,6 +1,6 @@
-# Roadmap — current focus: V3.2 Batch 42.03
+# Roadmap — current focus: V3.2 Batch 42.04
 
-- Batch 42.03 repairs the reported Kotlin compile diagnostics and adds a CI-wired 7/7 source regression guard. Run the Android V3.5 integration checkpoint on this exact source; source checks are not build certification.
+- Batch 42.04 aligns backup regression verifiers with the bounded guarded deletion loops already present in production restore code. The next gate is a fresh GitHub Actions run; local source checks are not Android build certification.
 
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)

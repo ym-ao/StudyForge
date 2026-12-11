@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.03"
+BATCH = "V3.2 Batch 42.04"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.03 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.04 — backup optional-row verifier alignment (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.04 (2026-12-12)")
 check("development log preserves Batch 41.83 entry", "## V3.2 Batch 41.83 — canonical runtime routing" in log)
 check("development log preserves Batch 41.82 entry", "## V3.2 Batch 41.82 — derivation payload integrity and lossless editor serialization" in log)
 check("development log preserves Batch 41.81 entry", "## V3.2 Batch 41.81 — canonical advanced-format dispatch and import validation" in log)

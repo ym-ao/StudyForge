@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static regression checks for malformed optional backup rows and atomic restore boundaries."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
@@ -54,15 +55,27 @@ check("historical source metadata preservation remains", "if (schemaVersion < 13
 check("schema ceiling remains 15", "schemaVersion in 1..15" in IMPORT)
 
 
-check("content blocks are deleted only for complete payloads", "if (contentBlocksPayloadComplete)" in IMPORT and "restoredQuestionIds.toList().chunked(900).forEach(dao::deleteContentBlocksForQuestions)" in IMPORT)
-check("question parts are deleted only for complete payloads", "if (questionPartsPayloadComplete)" in IMPORT and "restoredQuestionIds.toList().chunked(900).forEach(dao::deleteQuestionPartsForQuestions)" in IMPORT)
+content_blocks_delete_guarded = re.search(
+    r"if\s*\(contentBlocksPayloadComplete\)\s*\{\s*"
+    r"for\s*\(questionIdChunk in restoredQuestionIds\.toList\(\)\.chunked\(900\)\)\s*"
+    r"dao\.deleteContentBlocksForQuestions\(questionIdChunk\)",
+    IMPORT,
+) is not None
+question_parts_delete_guarded = re.search(
+    r"if\s*\(questionPartsPayloadComplete\)\s*\{\s*"
+    r"for\s*\(questionIdChunk in restoredQuestionIds\.toList\(\)\.chunked\(900\)\)\s*"
+    r"dao\.deleteQuestionPartsForQuestions\(questionIdChunk\)",
+    IMPORT,
+) is not None
+check("content blocks are deleted only for complete payloads", content_blocks_delete_guarded)
+check("question parts are deleted only for complete payloads", question_parts_delete_guarded)
 check("content block upsert is guarded by payload completeness", IMPORT.index("if (contentBlocksPayloadComplete)", IMPORT.index("database.withTransaction")) < IMPORT.index("dao.upsertContentBlocks"))
 check("question part upsert is guarded by payload completeness", IMPORT.index("if (questionPartsPayloadComplete)", IMPORT.index("database.withTransaction")) < IMPORT.index("dao.upsertQuestionParts"))
-check("valid empty content-block array can still intentionally clear imported questions", "if (contentBlocksPayloadComplete)" in IMPORT and "restoredQuestionIds.toList().chunked(900).forEach(dao::deleteContentBlocksForQuestions)" in IMPORT)
-check("valid empty question-part array can still intentionally clear imported questions", "if (questionPartsPayloadComplete)" in IMPORT and "restoredQuestionIds.toList().chunked(900).forEach(dao::deleteQuestionPartsForQuestions)" in IMPORT)
+check("valid empty content-block array can still intentionally clear imported questions", content_blocks_delete_guarded)
+check("valid empty question-part array can still intentionally clear imported questions", question_parts_delete_guarded)
 check("incomplete content blocks do not trigger false image-occlusion validation", "contentBlocksComplete = schemaVersion >= 8 && contentBlocksPayloadComplete" in IMPORT and IMPORT.index("BackupAdvancedIntegrityRules.validateQuestionPayloads") < IMPORT.index("database.withTransaction"))
-check("incomplete content-block payload preserves existing rows", "if (contentBlocksPayloadComplete) {\n                restoredQuestionIds.toList().chunked(900).forEach(dao::deleteContentBlocksForQuestions)" in IMPORT)
-check("incomplete question-part payload preserves existing rows", "if (questionPartsPayloadComplete) {\n                restoredQuestionIds.toList().chunked(900).forEach(dao::deleteQuestionPartsForQuestions)" in IMPORT)
+check("incomplete content-block payload preserves existing rows", content_blocks_delete_guarded)
+check("incomplete question-part payload preserves existing rows", question_parts_delete_guarded)
 check("both advanced payload completeness flags are determined before transaction", IMPORT.index("contentBlocksPayloadComplete") < IMPORT.index("database.withTransaction") and IMPORT.index("questionPartsPayloadComplete") < IMPORT.index("database.withTransaction"))
 check("incomplete content blocks do not create false version diffs", "schemaVersion >= 8 && contentBlocksPayloadComplete && incomingBlocks != oldBlocks" in IMPORT)
 check("incomplete question parts do not create false version diffs", "schemaVersion >= 8 && questionPartsPayloadComplete && incomingParts != oldParts" in IMPORT)

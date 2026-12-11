@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Regression checks for required backup payload and invalid embedded-media safety."""
 from pathlib import Path
+import re
 ROOT = Path(__file__).resolve().parents[1]
 app = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
@@ -16,8 +17,13 @@ checks = {
     "valid image data still uses canonical sanitizer": "MediaImportRules.sanitizeBase64Image(rawMediaBase64)" in imp,
     "non-empty invalid image marks snapshot incomplete": "rawMediaBase64.isNotBlank() && sanitizedMediaBase64 == null" in imp and "contentBlocksPayloadComplete = false" in imp,
     "empty image data remains distinguishable from malformed non-empty data": "rawMediaBase64.isNotBlank()" in imp,
-    "invalid media does not become a complete destructive snapshot": imp.index("contentBlocksPayloadComplete = false") < imp.index("if (contentBlocksPayloadComplete) {\n                restoredQuestionIds.toList().chunked(900).forEach(dao::deleteContentBlocksForQuestions)"),
-    "existing blocks are deleted only for complete snapshots using bounded bulk deletes": "if (contentBlocksPayloadComplete) {\n                restoredQuestionIds.toList().chunked(900).forEach(dao::deleteContentBlocksForQuestions)" in imp,
+    "invalid media does not become a complete destructive snapshot": imp.index("contentBlocksPayloadComplete = false") < imp.index("if (contentBlocksPayloadComplete) {"),
+    "existing blocks are deleted only for complete snapshots using bounded bulk deletes": re.search(
+        r"if\s*\(contentBlocksPayloadComplete\)\s*\{\s*"
+        r"for\s*\(questionIdChunk in restoredQuestionIds\.toList\(\)\.chunked\(900\)\)\s*"
+        r"dao\.deleteContentBlocksForQuestions\(questionIdChunk\)",
+        imp,
+    ) is not None,
     "complete empty array can still intentionally clear blocks": "val contentArrayPayload = root.optJSONArray(\"contentBlocks\")" in imp and "if (contentBlocksPayloadComplete)" in imp,
     "invalid media is sanitized before any Room transaction": imp.index("sanitizeBase64Image(rawMediaBase64)") < imp.index("database.withTransaction"),
     "advanced integrity validation remains pre-transaction": imp.index("BackupAdvancedIntegrityRules.validate") < imp.index("database.withTransaction"),

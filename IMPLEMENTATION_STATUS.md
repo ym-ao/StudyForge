@@ -1,8 +1,8 @@
-# Implementation status — V3.2 Batch 42.03 (2026-12-12)
+# Implementation status — V3.2 Batch 42.04 (2026-12-12)
 
-## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)
+## V3.2 Batch 42.04 — backup optional-row verifier alignment (2026-12-12)
 
-- Fixed the missing `QuestionFormatRegistry` and `BackupQuestionIdentityRules` imports in `StudyForgeApp.kt`, resolving the reported unresolved references and the dependent type-inference diagnostic.
+- Updated two backup regression verifiers to recognize the current guarded bounded deletion loops; optional-row recovery passes 66/66 and required-payload safety passes 16/16. No production code changed.\n\n## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)\n\n- Fixed the missing `QuestionFormatRegistry` and `BackupQuestionIdentityRules` imports in `StudyForgeApp.kt`, resolving the reported unresolved references and the dependent type-inference diagnostic.
 - Replaced suspend DAO member references passed to ordinary `forEach` with direct suspend calls inside the existing `importBackup` suspend function, for content-block and question-part cleanup.
 - Supplied the required `read = true` argument to the Study Log matching-read repository call.
 - Replaced invalid `JSONObject` property access (`region.label`) with `region.optString("label")` in saved Image Occlusion history rendering.
