@@ -1,0 +1,36 @@
+{
+  "format": "studyforge-question-pack",
+  "formatVersion": 1,
+  "generator": "StudyForge",
+  "questions": [
+    {
+      "id": "speed-001",
+      "prompt": "A vehicle travels {distance} in {time}. Calculate its average speed.",
+      "answer": "Generated from numerical template",
+      "explanation": "Use speed = distance / time: {distance} / {time}.",
+      "subject": "Physics",
+      "chapter": "Motion",
+      "topic": "Speed, distance and time",
+      "type": "Numerical",
+      "optionsJson": "[]",
+      "latex": "",
+      "tagsCsv": "numerical,kinematics",
+      "difficulty": "Easy",
+      "exam": "",
+      "sourceTitle": "StudyForge Question Pack example",
+      "sourceDetail": "Parameterized speed-distance-time practice",
+      "contentBlocks": [
+        {
+          "id": "speed-001-template",
+          "position": 0,
+          "kind": "numerical_template",
+          "text": "{\"format\":\"studyforge-numerical-template\",\"formatVersion\":1,\"id\":\"speed-distance-time-v1\",\"templateVersion\":1,\"prompt\":\"A vehicle travels {distance} in {time}. Calculate its average speed.\",\"explanation\":\"Use speed = distance / time: {distance} / {time}.\",\"variables\":[{\"name\":\"distance\",\"minimum\":40.0,\"maximum\":180.0,\"decimals\":0,\"unit\":\"km\"},{\"name\":\"time\",\"minimum\":1.0,\"maximum\":6.0,\"decimals\":1,\"unit\":\"h\"}],\"constraints\":[\"time > 0\"],\"answerExpression\":\"distance / time\",\"answerUnit\":\"km/h\",\"absoluteTolerance\":0.05,\"relativeTolerance\":0.01,\"decimalPlaces\":2,\"significantFigures\":0,\"acceptedEquivalentExpressions\":[\"distance * (1 / time)\"],\"authoringStatus\":\"DRAFT\"}",
+          "mediaBase64": "",
+          "mediaMimeType": "",
+          "altText": ""
+        }
+      ],
+      "parts": []
+    }
+  ]
+}

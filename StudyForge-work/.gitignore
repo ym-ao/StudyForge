@@ -1,0 +1,23 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+*.jks
+*.keystore
+*.p12
+signing.properties
+release-key.jks
+*.env
+
+# Local Android toolchain state
+.local/
+.android/
+
+# Local Python verifier artifacts
+__pycache__/
+*.py[cod]

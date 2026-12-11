@@ -1,0 +1,336 @@
+name: Build StudyForge APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studyforge-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+
+      - name: Run migration and backup regression checks
+        run: |
+          python3 tools/verify_ci_python_command_inventory.py
+          python3 tools/verify_v35_preflight_guard_alignment.py
+          python3 tools/verify_migration_7_8.py
+          python3 tools/verify_migration_8_9.py
+          python3 tools/verify_migration_9_10.py
+          python3 tools/verify_migration_10_11.py
+          python3 tools/verify_migration_11_12.py
+          python3 tools/verify_migration_12_13.py
+          python3 tools/verify_migration_13_14.py
+          python3 tools/verify_migration_14_15.py
+          python3 tools/verify_migration_15_16.py
+          python3 tools/verify_migration_16_17.py
+          python3 tools/verify_backup_schema_15.py
+          python3 tools/verify_backup_schema_compatibility_matrix.py
+          python3 tools/verify_legacy_backup_fixture_matrix.py
+          python3 tools/verify_legacy_backup_round_trip.py
+          python3 tools/verify_backup_optional_row_recovery.py
+          python3 tools/verify_backup_cross_record_consistency.py
+          python3 tools/verify_backup_preset_collection_reconciliation.py
+          python3 tools/verify_backup_schema_10.py
+          python3 tools/verify_backup_schema_12.py
+          python3 tools/verify_backup_schema_13.py
+          python3 tools/verify_backup_media_import.py
+          python3 tools/verify_backup_snapshot.py
+          python3 tools/verify_bulk_tagging.py
+          python3 tools/verify_bulk_collection.py
+          python3 tools/verify_live_smart_filters.py
+          python3 tools/verify_bulk_selection.py
+          python3 tools/verify_v3_library_bulk_actions_compact.py
+          python3 tools/verify_session_preset_edit.py
+          python3 tools/verify_study_ui_performance.py
+          python3 tools/verify_v32_library_tag_count_batching.py
+          python3 tools/verify_v32_bulk_question_pack_and_tag_writes.py
+          python3 tools/verify_v32_question_pack_scoped_collision_lookup.py
+          python3 tools/verify_v32_full_table_read_guardrails.py
+          python3 tools/verify_v32_backup_snapshot_scalability.py
+          python3 tools/verify_v32_remaining_full_scan_budget.py
+          python3 tools/verify_v32_mega_batch2_closure.py
+          python3 tools/verify_v32_unused_unbounded_dao_api_removal.py
+          python3 tools/verify_v32_tag_maintenance_keyset_batching.py
+          python3 tools/verify_v32_bounded_id_set_queries.py
+          python3 tools/verify_v32_bulk_library_edit_batching.py
+          python3 tools/verify_v32_identity_only_validation_reads.py
+          python3 tools/verify_v32_scoped_collection_validation.py
+          python3 tools/verify_v32_backup_restore_scoped_relationship_ids.py
+          python3 tools/verify_v32_root_observation_budget.py
+          python3 tools/verify_v32_progress_exam_payload_on_demand.py
+          python3 tools/verify_v32_screen_scoped_observers.py
+          python3 tools/verify_v32_table_import_projection.py
+          python3 tools/verify_v32_table_export_projection.py
+          python3 tools/verify_v32_backup_restore_projection_and_version_batching.py
+          python3 tools/verify_v32_backup_question_version_scoped_projection.py
+          python3 tools/verify_v32_backup_preset_merge_projection.py
+          python3 tools/verify_v32_backup_restore_batching.py
+          python3 tools/verify_study_question_loading.py
+          python3 tools/verify_v32_study_queue_fast_paths.py
+          python3 tools/verify_v32_study_session_snapshot_restore.py
+          python3 tools/verify_v32_optional_rich_content_retry.py
+          python3 tools/verify_bounded_load_contract.py
+          python3 tools/verify_study_failure_log.py
+          python3 tools/verify_v32_study_log_retry_accessibility.py
+          python3 tools/verify_v32_study_log_clear_confirmation.py
+          python3 tools/verify_v32_study_log_filters.py
+          python3 tools/verify_v32_study_log_search.py
+          python3 tools/verify_v32_study_log_unread_filter.py
+          python3 tools/verify_v32_study_log_sort.py
+          python3 tools/verify_v32_study_log_mark_all_read.py
+          python3 tools/verify_v32_study_log_expand_details.py
+          python3 tools/verify_v32_study_log_copy_diagnostics.py
+          python3 tools/verify_v32_study_log_bulk_export.py
+          python3 tools/verify_v32_study_log_mark_unread.py
+          python3 tools/verify_v32_study_log_mark_visible_read.py
+          python3 tools/verify_v32_study_log_mark_visible_unread.py
+          python3 tools/verify_v32_study_log_mark_visible_resolved.py
+          python3 tools/verify_v32_study_log_reset_view.py
+          python3 tools/verify_v32_study_log_reopen_resolved.py
+          python3 tools/verify_v32_study_log_expand_visible_details.py
+          python3 tools/verify_v32_study_log_category_filter.py
+          python3 tools/verify_v32_study_log_time_range.py
+          python3 tools/verify_v32_study_log_failure_insights.py
+          python3 tools/verify_v32_study_log_summary_export.py
+          python3 tools/verify_v32_study_log_investigation_timeline.py
+          python3 tools/verify_v32_study_log_investigation_navigation.py
+          python3 tools/verify_v32_study_log_incident_comparison.py
+          python3 tools/verify_v32_study_log_final_polish.py
+          python3 tools/verify_v32_forgotten_recovery_queue.py
+          python3 tools/verify_v32_forgotten_backup_roundtrip.py
+          python3 tools/verify_v32_saved_session_lifecycle.py
+          python3 tools/verify_v32_forgotten_saved_session_filter_roundtrip.py
+          python3 tools/verify_v32_forgotten_deleted_collection_recovery.py
+          python3 tools/verify_v32_saved_session_collection_delete_scope.py
+          python3 tools/verify_v32_saved_session_collection_delete_rollback.py
+          python3 tools/verify_v32_collection_delete_link_atomicity.py
+          python3 tools/verify_v32_collection_delete_operation.py
+          python3 tools/verify_v32_saved_session_collection_restore.py
+          python3 tools/verify_v32_backup_collection_identity.py
+          python3 tools/verify_v32_backup_collection_link_integrity.py
+          python3 tools/verify_v32_backup_review_log_integrity.py
+          python3 tools/verify_v32_backup_exam_attempt_integrity.py
+          python3 tools/verify_v32_backup_question_version_integrity.py
+          python3 tools/verify_v32_backup_question_version_identity.py
+          python3 tools/verify_v32_backup_question_version_transaction.py
+          python3 tools/verify_v32_backup_question_version_idempotent_restore.py
+          python3 tools/verify_v32_backup_question_version_restore_order.py
+          python3 tools/verify_v32_backup_question_version_collision_remap.py
+          python3 tools/verify_v32_backup_interrupted_restore.py
+          python3 tools/verify_v32_backup_restore_required_payload_safety.py
+          python3 tools/verify_v32_backup_question_identity.py
+          python3 tools/verify_v32_backup_repeated_restore_idempotency.py
+          python3 tools/verify_v32_forgotten_recovery_context.py
+          python3 tools/verify_v32_study_log_trends.py
+          python3 tools/verify_v32_study_log_category_trends.py
+          python3 tools/verify_v32_study_log_recurring_patterns.py
+          python3 tools/verify_study_format_rendering.py
+          python3 tools/verify_v32_study_format_canonical_routing.py
+          python3 tools/verify_navigation_layout.py
+          python3 tools/verify_cloze_reimplementation.py
+          python3 tools/verify_release_2_1_24.py
+          python3 tools/verify_v2_source_integrity.py
+          python3 tools/verify_v3_paging_foundation.py
+          python3 tools/verify_v3_batch2_readiness.py
+          python3 tools/verify_v3_batch3_readiness.py
+          python3 tools/verify_v3_batch4_readiness.py
+          python3 tools/verify_v3_acceptance_verifier_paths.py
+          python3 tools/verify_current_handoff_consistency.py
+          python3 tools/verify_v35_checkpoint_readiness.py
+          python3 tools/verify_v3_batch5_readiness.py
+          python3 tools/verify_v3_batch6_readiness.py
+          python3 tools/verify_v3_batch7_readiness.py
+          python3 tools/verify_v3_batch8_readiness.py
+          python3 tools/benchmark_v3_scalability.py
+          python3 tools/benchmark_v32_study_log.py
+          python3 tools/verify_v3_final_acceptance.py
+          python3 tools/verify_v31_numerical_engine.py
+          python3 tools/verify_v31_expression_precedence.py
+          python3 tools/verify_v31_scientific_notation.py
+          python3 tools/verify_v31_template_persistence.py
+          python3 tools/verify_v31_template_editor.py
+          python3 tools/verify_v31_numerical_integration.py
+          python3 tools/verify_v31_numerical_mcq.py
+          python3 tools/verify_v31_exam_history_review.py
+          python3 tools/verify_v31_study_mcq_flow.py
+          python3 tools/verify_v31_numerical_practice.py
+          python3 tools/verify_v32_derivation_practice.py
+          python3 tools/verify_v32_derivation_editor.py
+          python3 tools/verify_v32_derivation_integrity.py
+          python3 tools/verify_v32_multipart_grading.py
+          python3 tools/verify_v32_multiselect.py
+          python3 tools/verify_v32_matching_ordering.py
+          python3 tools/verify_v32_format_type_canonicalization.py
+          python3 tools/verify_v32_format_lifecycle_canonicalization.py
+          python3 tools/verify_v32_derivation_payload_integrity.py
+          python3 tools/verify_v32_image_occlusion.py
+          python3 tools/verify_v32_image_occlusion_feedback.py
+          python3 tools/verify_v32_image_occlusion_geometry.py
+          python3 tools/verify_v32_advanced_payload_strictness.py
+          python3 tools/verify_v32_advanced_response_state.py
+          python3 tools/verify_v32_exam_history_status.py
+          python3 tools/verify_v32_version_snapshot_integrity.py
+          python3 tools/verify_v32_response_grading_parity.py
+          python3 tools/verify_v32_numerical_practice_regeneration.py
+          python3 tools/verify_v32_numerical_practice_recovery_accessibility.py
+          python3 tools/verify_v32_question_type_switch_safety.py
+          python3 tools/verify_v32_backup_advanced_integrity.py
+          python3 tools/verify_v32_backup_question_payload_semantics.py
+          python3 tools/verify_v32_version_snapshot_semantic_completeness.py
+          python3 tools/verify_v32_version_snapshot_envelope_integrity.py
+          python3 tools/verify_v32_authoring_payload_parity.py
+          python3 tools/verify_v32_exam_question_evaluation.py
+          python3 tools/verify_v32_exam_history_evaluator_parity.py
+          python3 tools/verify_v32_study_log_retry_read_state.py
+          python3 tools/verify_v32_study_log_paged_ui.py
+          python3 tools/verify_v32_study_log_keyset.py
+          python3 tools/verify_v32_exam_attempt_history_parity.py
+          python3 tools/verify_v32_exam_snapshot_semantic_integrity.py
+          python3 tools/verify_v32_backup_history_identity_scope.py
+          python3 tools/verify_v32_exam_backup_snapshot_integrity.py
+          python3 tools/verify_v32_backup_round_trip_acceptance.py
+          python3 tools/verify_v32_accessibility_study_practice.py
+          python3 tools/verify_v32_accessibility_advanced_interactions.py
+          python3 tools/verify_v32_accessibility_choice_navigation.py
+          python3 tools/verify_v32_accessibility_touch_targets.py
+          python3 tools/verify_v32_library_accessibility.py
+          python3 tools/verify_v32_numerical_editor_accessibility.py
+          python3 tools/verify_v32_accessibility_choice_roles.py
+          python3 tools/verify_v32_study_feedback_accessibility.py
+          python3 tools/verify_v32_exam_results_accessibility.py
+          python3 tools/verify_v32_ordering_position_accessibility.py
+          python3 tools/verify_v32_matching_group_accessibility.py
+          python3 tools/verify_v32_image_multipart_accessibility.py
+          python3 tools/verify_question_pack.py
+          python3 tools/verify_v32_question_format_routing.py
+          python3 tools/verify_v32_numerical_template_block_identity.py
+          python3 tools/verify_v32_numerical_template_lifecycle.py
+          python3 tools/verify_v32_numerical_practice_projection.py
+          python3 tools/verify_v32_screen_scoped_reference_observers.py
+          python3 tools/verify_v32_editor_version_observer_scoping.py
+
+      - name: Run Android lint
+        run: gradle --no-daemon :app:lintDebug
+
+      - name: Run unit tests
+        run: gradle --no-daemon :app:testDebugUnitTest
+
+      # GitHub-hosted Ubuntu runners expose KVM. Set its permissions before
+      # creating the AVD so the emulator can use hardware acceleration.
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Room runtime tests on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          disable-linux-hw-accel: false
+          disable-animations: true
+          script: gradle --no-daemon :app:connectedDebugAndroidTest
+
+      # Keep the exact XML and HTML reports even when connected tests fail. This
+      # makes Compose waitUntil failures diagnosable without rerunning locally.
+      - name: Upload Android connected-test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: StudyForge-android-connected-test-reports
+          path: |
+            app/build/outputs/androidTest-results/connected/debug/**
+            app/build/reports/androidTests/connected/debug/**
+            app/build/outputs/connected_android_test_additional_output/debugAndroidTest/**
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: StudyForge-V3.1-dev-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Prepare and validate release signing key
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+          KEY_ALIAS: studyforge-release
+        shell: bash
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" ]]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Release signing keystore is not configured; signed release APK will be skipped."
+            exit 0
+          fi
+
+          if [[ -z "$STORE_PASSWORD" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::A signing password secret is missing. Configure SIGNING_STORE_PASSWORD and SIGNING_KEY_PASSWORD."
+            exit 1
+          fi
+
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > app/release-key.jks
+          test -s app/release-key.jks
+
+          if ! keytool -list -keystore app/release-key.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::The keystore could not be opened with the configured store password, or it does not contain the expected alias 'studyforge-release'. Check the keystore and SIGNING_STORE_PASSWORD. The expected alias is fixed in the workflow; no alias secret is needed."
+            echo "Aliases found in the keystore (if it can be opened):"
+            keytool -list -keystore app/release-key.jks -storepass "$STORE_PASSWORD" 2>/dev/null | grep -E '^[[:space:]]*[^,]+,' || true
+            exit 1
+          fi
+
+          echo "configured=true" >> "$GITHUB_OUTPUT"
+          echo "Release keystore and expected alias validated."
+
+      - name: Build signed release APK
+        if: steps.signing.outputs.configured == 'true'
+        env:
+          SIGNING_STORE_FILE: app/release-key.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: studyforge-release
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle --no-daemon :app:assembleRelease
+
+      - name: Upload signed release APK
+        if: steps.signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: StudyForge-V3.1-dev-signed-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f app/release-key.jks

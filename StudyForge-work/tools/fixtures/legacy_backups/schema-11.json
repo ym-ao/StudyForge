@@ -1,0 +1,19 @@
+{
+  "app": "StudyForge",
+  "schemaVersion": 11,
+  "questions": [
+    {
+      "id": "legacy-v11-q1",
+      "prompt": "Legacy prompt",
+      "answer": "Legacy answer",
+      "type": "Flashcard"
+    }
+  ],
+  "examAttempts": [
+    {
+      "id": "legacy-v11-attempt",
+      "questionCount": 1,
+      "answeredCount": 1
+    }
+  ]
+}

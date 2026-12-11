@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+from pathlib import Path
+root = Path(__file__).resolve().parents[1]
+rules = (root / 'app/src/main/java/com/studyforge/app/data/ImageOcclusionRules.kt').read_text()
+study = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_text()
+tests = (root / 'app/src/test/java/com/studyforge/app/data/ImageOcclusionRulesTest.kt').read_text()
+checks = [
+    ('explicit per-region result model', 'enum class RegionStatus' in rules and 'data class RegionResult' in rules),
+    ('grading follows authored region order', 'decodeRegions(regionsJson).map { region ->' in rules),
+    ('blank submissions remain unanswered', 'normalizeLabel(submitted).isEmpty() -> RegionStatus.UNANSWERED' in rules),
+    ('labels normalize accidental whitespace', 'normalizeLabel(submitted) == normalizeLabel(region.label)' in rules),
+    ('label matching remains case-sensitive', 'correct.keys == response.keys' in rules and 'normalizeLabel(label) == normalizeLabel(response[id].orEmpty())' in rules),
+    ('study shows correct-region count', 'correctCount of ${regionResults.size} diagram labels correct' in study),
+    ('study displays submitted and correct labels', 'Your label:' in study and 'Correct label:' in study),
+    ('study distinguishes all three statuses', 'RegionStatus.UNANSWERED' in study and 'RegionStatus.CORRECT' in study and 'RegionStatus.INCORRECT' in study),
+    ('JUnit covers correct incorrect and unanswered', 'gradesEachRegionWithoutLosingUnansweredStatus' in tests),
+    ('malformed region payload safely yields no rows', 'malformedRegionPayloadProducesNoFeedbackRows' in tests),
+]
+for name, ok in checks:
+    print(('PASS' if ok else 'FAIL') + ': ' + name)
+print(f'{sum(ok for _, ok in checks)}/{len(checks)} image-occlusion feedback source checks passed')
+raise SystemExit(0 if all(ok for _, ok in checks) else 1)
