@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.11"
+BATCH = "V3.2 Batch 42.12"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.11 — Database connected-test regression corrections (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.11 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.12 — Numerical template preflight guard alignment (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.12 (2026-12-12)")
 check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
 check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
@@ -84,6 +84,7 @@ check("Batch 41.89 authoring payload parity verifier remains in CI", "tools/veri
 check("Batch 41.89 handoff records shared final authoring validation", "shared advanced-format authoring acceptance gate" in handoff)
 check("Batch 42.07 Image Occlusion attempt completeness distinguishes extra IDs", "hasAllRegionsAnswered" in (ROOT / "app/src/main/java/com/studyforge/app/data/ImageOcclusionRules.kt").read_text())
 check("Batch 42.08 Numerical placeholder rendering uses each variable's configured decimal precision", "format(values.getValue(variable.name), variable.decimals, 0)" in (ROOT / "app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt").read_text())
+check("Batch 42.12 preflight guard matches ASCII-whitespace-normalized Numerical template SQL", "trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in (ROOT / "tools/verify_v35_preflight_guard_alignment.py").read_text() and "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in (ROOT / "tools/verify_v35_preflight_guard_alignment.py").read_text())
 check("Batch 42.11 Numerical SQL normalizes ASCII whitespace in question and template kinds", "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical'" in (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text() and "trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text())
 check("Batch 42.11 Forgotten recovery prefers the most recently reviewed card after lapse-count priorities", "CASE WHEN :mode = 'Forgotten' THEN q.lastReviewedAt END DESC" in (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text())
 check("Batch 42.11 Study Log fixture accounts for concurrent fifth insert", "assertEquals(5, aggregate.total)" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text())

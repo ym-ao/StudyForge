@@ -1,3 +1,10 @@
+## V3.2 Batch 42.12 — Numerical template preflight guard alignment (2026-12-12)
+
+- Investigated the CI migration/backup regression step failure: `verify_v35_preflight_guard_alignment.py` was the only failing verifier (8/9). The Numerical template SQL itself and its dedicated question-format routing verifier already used the Batch 42.11 ASCII-whitespace normalization for tabs, line feeds, vertical tabs, form feeds, carriage returns and spaces.
+- Repaired the stale preflight assertion, which still expected the pre-Batch-42.11 `lower(trim(kind))` expression. It now verifies the actual `trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ')` DAO expression and the matching qualified `b.kind` expression in the routing verifier. No SQL, production Kotlin, runtime behavior or test expectation was changed.
+- This is a CI source-guard correction only. Focused verifier reruns are recorded below; Android Gradle, JVM JUnit and connected Room/Compose tests have not been run for this batch. The connected-test failures still open from Batch 42.11 remain open and must be reassessed from the next GitHub report.
+- Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling behavior, and original `StudyForge_Plan.txt` checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. No phone testing before V3.10.
+
 ## V3.2 Batch 42.11 — Database connected-test regression corrections (2026-12-12)
 
 - Inspected the full Android connected-test XML and per-test Logcat artifacts from the Batch 42.10 run. The run had 34 failures among 100 connected tests: five Room/database assertions, one paginated Study Log Compose timeout, and 28 UI/history rendering assertions. The 378 JVM unit tests, Android-test compilation and emulator startup had succeeded in that run.

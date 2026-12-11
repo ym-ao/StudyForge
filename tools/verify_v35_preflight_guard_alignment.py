@@ -26,7 +26,10 @@ checks["Study Log and numerical guards use canonical type dispatch"] = (
     and "canonicalQuestionType(q) == \"Numerical\"" in read("tools/verify_v31_study_mcq_flow.py")
     and "canonicalQuestionType(q) !in setOf(\"Derivation\", \"Image Occlusion\", \"Numerical\")" in read("tools/verify_v32_optional_rich_content_retry.py")
 )
-checks["numerical template query guard matches trimmed kind identity"] = "lower(trim(kind)) = 'numerical_template'" in dao and "lower(trim(kind)) = 'numerical_template'" in read("tools/verify_v32_question_format_routing.py")
+checks["numerical template query guard matches ASCII-whitespace-normalized kind identity"] = (
+    "trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in dao
+    and "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in read("tools/verify_v32_question_format_routing.py")
+)
 checks["Cloze import guard follows registry dispatch"] = "QuestionFormatRegistry.dispatchType(type)" in read("tools/verify_cloze_reimplementation.py")
 checks["multipart accessibility guard locates canonical Image Occlusion branch"] = "canonicalQuestionType(q) == \"Image Occlusion\"" in read("tools/verify_v32_image_multipart_accessibility.py")
 checks["all repaired source guards remain registered in Android CI"] = all(

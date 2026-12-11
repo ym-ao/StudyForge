@@ -1,4 +1,4 @@
-# Implementation status — V3.2 Batch 42.11 (2026-12-12)
+# Implementation status — V3.2 Batch 42.12 (2026-12-12)
 
 ## V3.2 Batch 42.11 — Database connected-test regression corrections (2026-12-12)
 
