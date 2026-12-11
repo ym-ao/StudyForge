@@ -13,15 +13,15 @@ checks = {
     "ordering history validates authored sequence": "MatchingOrderingRules.hasOrderingResponse(responseEncoded, items)" in shared,
     "image occlusion history delegates to canonical exact-region grader": "ImageOcclusionRules.isCorrect(answerEncoded, responseEncoded)" in shared,
     "whitespace-only image labels use shared correctness semantics": "normalizeLabel" in (ROOT / "app/src/main/java/com/studyforge/app/data/ImageOcclusionRules.kt").read_text() and "ImageOcclusionRules.isCorrect(answerEncoded, responseEncoded)" in shared,
-    "nonblank malformed payload is not silently unanswered": 'responseEncoded.isBlank() -> Status.UNANSWERED' in shared,
-    "new exam snapshots persist answer status": '.put("answerStatus", ExamResponseStatusRules.status(' in study,
+    "history fallback uses canonical response completeness": '!hasResponse(type, answerEncoded, optionsJson, responseEncoded) -> Status.UNANSWERED' in shared,
+    "new exam snapshots persist evaluator-derived answer status": '.put("answerStatus", evaluation(question).status.name)' in study,
     "history renders persisted or backward-compatible status": 'item.optString("answerStatus")' in study and "ExamResponseStatusRules.status(" in study,
     "image region history uses shared region result": "val regionResults = ImageOcclusionRules.gradeRegions" in study,
     "multi-select history status tests exist": "multiSelectHistoryUsesExactSetGrading" in tests,
     "partial matching history test exists": "partialMatchingIsAnsweredButNotCorrect" in tests,
     "ordering history state tests exist": "orderingHistoryDistinguishesUntouchedInvalidAndCorrect" in tests,
     "image whitespace and case tests exist": "imageOcclusionHistoryUsesWhitespaceTolerantCaseSensitiveGrading" in tests,
-    "malformed payload history test exists": "malformedNonBlankAdvancedPayloadDoesNotAppearUnanswered" in tests,
+    "malformed payload history test follows evaluator completeness": "malformedAdvancedPayloadUsesLiveExamCompletenessSemantics" in tests and "incompleteImageOcclusionHistoryMatchesLiveExamEvaluation" in tests,
 }
 for label, passed in checks.items():
     print(f"{'PASS' if passed else 'FAIL'} {label}")

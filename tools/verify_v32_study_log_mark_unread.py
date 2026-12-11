@@ -13,7 +13,7 @@ checks = {
     "unread entries retain the existing mark-read callback": 'if (log.isRead) onMarkUnread(log.id) else onMarkRead(log.id)' in ui,
     "read/unread action has state-specific accessibility text": 'as unread" else "Mark question ${log.questionId.take(12)} failure as read"' in ui,
     "DAO persists unread state without a schema change": '@Query("UPDATE study_failure_logs SET isRead = 0 WHERE id = :id")' in dao and 'suspend fun markStudyFailureLogUnread(id: String)' in dao,
-    "screen callback is connected to the DAO": 'onMarkUnread = { id -> scope.launch { dao.markStudyFailureLogUnread(id) } }' in app,
+    "screen callback is connected to the DAO": 'onMarkUnread = { id -> dao.markStudyFailureLogUnread(id) }' in app and 'if (log.isRead) onMarkUnread(log.id) else onMarkRead(log.id)' in (root / 'app/src/main/java/com/studyforge/app/ui/StudyLogPagedScreen.kt').read_text(),
     "Compose regression covers both state transitions": 'studyLogCanMarkReadEntriesUnreadAndUnreadEntriesRead' in tests and 'assertEquals(listOf("read-entry"), markedUnread)' in tests and 'assertEquals(listOf("unread-entry"), markedRead)' in tests,
     "unread restoration test uses a resolved entry too": 'sampleStudyFailureLog("unread-entry", "unread-question", resolved = true).copy(isRead = false)' in tests,
     "bulk mark-all-read behavior remains available": 'Text("Mark all read")' in ui and 'logs.filterNot { it.isRead }.forEach { onMarkRead(it.id) }' in ui,

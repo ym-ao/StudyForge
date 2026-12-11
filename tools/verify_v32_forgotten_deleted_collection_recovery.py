@@ -13,13 +13,13 @@ end = room.index("    @Test", start)
 test = room[start:end]
 checks = {
     "Room regression uses a real collection, membership link, and Forgotten preset": all(x in test for x in ("upsertCollection(CollectionEntity(\"fr-delete-collection\"", "QuestionCollectionCrossRef(\"fr-delete-collection-a\"", 'mode = "Forgotten"', 'collectionId = "fr-delete-collection"')),
-    "test mirrors the app's atomic collection deletion transaction": "firstDb.withTransaction" in test and "clearStudySessionCollection" in test and "deleteCollection" in test,
+    "test uses the same atomic collection deletion operation as the app": 'firstDb.dao().deleteCollectionAndDetachSavedSessions("fr-delete-collection")' in test or 'firstDao.deleteCollectionAndDetachSavedSessions("fr-delete-collection")' in test,
     "collection deletion preserves the saved preset while clearing only its collection criterion": 'assertEquals(preset.copy(collectionId = ""), restored)' in test,
     "test closes and reopens Room before reading the saved preset": "firstDb.close()" in test and "val reopenedDao = openDatabase().dao()" in test,
     "deleted collection is absent after reopening": "reopenedDao.getAllCollections().isEmpty()" in test,
     "restored Forgotten query retains subject chapter tag difficulty status performance and limit": all(token in test for token in ("subject = restored.subject", "chapter = restored.chapter", "tag = restored.tag", "difficulty = restored.difficulty", "status = restored.status", "performance = restored.performance", "limit = restored.questionLimit")),
     "collection cleanup DAO clears the saved session reference": "suspend fun clearStudySessionCollection(collectionId: String)" in db and "SET collectionId = '' WHERE collectionId = :collectionId" in db,
-    "app collection deletion clears session references before deleting collection": app.index("dao.clearStudySessionCollection(collection.id)") < app.index("dao.deleteCollection(collection.id)"),
+    "app delegates collection deletion to the shared atomic DAO operation": "dao.deleteCollectionAndDetachSavedSessions(collection.id)" in app,
     "restored queue contains matching lapsed questions across collections only": 'listOf("fr-delete-collection-a", "fr-delete-collection-b")' in test and 'id = "fr-delete-collection-c"' in test,
     "test is registered in Android CI": "tools/verify_v32_forgotten_deleted_collection_recovery.py" in workflow,
 }

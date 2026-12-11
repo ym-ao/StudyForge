@@ -15,6 +15,7 @@ checks = {
     "Multi-select review UI tested": "multiSelectRendersMultiAnswerControls" in ui_test,
     "Cloze review UI tested": "clozeRendersMaskedDeletion" in ui_test,
     "Matching review UI tested": "matchingRendersPairSelectors" in ui_test,
+    "legacy mixed-case/whitespace Matching type renders in Study": "studyLogRetryCanonicalizesLegacyMatchingTypeCasingAndWhitespace" in ui_test and 'type = "  mAtChInG  "' in ui_test and 'includeInInitialQueue = false' in ui_test,
     "Ordering review UI tested": "orderingRendersMoveControls" in ui_test,
     "Multipart review UI tested": "multipartLoadsAndRendersSubquestions" in ui_test,
     "empty Multipart payload is logged and skipped": "emptyMultipartPartsAreLoggedAsInvalidAndSkipped" in ui_test and "Required Multipart parts are missing" in study,
@@ -28,7 +29,7 @@ checks = {
         ("Numerical", "numericalPracticeRenders"), ("Image Occlusion", "imageOcclusionRenders")]),
     "base renderer becomes ready independently of optional supplemental payloads": 'testTag("study-question-ready")' in study and "val requiredPayloadPending" in study,
     "loading regression cases cover optional content and required Multipart wait state": "slowOptionalContentDoesNotBlockBaseQuestionRenderer" in ui_test and "multipartQuestionWaitsForRequiredPartsBeforeRendering" in ui_test,
-    "optional payload failure does not block a standard card": "failedOptionalContentLoadDoesNotBlockBaseQuestion" in ui_test,
+    "optional payload failure keeps a standard card answerable and retryable": "failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry" in ui_test and 'testTag("study-question-content-retry")' in study,
     "required Derivation failure is logged and skipped": "failedRequiredDerivationIsLoggedAndSkippedWithoutShowingPartialQuestion" in ui_test and '"LOAD_ERROR"' in ui_test and "activeQuestions.filterNot { it.id == q.id }" in study,
     "required payloads are gated behind a preparing state": 'testTag("study-question-preparing")' in study and "Loading required question content…" in study,
     "Derivation timeout is logged with the timeout category": "requiredDerivationTimeoutIsLoggedAsTimeout" in ui_test and '"TIMEOUT"' in ui_test and "3-second loading limit" in study,
@@ -41,7 +42,10 @@ checks = {
     "CI preserves connected Android test XML and HTML reports on failure": "Upload Android connected-test reports" in (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8") and "if: always()" in (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8") and "app/build/reports/androidTests/connected/debug/**" in (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8"),
     "Multipart child content is prioritized over stalled optional blocks": "multipartPartsRenderBeforeSlowOptionalContentFinishes" in ui_test and "expectedTextTimeoutMillis = 2_000L" in ui_test,
     "all registered formats have real Compose render assertions": all(token in ui_test for token in ["Show answer", "Check answer", "Select all correct answers", "Match each item with its corresponding pair", "Arrange the items in the correct order", "Derivation practice", "Numerical Practice", "Image Occlusion"]),
-    "legacy type casing is canonicalized at queue boundary": "question.copy(type = format.type)" in study,
+    "legacy type casing is canonicalized at normal queue boundary": "question.copy(type = format.type)" in study,
+    "Study rendering and grading route through canonical registered types": "private fun canonicalQuestionType(question: QuestionEntity)" in study and "QuestionFormatRegistry.canonicalType(question.type)" in study and "canonicalQuestionType(q)" in study and "q.type ==" not in study and "q.type in setOf" not in study,
+    "Study Log retry applies the same runtime-only canonicalization": "val routedQuestion = question.copy(type = canonicalQuestionType(question))" in study and "activeQuestions = listOf(routedQuestion)" in study,
+    "Exam payload loading and format eligibility use canonical types": 'questions.filter { canonicalQuestionType(it) in setOf("Numerical", "Image Occlusion") }' in study and "when (question?.let(::canonicalQuestionType))" in study and 'canonicalQuestionType(q) in setOf("Matching", "Ordering")' in study,
     "large image decoding is off the Compose main thread": "produceState<Pair<Boolean, androidx.compose.ui.graphics.ImageBitmap?>>(false to null, base64)" in content and "withContext(Dispatchers.Default)" in content,
     "Image Occlusion UI test waits for decoded diagram bitmap": "onAllNodesWithContentDescription(\"Sample labelled diagram\")" in ui_test,
     "Compose JUnit4 and direct UI-test APIs are installed": 'androidTestImplementation("androidx.compose.ui:ui-test-junit4")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8") and 'androidTestImplementation("androidx.compose.ui:ui-test")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8"),
@@ -64,7 +68,7 @@ assert ".assertExists()" in ui_test_source and ".assertDoesNotExist()" in ui_tes
 assert 'onAllNodesWithText("Rearrange Newton\'s second law").assertDoesNotExist()' not in ui_test_source
 
 
-# Optional rich-content failure is non-blocking for standard question formats.
+# Optional rich-content failure is non-blocking for standard question formats and can be retried.
 study_source = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text(encoding="utf-8")
-assert 'q.type in setOf("Derivation", "Image Occlusion", "Numerical")' in study_source
-assert "failedOptionalContentLoadDoesNotBlockBaseQuestion" in ui_test_source
+assert 'canonicalQuestionType(q) in setOf("Derivation", "Image Occlusion", "Numerical")' in study_source
+assert "failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry" in ui_test_source

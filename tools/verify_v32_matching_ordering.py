@@ -32,20 +32,20 @@ checks = [
     ("matching backup validation checks payload", 'MatchingOrderingRules.validateMatching' in author),
     ("ordering backup validation checks payload", 'MatchingOrderingRules.validateOrdering' in author),
     ("CSV accepts matching and ordering", '"Matching", "Ordering"' in interchange),
-    ("CSV matching rows are validated", 'row.type == "Matching"' in interchange),
-    ("CSV ordering rows are validated", 'row.type == "Ordering"' in interchange),
+    ("CSV matching rows are validated", 'canonicalType == "Matching"' in interchange),
+    ("CSV ordering rows are validated", 'canonicalType == "Ordering"' in interchange),
     ("editor exposes both question formats", '"Matching", "Ordering"' in editor),
     ("editor uses left-right pair authoring", 'Pairs (one Left => Right per line)' in editor),
     ("editor exposes correct sequence field", 'Correct order (one item per line)' in editor),
-    ("Study renders matching radio choices", 'q.type == "Matching"' in study and 'RadioButton' in study),
-    ("Study renders accessible ordering move controls", 'q.type == "Ordering"' in study and 'Text("Move up")' in study and 'Text("Move down")' in study and 'contentDescription = "Move $item up' in study and 'contentDescription = "Move $item down' in study),
-    ("Study and Exam grading share matching/ordering rules", "AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson" in study and "MatchingOrderingRules.isMatchingCorrect(answerEncoded, responseEncoded)" in (ROOT / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text() and "MatchingOrderingRules.isOrderingCorrect(answerEncoded, responseEncoded)" in (ROOT / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text()),
+    ("Study renders matching radio choices", 'canonicalQuestionType(q) == "Matching"' in study and 'RadioButton' in study),
+    ("Study renders accessible ordering move controls", 'canonicalQuestionType(q) == "Ordering"' in study and 'Text("Move up")' in study and 'Text("Move down")' in study and 'contentDescription = "Move $item up' in study and 'contentDescription = "Move $item down' in study),
+    ("Study and Exam grading share matching/ordering rules", "AdvancedQuestionResponseRules.isCorrect(canonicalQuestionType(q), q.answer, q.optionsJson" in study and "MatchingOrderingRules.isMatchingCorrect(answerEncoded, responseEncoded)" in (ROOT / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text() and "MatchingOrderingRules.isOrderingCorrect(answerEncoded, responseEncoded)" in (ROOT / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text()),
     ("Exam registry and SQL query include both advanced formats",
      'Definition("Matching", "matching", Destination.STANDARD_REVIEW, examSupported = true)' in registry
      and 'Definition("Ordering", "ordering", Destination.STANDARD_REVIEW, examSupported = true)' in registry
      and "QuestionFormatRegistry.examSupportedTypes()" in repository
-     and "lower(q.type) IN (:examSupportedTypes)" in database
-     and ":mode != 'Exam' OR lower(q.type) IN (:examSupportedTypes)" in database),
+     and "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') IN (:examSupportedTypes)" in database
+     and ":mode != 'Exam' OR trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') IN (:examSupportedTypes)" in database),
     ("learner type filters include advanced formats", '"Multi-select", "Matching", "Ordering"' in study),
     ("regression tests cover matching and ordering", 'matchingGradingRequiresEveryExactPair' in tests and 'orderingGradingIsSequenceSensitive' in tests),
     ("CSV export/import round-trip has regression coverage", 'matchingAndOrderingCsvRoundTripCanonicalPayloads' in interchange_tests),

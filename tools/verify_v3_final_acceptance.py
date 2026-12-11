@@ -10,7 +10,7 @@ def check(name: str, condition: bool) -> None:
 app_gradle = (ROOT / "app/build.gradle.kts").read_text()
 db = (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
-runbook = (ROOT / "V3_FINAL_ACCEPTANCE_RUNBOOK.md").read_text()
+runbook = (ROOT / "docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md").read_text()
 plan = ROOT / "StudyForge_Plan.txt"
 
 check("application identity remains 2.1.24 / code 28", 'versionName = "2.1.24"' in app_gradle and "versionCode = 28" in app_gradle)

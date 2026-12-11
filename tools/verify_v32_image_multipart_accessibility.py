@@ -12,7 +12,7 @@ checks = {
     "Exam Image Occlusion announces entered-label progress": '"Diagram labels entered: ${regions.count { !response[it.id].isNullOrBlank() }} of ${regions.size}"' in screens,
     "Exam Image Occlusion region fields expose unanswered state": 'stateDescription = if (response[region.id].isNullOrBlank()) "Not answered" else "Answer entered"' in screens,
     "Multipart part headings announce ordinal and points": 'contentDescription = "Part ${partIndex + 1} of ${qParts.size}, worth ${part.points} points"' in screens,
-    "Multipart multiple-choice options are grouped semantically": 'Column(Modifier.selectableGroup())' in screens[screens.index('if (qParts.isNotEmpty()) {', screens.index('Question ${safeIndex + 1}')):screens.index('} else if (q.type == "Image Occlusion")')],
+    "Multipart multiple-choice options are grouped semantically": 'Column(Modifier.selectableGroup())' in screens[screens.index('if (qParts.isNotEmpty()) {', screens.index('examQuestions.forEachIndexed')):screens.index('} else if (canonicalQuestionType(q) == "Image Occlusion")', screens.index('if (qParts.isNotEmpty()) {', screens.index('examQuestions.forEachIndexed')))],
     "Multipart text responses expose answered state": 'stateDescription = if (answers[part.id].isNullOrBlank()) "Not answered" else "Answer entered"' in screens,
     "Multipart answered-part count is announced politely": '"Multipart parts answered: ${qParts.count { !answers[it.id].isNullOrBlank() }} of ${qParts.size}"' in screens,
     "Study region result summary remains available": '"$correctCount of ${regionResults.size} diagram labels correct"' in screens,

@@ -10,7 +10,7 @@ checks = {
     "non-object history entries are rejected": "is not an object" in rules,
     "duplicate saved positions are rejected": "Duplicate exam history position" in rules,
     "duplicate question identities are rejected": "Duplicate exam history question ID" in rules,
-    "negative or non-finite item points are rejected": "invalid $field" in rules and "value < 0.0" in rules,
+    "negative or non-finite item points are rejected": "invalid $field" in rules and "value.toDouble() >= 0.0" in rules,
     "multipart records are structurally checked": "invalid multipart record" in rules,
     "duplicate multipart IDs are rejected": "duplicate multipart ID" in rules,
     "multipart point values are checked": "invalid multipart $field" in rules,

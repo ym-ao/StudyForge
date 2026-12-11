@@ -20,7 +20,7 @@ assert "val hint: String?" in rules and "fun indices(text: String)" in rules
 assert "fun mask(text: String, clozeIndex: Int" in rules
 assert "MAX_PROMPT_LENGTH = 100_000" in rules
 assert "pattern = Regex" not in rules
-assert 'if (prompt.isBlank() || (answer.isBlank() && type !in setOf("Cloze", "Matching"))) null' in interchange
+assert 'if (prompt.isBlank() || (answer.isBlank() && QuestionFormatRegistry.dispatchType(type) !in setOf("Cloze", "Matching"))) null' in interchange
 assert 'ClozeRules.answers(parsedRow.prompt)' in interchange
 assert 'Cloze rows need at least one valid' in interchange
 assert 'ClozeRules.mask(prompt)' in editor

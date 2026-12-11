@@ -14,7 +14,7 @@ checks = [
     ('recent review history bounded to eight joined prompt rows', 'observeProgressRecentReviews' in db and 'ORDER BY l.reviewedAt DESC, l.id DESC LIMIT 8' in db),
     ('daily trend grouped in SQLite', 'observeProgressDailyReviews' in db and "date(reviewedAt / 1000, 'unixepoch', 'localtime')" in db),
     ('exam aggregates and median/trend in Room', all(x in db for x in ('observeProgressExamStats', 'medianScore', 'recentTrend', 'band80To100'))),
-    ('exam history bounded to ten attempts', 'observeRecentExamAttempts' in db and 'ORDER BY completedAt DESC LIMIT 10' in db),
+    ('exam history bounded to ten attempts', 'observeRecentExamAttempts' in db and 'ORDER BY completedAt DESC, id DESC LIMIT 10' in db),
     ('daily Study quotas are scalar counts, not review-log lists', 'observeStudyDailyQuotaStats' in db and 'newReviewedToday: Int' in screens),
     ('root UI no longer observes full questions, review logs or exam attempts', all(x not in app for x in ('observeQuestions()', 'observeReviewLogs()', 'observeExamAttempts()'))),
     ('legacy CSV tags are discovered by a recursive Room query', 'observeQuestionTagNames' in db and 'WITH RECURSIVE tag_tokens' in db and 'TagText.names(questions)' not in app),

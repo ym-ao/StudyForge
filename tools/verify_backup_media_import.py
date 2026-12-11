@@ -7,7 +7,9 @@ ui = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_te
 rules = (ROOT / "app/src/main/java/com/studyforge/app/data/MediaImportRules.kt").read_text(encoding="utf-8")
 tests = (ROOT / "app/src/test/java/com/studyforge/app/data/MediaImportRulesTest.kt").read_text(encoding="utf-8")
 
-assert "MediaImportRules.sanitizeBase64Image(o.optString(\"mediaBase64\"))" in ui
+assert 'val rawMediaBase64 = o.optString("mediaBase64")' in ui
+assert "MediaImportRules.sanitizeBase64Image(rawMediaBase64)" in ui
+assert "rawMediaBase64.isNotBlank() && sanitizedMediaBase64 == null" in ui
 assert "MAX_IMAGE_BYTES = 1_500_000" in rules
 assert "Base64.getDecoder().decode(encoded)" in rules
 assert "decoded.size > maxBytes" in rules

@@ -101,7 +101,10 @@ assert "QuestionVersionRules.createSnapshot(current" in app_ui
 assert "fun add(csv: String, name: String)" in tag_rules
 assert "addTrimsAndDeduplicatesCaseInsensitively" in tag_tests
 assert "bulk tag" in bulk_tag_check.lower()
-assert "onBulkCollection" in app_ui and "QuestionVersionRules.createSnapshot(current" in bulk_collection_check
+assert "onBulkCollection" in app_ui and "createBulkQuestionVersions(dao, changes.map { it.first }, now)" in bulk_collection_check
+assert "referencedCollectionIds = (existingLinks.map { it.collectionId } + collectionId).distinct()" in app_ui
+assert "dao.getExistingCollectionIds(it)" in app_ui
+assert "validCollectionIds" in app_ui and "CollectionMembershipRules.retainExisting(oldIds, validCollectionIds)" in app_ui
 assert "fun countMatches(" in read("app/src/main/java/com/studyforge/app/data/QuestionLibraryFilter.kt")
 assert "viewModel.countMatches(preset.toCriteria())" in paged_ui
 assert "presetCounts[preset.id]" in paged_ui

@@ -1,0 +1,28 @@
+{
+  "app": "StudyForge",
+  "schemaVersion": 9,
+  "questions": [
+    {
+      "id": "legacy-v9-q1",
+      "prompt": "Legacy prompt",
+      "answer": "Legacy answer",
+      "type": "Flashcard",
+      "fsrsStability": 12.5,
+      "fsrsDifficulty": 4.2,
+      "difficulty": "Medium",
+      "exam": "Unit 1"
+    }
+  ],
+  "collections": [
+    {
+      "id": "legacy-v9-c1",
+      "name": "Legacy collection"
+    }
+  ],
+  "links": [
+    {
+      "questionId": "legacy-v9-q1",
+      "collectionId": "legacy-v9-c1"
+    }
+  ]
+}

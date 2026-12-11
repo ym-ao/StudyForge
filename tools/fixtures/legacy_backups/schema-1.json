@@ -1,0 +1,12 @@
+{
+  "app": "StudyForge",
+  "schemaVersion": 1,
+  "questions": [
+    {
+      "id": "legacy-v1-q1",
+      "prompt": "Legacy prompt",
+      "answer": "Legacy answer",
+      "type": "Flashcard"
+    }
+  ]
+}

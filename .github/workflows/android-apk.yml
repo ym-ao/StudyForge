@@ -32,6 +32,8 @@ jobs:
 
       - name: Run migration and backup regression checks
         run: |
+          python3 tools/verify_ci_python_command_inventory.py
+          python3 tools/verify_v35_preflight_guard_alignment.py
           python3 tools/verify_migration_7_8.py
           python3 tools/verify_migration_8_9.py
           python3 tools/verify_migration_9_10.py
@@ -43,6 +45,15 @@ jobs:
           python3 tools/verify_migration_15_16.py
           python3 tools/verify_migration_16_17.py
           python3 tools/verify_backup_schema_15.py
+          python3 tools/verify_backup_schema_compatibility_matrix.py
+          python3 tools/verify_legacy_backup_fixture_matrix.py
+          python3 tools/verify_legacy_backup_round_trip.py
+          python3 tools/verify_backup_optional_row_recovery.py
+          python3 tools/verify_backup_cross_record_consistency.py
+          python3 tools/verify_backup_preset_collection_reconciliation.py
+          python3 tools/verify_backup_schema_10.py
+          python3 tools/verify_backup_schema_12.py
+          python3 tools/verify_backup_schema_13.py
           python3 tools/verify_backup_media_import.py
           python3 tools/verify_backup_snapshot.py
           python3 tools/verify_bulk_tagging.py
@@ -52,7 +63,33 @@ jobs:
           python3 tools/verify_v3_library_bulk_actions_compact.py
           python3 tools/verify_session_preset_edit.py
           python3 tools/verify_study_ui_performance.py
+          python3 tools/verify_v32_library_tag_count_batching.py
+          python3 tools/verify_v32_bulk_question_pack_and_tag_writes.py
+          python3 tools/verify_v32_question_pack_scoped_collision_lookup.py
+          python3 tools/verify_v32_full_table_read_guardrails.py
+          python3 tools/verify_v32_backup_snapshot_scalability.py
+          python3 tools/verify_v32_remaining_full_scan_budget.py
+          python3 tools/verify_v32_mega_batch2_closure.py
+          python3 tools/verify_v32_unused_unbounded_dao_api_removal.py
+          python3 tools/verify_v32_tag_maintenance_keyset_batching.py
+          python3 tools/verify_v32_bounded_id_set_queries.py
+          python3 tools/verify_v32_bulk_library_edit_batching.py
+          python3 tools/verify_v32_identity_only_validation_reads.py
+          python3 tools/verify_v32_scoped_collection_validation.py
+          python3 tools/verify_v32_backup_restore_scoped_relationship_ids.py
+          python3 tools/verify_v32_root_observation_budget.py
+          python3 tools/verify_v32_progress_exam_payload_on_demand.py
+          python3 tools/verify_v32_screen_scoped_observers.py
+          python3 tools/verify_v32_table_import_projection.py
+          python3 tools/verify_v32_table_export_projection.py
+          python3 tools/verify_v32_backup_restore_projection_and_version_batching.py
+          python3 tools/verify_v32_backup_question_version_scoped_projection.py
+          python3 tools/verify_v32_backup_preset_merge_projection.py
+          python3 tools/verify_v32_backup_restore_batching.py
           python3 tools/verify_study_question_loading.py
+          python3 tools/verify_v32_study_queue_fast_paths.py
+          python3 tools/verify_v32_study_session_snapshot_restore.py
+          python3 tools/verify_v32_optional_rich_content_retry.py
           python3 tools/verify_bounded_load_contract.py
           python3 tools/verify_study_failure_log.py
           python3 tools/verify_v32_study_log_retry_accessibility.py
@@ -85,11 +122,31 @@ jobs:
           python3 tools/verify_v32_saved_session_lifecycle.py
           python3 tools/verify_v32_forgotten_saved_session_filter_roundtrip.py
           python3 tools/verify_v32_forgotten_deleted_collection_recovery.py
+          python3 tools/verify_v32_saved_session_collection_delete_scope.py
+          python3 tools/verify_v32_saved_session_collection_delete_rollback.py
+          python3 tools/verify_v32_collection_delete_link_atomicity.py
+          python3 tools/verify_v32_collection_delete_operation.py
+          python3 tools/verify_v32_saved_session_collection_restore.py
+          python3 tools/verify_v32_backup_collection_identity.py
+          python3 tools/verify_v32_backup_collection_link_integrity.py
+          python3 tools/verify_v32_backup_review_log_integrity.py
+          python3 tools/verify_v32_backup_exam_attempt_integrity.py
+          python3 tools/verify_v32_backup_question_version_integrity.py
+          python3 tools/verify_v32_backup_question_version_identity.py
+          python3 tools/verify_v32_backup_question_version_transaction.py
+          python3 tools/verify_v32_backup_question_version_idempotent_restore.py
+          python3 tools/verify_v32_backup_question_version_restore_order.py
+          python3 tools/verify_v32_backup_question_version_collision_remap.py
+          python3 tools/verify_v32_backup_interrupted_restore.py
+          python3 tools/verify_v32_backup_restore_required_payload_safety.py
+          python3 tools/verify_v32_backup_question_identity.py
+          python3 tools/verify_v32_backup_repeated_restore_idempotency.py
           python3 tools/verify_v32_forgotten_recovery_context.py
           python3 tools/verify_v32_study_log_trends.py
           python3 tools/verify_v32_study_log_category_trends.py
           python3 tools/verify_v32_study_log_recurring_patterns.py
           python3 tools/verify_study_format_rendering.py
+          python3 tools/verify_v32_study_format_canonical_routing.py
           python3 tools/verify_navigation_layout.py
           python3 tools/verify_cloze_reimplementation.py
           python3 tools/verify_release_2_1_24.py
@@ -98,11 +155,15 @@ jobs:
           python3 tools/verify_v3_batch2_readiness.py
           python3 tools/verify_v3_batch3_readiness.py
           python3 tools/verify_v3_batch4_readiness.py
+          python3 tools/verify_v3_acceptance_verifier_paths.py
+          python3 tools/verify_current_handoff_consistency.py
+          python3 tools/verify_v35_checkpoint_readiness.py
           python3 tools/verify_v3_batch5_readiness.py
           python3 tools/verify_v3_batch6_readiness.py
           python3 tools/verify_v3_batch7_readiness.py
           python3 tools/verify_v3_batch8_readiness.py
           python3 tools/benchmark_v3_scalability.py
+          python3 tools/benchmark_v32_study_log.py
           python3 tools/verify_v3_final_acceptance.py
           python3 tools/verify_v31_numerical_engine.py
           python3 tools/verify_v31_expression_precedence.py
@@ -114,12 +175,16 @@ jobs:
           python3 tools/verify_v31_exam_history_review.py
           python3 tools/verify_v31_study_mcq_flow.py
           python3 tools/verify_v31_numerical_practice.py
+          python3 tools/verify_v32_numerical_practice_ui_acceptance.py
           python3 tools/verify_v32_derivation_practice.py
           python3 tools/verify_v32_derivation_editor.py
           python3 tools/verify_v32_derivation_integrity.py
           python3 tools/verify_v32_multipart_grading.py
           python3 tools/verify_v32_multiselect.py
           python3 tools/verify_v32_matching_ordering.py
+          python3 tools/verify_v32_format_type_canonicalization.py
+          python3 tools/verify_v32_format_lifecycle_canonicalization.py
+          python3 tools/verify_v32_derivation_payload_integrity.py
           python3 tools/verify_v32_image_occlusion.py
           python3 tools/verify_v32_image_occlusion_feedback.py
           python3 tools/verify_v32_image_occlusion_geometry.py
@@ -132,6 +197,18 @@ jobs:
           python3 tools/verify_v32_numerical_practice_recovery_accessibility.py
           python3 tools/verify_v32_question_type_switch_safety.py
           python3 tools/verify_v32_backup_advanced_integrity.py
+          python3 tools/verify_v32_backup_question_payload_semantics.py
+          python3 tools/verify_v32_version_snapshot_semantic_completeness.py
+          python3 tools/verify_v32_version_snapshot_envelope_integrity.py
+          python3 tools/verify_v32_authoring_payload_parity.py
+          python3 tools/verify_v32_exam_question_evaluation.py
+          python3 tools/verify_v32_exam_history_evaluator_parity.py
+          python3 tools/verify_v32_study_log_retry_read_state.py
+          python3 tools/verify_v32_study_log_paged_ui.py
+          python3 tools/verify_v32_study_log_keyset.py
+          python3 tools/verify_v32_exam_attempt_history_parity.py
+          python3 tools/verify_v32_exam_snapshot_semantic_integrity.py
+          python3 tools/verify_v32_backup_history_identity_scope.py
           python3 tools/verify_v32_exam_backup_snapshot_integrity.py
           python3 tools/verify_v32_backup_round_trip_acceptance.py
           python3 tools/verify_v32_accessibility_study_practice.py
@@ -148,7 +225,11 @@ jobs:
           python3 tools/verify_v32_image_multipart_accessibility.py
           python3 tools/verify_question_pack.py
           python3 tools/verify_v32_question_format_routing.py
+          python3 tools/verify_v32_numerical_template_block_identity.py
           python3 tools/verify_v32_numerical_template_lifecycle.py
+          python3 tools/verify_v32_numerical_practice_projection.py
+          python3 tools/verify_v32_screen_scoped_reference_observers.py
+          python3 tools/verify_v32_editor_version_observer_scoping.py
 
       - name: Run Android lint
         run: gradle --no-daemon :app:lintDebug

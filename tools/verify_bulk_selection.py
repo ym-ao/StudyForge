@@ -10,7 +10,7 @@ assert "fun resolve(questions: List<QuestionEntity>, selectedIds: Set<String>)" 
 assert "questions.filter { it.id in selectedIds }" in rules
 assert "selectedIds by remember { mutableStateOf(setOf<String>()) }" in paged_ui
 assert "onBulkUpdate(selectedIds" in paged_ui and "onBulkTag(selectedIds" in paged_ui and "onBulkCollection(selectedIds" in paged_ui
-assert "ids.chunked(900).flatMap { dao.getQuestionsByIds(it) }" in ui
+assert "ids.distinct().chunked(900).flatMap { dao.getQuestionsByIds(it) }" in ui
 assert "filtered.filter { it.id in selectedQuestionIds }" not in paged_ui
 for case in ("resolvesSelectedQuestionsAcrossTheCompleteLibraryInLibraryOrder", "ignoresSelectedIdsThatNoLongerExist", "emptySelectionResolvesToNoQuestions"):
     assert case in tests

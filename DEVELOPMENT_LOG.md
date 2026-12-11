@@ -1,3 +1,271 @@
+# Development log — V3.2 Batch 41.98 (2026-12-11)
+
+## V3.2 Batch 41.98 — V3.5 CI source-preflight guard alignment (2026-12-11)
+
+- Ran the 196 Python source commands then registered in `.github/workflows/android-apk.yml`. Eleven stale source assertions were identified: old Study Log observer assumptions, old export/type-dispatch spellings, retry snapshot identity, rich-content canonical type checks, and multipart accessibility branch matching. Corrected the verifiers without changing app behavior.
+- Reran all eleven repaired verifiers successfully; the remaining workflow Python commands passed on their first execution. Added `verify_v35_preflight_guard_alignment.py` (9/9) and registered it in CI. Inventory is now 197 commands.
+- Android/Gradle/Kotlin/KSP/JUnit/Room/Compose/lint/APK/GitHub Actions/emulator/phone gates remain unrun locally. The exact current source has not yet been pushed: linked GitHub `main` is at `f892576efbe9e79f1e33d6d91a920f37d17ea0ab` from 2026-12-09.
+- No schema, app identity, FSRS, signing, offline-first or original plan changes.
+
+## V3.2 Batch 41.97C — Study Log performance evidence and documentation closure (2026-12-11)
+
+- Added `tools/benchmark_v32_study_log.py` and registered it in the Android CI workflow. The host benchmark models the current Room Study Log entity/indexes and exercises 50-row first/next keyset pages, SQL filtered search, global/category aggregates, incident history/summary, bulk resolve+read, and complete chunked export.
+- Host SQLite medians at 10k → 50k rows (ms): first page 0.094 → 0.105; next page 0.115 → 0.116; filtered search 1.789 → 10.098; global aggregate 1.164 → 7.152; category aggregate 1.632 → 9.977; incident history 1.597 → 7.792; incident summary 0.459 → 2.636. Export returned every row exactly once in 50-row chunks. Python page materialization peak was ~24.6 KB at both sizes.
+- Query plans still use a temporary B-tree for the `id` ordering tie-break; filtered search uses the `isRead` index plus temporary sorting; global/category/incident-summary aggregates scan the table. No speculative index/schema migration was added. Re-evaluate with actual Room/emulator plans and measurements at V3.5/V3.9.
+- Updated the pagination design contract, README, roadmap, handoff, implementation/build status, delivery plan and Room-17 acceptance checklist/runbook. Protected app/version, Room 17, backup 15, FSRS, signing/package identity, offline-first behavior and original plan remain unchanged.
+- Host/static evidence only. Android Gradle/Kotlin/KSP, JUnit, Room/Compose instrumentation, lint, APK, GitHub Actions, emulator and phone acceptance were not run locally. No phone testing before V3.10.
+
+## V3.2 Batch 41.97B — Study Log database-backed UI migration (2026-12-11)
+
+- Replaced the production Study Log full-history observer with a database-backed screen using 50-row keyset pages. Resolution, unread, category, relative/custom date, search and sort constraints now feed the SQL query model; stable `(occurredAt, id)` cursor ordering is retained.
+- Moved global totals, unread/resolved counts, category counts, recurring question/category incident summaries and 14-day trend/category comparisons to Room aggregate projections. Incident navigation loads all occurrences for the selected question/category independently of the visible page, and two incidents can be compared from their global summaries.
+- Preserved distinct bulk scopes: mark-all-read affects the full table; matching actions use the complete SQL filter; page actions touch only loaded rows. Resolve-and-mark-read now uses one filtered SQL update. Reopen remains separate and does not change read state. Resolved-only cleanup remains explicitly confirmed.
+- Full diagnostics and privacy-conscious summary exports now iterate bounded keyset chunks inside one Room read transaction, pinning a consistent SQLite snapshot and excluding concurrent backdated inserts/state changes. Page loading includes explicit empty, error/retry and load-more states.
+- Added Room runtime regression source for keyset pages, global aggregate/incident parity and complete repository export iteration, plus a Compose production-screen test for the 50-row/load-more flow. Added CI verifier `verify_v32_study_log_paged_ui.py` (23/23), updated the full-table observer guard (23/23), and reconciled three legacy callback verifiers with the production screen. All 31 current Study Log source-verifier scripts passed 92/92 checks; CI inventory passed 4/4 with 195 unique commands; Python compileall passed.
+- **Not run:** Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. This environment has Kotlin/JDK but no Gradle executable, checked-in wrapper, Android SDK or ADB. Static checks and added runtime-test source are not runtime execution. No phone testing before V3.10.
+- No Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original `StudyForge_Plan.txt` changes. App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan checksum remain protected.
+
+## 2026-12-11 — V3.2 Batch 41.97A Study Log query foundation
+
+- Added Room-backed query primitives and `StudyLogRepository` for deterministic keyset pages, SQL-side filters/search, global aggregates, category/recurrence summaries, incident history, filtered bulk state changes and high-water-bounded complete export iteration. Search is parameter-bound with wildcard escaping; page size is bounded to 1–500.
+- Added CI source/SQLite verifier (16/16). No schema/version/FSRS/signing/offline-first change.
+- UI migration remains open: `StudyForgeApp` still collects `observeStudyFailureLogs()` and `StudyLogScreen` still filters the full list in Compose. Batch 41.97B must connect every consumer before the full-history observer can be removed.
+
+# Development log — V3.2 Batch 41.96 (2026-12-11)
+
+## V3.2 Batch 41.96 — backup review-history reference closure (2026-12-11)
+
+- Fixed a real backup-restore cross-record bug: review-log question validation previously reused the set of question IDs referenced by collection links. A valid review log for an incoming question with no collection membership could therefore be rejected even though the question was included in the same backup; conversely, review history should be validated against its own referenced question identities, not an unrelated relationship table.
+- Restore now builds a dedicated review-question projection from the incoming question IDs plus only the existing question IDs resolved from Room for the incoming review logs. It then validates review-log IDs, question references and existing log ownership before inserting history. The check remains inside the enclosing Room transaction, so invalid references abort the restore atomically. Self-contained Exam attempts remain independent of live question existence.
+- Added a pure projection helper and JUnit cases for incoming unlinked questions, existing question identities and empty projections. Updated the CI-wired review-log integrity verifier to **21/21** and the scoped history identity verifier to **15/15**. Additional focused checks: optional backup-row recovery **66/66**, cross-record consistency **15/15**, scoped relationship IDs **12/12**, restore batching **15/15**, interrupted restore **15/15**, and backup round-trip acceptance **13/13**. Python `compileall` passed.
+- Repaired two stale static verifier assumptions: optional-row recovery now checks the current shared semantic validation entry point, and scoped review-history verification checks the dedicated question projection. No backup schema or Room schema change; no history truncation, FSRS, app identity, signing or offline-first changes.
+- Study Log database-backed pagination remains deliberately unconverted in this batch: its current global insights, incident timelines, bulk actions and complete exports still consume full-history semantics. A partial `LIMIT` conversion would silently break those behaviors. The complete query/aggregate/export parity implementation remains the final planned source batch.
+- These are focused source/static checks, not Android/JUnit runtime results. Android Gradle build, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator and phone acceptance remain pending. No phone testing before V3.10.
+
+
+## V3.2 Batch 41.95 — Study Log retry identity and unread-state preservation (2026-12-11)
+
+- Fixed a cross-screen lifecycle defect: pressing Retry on a Study Log entry previously marked it read immediately, before the requested source question had been loaded. A deleted/missing source or a subsequent bounded-load failure could therefore leave an unresolved failure silently marked read even though retry did not succeed.
+- Retry now passes the original stable question ID without mutating read state. The existing explicit Mark read/Mark unread action remains the only read-state mutation from this screen. The immutable prompt snapshot remains visible in the log, and the Study screen retains bounded retry loading plus explicit missing-source feedback.
+- Added Compose regression coverage for retrying a deleted-source identity: exact ID is forwarded, unread state remains unchanged, and the original prompt snapshot remains available. Added CI-wired `verify_v32_study_log_retry_read_state.py` (**8/8**). CI inventory passed **4/4** with **193** unique commands; current handoff consistency passed **57/57**; Python `compileall` passed.
+- No Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changes. This batch's Compose test source is not executed locally; Android/JUnit/Room/Compose/lint/APK/CI/emulator/phone gates remain pending the planned checkpoints.
+
+## V3.2 Batch 41.94 — live Exam and reopened-history status parity (2026-12-11)
+
+- Closed a cross-screen consistency defect: legacy/reopened Exam history derived status from non-empty payload text, while the live Exam evaluator derived `answered` from each format's canonical completeness rule. Incomplete Image Occlusion responses and malformed advanced payloads could therefore display as Incorrect in history while the live evaluator counted them Unanswered.
+- `AdvancedQuestionResponseRules.status` now uses the same `hasResponse` completeness gate as `ExamQuestionEvaluationRules`, then the same correctness grader. Valid partial Matching/Multi-select responses remain answered and Incorrect; incomplete Image Occlusion and malformed advanced payloads follow the live evaluator's Unanswered result.
+- Added JUnit regression coverage for incomplete Image Occlusion live/history parity and malformed advanced payload behavior; retained existing partial Matching, valid Ordering and Multi-select semantics. Added CI-wired `verify_v32_exam_history_evaluator_parity.py` (10/10 source-contract checks).
+- Focused source verifiers passed: new history/evaluator parity **10/10**; Exam evaluator **19/19**; Exam history snapshot parity **33/33**; Exam history status **15/15**; advanced response state **12/12**; Study/Exam response grading parity **18/18**; Exam backup snapshot integrity **13/13**; strict Exam snapshot semantics **15/15**; handoff consistency **51/51**; CI inventory **4/4** (**192** unique commands); Python `compileall` passed. These are source/static checks, not JUnit or Android runtime execution.
+- No Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changes. Android/JUnit/Room/Compose/lint/APK/CI/emulator/phone gates remain unrun in this environment.
+
+
+## V3.2 Batch 41.93 — strict Exam history semantics for backup restore (2026-12-11)
+
+- Hardened `ExamAttemptSnapshotRules` so present position fields must be exact integral JSON numbers; score fields must be actual finite non-negative JSON numbers; optional text/Boolean fields reject type coercion; saved answer status must match the shared Exam status enum.
+- Multipart history now rejects non-array containers, malformed typed fields, unknown status values, invalid numeric awards, and awarded points above the saved possible points. Existing duplicate question/position/part checks and self-contained Numerical snapshot validation remain in place.
+- Kept optional-field compatibility: legacy Exam rows without newer fields remain readable, and current `MANUALLY_AWARDED` Multipart rows remain accepted. No Room migration, backup schema change, live-question dependency or history truncation was introduced.
+- Added four JUnit regression groups for coercion/fractional fields, status/type mismatches, malformed Multipart awards, and legacy/current compatibility. Added CI-wired `verify_v32_exam_snapshot_semantic_integrity.py` (**15/15**).
+- Focused source checks passed: new semantic verifier **15/15**, Exam history parity **33/33**, Exam evaluation **19/19**, Exam status **15/15**, Exam result accessibility **10/10**, backup snapshot integrity **13/13**, backup attempt identity **15/15**, backup round-trip **13/13**, backup history identity scope **13/13**, V3.5 readiness **15/15**, handoff consistency **51/51**, and CI inventory **4/4** (**191** unique Python verifier commands); Python `compileall` passed. Kotlin 1.9/JDK 21 syntax compilation of the changed validator passed against temporary minimal JSON/rule API stubs only; this does not verify Android compilation or real `org.json` runtime behavior. These are static/source checks; Android/JUnit execution remains unverified.
+- Environment recheck: OpenJDK 21 and Kotlin compiler 1.9.0 are present; Gradle executable, checked-in wrapper, Android SDK/ADB remain absent. **Not run:** Kotlin/Gradle Android compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. No full 191-command sweep is claimed.
+- Protected invariants unchanged: app 2.1.24/code 28, Room schema 17, backup schema 15, registered migrations, FSRS/scheduling, package/signing identity, offline-first behavior, and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V3.5/V3.9/V3.10 verification cadence remains unchanged.
+
+## V3.2 Batch 41.92 — Exam history round-trip and strict snapshot validation (2026-12-11)
+
+- Extended the Batch 41.91 Numerical Exam snapshot validator to reject malformed/coerced field types, fractional or out-of-range seeds/template versions, invalid variable identifiers, oversized variable maps, and incomplete/duplicate/invalid MCQ choice sets. Valid numeric-entry attempts and templates with no generated variables remain supported. New snapshots still remain version 1; legacy rows remain readable.
+- Added regression coverage for strict snapshot boundaries, numeric-entry compatibility, zero-variable templates, malformed choice sets and the 32-variable bound.
+- Added Compose history coverage for saved Multi-select exact-set responses, partial Matching pairs and Ordering sequences, including expected values and persisted status. Added Study Log retry coverage proving the original question ID is sent to retry and the failure prompt/message remain visible.
+- Added a Room runtime fixture that persists, closes/reopens the database, and reads back the exact advanced Exam `itemsJson` payload for Multi-select, Matching, Ordering and Multipart records. No Room schema or backup schema change.
+- Focused checks: Exam history parity **33/33**; Exam evaluation **19/19**; Exam history status **15/15**; Exam result accessibility **10/10**; backup snapshot integrity **13/13**; backup attempt identity **15/15**; backup history identity **13/13**; V3.5 readiness **15/15**; handoff consistency **48/48**; CI inventory **4/4** (**190** unique Python verifier commands); Python `compileall` passed. Kotlin 1.9/JDK 21 compiled `NumericalTemplateEngine.kt` and `ExamAttemptHistoryRules.kt` against temporary minimal `org.json` compile stubs; this is syntax/host compilation evidence only, not an `org.json` runtime test or Android build.
+- Toolchain bootstrap was attempted with the documented official Android command-line-tools URL, but `apt-get update` stalled on Debian repository access and the 75-second attempt timed out. JDK 17, Gradle/Wrapper, Android SDK and ADB remain unavailable. **Not run:** JUnit, Gradle/KSP Android compilation, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. No full 190-command sweep is claimed.
+- Protected invariants unchanged: app 2.1.24/code 28, Room schema 17, backup schema 15, registered migrations, FSRS/scheduling, package/signing identity, offline-first behavior, and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. V3.5/V3.9/V3.10 verification cadence remains unchanged.
+
+## V3.2 Batch 41.91 — self-contained Exam history and advanced-response parity (2026-12-11)
+
+- Closed a cross-screen history gap for generated Numerical Exam questions. Saved attempt items now carry a versioned, self-contained numerical snapshot: template identity/version, deterministic seed, exact generated variable values, numeric expected result and display unit, generated prompt/explanation, grading tolerances/precision, and the exact generated MCQ labels/correctness. History no longer needs to regenerate an old variant from a question/template that may have been edited or deleted.
+- Added strict snapshot construction checks for template identity/version, finite generated values and tolerance data, and one-correct-choice integrity. A structural validator distinguishes complete new snapshots from legacy attempts; old rows remain readable and show a clear seed-only legacy note rather than pretending missing values were saved.
+- Improved Image Occlusion attempt history to show authored region labels alongside stable region IDs. Expanded Multipart history rows to show per-part status, the awarded/possible points, whether the award was manual, the automatic score, and submitted/expected responses.
+- Added three JUnit regression tests for exact generated Numerical values and grading context, generated choice persistence, and malformed/mismatched snapshot rejection. Added CI-wired `verify_v32_exam_attempt_history_parity.py` (**19/19**).
+- Focused static/source checks passed: history parity **23/23**; Exam evaluation **19/19**; handoff consistency **44/44**; V3.5 readiness **15/15**; CI inventory **4/4** (**190** unique Python commands); Python `compileall` passed. These checks do not execute Android/JUnit code.
+- **Not run:** Kotlin/Gradle/KSP compilation, JUnit execution, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. The current environment lacks Gradle/Wrapper and Android SDK/ADB. No full 190-command suite sweep is claimed.
+- No Room schema/migration, app version/code, backup schema, FSRS/scheduling, signing/package identity, offline-first behavior or original plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and original `StudyForge_Plan.txt` checksum remain protected. V3.5/V3.9/V3.10 cadence is unchanged.
+
+## V3.2 Batch 41.90 — shared Exam response evaluation and weighted-result consistency (2026-12-11)
+
+- Consolidated timed-Exam response completeness, grading, earned/possible points and saved answer status into `ExamQuestionEvaluationRules`. Ordinary and registered advanced formats delegate to the same canonical response/grading rules used by Study; generated Numerical attempts can supply their verified attempt-specific result.
+- Multipart evaluation remains keyed by persisted part IDs and delegates to `MultipartExamRules`, preserving per-part points, tolerances, accepted answers and examiner-awarded partial credit. Non-finite manual awards remain unable to add credit. The same evaluation now drives the Exam UI's answered count, score totals and persisted attempt `answerStatus`, avoiding disagreement between the displayed result and saved history.
+- Removed duplicated Exam introduction copy and corrected the supported-format description to include the implemented Image Occlusion path and all current eligible question families.
+- Added four JUnit regression cases for advanced-format unanswered/partial/correct states, weighted Multipart partial credit, generated Numerical grading and non-finite manual awards. Added CI-wired `verify_v32_exam_question_evaluation.py` (**19/19**). These JUnit cases are source coverage until Android CI executes them.
+- Focused source checks passed: Exam evaluation **19/19**; handoff consistency **40/40**; CI inventory **4/4** (**189** unique commands); authoring parity **18/18**; advanced payload strictness **12/12**; Multipart grading **11/11**; backup payload semantics **17/17**; saved-version envelope **11/11**; canonical Study routing **9/9**; type canonicalization **9/9**; format lifecycle **30/30**; Numerical lifecycle **15/15**; Derivation integrity **12/12**; Derivation payload **10/10**; Derivation practice **21/21**; Matching/Ordering **27/27**; Image Occlusion **31/31**; version semantic completeness **15/15**; V3.5 checkpoint readiness **15/15**. Python `compileall` passed. These are focused static/source checks, not a full 189-command sweep.
+- **Not run:** Kotlin/Gradle/KSP compilation, JUnit execution, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. The current container has OpenJDK 21 but no Gradle executable, checked-in Gradle wrapper, Android SDK (`ANDROID_HOME` is unset), or ADB. No full CI verifier inventory sweep is claimed.
+- No Room schema/migration, app version/code, backup schema, FSRS/scheduling, signing/package identity, offline-first behavior or original plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and original `StudyForge_Plan.txt` checksum remain protected. V3.5/V3.9/V3.10 cadence is unchanged.
+
+## V3.2 Batch 41.89 — shared advanced-format authoring acceptance gate (2026-12-11)
+
+- Closed a real authoring-to-persistence validation gap: the editor previously had format-specific inline checks, but its final save boundary did not consistently require the same complete payload relationships enforced by Question Pack, backup restore and saved-version recovery. Added `QuestionAuthoringRules.validateForAuthoring` as the shared final gate.
+- The shared gate validates MCQ/True-False option membership, Multi-select answer sets, Matching/Ordering payloads, Cloze deletions, Numerical template decoding and declared placeholders, required Derivation blocks, required Multipart parts, Image Occlusion region/media/accessibility integrity, plus all structured blocks and parts.
+- The editor now calls the shared gate after constructing the final `QuestionEntity` and before invoking persistence. A failed validation remains in the editor with an error; it does not invoke the save callback. Existing backup and version-recovery paths continue to use the same lower-level authoring rules.
+- Added a broad JUnit regression group covering valid and invalid Numerical, Derivation, Multipart, Cloze, MCQ, True/False, Multi-select, Matching, Ordering and Image Occlusion authoring payloads. Added CI-wired `verify_v32_authoring_payload_parity.py` (**18/18**).
+- Focused source checks passed: authoring payload parity **18/18**, CI Python command inventory **4/4** (**188** unique commands), current handoff consistency **36/36**; Python `compileall` passed. Related pre-existing format, backup and recovery verifiers are retained in CI.
+- **Not run:** Kotlin/Gradle/KSP compilation, JUnit execution, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. The new JUnit group is source coverage only until Android CI executes it; no full 188-command sweep is claimed.
+- No Room schema/migration, app version/code, backup schema, FSRS/scheduling, signing/package identity, offline-first behavior or original plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and original `StudyForge_Plan.txt` checksum remain protected. V3.5/V3.9/V3.10 cadence is unchanged.
+
+## V3.2 Batch 41.88 — saved-version snapshot envelope and cross-path recovery integrity (2026-12-10)
+
+- Hardened the saved question-version boundary before format-specific semantic validation. Snapshot owner identity must be a nonblank string matching the requested question; all persisted scalar content fields and the `contentBlocks`, `parts`, and `collectionIds` arrays must be present with the expected JSON types. This prevents restore fallbacks from borrowing current scalar values or silently clearing omitted child collections from a damaged historical snapshot.
+- Added stable child-record integrity checks: content-block and Multipart row IDs must be nonblank and unique; positions must be integral, in-range, non-negative and unique; collection IDs must be nonblank strings and unique. Snapshot payloads are capped at the same 20 MB boundary used by backup preflight.
+- Added three JUnit regression groups for missing/wrong-type envelope fields, duplicate/blank child identity and positions, invalid collection IDs, wrong owners and oversized snapshots. Added CI verifier `verify_v32_version_snapshot_envelope_integrity.py` (**11/11**).
+- Focused checks passed: new envelope verifier **11/11**, version semantic completeness **15/15**, version snapshot integrity **12/12**, backup payload semantics **17/17**, backup advanced integrity **12/12**, backup round-trip **13/13**, backup history identity scope **13/13**, CI inventory **4/4** (**187** unique Python commands), handoff consistency **36/36**, V3.5 readiness **15/15**; Python `compileall` passed.
+- **Not run:** Kotlin/Gradle/KSP compilation, JUnit execution, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. Regression tests are source-only until Android CI executes them; the complete 187-command suite was not run as one sweep.
+- No Room schema/migration, app version/code, backup schema, FSRS/scheduling, signing/package identity, offline-first behavior or original plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and original `StudyForge_Plan.txt` checksum remain protected. V3.5/V3.9/V3.10 cadence is unchanged.
+
+---
+
+
+## 2026-12-10 — V3.2 Batch 41.87: question-version recovery semantic completeness
+
+- Version restore and version-backup preflight now validate the full format-to-payload relationship, not only individually valid blocks. Shared checks cover single-choice options/answer membership, Cloze deletion syntax, Numerical template identity/codec/placeholders, required Derivation blocks, Multipart parts, Image Occlusion media, and existing advanced-format validators.
+- Historical part decoding now preserves legacy defaults only for absent fields; malformed present points and tolerances are retained as invalid values so validation rejects them.
+- Editor collection state now mirrors the valid collection links committed by version restoration.
+- Added regression test source and a 15/15 CI source verifier. Focused version/backup verifiers passed and CI inventory is 186 unique Python commands. Python compileall passed. Android/JUnit/Room/Compose/lint/APK/CI/device execution was not performed.
+- No schema, release identity, FSRS, signing, offline-first or original plan changes.
+
+## V3.2 Batch 41.86 — complete question-payload semantics for backup restore (2026-12-10)
+
+- Expanded backup preflight from record identity/relationship checks to cross-format semantic validation before the Room transaction. A complete content-block snapshot now requires Numerical questions to have exactly one decodable numerical template with valid declared placeholders, Derivation questions to retain a structured DERIVATION block, and Image Occlusion questions to retain their validated embedded diagram. A complete parts snapshot now requires Multipart questions to contain at least one valid part.
+- Reused the same shared authoring validators for Question Pack imports: MCQ/True-False unique options and answer membership, Cloze deletion syntax, Numerical template association/codec/placeholders, Derivation block requirements, and Multipart part requirements. This reduces drift between JSON backup and Question Pack acceptance.
+- Backup preflight now validates imported rich blocks and multipart part fields. Invalid multipart points/tolerances are rejected rather than silently rewritten to defaults. Required format-to-payload relationships are gated on complete schema-8+ snapshots, so missing or partially malformed optional legacy arrays are not misread as intentional clears. All checks run before the restore transaction; backup schema remains 15.
+- Added JUnit regression source for valid/missing/malformed Numerical templates, legacy-padded template block kind, wrong-type template attachment, Derivation/Multi-part missing-payload behavior, partial-snapshot compatibility, invalid multipart part fields, MCQ answer membership and Cloze syntax. Added CI verifier `verify_v32_backup_question_payload_semantics.py` (**17/17**).
+- Focused source verifiers passed: backup advanced integrity **12/12**, new payload semantics **17/17**, backup round-trip **13/13**, restore required-payload safety **16/16**, backup question identity **8/8**, question-version integrity **26/26**, Derivation integrity **12/12**, Derivation payload integrity **10/10**, Derivation practice **21/21**, Numerical template block identity **11/11**, Numerical template lifecycle **15/15**, Numerical Practice **15/15**, Question Pack **27/27**, format lifecycle canonicalization **30/30**, format type canonicalization **9/9**, CI inventory **4/4** with **185** unique Python commands. Python `compileall` passed.
+- **Not run:** Android Gradle/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution, emulator or phone acceptance. The new JUnit tests are source coverage only until Android CI executes them. The full 185-command CI suite was not run as one sweep.
+- No Room schema/migration, app version/code, backup schema, FSRS/scheduling, signing/package identity, offline-first behavior or original plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain protected. V3.5/V3.9/V3.10 testing cadence is unchanged.
+
+---
+
+
+## V3.2 Batch 41.85 — Numerical template content-block identity hardening (2026-12-10)
+
+- Closed a remaining numerical-template lifecycle inconsistency: legacy/imported `numerical_template` content-block kinds with mixed case plus surrounding tabs/newlines/spaces were recognized by some Kotlin paths but missed by exact/`lower()` Room queries and a few authoring payload-size checks.
+- Added `NumericalTemplateCodec.isTemplateBlockKind`, a single trim + case-insensitive predicate. Applied it to codec lookup/duplicate detection, authoring normalization and payload bounds, repository save/load, editor validation/update, and Question Pack import/draft conversion. Room catalogue and template-only hydration now use `lower(trim(kind))`, retaining the lightweight projection and bounded ID-chunk loading.
+- Added unit regressions for padded/mixed-case block kinds, lossless large-payload normalization, and duplicate padded template blocks. Extended Room instrumentation source to store a padded/mixed-case kind and verify both catalogue discovery and template-only hydration. Added CI verifier `verify_v32_numerical_template_block_identity.py` (**11/11**).
+- Updated earlier lifecycle/projection source verifiers to assert the stronger trim-aware contract. Focused checks passed: numerical engine **17/17**, integration **10/10**, numerical MCQ **11/11**, Numerical Practice **15/15**, regeneration **14/14**, template lifecycle **15/15**, block identity **11/11**, practice projection **12/12**, Derivation payload integrity **10/10**, Derivation integrity **12/12**, Derivation practice **21/21**, format rendering **37/37**. CI inventory passed **4/4** with **184** unique commands; Python `compileall` passed.
+- **Not run:** Android Gradle/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution, emulator or phone acceptance. The Room test is regression source only until Android CI runs.
+- No schema/migration/app version/backup version/FSRS/scheduling/signing/offline-first/original-plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan checksum remain protected. V3.5/V3.9/V3.10 cadence is unchanged.
+
+
+## V3.2 Batch 41.84 — canonical question-format lifecycle consistency (2026-12-10)
+
+- Extended `QuestionFormatRegistry` with shared canonical matching and dispatch helpers. Library filtering and saved in-memory Study presets now handle registered type casing/whitespace consistently while retaining a conservative fallback for unknown types.
+- Closed database-boundary gaps: Room Library page/count filters, filtered Study snapshots, Exam eligibility and both unfiltered Study fast paths now trim ASCII whitespace and fold case before comparing persisted type strings. Added Android Room regression source for legacy casing plus tab/newline padding.
+- CSV import now validates Cloze, MCQ, Multi-select, Matching and Ordering using canonical registered types while retaining the original imported type spelling. CSV/Anki export now omits legacy-cased Image Occlusion records consistently. The table-import persistence path also validates through the registry instead of silently downgrading accepted legacy types to Flashcard.
+- The editor now opens legacy registered types using canonical UI dispatch and preserves the original persisted type spelling when saving the same format. Export omission counts and Question Pack preview messaging use canonical matching.
+- Added JUnit regression source for mixed-case/whitespace interchange, library filters and saved Study presets; added Room instrumentation source for database filters and queue paths. Added CI-wired `verify_v32_format_lifecycle_canonicalization.py` (**30/30**). Registry direct Kotlin/JVM smoke passed **5/5**; format-rendering verifier passed **37/37**; prior advanced-format canonicalization passed **9/9**; CI inventory passed **4/4** with **183** unique commands; Python `compileall` passed.
+- **Not run:** Android Gradle/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution, emulator or phone acceptance. This batch has source/static and isolated registry JVM evidence only.
+- The full CI Python inventory contains 183 unique verifier commands. Focused compatibility verifiers were refreshed where older assertions still expected pre-41.83 exact-type dispatch; this keeps the regression suite aligned with canonical runtime routing rather than weakening its behavior checks.
+- Synthetic host SQLite scalability benchmark remained healthy after the whitespace-aware query predicates: **18/18** checks at **10,000** rows and **18/18** at **50,000** rows, with the expected due/updated ordering indexes. These are host SQLite measurements, not Android Room/device performance evidence.
+- A full sequential run of all 183 CI Python commands was attempted but the session hit its 300-second execution limit before an aggregate result was available; no full-suite pass is claimed. The focused checks listed above did complete.
+- Toolchain bootstrap was attempted using `scripts/bootstrap_android_tools.sh` and the documented official command-line-tools URL; `apt-get update` timed out before installation. The environment remains JDK 21/Kotlin 1.9.0 with no JDK 17, Gradle executable/Wrapper, Android SDK or ADB. No Android build was attempted.
+
+- No Room schema/migration, app version/code, backup schema, FSRS/scheduling, signing/package identity, offline-first behavior or original plan change. App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan checksum remain protected. V3.5/V3.9/V3.10 testing cadence is unchanged.
+
+
+## V3.2 Batch 41.83 — canonical runtime routing for legacy question types (2026-12-10)
+
+- Closed a remaining cross-layer gap after Batch 41.81: Study rendering/grading, required-payload preloading, Study Log retry, and timed Exam payload selection/eligibility now resolve registered types through `QuestionFormatRegistry` instead of relying on exact persisted-string casing/whitespace. The normal queue and retry paths use canonical runtime copies only; Room values are not rewritten.
+- Added a Compose regression source case for a Matching question stored as `  mAtChInG  ` and expanded the format-rendering guard. Added CI-wired `verify_v32_study_format_canonical_routing.py` (**9/9**); format rendering verifier passed **37/37**; numerical integration verifier passed **10/10**. Advanced-format canonicalization **9/9**, derivation payload integrity **10/10**, derivation integrity **12/12**, derivation practice **21/21**, numerical engine **17/17**, numerical MCQ **11/11**, numerical practice **15/15**, CI inventory **4/4** with **182** unique commands, and Python `compileall` passed.
+- **Not run:** JUnit, Gradle/KSP Android compilation, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution, emulator or phone acceptance. The current environment has JDK 21 but no Gradle executable/Wrapper or Android SDK/ADB; this is source/static evidence, not Android acceptance.
+- No schema/migration/app version/backup version/FSRS/scheduling/signing/offline-first/original-plan change. V3.5/V3.9/V3.10 verification cadence remains unchanged.
+
+## V3.2 Batch 41.82 — derivation payload integrity and lossless editor serialization (2026-12-10)
+
+The derivation parser previously skipped malformed nonblank lines. If a payload contained valid steps around a malformed line, authoring/import validation could accept it while the editor and Study renderer silently omitted that line. Added `DerivationRules.validateSource` and routed both structured-block and backup/import validation through it, so every nonblank line must contain the required title/equation delimiter and the complete parsed step list must pass existing bounds. Serialization now escapes literal pipe and broken-bar characters reversibly while retaining the legacy-compatible five-column line representation and decoding existing single-broken-bar pipe escapes. Added JUnit source for mixed malformed payload rejection and lossless round-trip; added CI-wired verifier (**10/10**). Direct Kotlin/JVM compile + smoke passed **4/4**. Python compileall and CI inventory were checked for this batch. Android Gradle/KSP, JUnit, Room/Compose instrumentation, lint, APK, GitHub Actions, emulator and phone gates were not run. No schema/version/FSRS/scheduling/signing/offline-first/original-plan change; V3.5/V3.9/V3.10 schedule remains.
+
+## V3.2 Batch 41.81 — canonical advanced-format dispatch and import validation (2026-12-10)
+
+- Closed a cross-layer consistency gap for legacy/noncanonical question type strings. `AdvancedQuestionResponseRules` now resolves registered formats through `QuestionFormatRegistry` before completeness and correctness dispatch, preventing registered advanced types with harmless casing/whitespace differences from falling through to generic string grading.
+- Backup/import authoring validation now uses the same canonical type resolution for Multi-select, Matching, Ordering and Image Occlusion. Matching/Ordering malformed options are rejected once the type is recognized; unknown future types remain outside these format-specific validators.
+- Added JUnit regression source covering mixed-case/whitespace advanced-format grading and import validation, including Image Occlusion's required embedded-image gate. No payload format or stored question type is rewritten; no schema, migration, scheduler, FSRS, backup version, app version, or offline-first behavior changed.
+- Added CI-wired `verify_v32_format_type_canonicalization.py` (**9/9**). Focused source verifiers passed: Multi-select **22/22**, Matching/Ordering **27/27**, format rendering **33/33**, Multipart grading **11/11**, Derivation integrity **11/11**, Derivation practice **21/21**, Derivation editor **15/15**, Image Occlusion **31/31**, canonicalization **9/9** (combined **180/180**). CI inventory passed **4/4** with **180** unique Python verifier commands; Python `compileall` passed.
+- JUnit, Gradle/Kotlin Android compilation, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution, emulator and phone acceptance were **not run**. The local environment has Kotlin 1.9/JDK 21 but no Gradle executable/Wrapper or Android SDK/ADB. V3.5/V3.9/V3.10 verification cadence remains unchanged.
+
+## V3.2 Batch 41.80 — Numerical physics units and MCQ distractor reliability (2026-12-10)
+
+- Fixed a concrete numerical MCQ defect: when the correct answer was below 2, the old minimum distractor magnitude of 1.0 collapsed all generated distractors to only `answer ± 1`, so three distinct distractors could not be produced. Distractor magnitudes now vary deterministically while remaining outside the configured grading-tolerance band.
+- Expanded the deterministic unit registry for common Physics/MDCAT quantities: derived SI force, energy, power, pressure, voltage, charge, resistance, frequency, magnetic field/flux, capacitance, acceleration, area, volume and density units; common prefixes, aliases, superscript notation and degree/radian conversion are supported. SI symbols retain case sensitivity (`mJ` vs `MJ`, `mW` vs `MW`). Celsius/Fahrenheit are deliberately not accepted because offset conversion is not implemented; Kelvin remains supported.
+- Added JUnit regression source for low-answer distractors, large tolerance bands, derived-unit/dimension checks, SI prefix case, and a 1,000-seed Physics generation + MCQ uniqueness sweep.
+- Direct Kotlin 1.9/JVM smoke harness compiled `NumericalTemplateEngine.kt` and passed **18/18 unit-conversion cases** plus **1,000/1,000 seeded generation/MCQ cases**. CI source verifiers passed: numerical engine **17/17**, MCQ **11/11**, numerical integration **10/10**, Numerical Practice **15/15**, template persistence **9/9**, expression precedence **9/9**, scientific notation **11/11**, CI inventory **4/4** (179 commands). Python `compileall` passed.
+- This changes only deterministic numerical-engine unit support and MCQ distractor generation. No Room/backup schema, migration, app version/code, FSRS/scheduling, signing, offline-first behavior, or original plan changed. JUnit/Gradle/Android compilation, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator and phone acceptance were not run. V3.5/V3.9/V3.10 verification cadence remains unchanged.
+
+## V3.2 Batch 41.79 — Study session snapshot restoration hardening (2026-12-10)
+
+- Audited the production Study integration against the V3.0 delivery checklist. The active Study screen already uses the bounded Room ID-snapshot API, restores the ordered IDs/fingerprint through Compose saved state, hydrates only the selected cards in snapshot order, separates DueNew and DueReview daily caps, and preserves the 500-question session bound. This corrects a stale delivery-plan statement that still described the old full-question-list Study implementation as outstanding.
+- Fixed one edge case in saved-session restoration: an empty queue is a valid completed snapshot, not evidence that no snapshot has been created. Added a separately saved `activeQueueSnapshotReady` flag so an empty result remains empty after recomposition/process saved-state restoration; explicit Retry still invalidates the fingerprint and requests a fresh snapshot. Study Log single-question retry also marks its replacement snapshot ready.
+- Added CI-wired `verify_v32_study_session_snapshot_restore.py` covering active repository wiring, bounded snapshots, saved-state queue identity/readiness, empty-snapshot handling, explicit refresh invalidation, Due quota partitions, ordered hydration and the existing Room regression coverage. It passed 16/16, including a Room runtime regression source proving an empty point-in-time queue stays empty after later inserts until the user explicitly refreshes/starts a new session.
+- This is a focused Study-session state correction and source-contract update. No Room/backup schema, migration, app version, versionCode, FSRS algorithm, scheduling policy, signing identity, offline-first behavior, or original blueprint changed. Android compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution and phone acceptance were not run; the V3.5/V3.9/V3.10 verification cadence remains in force.
+
+## V3.2 Batch 41.78 — CI regression inventory and saved-session backup verifier alignment (2026-12-10)
+
+- Audited all 177 Python verifier invocations that existed in the Batch 41.77 Android workflow, executing them in bounded groups. The first pass exposed two stale saved-session backup checks that expected an obsolete full-collection ID variable / direct rule call rather than the current post-merge, referenced-only, 900-ID-chunked lookup and shared reconciliation helper.
+- Updated `verify_v32_forgotten_backup_roundtrip.py` and `verify_v32_saved_session_collection_restore.py` to assert the current bounded stable-ID reconciliation contract, preserving the safety checks for stable IDs, missing references, rename behavior, unrelated preset fields, and idempotence. Both corrected verifiers passed 10/10 and 13/13 respectively.
+- Added `verify_ci_python_command_inventory.py` to Android CI. It checks that the workflow's Python verifier inventory is non-empty, every referenced script exists, no verifier is invoked twice, and the saved-session backup verifiers remain registered. It passed 4/4; the workflow now contains 178 Python verifier commands.
+- All 178 workflow Python commands passed across bounded groups after the two stale assertions were corrected; `python3 -m compileall -q tools` passed; current handoff consistency was updated for Batch 41.78. The original `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- This batch changes CI/source-verifier reliability only; no app runtime code, Room schema, backup schema, migrations, version metadata, FSRS/scheduling, signing identity, offline-first behavior, or original blueprint changed. Android Gradle/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions execution, emulator, and physical-device acceptance were not run. V3.5/V3.9/V3.10 testing cadence remains unchanged.
+
+## V3.2 Batch 41.77 — unfiltered Study queue index fast paths (2026-12-10)
+
+- Added dedicated Room fast paths for unfiltered Due, DueNew and DueReview queues. They retain the due-time eligibility rules, standard-review format allow-list, stable `dueAt ASC, id ASC` order and hard session limit while avoiding the general filter query's CASE-based sort. Added a matching unfiltered All-mode fast path using the existing `updatedAt DESC, id ASC` index order.
+- Repository routing is conservative: the fast path is used only when every saved-preset/filter field is at its default and ordering is compatible. Any subject/chapter/topic/tag/type/status/collection/performance filter, randomized order, or weakest order continues through the general query. No schema/index migration was needed.
+- Added Room runtime regression coverage for null/overdue/future due dates, DueNew/DueReview separation, unsupported Numerical exclusion, equal-due-time ID tie-breaking, whitespace-filter fallback, All-mode order and bounded snapshots. Added CI-wired `verify_v32_study_queue_fast_paths.py` (11/11).
+- Expanded the host SQLite 10k/50k benchmark to include DueNew, DueReview and unfiltered All queue query plans and bounds. Results: 17/17 checks passed at both sizes; the due variants and All queue use their intended ordering indexes without temporary ORDER BY trees. Host timings are diagnostics, not Android Room/device measurements.
+- Android Gradle/KSP compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions and phone acceptance were not run locally. Existing app/schema/backup/FSRS/signing/offline-first invariants remain unchanged; `StudyForge_Plan.txt` checksum is preserved.
+
+
+## V3.2 Batch 41.76 — bulk collection integrity and CI verifier alignment (2026-12-10)
+
+- Replaced an out-of-scope `validIds` reference in the Library bulk-collection handler with bounded, scoped validation of collection IDs actually referenced by the selected questions and the target collection. Added `CollectionMembershipRules.retainExisting` to discard dangling links deterministically while retaining stable order; added two JUnit regression cases.
+- Updated CI-wired source verifiers to assert the current bounded backup and Library contracts: question-version identity projections + batched writes, referenced-only collection-link validation, preset reconciliation by bounded IDs, and deduplicated bulk selection hydration. This removes stale checks that required old full-table reads or obsolete one-row writes.
+- Focused checks: backup cross-record 15/15; optional-row recovery 66/66; preset/collection reconciliation 13/13; handoff consistency 18/18; V2 source integrity, schema-12 compatibility, bulk collection and bulk selection contracts passed. Python compileall passed; Kotlin 1.9 compiled the pure collection rules and a direct JVM smoke harness passed 3/3.
+- Full CI static-verifier sweep exceeded the 300-second command limit and is not claimed as passed. Android Gradle/JUnit/Room/lint/APK/CI/emulator/device gates remain unrun. No schema/version/FSRS/scheduling/signing/blueprint change.
+
+## V3.2 Batch 41.75 — V3.5 integration checkpoint readiness guard (2026-12-10)
+
+- Added a CI-wired 15-check verifier protecting V3.5 Android lint, complete JVM tests, Room/Compose connected instrumentation, debug/release APK assembly, 10k/50k benchmark execution, report/APK artifact uploads, and the V3.9/V3.10 acceptance cadence. Synthetic host SQLite benchmark passed 9/9 at 10,000 and 50,000 rows; these are not Android Room/device measurements.
+- Existing handoff consistency passed 16/16 and Python compileall passed. Android build/JUnit/Room/lint/APK/CI/device gates remained unrun. No runtime/schema change.
+
+## V3.2 Batch 41.74 — development-log recovery and audit-guard repair (2026-12-10)
+
+- Restored the genuine chronological development log from the last known correct Batch 41.70 archive and reconstructed concise entries for Batches 41.71–41.73 after discovering the log had been overwritten by a duplicate build-status document.
+- Strengthened `verify_current_handoff_consistency.py` to require the exact current development-log heading and preserve prior batch entries. The verifier passed 16/16. A broad all-verifier sweep exceeded the local command time limit and is not claimed as passed. No runtime/schema change.
+
+## V3.2 Batch 41.73 — rapid-batch completeness audit (2026-12-10)
+
+- Corrected the stale current-source marker in `PROJECT_PLAN.md` and added the CI-wired handoff-consistency verifier. Its original version passed 12/12; Batch 41.74 later strengthened the development-log checks after identifying a false-positive condition.
+- Android build/runtime and device gates remained unrun; V3.5/V3.9/V3.10 cadence remained in force.
+
+## V3.2 Batch 41.72 — recoverable optional Study content failures (2026-12-10)
+
+- Standard Study cards now remain answerable when optional rich content fails to load, while showing a non-blocking warning and an in-card retry action. Retry clears stale content cache/error state and reuses the existing bounded visible/next-card hydration path. Required Derivation, Image Occlusion, Numerical and Multipart payload behavior remains unchanged.
+- Added Compose regression source for fail → warning → retry → successful rich-content display. Static checks: optional retry 9/9; Study loading 29/29; format rendering 33/33. Android execution was not run locally.
+
+## V3.2 Batch 41.71 — V3 acceptance verifier path repair (2026-12-10)
+
+- Repaired stale paths in the V3 final-acceptance and Batch 5 readiness verifiers after documentation consolidation. Added CI-wired path-integrity checks (6/6); Batch 5 readiness passed 10/10 and final-acceptance preparation passed 11/11. No runtime or schema change.
+
+# Development log — V3.2 Batch 41.67 (2026-12-10)
+
+- Study Failure Log ordering now uses a stable ID tie-break for equal occurrence timestamps. Added a Room runtime regression source and expanded the CI static guardrail to keep the full-history subscription screen-scoped and the list virtualized. No history truncation or schema change; database-level paging is deferred until it can preserve all filters, search, insights and export behavior.
+
+---
+
+# 2026-12-10 — V3.2 Mega Batch 2, Batches 41.43–41.66
+
+Continued the scalability and guardrail work across bounded database batching, bulk writes, stable identity-only reads, screen-scoped observers, on-demand Progress payloads, Numerical Practice projections, editor-scoped version observation, table-export projections, scoped Question Pack collision checks, full-table read protection, removal of unused unbounded DAO APIs, keyset-batched tag maintenance, and bounded ID-set query contracts. The current source remains app 2.1.24/code 28, Room schema 17, backup schema 15. The protected original plan checksum remains unchanged.
+
+Batch 41.66 static checks: bounded ID-query 15/15; tag maintenance 13/13; full-table read guardrails 19/19; bounded-load contract 11/11; Python compileall passed. Android build/JUnit/Room instrumentation/lint/APK/emulator/device testing was not run. Testing cadence remains V3.5/V3.9 strategic Android checkpoints and V3.10 consolidated phone acceptance. Study Log routine work remains closed; V4 remains planning-only.
+
+Historical batch-level implementation notes and focused verification reports are consolidated in `docs/archive/LEGACY_BATCH_RECORDS.md`; raw generated logs were removed from the source handoff.
+
+---
+
 ## V3.2 Batch 41.7.29 — Study Log mark-visible-resolved action (2026-12-09)
 
 - Added a bulk `Mark visible resolved` action for narrowed Study Log results. It targets only unresolved records in `visibleLogs`, protecting already-resolved matches and unresolved records hidden by search/filtering.
@@ -59,7 +327,7 @@
 - Moved the entire bounded operation into `withContext(Dispatchers.IO)` before starting `withTimeoutOrNull`, ensuring the timer and loader use the same real-time dispatcher and do not inherit the Compose test/frame dispatcher.
 - Simplified the test loader to a cancellable five-second `delay`; retained the `TIMEOUT` category assertion, `durationMillis >= 2,500L`, the 3-second production deadline and monotonic elapsed measurement.
 - Parent cancellation remains propagated and exception/timeout results remain visible failures. No Room/backup schema, app version, signing, package identity, queue policy, Log, retry or FSRS changes.
-- Renderer verifier 33/33; Study loading verifier 22/22; Study Failure Log verifier 13/13; Python compileall exit 0. Android compile and connected tests remain pending because Gradle/wrapper/SDK/ADB are absent. See `BUILD_BATCH41_7_10_VERIFICATION_REPORT.md`.
+- Renderer verifier 33/33; Study loading verifier 22/22; Study Failure Log verifier 13/13; Python compileall exit 0. Android compile and connected tests remain pending because Gradle/wrapper/SDK/ADB are absent. See `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ---
 
@@ -70,7 +338,7 @@
 - Changed Study rich-content and Multipart duration measurement to Android monotonic `SystemClock.elapsedRealtime()` rather than wall-clock `System.currentTimeMillis()`.
 - Preserved the 3-second required-payload deadline, automatic skip, persistent Log, one-question retry and no-FSRS-update contract. No Room/backup schema, app version, signing or package identity changes.
 - Renderer verifier 32/32; Study loading verifier 22/22; Study Log verifier 13/13; Python compileall exit 0. The original plan SHA-256 is unchanged.
-- Android build and connected instrumentation remain pending: Gradle/wrapper/Android SDK/ADB are absent; bootstrap attempt timed out during APT refresh. See `BUILD_BATCH41_7_9_VERIFICATION_REPORT.md`.
+- Android build and connected instrumentation remain pending: Gradle/wrapper/Android SDK/ADB are absent; bootstrap attempt timed out during APT refresh. See `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ---
 
@@ -80,7 +348,7 @@
 - Implemented the requested screen behavior: Study keeps the parent question/prompt visible while supplemental Derivation/Image Occlusion content or Multipart children load. Loading and failure states occupy only the details area. Retrying a detail read no longer suggests the entire question is reloading.
 - Added explicit in-place loading labels and progress indicators; targeted Retry details/Retry parts controls; retry invalidates only the failed data source; required empty/malformed Derivation and invalid/missing Image Occlusion content are shown as recoverable errors.
 - Added controlled retry tests for both Derivation and Multipart. Each holds the second read open so the test can assert that the base question remains rendered during active retry. Also covered empty required Derivation payload recovery.
-- Renderer verifier 32/32; loading verifier 23/23; Python compileall passed. Android Kotlin/Compose compilation and emulator tests remain pending; attempted Android toolchain setup hit an apt repository timeout before installation. Full log: `BUILD_BATCH41_7_7_STATIC_CHECKS.log`.
+- Renderer verifier 32/32; loading verifier 23/23; Python compileall passed. Android Kotlin/Compose compilation and emulator tests remain pending; attempted Android toolchain setup hit an apt repository timeout before installation. Full log: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ---
 
@@ -99,14 +367,14 @@
 - Fixed the Matching/Ordering source-contract check that still expected hard-coded type names in `StudyDatabase.kt`. Exam eligibility is intentionally registry-driven: Matching and Ordering are registered with `examSupported = true`, `QuestionRepository` passes `QuestionFormatRegistry.examSupportedTypes()`, and the DAO query applies `lower(q.type) IN (:examSupportedTypes)` for Exam mode.
 - Audited the adjacent Image Occlusion verifier and found the same stale assumption. Updated it to verify Image Occlusion's registry registration, Question Pack v1 exclusion, repository wiring and parameterized DAO predicate rather than expecting a literal type name in SQL.
 - No production Kotlin, SQL, Room schema, migration, backup, FSRS/scheduling, app version, package/signing identity or original plan was changed. Only two Python source verifiers plus documentation, verification logs and checksums changed.
-- Focused results: Matching/Ordering 27/27; Image Occlusion 31/31. All 77 Python commands listed in `.github/workflows/android-apk.yml` passed locally, including the 10k/50k scalability benchmark. `python3 -m compileall -q tools` passed. Full transcript: `BUILD_BATCH41_2_2_CI_VERIFIER_SWEEP.log`.
+- Focused results: Matching/Ordering 27/27; Image Occlusion 31/31. All 77 Python commands listed in `.github/workflows/android-apk.yml` passed locally, including the 10k/50k scalability benchmark. `python3 -m compileall -q tools` passed. Full transcript: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 - This is not a complete Android CI result. Gradle and `./gradlew` are unavailable in this environment, as are Android SDK/ADB. Android compilation, lint, JUnit, Room instrumentation, APK build and physical-device verification were not run. GitHub Actions must still confirm those gates.
 
 ## V3.2 Batch 37 — Unit-test Kotlin compile-error remediation (2026-11-28)
 
 - Fixed the three missing `answer` constructor arguments in `QuestionVersionRulesTest.kt` reported by `:app:compileDebugUnitTestKotlin`. No production code or schema changed.
 - 73/73 non-benchmark Android-CI Python checks passed in bounded runs; workflow benchmark command 31 was not rerun. Python compileall passed.
-- Actual Gradle unit-test compile/run remains unverified; rerun GitHub Actions. See `V3.2_BATCH_37_UNIT_TEST_COMPILE_FIXES.md` and `BUILD_BATCH37_STATIC_CHECKS.log`.
+- Actual Gradle unit-test compile/run remains unverified; rerun GitHub Actions. See `docs/archive/LEGACY_BATCH_RECORDS.md` and `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ## V3.2 Batch 35 — Image Occlusion and multipart accessibility parity (2026-11-28)
 
@@ -257,7 +525,7 @@ Corrected Exam answered-state handling for Matching and Ordering without changin
 
 - Removed root full-table rich-content block and multipart-part observers. Study loads only the active card's blocks; Exam loads parts only for the bounded active queue snapshot and waits for successful hydration before starting.
 - Added bounded DAO hydration query and Android Room instrumentation test source.
-- Added a synthetic SQLite 10k/50k benchmark and `EXPLAIN QUERY PLAN` diagnostics. Functional integrity/bounds checks pass. Host timings and full-scan findings are documented in `V3_BATCH_7_SCALABILITY.md`; they are not device performance evidence.
+- Added a synthetic SQLite 10k/50k benchmark and `EXPLAIN QUERY PLAN` diagnostics. Functional integrity/bounds checks pass. Host timings and full-scan findings are documented in `docs/archive/LEGACY_BATCH_RECORDS.md`; they are not device performance evidence.
 - Added Batch 7 static verifier (9/9) and CI execution steps. Previous current V3/backup/release/source-integrity gates passed locally.
 - Remaining: query-plan-driven index migration and collection paging optimization; Android/KSP/Compose build, JUnit, Room instrumentation, GitHub Actions, memory/frame/device profiling and V2 acceptance. No APK.
 - App 2.1.24/code 28, Room 15, backup 15; FSRS/signing/original plan unchanged.
@@ -443,7 +711,7 @@ Corrected Exam answered-state handling for Matching and Ordering without changin
 - Updated scheduler test source for FSRS initial states, lapse/relearning delays, retention/max-interval behaviour, retrievability, the 90% stability point, and whole local study-day handling. A standalone Kotlin smoke test of the scheduler passed; a SQLite smoke test executed the 2→3 migration SQL against a populated test table and confirmed existing row preservation/settings-table creation; and the schema-3 example JSON parsed successfully. The JUnit suite, Room runtime migration, and Android build were not run because this environment lacks Gradle and Android SDK. GitHub Actions build, Room runtime migration, official FSRS vector comparison, signed APK and device testing remain pending.
 - Added separate RaTeX MIT-code and KaTeX-font SIL Open Font License 1.1 notices, with the font attribution and full OFL text.
 - Kept the same release-signing alias workflow (`studyforge-release`) and do not regenerate or bundle the private keystore.
-- Updated `CHANGELOG.md`, `ROADMAP.md`, `BUILD_STATUS.md`, `IMPLEMENTATION_STATUS.md`, `README.md`, `PROJECT_PLAN.md`, `PROJECT_FILE_GUIDE.md`, and this handoff file. Previous entries were retained.
+- Updated `CHANGELOG.md`, `ROADMAP.md`, `BUILD_STATUS.md`, `IMPLEMENTATION_STATUS.md`, `README.md`, `PROJECT_PLAN.md`, `README.md`, and this handoff file. Previous entries were retained.
 
 
 ## 2.1.1 signing workflow patch — 2026-11-23
@@ -683,7 +951,7 @@ This log is append-only in spirit: new dated entries are added at the top; histo
 
 - Re-opened the complete 2.1.24 source package and handoff; confirmed version 2.1.24/versionCode 28, Room schema 15, backup schema 15, and the outstanding V1/V2 acceptance gates.
 - Added four initial-state FSRS-6 equation assertions covering stability and difficulty for Again, Hard, Good and Easy using the published default 21 weights. Existing four-rating long-term equation fixtures remain.
-- Added `SOURCE_PLAN_AUDIT_2.1.24.md`; explicitly distinguishes equation-derived fixtures from a true upstream-generated golden-vector corpus. Full upstream parity remains outstanding.
+- Added `docs/reference/SOURCE_PLAN_AUDIT_2.1.24.md`; explicitly distinguishes equation-derived fixtures from a true upstream-generated golden-vector corpus. Full upstream parity remains outstanding.
 - Passed `verify_release_2_1_24.py`, migration/static checks 7→8 through 14→15, and schema-15 backup static checks. Standalone Kotlin scheduler-core harness passed four initial-state plus four long-term assertions.
 - No Android Gradle/JUnit, Room runtime, app backup/restore, GitHub Actions, signing, or device verification was performed. No APK was built; versionCode remains 28. Existing signing identity was not accessed or changed.
 
@@ -883,7 +1151,7 @@ Targeted Kotlin smoke checks passed across multipart grading, CSV/MCQ preview, q
 
 ## 2026-11-26 — Cloze remove-and-replace audit
 
-Replaced the minimal regex-based Cloze helper with a bounded scanner that parses indexed deletions and optional hints, supports whole-note and per-index masking, and leaves malformed notation unchanged. Unified Cloze answer normalization between CSV import and the question editor, added import validation, masked the editor preview, and cached Cloze rendering data in Study. Hardened collection save paths by filtering stale collection IDs and surfacing persistence failures rather than allowing unhandled coroutine exceptions to close the app. Added unit and Room runtime regression coverage. See `CLOZE_REIMPLEMENTATION_AUDIT.md` for before/after comparison and verification limitations. Standalone Kotlin Cloze and CSV harnesses passed (7 + 4 checks); Android Gradle/Room tests and physical-device verification remain pending.
+Replaced the minimal regex-based Cloze helper with a bounded scanner that parses indexed deletions and optional hints, supports whole-note and per-index masking, and leaves malformed notation unchanged. Unified Cloze answer normalization between CSV import and the question editor, added import validation, masked the editor preview, and cached Cloze rendering data in Study. Hardened collection save paths by filtering stale collection IDs and surfacing persistence failures rather than allowing unhandled coroutine exceptions to close the app. Added unit and Room runtime regression coverage. See `docs/reference/CLOZE_REIMPLEMENTATION_AUDIT.md` for before/after comparison and verification limitations. Standalone Kotlin Cloze and CSV harnesses passed (7 + 4 checks); Android Gradle/Room tests and physical-device verification remain pending.
 
 
 ## 2026-11-26 — Study rating button narrow-screen layout fix
@@ -909,7 +1177,7 @@ No app version/versionCode bump, no Room schema migration (still 15), no backup 
 - Added stable ID selection across loaded pages and ID-based bulk status/difficulty/tag/collection actions. Selected records are hydrated in <=900-ID chunks; existing transactional content/version snapshots and collection membership logic are retained. Edit/delete/manual schedule resolve the record on demand.
 - Added lifecycle ViewModel Compose dependency and a Room regression assertion for case-insensitive substring tag matching. No schema, backup, FSRS, app version, signing or original blueprint changes.
 - Static verification: `verify_v3_batch2_readiness.py`, `verify_v3_paging_foundation.py`, `verify_backup_schema_15.py`, and `verify_v2_source_integrity.py` passed. These are source/static checks, not Android build or runtime evidence.
-- Restored global tag-manager create/rename/delete UI and database-backed tag usage counts in the paged destination; removed the unused legacy full-list Library composable. Paging Compose/KSP/Room runtime, CI, emulator and phone validation remain pending because this environment lacks Gradle/Android SDK. See `V3_BATCH_2_LIBRARY_MIGRATION_AUDIT.md`.
+- Restored global tag-manager create/rename/delete UI and database-backed tag usage counts in the paged destination; removed the unused legacy full-list Library composable. Paging Compose/KSP/Room runtime, CI, emulator and phone validation remain pending because this environment lacks Gradle/Android SDK. See `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ## 2026-11-26 — V3.0 Batch 4: production Study queue migration
 
@@ -927,7 +1195,7 @@ No app version/versionCode bump, no Room schema migration (still 15), no backup 
 - Preserved full transactional backup/export reads on explicit user action, schema 15, backup 15, app 2.1.24/code 28, FSRS and signing identity. Original `StudyForge_Plan.txt` checksum remains identical to Batch 5.
 - Static gates: Batch 6 13/13, Batch 5 10/10, Batch 4 11/11, Batch 3 7/7, Batch 2, Paging foundation, schema-15 backup, release 2.1.24 and V2 source integrity pass. SQLite expected-value smoke tests pass for exam aggregates and case-insensitive CSV tag discovery. Room instrumentation tests were added but not executed.
 - Remaining: Android Gradle/Kotlin/Compose/KSP compile, JUnit, Room instrumentation, GitHub Actions, physical-device UI acceptance and 10k/50k performance measurements. No APK built or released.
-- See `V3_BATCH_6_DETAILED_ANALYTICS_MIGRATION.md` and the current `HANDOFF_FOR_NEW_CHAT.md`.
+- See `docs/archive/LEGACY_BATCH_RECORDS.md` and the current `HANDOFF_FOR_NEW_CHAT.md`.
 
 
 ## V3.0 Batch 8 update — 2026-11-26
@@ -943,7 +1211,7 @@ No app version/versionCode bump, no Room schema migration (still 15), no backup 
 
 - Reopened the Batch 8 source and reran the CI-wired Python migration, backup, V2/V3 readiness, release-integrity and UI source checks. All 28 standalone verifier scripts before the benchmark completed successfully; the 10k/50k benchmark also completed successfully when run separately. The populated SQLite 15→16 migration verifier passed.
 - Re-ran the synthetic host benchmark at 10k and 50k questions. Library, Due and collection plans use their intended indexes without temporary ORDER BY trees. Recent reviews still use a temporary B-tree for the final ID tie-break; this is recorded as a measured follow-up, not silently changed.
-- Added `V3_FINAL_ACCEPTANCE_RUNBOOK.md` with the precise GitHub Actions, Android/Room populated migration, backup/restore and physical-device acceptance steps.
+- Added `docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md` with the precise GitHub Actions, Android/Room populated migration, backup/restore and physical-device acceptance steps.
 - Added `tools/verify_v3_final_acceptance.py` (11/11 static preparation checks) and wired it into the CI workflow. It explicitly labels itself as a static gate, not an Android test.
 - Environment check: Java/Javac and Kotlin compiler exist, but Gradle, Android SDK tools and ADB do not. No Gradle lint/build, JUnit, Room instrumentation, emulator, APK, signing, or device profiling was run.
 - App remains 2.1.24/code 28; Room 16; JSON backup 15. FSRS, signing identity and original `StudyForge_Plan.txt` unchanged. No APK produced. V3.0 is not accepted until the runbook's Android and device gates pass.
@@ -1029,7 +1297,7 @@ Implemented the next grouped accessibility pass for Study and Exam answer choice
 
 Reconciled the user-reported GitHub Actions Kotlin compiler diagnostics against the cumulative Batch 35 + V4-plan source ZIP. Fixed the missing required `QuestionEntity.answer` constructor argument in version snapshot validation; repaired Compose semantics imports and extension calls in Numerical Practice and Study content; corrected the Matching `selectableGroup` import and `role` semantics import; imported backup preflight validation rules in `StudyForgeApp`; and added a Map encoder overload that delegates to canonical Matching pair serialization. Updated two stale Python verifier expectations to assert the correct Compose APIs.
 
-All 74 Python commands in the Android workflow passed locally, including the 10k/50k host SQLite benchmark. Detailed output is in `BUILD_BATCH36_STATIC_CHECKS.log`. `python3 -m compileall -q tools` passed, and `MatchingOrderingRules.kt` passed a narrow Kotlin 1.9.0 syntax compile against signature-compatible `org.json` stubs. Android Gradle/Kotlin/Compose/KSP compile and lint were not executed because Gradle/Wrapper, JDK 17 and Android SDK/ADB are unavailable here. The next real GitHub Actions run must confirm the compile and lint tasks. No schema, FSRS, scheduling, app version, package/signing identity or original StudyForge plan changes.
+All 74 Python commands in the Android workflow passed locally, including the 10k/50k host SQLite benchmark. Detailed output is in `docs/archive/LEGACY_BATCH_RECORDS.md`. `python3 -m compileall -q tools` passed, and `MatchingOrderingRules.kt` passed a narrow Kotlin 1.9.0 syntax compile against signature-compatible `org.json` stubs. Android Gradle/Kotlin/Compose/KSP compile and lint were not executed because Gradle/Wrapper, JDK 17 and Android SDK/ADB are unavailable here. The next real GitHub Actions run must confirm the compile and lint tasks. No schema, FSRS, scheduling, app version, package/signing identity or original StudyForge plan changes.
 
 
 ## 2026-12-03 — V3.2 Batch 41.7 Study format renderer/loading investigation
@@ -1048,7 +1316,7 @@ All 79 non-benchmark Python commands in the Android workflow passed in bounded g
 
 ## 2026-12-08 — V3.2 Batch 41.7.15 Study Log action semantics
 
-Extended the Study Log accessibility pass beyond headings and live regions. Retry and Mark resolved now expose question-specific accessible action labels, and each failure entry announces whether it is resolved or unresolved. Visible labels, action callbacks, selected-question retry behavior, data/schema, FSRS and timeout behavior are unchanged. The dedicated accessibility verifier was extended. Toolchain bootstrap was attempted but timed out during APT repository refresh; Android compilation and runtime checks remain for GitHub Actions. Details: `V3.2_BATCH_41_7_15_STUDY_LOG_ACTION_SEMANTICS.md`.
+Extended the Study Log accessibility pass beyond headings and live regions. Retry and Mark resolved now expose question-specific accessible action labels, and each failure entry announces whether it is resolved or unresolved. Visible labels, action callbacks, selected-question retry behavior, data/schema, FSRS and timeout behavior are unchanged. The dedicated accessibility verifier was extended. Toolchain bootstrap was attempted but timed out during APT repository refresh; Android compilation and runtime checks remain for GitHub Actions. Details: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 
 ## 2026-12-08 — V3.2 Batch 41.7.19: Study Log search
@@ -1064,13 +1332,13 @@ Extended the Study Log accessibility pass beyond headings and live regions. Retr
 
 - Added an `Unread (n)` filter derived from the existing `isRead` state. It composes with All/Open/Resolved and text search; it is presentation-only and does not mutate read/resolved state or retry behavior.
 - Added a Compose regression for unread/read visibility, resolution/search composition and restoring read entries, plus `verify_v32_study_log_unread_filter.py` in Android CI.
-- Lightweight source verification is recorded in `BUILD_BATCH41_7_20_VERIFICATION_REPORT.md`. Android compilation and instrumentation remain CI gates; no intermediate phone test requested.
+- Lightweight source verification is recorded in `docs/archive/LEGACY_BATCH_RECORDS.md`. Android compilation and instrumentation remain CI gates; no intermediate phone test requested.
 - No schema, migration, app version, FSRS/scheduling, timeout, package/signing, navigation or original plan changes.
 
 
 ## 2026-12-08 — V3.2 Batch 41.7.21: Study Log chronological sorting
 
-Added newest-first default and oldest-first toggle to Study Log. Sorting follows resolution/unread/search filtering and uses deterministic ID tie-breaking for equal timestamps. Added a Compose card-position regression and CI-wired source verifier. Focused source checks passed 144/144 and Python compileall passed. Android Gradle/Compose build, lint, JUnit, instrumentation, APK and device checks remain unrun locally; GitHub Actions is required. User personal testing remains deferred until V3.10. No protected invariant changes. Details: `V3.2_BATCH_41_7_21_STUDY_LOG_SORT.md`.
+Added newest-first default and oldest-first toggle to Study Log. Sorting follows resolution/unread/search filtering and uses deterministic ID tie-breaking for equal timestamps. Added a Compose card-position regression and CI-wired source verifier. Focused source checks passed 144/144 and Python compileall passed. Android Gradle/Compose build, lint, JUnit, instrumentation, APK and device checks remain unrun locally; GitHub Actions is required. User personal testing remains deferred until V3.10. No protected invariant changes. Details: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ## 2026-12-08 — V3.2 Batch 41.7.22: Study Log mark-all-read
 
@@ -1079,7 +1347,7 @@ Added a conditional `Mark all read` header action that sends only unread log IDs
 
 ## 2026-12-08 — V3.2 Batch 41.7.23: Study Log expandable diagnostics
 
-Added per-entry Show/Hide details controls to reveal the complete question prompt, full failure message, full question ID and failure category while retaining compact previews by default. Expansion state is keyed to each stable log ID; the control exposes question-specific accessibility text and expanded/collapsed state. Added a Compose expansion/collapse regression and a 10-check CI-wired source verifier. Android build/instrumentation remains unrun locally and must be validated by GitHub Actions. No protected invariants changed; user testing remains deferred until V3.10. Details: `V3.2_BATCH_41_7_23_STUDY_LOG_EXPANDABLE_DIAGNOSTICS.md`.
+Added per-entry Show/Hide details controls to reveal the complete question prompt, full failure message, full question ID and failure category while retaining compact previews by default. Expansion state is keyed to each stable log ID; the control exposes question-specific accessibility text and expanded/collapsed state. Added a Compose expansion/collapse regression and a 10-check CI-wired source verifier. Android build/instrumentation remains unrun locally and must be validated by GitHub Actions. No protected invariants changed; user testing remains deferred until V3.10. Details: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 
 ## V3.2 Batch 41.7.24 — Study Log copy diagnostics (2026-12-08)
@@ -1088,13 +1356,41 @@ Added per-entry Show/Hide details controls to reveal the complete question promp
 - Added question-specific accessibility text and a Compose instrumentation test that checks actual clipboard contents. Added a 10-check source verifier to Android CI.
 - Focused checks: 174/174 across twelve verifiers; release metadata and backup schema checks passed; Python compileall passed.
 - Android compilation, lint, JUnit, Room/Compose instrumentation, APK and device verification remain pending GitHub Actions. No protected version/schema/FSRS/signing/navigation/original-plan changes.
-- Details: `V3.2_BATCH_41_7_24_STUDY_LOG_COPY_DIAGNOSTICS.md`; report: `BUILD_BATCH41_7_24_VERIFICATION_REPORT.md`.
+- Details: `docs/archive/LEGACY_BATCH_RECORDS.md`; report: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 
 ## 2026-12-08 — V3.2 Batch 41.7.25: Study Log filtered bulk diagnostics export
 
-Added `Copy visible (n)` to export exactly the Study Log records currently visible after resolution, unread, search and sorting controls. Each entry reuses the complete single-record diagnostic payload and is separated in a readable plain-text report with a total count. Added count-aware accessibility text and a Compose regression proving a search-hidden record is not copied. Added an 11-check source verifier to Android CI. Focused checks passed 185/185; release and backup-schema checks and Python compileall passed. Android compilation and instrumentation remain unrun locally and must pass in GitHub Actions. Protected version/schema/FSRS/signing/navigation/original-plan invariants remain unchanged; user device testing remains deferred until V3.10. Details: `V3.2_BATCH_41_7_25_STUDY_LOG_BULK_EXPORT.md`.
+Added `Copy visible (n)` to export exactly the Study Log records currently visible after resolution, unread, search and sorting controls. Each entry reuses the complete single-record diagnostic payload and is separated in a readable plain-text report with a total count. Added count-aware accessibility text and a Compose regression proving a search-hidden record is not copied. Added an 11-check source verifier to Android CI. Focused checks passed 185/185; release and backup-schema checks and Python compileall passed. Android compilation and instrumentation remain unrun locally and must pass in GitHub Actions. Protected version/schema/FSRS/signing/navigation/original-plan invariants remain unchanged; user device testing remains deferred until V3.10. Details: `docs/archive/LEGACY_BATCH_RECORDS.md`.
 
 ## 2026-12-08 — V3.2 Batch 41.7.27
 
 Implemented Study Log `Mark visible read (n)` for narrowed visible results. The operation uses the composed visible list and touches only unread IDs in that list; the global Mark all read action is unchanged. Added a Compose regression for search plus Resolved filtering and a 10-check CI source verifier. Study Log checks passed 141/141, Failure Log architecture 13/13, format-rendering source checks 33/33, release/backup/migration/integrity preparation checks passed, and Python compileall passed. Android compilation and runtime instrumentation remain pending CI; no phone testing requested before V3.10.
+
+## 2026-12-09 — V3.2 Batch 41.36: Mega Batch 1 preset collection-reference consistency
+
+Backup review identified two separate code paths reconciling preset collection references. Added `BackupPresetCollectionRules` as the shared restore boundary and routed both saved-filter and study-session presets through it after collection upserts. A reference to an incoming or already-existing collection remains intact; a dangling saved-filter reference becomes null and a dangling session reference becomes the established empty/All value. Tests assert unrelated fields are preserved. Added six JVM test cases and CI verifier `verify_backup_preset_collection_reconciliation.py` (13/13). Existing preset identity (14/14), compatibility matrix (30/30), collection identity (10/10), collection-link integrity (15/15), saved-session collection restore (13/13), advanced integrity (12/12), and backup round-trip acceptance (13/13) verifiers pass; Python compileall passes. Android/Kotlin/JUnit/Room runtime verification was not run; the current environment lacks the Android build toolchain. All protected app/schema/scheduler/signing/offline/timeout/navigation invariants and the original blueprint checksum remain unchanged. Device testing stays deferred until V3.10.
+
+
+## 2026-12-10 — V3.2 Batch 41.68: backup snapshot scalability guardrail
+
+Added a CI-wired static verifier ensuring every complete-table backup read remains inside the single Room transaction, all persisted content/history tables remain in the snapshot and JSON output, JSON serialization starts after the snapshot closes, and CSV import retains its bulk upsert. This protects the backup consistency boundary while Mega Batch 2 continues; no runtime behavior or schema changed. Guardrail passed 13/13; Study Log/full-table 23/23; bounded ID queries 15/15; tag maintenance 13/13; Python compileall passed. Android build and runtime suites were not run.
+
+## 2026-12-10 — V3.2 Batch 41.69: remaining full-scan budget guardrail
+
+Completed a production call-site audit of the remaining full-entity table reads and large relationship hydration paths. Added `verify_v32_remaining_full_scan_budget.py` and registered it in Android CI. The 24 checks ensure all eleven intentional full-table entity reads remain exclusive to the complete, single-transaction backup snapshot; backup JSON serialization uses only the captured snapshot; bulk question-version relationship hydration continues to chunk IDs at 900; and Study Log history remains screen-scoped, deterministically ordered, virtualized, and not silently truncated. No runtime behavior or schema changed.
+
+
+## 2026-12-10 — V3.2 Batch 41.70: Mega Batch 2 closure
+
+Closed the promised three-update Mega Batch 2 sequence. Added `verify_v32_mega_batch2_closure.py`, a CI-wired 42-check gate confirming the key scalability verifiers remain present and CI-executed, the intentional complete-table backup snapshot boundary remains protected, Study Log history stays complete/screen-scoped/virtualized/deterministic, and app/schema/blueprint invariants remain unchanged. Added `docs/reference/STUDY_LOG_DATABASE_PAGINATION_DESIGN.md` to specify a stable `(occurredAt, id)` keyset cursor and the required database-backed parity for search, filters, investigations, insights, unread counts, bulk actions and exports before any pagination limit is introduced. Fixed a stale backup-restore verifier expectation: it now checks bounded ID-only lookup of referenced question IDs rather than the removed full-table identity scan (15/15).
+
+Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full-table/Study Log 23/23; bounded ID sets 15/15; tag keyset 13/13; bulk Question Pack/tag 14/14; bulk Library 15/15; unbounded DAO removal 20/20; bounded load 11/11; tag counts 8/8; root observer budget 6/6; screen-scoped observers 18/18; Numerical Practice projection 12/12; backup restore batching 15/15; backup restore projection/version batching 16/16; Python compileall passed. No runtime/schema changes. Android build/JUnit/Room/lint/APK/emulator/CI/device tests were not run. Protected app 2.1.24/code 28, Room 17, backup 15, and original plan checksum remain unchanged. Mega Batch 2 is source/static-hardening complete; V3 acceptance remains open.
+
+
+## 2026-12-11 — V3.2 Batch 41.99: Numerical Practice chapter/regeneration UI acceptance
+
+- Added an Android Compose regression against the production `NumericalPracticeScreen`, rather than testing only the template engine. The scenario loads verified Physics equations from separate chapters, selects the Forces chapter, confirms the queue narrows to its single matching equation, submits an answer, taps **New values**, and asserts the generated prompt actually changes before answer entry is re-enabled.
+- Added CI-wired `tools/verify_v32_numerical_practice_ui_acceptance.py` (**10/10**) to keep the UI test, chapter-scoped queue, answered-only regeneration control, and distinct-prior-variant generation contract connected. CI Python verifier inventory is now **198** unique commands (**4/4** inventory checks). Python `compileall` passed.
+- This closes a missing *runtime-test source* for two user-visible Numerical Practice promises: chapter filtering and fresh values after an answered attempt. It does not claim that Compose/Android execution has passed; the new test will execute at the V3.5 Android CI checkpoint.
+- No production behavior, Room/backup schema, migration, app version/code, FSRS/scheduling, signing/package identity, offline-first behavior, or original blueprint was changed. Phone testing remains deferred until V3.10.

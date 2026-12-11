@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Guard current batch metadata and chronological development-log continuity."""
+from pathlib import Path
+import hashlib
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+BATCH = "V3.2 Batch 41.99"
+EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
+checks = []
+
+def check(label: str, condition: bool) -> None:
+    checks.append((label, bool(condition)))
+
+handoff = (ROOT / "HANDOFF_FOR_NEW_CHAT.md").read_text()
+project = (ROOT / "PROJECT_PLAN.md").read_text()
+implementation = (ROOT / "IMPLEMENTATION_STATUS.md").read_text()
+build = (ROOT / "BUILD_STATUS.md").read_text()
+roadmap = (ROOT / "ROADMAP.md").read_text()
+delivery = (ROOT / "VERSION_3_DELIVERY_PLAN.md").read_text()
+log = (ROOT / "DEVELOPMENT_LOG.md").read_text()
+
+check("handoff names current cumulative ZIP", f"Current source ZIP:** {BATCH}" in handoff)
+check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
+check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-11)"))
+check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-11)"))
+check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0].endswith(BATCH + " — Numerical Practice UI acceptance coverage (2026-12-11)"))
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 41.98 (2026-12-11)")
+check("development log preserves Batch 41.83 entry", "## V3.2 Batch 41.83 — canonical runtime routing" in log)
+check("development log preserves Batch 41.82 entry", "## V3.2 Batch 41.82 — derivation payload integrity and lossless editor serialization" in log)
+check("development log preserves Batch 41.81 entry", "## V3.2 Batch 41.81 — canonical advanced-format dispatch and import validation" in log)
+check("development log preserves Batch 41.79 entry", "## V3.2 Batch 41.79 — Study session snapshot restoration hardening" in log)
+check("development log preserves Batch 41.78 entry", "## V3.2 Batch 41.78 — CI regression inventory and saved-session backup verifier alignment" in log)
+check("development log preserves Batch 41.77 entry", "## V3.2 Batch 41.77 — unfiltered Study queue index fast paths" in log)
+check("development log preserves Batch 41.76 entry", "## V3.2 Batch 41.76 — bulk collection integrity and CI verifier alignment" in log)
+check("development log preserves Batch 41.74 entry", "## V3.2 Batch 41.74 — development-log recovery and audit-guard repair" in log)
+check("development log preserves Batch 41.73 entry", "## V3.2 Batch 41.73 — rapid-batch completeness audit" in log)
+check("development log preserves Batch 41.72 entry", "## V3.2 Batch 41.72 — recoverable optional Study content failures" in log)
+check("development log preserves Batch 41.71 entry", "## V3.2 Batch 41.71 — V3 acceptance verifier path repair" in log)
+check("development log is not a copied build-status document", not log.startswith("# Build and verification status"))
+check("V3.5 Android checkpoint remains explicit", "V3.5" in roadmap and "V3.5 readiness gates" in build)
+check("V3.10 device acceptance remains explicit", "V3.10" in handoff and "V3.10" in roadmap)
+actual_plan_sha = hashlib.sha256((ROOT / "StudyForge_Plan.txt").read_bytes()).hexdigest()
+check("original plan checksum remains protected", actual_plan_sha == EXPECTED_PLAN_SHA256)
+root_markdown = list(ROOT.glob("*.md"))
+check("active root Markdown document count remains 13", len(root_markdown) == 13)
+check("current project plan no longer reports stale Batch 41.71", "Current source development is V3.2 Batch 41.71" not in project)
+check("advanced-format canonicalization verifier remains in CI", "tools/verify_v32_format_type_canonicalization.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("numerical physics unit and distractor regression tests are present", "physicsDerivedUnitsAndCommonAliasesConvertWithinTheirDimensions" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text() and "distractorsRemainDistinctForSmallAnswersAndLargeToleranceBands" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text())
+check("new Study snapshot restoration verifier remains in CI", "tools/verify_v32_study_session_snapshot_restore.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("derivation payload integrity verifier remains in CI", "tools/verify_v32_derivation_payload_integrity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Study runtime canonical-routing verifier remains in CI", "tools/verify_v32_study_format_canonical_routing.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("question-format lifecycle verifier remains in CI", "tools/verify_v32_format_lifecycle_canonicalization.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("backup question-payload semantic verifier remains in CI", "tools/verify_v32_backup_question_payload_semantics.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.86 handoff records complete backup payload validation", "complete question-payload semantics for backup restore" in handoff)
+check("Batch 41.87 handoff records complete version-recovery validation", "complete semantic validation to saved question-version restore" in handoff)
+check("Batch 41.87 version-snapshot semantic verifier remains in CI", "tools/verify_v32_version_snapshot_semantic_completeness.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.88 snapshot-envelope verifier remains in CI", "tools/verify_v32_version_snapshot_envelope_integrity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.88 handoff records envelope and stable identity checks", "snapshot envelope completeness and stable child/collection identity" in handoff)
+check("Batch 41.89 authoring payload parity verifier remains in CI", "tools/verify_v32_authoring_payload_parity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.89 handoff records shared final authoring validation", "shared advanced-format authoring acceptance gate" in handoff)
+check("Batch 41.90 Exam evaluation verifier remains in CI", "tools/verify_v32_exam_question_evaluation.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.90 handoff records unified Exam evaluation", "shared Exam response evaluation and weighted-result consistency" in handoff)
+
+
+check("Batch 41.90 history preserves chronological entry", "## V3.2 Batch 41.90 — shared Exam response evaluation and weighted-result consistency" in log)
+check("Batch 41.91 Exam history parity verifier remains in CI", "tools/verify_v32_exam_attempt_history_parity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.91 handoff records self-contained Numerical history", "self-contained Exam history and advanced-response parity" in handoff)
+check("Batch 41.91 records readable Image Occlusion and Multipart history", "improved Image Occlusion/Multipart history detail" in handoff)
+
+check("Batch 41.92 Exam history parity verifier remains in CI", "tools/verify_v32_exam_attempt_history_parity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.92 handoff records strict snapshot and cross-format history coverage", "Batch 41.92 tightened Numerical snapshot validation" in handoff)
+check("Batch 41.92 Room round-trip and Compose history fixtures are present", "examHistoryItemsJsonRoundTripsAdvancedResponseSnapshots" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text() and "examHistoryRendersSavedMultiSelectMatchingAndOrderingResponses" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+check("Batch 41.92 Study Log retry-context test is present", "studyLogRetryUsesSavedQuestionIdentityAndPreservesFailureContext" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+
+
+check("Batch 41.93 Exam snapshot semantic verifier remains in CI", "tools/verify_v32_exam_snapshot_semantic_integrity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.93 handoff records strict Exam history semantics", "strict Exam history semantics for backup restore" in handoff)
+check("Batch 41.93 protects legacy history and Multipart award bounds", "awarded points above saved possible points" in handoff and "remain readable" in handoff)
+
+check("Batch 41.94 Exam history evaluator-parity verifier remains in CI", "tools/verify_v32_exam_history_evaluator_parity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.94 handoff records live/history status parity", "live Exam and reopened-history status parity" in handoff)
+check("Batch 41.94 preserves incomplete Image Occlusion parity coverage", "incompleteImageOcclusionHistoryMatchesLiveExamEvaluation" in (ROOT / "app/src/test/java/com/studyforge/app/data/ExamResponseStatusRulesTest.kt").read_text())
+check("Batch 41.95 Study Log retry read-state verifier remains in CI", "tools/verify_v32_study_log_retry_read_state.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.95 handoff records retry unread-state preservation", "failed/deleted-source retries do not silently mark unresolved failures read" in handoff)
+check("Batch 41.95 regression covers deleted source and unread preservation", "retryingStudyLogEntryPreservesUnreadStateUntilExplicitlyMarkedRead" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+
+check("Batch 41.96 review-history projection verifier remains in CI", "tools/verify_v32_backup_review_log_integrity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.96 handoff records independent review-question projection", "checked against the incoming question identities plus existing Room question IDs" in handoff)
+check("Batch 41.96 tests unlinked incoming question identities", "availableQuestionProjectionIncludesOnlyIncomingAndExistingIdentities" in (ROOT / "app/src/test/java/com/studyforge/app/data/BackupReviewLogRulesTest.kt").read_text())
+
+check("Batch 41.97A Study Log keyset verifier remains in CI", "tools/verify_v32_study_log_keyset.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.97B paged UI verifier remains in CI", "tools/verify_v32_study_log_paged_ui.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.97B production UI no longer observes the full log table", "observeStudyFailureLogs()" not in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text())
+check("Batch 41.97B Room page/insight/export regression source is present", "studyLogDatabasePagesKeepGlobalInsightsAndIncidentHistoryIndependent" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text())
+check("Batch 41.97B handoff records complete screen migration", "migrated production UI consumers to bounded SQL pages" in handoff)
+check("V3 acceptance runbook uses Room schema 17", "| Room schema | `17` |" in (ROOT / "docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md").read_text())
+
+
+check("Batch 41.97C Study Log benchmark is registered in CI", "tools/benchmark_v32_study_log.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.97C benchmark models the Room entity indexes", "index_study_failure_logs_occurredAt" in (ROOT / "tools/benchmark_v32_study_log.py").read_text() and "index_study_failure_logs_isRead" in (ROOT / "tools/benchmark_v32_study_log.py").read_text())
+check("Batch 41.97C handoff records host-only benchmark limits", "host-only measurements, not Android/Room/device certification" in handoff)
+
+check("Batch 41.99 Numerical Practice UI acceptance verifier remains registered", "tools/verify_v32_numerical_practice_ui_acceptance.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.99 handoff records chapter and changed-value Compose coverage", "chapter filtering and changed-value regeneration after answer submission" in handoff)
+check("Batch 41.98 CI preflight guard-alignment verifier remains registered", "tools/verify_v35_preflight_guard_alignment.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 41.98 handoff records repaired stale CI guard assumptions", "repaired eleven stale CI source-guard assumptions" in handoff)
+
+for label, ok in checks:
+    print(f"{'PASS' if ok else 'FAIL'}: {label}")
+print(f"RESULT: {sum(ok for _, ok in checks)}/{len(checks)} checks passed")
+sys.exit(0 if all(ok for _, ok in checks) else 1)

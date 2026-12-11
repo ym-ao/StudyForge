@@ -74,7 +74,7 @@ For every verification run, record:
 
 Distinguish static source checks, host SQLite checks, Kotlin-only harnesses, Android Gradle/JUnit, Room instrumentation, CI, emulator, and physical-device acceptance. One category does not substitute for another.
 
-Do not call StudyForge V3.0 accepted or release-ready while any required gate in `V3_FINAL_ACCEPTANCE_RUNBOOK.md` remains unverified or explicitly deferred by the user.
+Do not call StudyForge V3.0 accepted or release-ready while any required gate in `docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md` remains unverified or explicitly deferred by the user.
 
 ## Official Android command-line tools package checked for this handoff
 

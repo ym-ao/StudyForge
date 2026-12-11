@@ -7,7 +7,7 @@ tests = (root / "app/src/test/java/com/studyforge/app/data/DerivationRulesTest.k
 editor = (root / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
 checks = {
     "legacy three-column derivations remain parseable": "split('|', limit = 5)" in rules and "acceptedAnswers: List<String> = emptyList()" in rules,
-    "optional step hints are parsed and length-bounded": "hint = parts.getOrNull(4).orEmpty().trim()" in rules and "it.hint.length > 1000" in rules,
+    "optional step hints are parsed and length-bounded": "hint = decodeField(parts.getOrNull(4).orEmpty()).trim()" in rules and "it.hint.length > 1000" in rules,
     "learner can reveal and hide a hint": 'Text(if (hintRevealed) "Hide hint" else "Show hint")' in ui and "if (hintRevealed) Card" in ui,
     "hint state resets on step navigation": "hintRevealed = false" in ui,
     "accepted alternatives are bounded": "acceptedAnswers.size > 12" in rules and "at most 12 accepted alternatives" in rules,

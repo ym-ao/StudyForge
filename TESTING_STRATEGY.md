@@ -38,7 +38,7 @@ For a bug, start with the narrowest reproducer and targeted test. Escalate to fu
 
 These are planned checkpoints, not permission to defer a known serious defect. If a critical bug appears before a checkpoint, investigate and test it immediately.
 
-The current V3.0 Batch 9 handoff has its own immediate acceptance gates. This future cadence does **not** defer the current V3.0 acceptance work: follow `HANDOFF_FOR_NEW_CHAT.md` and `V3_FINAL_ACCEPTANCE_RUNBOOK.md` first.
+The current V3.0 Batch 9 handoff has its own immediate acceptance gates. This future cadence does **not** defer the current V3.0 acceptance work: follow `HANDOFF_FOR_NEW_CHAT.md` and `docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md` first.
 
 ## 3. Feature-completion gates
 
@@ -98,6 +98,6 @@ Every new development session must read, in order:
 1. `HANDOFF_FOR_NEW_CHAT.md`
 2. `TOOLING.md`
 3. `TESTING_STRATEGY.md`
-4. `V3_FINAL_ACCEPTANCE_RUNBOOK.md` when working on V3.0 acceptance
+4. `docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md` when working on V3.0 acceptance
 
 Before using resource-intensive tools, inspect what is already installed and what the current task actually needs. Reuse verified installations and caches. Follow the cadence above rather than reflexively running the full suite after every small batch.

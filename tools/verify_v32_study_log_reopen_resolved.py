@@ -16,7 +16,7 @@ checks = {
     "resolved entries expose reopen instead of resolve": 'if (log.isResolved) onReopenResolved(log.id) else onMarkResolved(log.id)' in screen,
     "per-entry action label reflects current resolution state": 'Text(if (log.isResolved) "Reopen" else "Mark resolved")' in screen,
     "Room update changes only resolution state": 'UPDATE study_failure_logs SET isResolved = 0 WHERE id = :id' in db,
-    "screen callback is wired to Room DAO": "onReopenResolved = { id -> scope.launch { dao.reopenStudyFailureLog(id) } }" in app,
+    "screen callback is wired to Room DAO": "onReopenResolved = { id -> dao.reopenStudyFailureLog(id) }" in app and "onReopenResolved(log.id)" in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogPagedScreen.kt").read_text(),
     "Compose regression covers filtered bulk and per-entry reopen": "studyLogCanReopenResolvedEntriesWithoutChangingReadStateOrOtherEntries" in test,
     "Compose regression protects read state and hidden records": 'assertTrue(markedRead.isEmpty())' in test and 'assertTrue(markedUnread.isEmpty())' in test and '!reopened.contains("resolved-hidden")' in test,
     "no schema version change introduced": "reopenStudyFailureLog" in db and "@Database" in db,

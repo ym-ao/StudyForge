@@ -1,0 +1,22 @@
+{
+  "app": "StudyForge",
+  "schemaVersion": 14,
+  "questions": [
+    {
+      "id": "legacy-v14-q1",
+      "prompt": "Legacy prompt",
+      "answer": "Legacy answer",
+      "type": "Flashcard",
+      "sourceTitle": "Old source title",
+      "sourceDetail": "Old source detail"
+    }
+  ],
+  "savedFilterPresets": [
+    {
+      "id": "legacy-v14-filter",
+      "name": "Legacy filter",
+      "sourceTitle": "Old preset source",
+      "sourceDetail": "Old preset detail"
+    }
+  ]
+}

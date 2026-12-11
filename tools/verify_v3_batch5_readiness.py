@@ -18,7 +18,7 @@ checks = {
     "Progress screen receives the Room aggregate projection": "coreStats: ProgressCoreStats" in SCREENS and "coreStats = progressStats" in APP,
     "Progress UI reads aggregate counts instead of recounting full question and log lists": "coreStats.totalReviews.toString()" in SCREENS and "coreStats.questionCount" in SCREENS,
     "Room runtime test verifies dashboard and Progress aggregates": "dashboardAndProgressAggregatesAreComputedByRoom" in RUNTIME,
-    "Batch 5 baseline preserved schema 15 without an app-version bump": "Room schema 15" in (ROOT / "V3_BATCH_5_HOME_PROGRESS_AGGREGATES.md").read_text() and 'versionName = "2.1.24"' in (ROOT / "app/build.gradle.kts").read_text(),
+    "Batch 5 baseline preserved schema 15 without an app-version bump": "Room schema 15" in (ROOT / "docs/archive/LEGACY_BATCH_RECORDS.md").read_text() and 'versionName = "2.1.24"' in (ROOT / "app/build.gradle.kts").read_text(),
 }
 
 for label, passed in checks.items():

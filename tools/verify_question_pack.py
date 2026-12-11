@@ -8,6 +8,7 @@ codec = (ROOT / "app/src/main/java/com/studyforge/app/data/QuestionPackCodec.kt"
 ui = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
 study = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text()
 engine = (ROOT / "app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt").read_text()
+authoring = (ROOT / "app/src/main/java/com/studyforge/app/data/QuestionAuthoringRules.kt").read_text()
 backup = ui[ui.index("fun importBackup"):ui.index("\n}", ui.index("fun importBackup")) + 2]
 tests = (ROOT / "app/src/test/java/com/studyforge/app/data/QuestionPackCodecTest.kt").read_text()
 sample = json.loads((ROOT / "samples/studyforge-numerical-question-pack.sfq.json").read_text())
@@ -21,19 +22,19 @@ checks = {
     "image occlusion explicitly unsupported": 'rawType.equals("Image Occlusion", true)' in codec and "unsupported += id" in codec,
     "unknown rich-content kinds surfaced as unsupported": "unsupportedContent +=" in codec and "supportedBlockKinds" in codec,
     "supported advanced question types": all(f'"{x}"' in (ROOT / 'app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt').read_text() for x in ["Flashcard", "MCQ", "True/False", "Multi-select", "Cloze", "Matching", "Ordering", "Numerical", "Multipart", "Derivation"]) and 'QuestionFormatRegistry.questionPackV1Types()' in codec,
-    "numerical template codec validation": "NumericalTemplateCodec.fromContentBlocks" in codec and "undefined variable" in codec,
-    "placeholder regex escapes both braces": 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in codec and 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in engine,
+    "numerical template codec validation": "validateImportedNumerical(question, blocks)" in codec and "NumericalTemplateCodec.fromContentBlocks" in authoring and "undefined variable" in authoring,
+    "placeholder regex escapes both braces": 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in authoring and 'Regex("\\\\{([A-Za-z][A-Za-z0-9_]*)\\\\}")' in engine,
     "numerical engine substitutes prompt and explanation placeholders": "private fun substitute" in engine and "generatedPromptAndExplanationReplaceEveryDeclaredPlaceholder" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text(),
     "Study loads multipart part rows into the bounded current/next cache": "loadQuestionParts(missingPartIds)" in study and "activeQuestionParts = questionPartsCache[q.id].orEmpty()" in study and "questionPartsCache.containsKey(q.id)" in study,
-    "Study reveals child answers instead of parent placeholder": 'else if (q.type == "Multipart")' in study and 'Text("Answer"' in study,
+    "Study reveals child answers instead of parent placeholder": 'else if (canonicalQuestionType(q) == "Multipart")' in study and 'Text("Answer"' in study,
     "draft numerical template explains re-verification requirement": "Needs review" in (ROOT / "app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt").read_text() and "authoringStatus != \"VERIFIED\"" in (ROOT / "app/src/main/java/com/studyforge/app/ui/NumericalPracticeScreen.kt").read_text(),
     "import preview explains numerical re-verification": "mark each template Verified" in ui,
     "import preview explains multipart part handling": "Study shows each part" in ui,
     "rich content and multipart serialized": '"contentBlocks"' in codec and '"parts"' in codec and "QuestionPartEntity" in codec,
     "duplicate IDs skipped": "existingIds" in codec and "duplicates += id" in codec,
     "draft-only import": 'status = "Draft"' in codec and 'Text("Import as Drafts")' in ui,
-    "verified numerical templates downgraded until re-verification": 'authoringStatus = "DRAFT"' in codec and "QuestionPackCodec.asDraft(item)" in ui,
-    "transactional import and duplicate recheck": "database.withTransaction" in ui and "dao.getQuestion(item.question.id)" in ui,
+    "verified numerical templates downgraded until re-verification": 'authoringStatus = "DRAFT"' in codec and "map(QuestionPackCodec::asDraft)" in ui,
+    "transactional import and duplicate recheck": "database.withTransaction" in ui and "dao.getExistingQuestionIds(it)" in ui and "dao.upsertQuestions(draftQuestions)" in ui,
     "full backup importer remains isolated": 'root.optString("app") == "StudyForge"' in backup and "schemaVersion in 1..15" in backup,
     "separate picker and preview": "onImportQuestionPack" in ui and "Preview StudyForge Question Pack" in ui,
     "round-trip and validation tests present": all(x in tests for x in ["questionPackRoundTripsRichBlocksAndMultipartParts", "rejectsUnknownNumericalPlaceholders", "rejectsMalformedNumericalPlaceholderBraces", "verifiedNumericalTemplatesBecomeDraftUntilLocallyReverified", "reportsUnknownRichContentAsUnsupportedInsteadOfDroppingIt", "rejectsMalformedNumericalEquation", "skipsExistingAndRepeatedQuestionIds", "rejectsInvalidTypesAndSeparatesImageOcclusion"]),

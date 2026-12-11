@@ -38,8 +38,8 @@ checks = {
     "Invalid or unknown session modes safely fall back to Practice": '?: "Practice"' in restore,
     "Imported session names are trimmed, bounded and nonblank": 'o.optString("name").trim().take(50)' in restore and 'if (name.isNotBlank())' in restore,
     "Imported question limits are bounded to the supported range": 'o.optInt("questionLimit", 20).coerceIn(1, 500)' in restore,
-    "Imported session collection references are checked against restored collections": 'validCollectionIdsForSessions' in app and 'preset.collectionId.takeIf { it.isBlank() || it in validCollectionIdsForSessions }.orEmpty()' in app,
-    "Session presets remain gated to backup schema version 8 and newer": 'if (schemaVersion >= 8)' in app and 'dao.upsertStudySessionPresets(importedSessionPresets.map' in app,
+    "Imported session collection references use bounded stable-ID reconciliation": all(token in app for token in ('val sessionCollectionIds = importedSessionPresets.map { it.collectionId }', 'sessionCollectionIds.distinct().chunked(900)', 'dao.getExistingCollectionIds(it)', 'BackupPresetCollectionRules.reconcileStudySessions(importedSessionPresets, validSessionCollectionIds)')),
+    "Session presets remain gated to backup schema version 8 and newer": 'if (schemaVersion >= 8)' in app and 'dao.upsertStudySessionPresets(' in app,
     "Current backup schema remains version 15": 'put("schemaVersion", 15)' in app,
     "Backup round-trip verifier is wired into Android CI": 'tools/verify_v32_forgotten_backup_roundtrip.py' in workflow,
 }

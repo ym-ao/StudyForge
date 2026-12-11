@@ -11,7 +11,7 @@ editor = (root / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").rea
 study = (root / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text()
 content = (root / "app/src/main/java/com/studyforge/app/ui/StudyContent.kt").read_text()
 tests = (root / "app/src/test/java/com/studyforge/app/data/ImageOcclusionRulesTest.kt").read_text()
-backup = (root / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
+backup = (root / "app/src/main/java/com/studyforge/app/data/BackupAdvancedIntegrityRules.kt").read_text()
 interchange = (root / "app/src/main/java/com/studyforge/app/data/QuestionInterchange.kt").read_text()
 registry = (root / "app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt").read_text()
 repository = (root / "app/src/main/java/com/studyforge/app/data/QuestionRepository.kt").read_text()
@@ -24,22 +24,22 @@ checks += [
     ("canonical response JSON", "fun encodeResponse" in rules and "fun decodeResponse" in rules),
     ("complete response gating", "fun hasCompleteResponse" in rules),
     ("label grading ignores accidental whitespace and preserves case", "fun isCorrect" in rules and "normalizeLabel(label) == normalizeLabel(response[id].orEmpty())" in rules),
-    ("pre-import image validation", "validateImportedImageOcclusion" in authoring and "validateImportedImageOcclusion(question" in backup),
+    ("pre-import and shared authoring image validation", "validateImportedImageOcclusion" in authoring and "validateImportedImageOcclusion(question" in backup and "validateImportedImageOcclusion(question, blocks)?.let" in authoring),
     ("embedded image required", "has no embedded diagram image" in authoring),
     ("alt text required", "needs an accessible diagram description" in authoring),
     ("editor type and region syntax", '"Image Occlusion"' in editor and "id|x|y|width|height|correct label" in editor),
     ("editor requires image", "Add an embedded diagram image" in editor),
     ("image region mask renderer", "fun ImageOcclusionDiagram" in content and "region.width" in content),
     ("study answer entry and reveal", "Label each numbered region" in study and "revealAnswers = checked" in study),
-    ("study avoids duplicate unmasked image", 'q.type != "Image Occlusion"' in study),
-    ("exam response and grading", "hasImageOcclusion" in study and "AdvancedQuestionResponseRules.isCorrect(q.type, q.answer, q.optionsJson" in study and "ImageOcclusionRules.isCorrect(answerEncoded, responseEncoded)" in (root / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text()),
-    ("CSV excludes media-only format", 'filterNot { it.type == \"Image Occlusion\" }' in interchange),
+    ("study avoids duplicate unmasked image", 'canonicalQuestionType(q) != "Image Occlusion"' in study),
+    ("exam response and grading", "hasImageOcclusion" in study and "AdvancedQuestionResponseRules.isCorrect(canonicalQuestionType(q), q.answer, q.optionsJson" in study and "ImageOcclusionRules.isCorrect(answerEncoded, responseEncoded)" in (root / "app/src/main/java/com/studyforge/app/data/AdvancedQuestionResponseRules.kt").read_text()),
+    ("CSV excludes media-only format", 'QuestionFormatRegistry.matches(it.type, \"Image Occlusion\")' in interchange),
     ("library and study type filters", '"Image Occlusion"' in (root / "app/src/main/java/com/studyforge/app/ui/PagedLibraryScreen.kt").read_text() and '"Image Occlusion"' in study),
     ("Exam registry and SQL query support Image Occlusion",
      'Definition("Image Occlusion", "image_occlusion_regions", Destination.STANDARD_REVIEW, questionPackV1 = false, examSupported = true)' in registry
      and "QuestionFormatRegistry.examSupportedTypes()" in repository
-     and "lower(q.type) IN (:examSupportedTypes)" in database
-     and ":mode != 'Exam' OR lower(q.type) IN (:examSupportedTypes)" in database),
+     and "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') IN (:examSupportedTypes)" in database
+     and ":mode != 'Exam' OR trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') IN (:examSupportedTypes)" in database),
     ("JUnit regression source exists", (root / "app/src/test/java/com/studyforge/app/data/ImageOcclusionRulesTest.kt").exists()),
     ("diagram masks expose screen-reader descriptions", "semantics(mergeDescendants = true)" in content and "answer hidden" in content),
     ("revealed masks announce the correct label", "region.label" in content and "contentDescription" in content),

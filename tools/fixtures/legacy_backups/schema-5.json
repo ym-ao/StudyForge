@@ -1,0 +1,15 @@
+{
+  "app": "StudyForge",
+  "schemaVersion": 5,
+  "questions": [
+    {
+      "id": "legacy-v5-q1",
+      "prompt": "Legacy prompt",
+      "answer": "Legacy answer",
+      "type": "Flashcard",
+      "easeFactor": 2.35,
+      "learningState": "Review",
+      "learningStepIndex": 2
+    }
+  ]
+}

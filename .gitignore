@@ -17,3 +17,7 @@ release-key.jks
 # Local Android toolchain state
 .local/
 .android/
+
+# Local Python verifier artifacts
+__pycache__/
+*.py[cod]
