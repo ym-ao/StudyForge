@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.test.fetchSemanticsNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.studyforge.app.data.ClozeRules
 import com.studyforge.app.data.DerivationRules
@@ -925,7 +924,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-details-expand-one").assertDoesNotExist()
         composeRule.onNodeWithTag("study-log-details-expand-two").assertDoesNotExist()
 
-        composeRule.onNodeWithText("Show details").first().performClick()
+        composeRule.onNodeWithText("Show details").onFirst().performClick()
         composeRule.onNodeWithTag("study-log-details-expand-one").assertExists()
         composeRule.onNodeWithTag("study-log-details-expand-two").assertDoesNotExist()
     }

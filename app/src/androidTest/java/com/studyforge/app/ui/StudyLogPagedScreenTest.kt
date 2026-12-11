@@ -2,7 +2,6 @@ package com.studyforge.app.ui
 
 import android.content.Context
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.test.assertExists
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -45,20 +44,22 @@ class StudyLogPagedScreenTest {
     fun productionScreenLoadsFiftyRowsThenContinuesTheKeysetPage() = runBlocking {
         val dao = database.dao()
         val base = 1_700_000_000_000L
-        dao.insertStudyFailureLogs((0 until 51).map { index ->
-            StudyFailureLogEntity(
-                id = "paged-ui-${index.toString().padStart(3, '0')}",
-                questionId = "question-$index",
-                questionPrompt = "Study Log prompt $index",
-                questionType = "MCQ",
-                subject = "Physics",
-                chapter = "Chapter 1",
-                failureCategory = "LOAD_ERROR",
-                message = "Synthetic loading failure $index",
-                durationMillis = 3_000L,
-                occurredAt = base + index
+        (0 until 51).forEach { index ->
+            dao.insertStudyFailureLog(
+                StudyFailureLogEntity(
+                    id = "paged-ui-${index.toString().padStart(3, '0')}",
+                    questionId = "question-$index",
+                    questionPrompt = "Study Log prompt $index",
+                    questionType = "MCQ",
+                    subject = "Physics",
+                    chapter = "Chapter 1",
+                    failureCategory = "LOAD_ERROR",
+                    message = "Synthetic loading failure $index",
+                    durationMillis = 3_000L,
+                    occurredAt = base + index
+                )
             )
-        })
+        }
         val repository = StudyLogRepository(dao, database)
 
         composeRule.setContent {

@@ -1,9 +1,7 @@
-# Roadmap — current focus: V3.2 Batch 42.08
+# Roadmap — current focus: V3.2 Batch 42.09
 
-- Batch 42.08 fixes the shared numerical placeholder-display defect behind the two reported remaining unit-test failures. It renders each generated variable using its configured decimal precision; GitHub Actions must rerun the full JUnit task to confirm.
-- Batch 42.07 repaired four earlier unit-test regressions across backup version restore, Image Occlusion response status and numerical MCQ/display behavior; the subsequent CI run reduced the failures to two placeholder-display assertions.
-- Batch 42.06 aligns the Exam-history verifier with the existing safe Image Occlusion label lookup. Android build certification remains pending.
-
+- Batch 42.09 repairs Android instrumentation-test source compilation after the supplied CI run passed all 378 JVM unit tests and Android lint, but stopped before connected tests. Next gate: confirm Android-test compilation and execute connected Room/UI tests in GitHub Actions.
+- Batch 42.08 fixed the shared numerical placeholder-display defect; the uploaded CI run subsequently passed all 378 JVM unit tests.
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
 

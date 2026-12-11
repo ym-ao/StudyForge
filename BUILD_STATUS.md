@@ -1,4 +1,9 @@
-# Build and verification status — V3.2 Batch 42.08 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.09 (2026-12-12)
+
+## V3.2 Batch 42.09 — Android instrumentation-test compilation repairs (2026-12-12)
+
+- Supplied GitHub Actions run: migration/backup checks **passed**; `:app:lintDebug` **passed**; `:app:testDebugUnitTest` **passed (378 tests, 0 failures)**; Android emulator **booted**.
+- Connected-test stage failed at `:app:compileDebugAndroidTestKotlin` with four test-source errors. Batch 42.09 repairs those sources. The connected Android/Room runtime tests have not yet run successfully; rerun GitHub Actions to confirm.
 
 ## V3.2 Batch 42.08 — Numerical placeholder precision and deterministic generation regression (2026-12-12)
 

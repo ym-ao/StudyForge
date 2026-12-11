@@ -1,4 +1,11 @@
-# Implementation status — V3.2 Batch 42.08 (2026-12-12)
+# Implementation status — V3.2 Batch 42.09 (2026-12-12)
+
+## V3.2 Batch 42.09 — Android instrumentation-test compilation repairs (2026-12-12)
+
+- Fixed the four reported Android instrumentation-test Kotlin compilation errors in test sources only. No production app code changed.
+- The uploaded CI log confirms Android lint passed and all 378 local JVM unit tests passed. Emulator booted, but connected tests were blocked at Android-test source compilation; no connected Room runtime pass is claimed.
+- Updated source-level handoff checks. GitHub Actions must rerun `:app:compileDebugAndroidTestKotlin` and connected tests to verify this repair.
+- Protected app/database/backup/FSRS/scheduling/signing/offline-first invariants remain unchanged. No phone testing before V3.10.
 
 ## V3.2 Batch 42.08 — Numerical placeholder precision and deterministic generation regression (2026-12-12)
 
