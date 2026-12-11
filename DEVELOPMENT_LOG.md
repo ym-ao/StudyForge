@@ -1,20 +1,15 @@
-# Development log — V3.2 Batch 42.05 (2026-12-11)
+# Development log — V3.2 Batch 42.03 (2026-12-12)
 
-## V3.2 Batch 42.05 — CI backup-regression verifier alignment (2026-12-11)
+## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)
 
-- Investigated the supplied GitHub Actions failure. The failing step was **Run migration and backup regression checks**, before Android lint, Gradle compilation, unit tests or emulator tests. Therefore this log is a Python source-verifier failure, not evidence of an Android runtime crash.
-- The six failures came from `tools/verify_backup_optional_row_recovery.py` expecting the older `forEach(dao::delete...)` method-reference spelling and exact formatting. Batch 42.04 had changed those calls to explicitly typed `List<String>` lambdas to resolve Kotlin overload/type-inference errors. The production restore code still deletes dependent rows only when the corresponding payload is complete, in 900-ID chunks, inside the existing Room transaction.
-- Updated the verifier to assert the typed-lambda implementation and preserve the important semantics: incomplete optional arrays retain existing rows; valid empty arrays can intentionally clear rows for restored questions; both upserts remain guarded by payload completeness. Focused verifier now passes **66/66**.
-- `verify_ci_python_command_inventory.py`: **4/4**, 198 unique CI Python commands. `verify_current_handoff_consistency.py`: **73/73**. No CI command was added or removed.
-- **Not run:** full 198-command CI Python sweep, Android Gradle/Kotlin/KSP compilation, lint, JUnit, Room/Compose instrumentation, APK assembly, GitHub Actions rerun or emulator. Local environment has OpenJDK 21 but no Gradle executable, Gradle wrapper, Android SDK/`ANDROID_HOME` or ADB. The supplied CI excerpt does not show any Android runtime test starting.
-- No production runtime code, Room schema/migrations, backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changed. `StudyForge_Plan.txt` checksum remains protected. No phone testing before V3.10.
+- Fixed the missing `QuestionFormatRegistry` and `BackupQuestionIdentityRules` imports in `StudyForgeApp.kt`, resolving the reported unresolved references and the dependent type-inference diagnostic.
+- Replaced suspend DAO member references passed to ordinary `forEach` with direct suspend calls inside the existing `importBackup` suspend function, for content-block and question-part cleanup.
+- Supplied the required `read = true` argument to the Study Log matching-read repository call.
+- Replaced invalid `JSONObject` property access (`region.label`) with `region.optString("label")` in saved Image Occlusion history rendering.
+- Added CI-wired `verify_v32_kotlin_compile_regressions.py` (7/7). Focused existing checks passed: backup question identity 8/8, Study Log paged UI 23/23, Image Occlusion 31/31, Image Occlusion feedback 10/10, Image Occlusion geometry 11/11, handoff consistency 73/73, CI inventory 4/4 (199 commands), and Python `compileall`.
+- **Not run:** Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions, emulator or phone acceptance. This container has no Gradle executable or checked-in wrapper, Android SDK or ADB. The supplied GitHub failure is the reported pre-fix compile evidence; the repairs are not yet certified by a new Android build.
+- No Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original `StudyForge_Plan.txt` change. App 2.1.24/code 28, Room schema 17 and backup schema 15 remain protected. Continue V3.5/V3.9/V3.10 checkpoints; no phone testing before V3.10.
 
-- Reconciled the supplied `:app:compileDebugKotlin` error list against the Batch 42.03 source archive. The current source already contains the `QuestionFormatRegistry` and `BackupQuestionIdentityRules` imports, the Study Log `read` argument, and JSON-backed Image Occlusion region-label access; those errors therefore correspond to a source revision older than the supplied Batch 42.03 archive, or to a different checkout. This is a source comparison, not proof of a successful compile.
-- Made the two backup restore chunk-lambda parameter types explicit as `List<String>` before calling `deleteContentBlocksForQuestions` and `deleteQuestionPartsForQuestions`, preserving the existing bounded 900-ID deletion strategy and single enclosing transaction.
-- No database schema/migration, backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changes.
-- **Not run:** Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions or emulator acceptance. This environment cannot certify the APK; the next V3.5 checkpoint must run the full CI workflow on this exact ZIP/commit. No phone testing before V3.10.
-
-# Development log — V3.2 Batch 42.04 (2026-12-11)
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
 

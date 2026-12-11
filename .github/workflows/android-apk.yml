@@ -205,6 +205,7 @@ jobs:
           python3 tools/verify_v32_exam_history_evaluator_parity.py
           python3 tools/verify_v32_study_log_retry_read_state.py
           python3 tools/verify_v32_study_log_paged_ui.py
+          python3 tools/verify_v32_kotlin_compile_regressions.py
           python3 tools/verify_v32_study_log_keyset.py
           python3 tools/verify_v32_exam_attempt_history_parity.py
           python3 tools/verify_v32_exam_snapshot_semantic_integrity.py

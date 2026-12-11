@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.05"
+BATCH = "V3.2 Batch 42.03"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -22,11 +22,11 @@ log = (ROOT / "DEVELOPMENT_LOG.md").read_text()
 
 check("handoff names current cumulative ZIP", f"Current source ZIP:** {BATCH}" in handoff)
 check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
-check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-11)"))
-check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-11)"))
+check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
+check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.05 — CI backup-regression verifier alignment (2026-12-11)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.05 (2026-12-11)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.03 — Kotlin compile regression repairs (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.03 (2026-12-12)")
 check("development log preserves Batch 41.83 entry", "## V3.2 Batch 41.83 — canonical runtime routing" in log)
 check("development log preserves Batch 41.82 entry", "## V3.2 Batch 41.82 — derivation payload integrity and lossless editor serialization" in log)
 check("development log preserves Batch 41.81 entry", "## V3.2 Batch 41.81 — canonical advanced-format dispatch and import validation" in log)
@@ -118,6 +118,8 @@ check("Batch 41.99 Numerical Practice UI acceptance verifier remains registered"
 check("Batch 41.99 handoff records chapter and changed-value Compose coverage", "chapter filtering and changed-value regeneration after answer submission" in handoff)
 check("Batch 41.98 CI preflight guard-alignment verifier remains registered", "tools/verify_v35_preflight_guard_alignment.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
 check("Batch 41.98 handoff records repaired stale CI guard assumptions", "repaired eleven stale CI source-guard assumptions" in handoff)
+check("Batch 42.03 Kotlin compile regression verifier remains in CI", "tools/verify_v32_kotlin_compile_regressions.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 42.03 handoff records compile repairs", "Kotlin compile regression repairs" in handoff and "JSONObject" in handoff)
 
 for label, ok in checks:
     print(f"{'PASS' if ok else 'FAIL'}: {label}")
