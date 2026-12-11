@@ -1,6 +1,6 @@
-# Roadmap — current focus: V3.2 Batch 42.04
+# Roadmap — current focus: V3.2 Batch 42.05
 
-- Batch 42.04 aligns backup regression verifiers with the bounded guarded deletion loops already present in production restore code. The next gate is a fresh GitHub Actions run; local source checks are not Android build certification.
+- Batch 42.05 aligns the restore-batching verifier with the bounded 900-ID bulk-delete loops already present in production restore code. Focused source checks pass; the next gate is a fresh GitHub Actions run, not yet Android build certification.
 
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)

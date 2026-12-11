@@ -1,3 +1,12 @@
+## V3.2 Batch 42.05 — backup restore batching verifier alignment (2026-12-12)
+
+- Investigated the new CI failures in `verify_v32_backup_restore_batching.py` (two failures: content-block and question-part bulk-delete checks). Production restore already uses bounded 900-ID `for` loops invoking the bulk DAO methods; the verifier still required the previous `forEach(dao::delete...)` spelling.
+- Updated both assertions to require the actual bounded loop and matching suspend DAO declarations. No production Kotlin changes.
+- Focused checks: restore batching 15/15; optional-row recovery 66/66; required-payload safety 16/16; handoff consistency 75/75; CI Python inventory 4/4 (199 commands).
+- The supplied CI excerpt shows these two checks as the only failures in that section; the corrected verifier now passes locally. Full workflow rerun remains necessary.
+- Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly and device acceptance are not established by these source checks. No phone testing before V3.10.
+- Protected values unchanged: App 2.1.24/code 28, Room schema 17, backup schema 15; FSRS/scheduling and package/signing identity preserved.
+
 ## V3.2 Batch 42.04 — backup optional-row verifier alignment (2026-12-12)
 
 - Updated `verify_backup_optional_row_recovery.py` and `verify_v32_backup_restore_required_payload_safety.py` to recognize the actual bounded `for`-loop deletion implementation guarded by payload completeness.

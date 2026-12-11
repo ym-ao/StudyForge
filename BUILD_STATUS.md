@@ -1,4 +1,13 @@
-# Build and verification status — V3.2 Batch 42.04 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.05 (2026-12-12)
+
+## V3.2 Batch 42.05 — backup restore batching verifier alignment
+
+- `python3 tools/verify_v32_backup_restore_batching.py`: **15/15 passed**.
+- `python3 tools/verify_backup_optional_row_recovery.py`: **66/66 passed**.
+- `python3 tools/verify_v32_backup_restore_required_payload_safety.py`: **16/16 passed**.
+- `python3 tools/verify_current_handoff_consistency.py`: **75/75 passed**.
+- `python3 tools/verify_ci_python_command_inventory.py`: **4/4 passed** (199 commands).
+- Android Gradle/APK/GitHub Actions full rerun: **pending**.
 
 ## V3.2 Batch 42.04 — backup verifier alignment
 

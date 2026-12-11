@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.04 (2026-12-12)
+# Implementation status — V3.2 Batch 42.05 (2026-12-12)
+
+## V3.2 Batch 42.05 — backup restore batching verifier alignment (2026-12-12)
+
+- Corrected two stale source assertions to recognize the actual bounded 900-ID bulk-delete loops for content blocks and question parts. Restore batching verifier passes 15/15; no production behavior changed.
 
 ## V3.2 Batch 42.04 — backup optional-row verifier alignment (2026-12-12)
 
