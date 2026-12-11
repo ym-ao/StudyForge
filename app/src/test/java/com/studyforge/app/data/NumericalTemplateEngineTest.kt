@@ -27,6 +27,18 @@ class NumericalTemplateEngineTest {
         assertTrue(first.prompt.contains("100 km"))
     }
 
+    @Test fun renderedVariablePlaceholdersUseEachVariablesConfiguredDecimalPlaces() {
+        val t = template().copy(
+            prompt = "Distance {distance}; time {time}.",
+            variables = listOf(
+                NumericalTemplateEngine.Variable("distance", 12.0, 12.0, decimals = 2, unit = "km"),
+                NumericalTemplateEngine.Variable("time", 3.0, 3.0, decimals = 1, unit = "h")
+            )
+        )
+        val generated = NumericalTemplateEngine.generate(t, 1234L).getOrThrow()
+        assertEquals("Distance 12.00 km; time 3.0 h.", generated.prompt)
+    }
+
     @Test fun generatedPromptAndExplanationReplaceEveryDeclaredPlaceholder() {
         val generated = NumericalTemplateEngine.generate(template(), 1234L).getOrThrow()
         assertFalse(generated.prompt.contains("{distance}"))

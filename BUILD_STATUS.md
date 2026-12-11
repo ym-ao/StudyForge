@@ -1,4 +1,9 @@
-# Build and verification status — V3.2 Batch 42.07 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.08 (2026-12-12)
+
+## V3.2 Batch 42.08 — Numerical placeholder precision and deterministic generation regression (2026-12-12)
+
+- Corrected the shared placeholder-rendering defect identified by the two remaining NumericalTemplateEngineTest failures. Added mixed-precision regression coverage.
+- Source checks and direct Kotlin/JVM smoke are recorded in the Batch 42.08 entry above. The previous GitHub run reported 378 tests with two failures; the complete Android JUnit task has not yet been rerun, so no post-fix JUnit pass is claimed.
 
 ## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display
 

@@ -103,7 +103,7 @@ object NumericalTemplateEngine {
         val answer = Expression.evaluate(template.answerExpression, values)
         require(answer.isFinite()) { "Answer formula produced a non-finite result." }
         val rendered = template.variables.associate { variable ->
-            variable.name to (format(values.getValue(variable.name), 10, 0) + variable.unit.let { if (it.isBlank()) "" else " $it" })
+            variable.name to (format(values.getValue(variable.name), variable.decimals, 0) + variable.unit.let { if (it.isBlank()) "" else " $it" })
         }
         Variant(template.id, template.version, seed, values.toMap(), answer,
             substitute(template.prompt, rendered), substitute(template.explanation, rendered), template.answerUnit)

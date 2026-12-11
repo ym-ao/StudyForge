@@ -1,4 +1,10 @@
-# Implementation status — V3.2 Batch 42.07 (2026-12-12)
+# Implementation status — V3.2 Batch 42.08 (2026-12-12)
+
+## V3.2 Batch 42.08 — Numerical placeholder precision and deterministic generation regression (2026-12-12)
+
+- Root cause: variable placeholders were formatted with a hard-coded ten decimal places. They now use each variable's configured `decimals` value, fixing the two reported prompt-rendering assertions without changing seeded generation or answer evaluation.
+- Added a regression test for mixed per-variable precision (`12.00 km` and `3.0 h`). Local verification: Numerical engine source checks **17/17**; Numerical MCQ **11/11**; Numerical integration **10/10**; Numerical Practice **15/15**; template block identity **11/11**; template lifecycle **15/15**; handoff consistency **82/82**; CI inventory **4/4 (199 commands)**; Python `compileall` passed. Direct Kotlin/JVM compilation and smoke passed **5/5 assertions** (same-seed repeatability, exact prompt, exact explanation, answer value and mixed variable precision). The full Android JUnit task must still be rerun in GitHub Actions; no post-fix JUnit pass is claimed.
+- Protected app/database/backup/FSRS/scheduling/signing/offline-first invariants remain unchanged. No phone testing before V3.10.
 
 ## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display (2026-12-12)
 

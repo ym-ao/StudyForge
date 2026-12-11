@@ -1,6 +1,7 @@
-# Roadmap — current focus: V3.2 Batch 42.07
+# Roadmap — current focus: V3.2 Batch 42.08
 
-- Batch 42.07 addresses four reported unit-test failures across backup version restore, Image Occlusion response status and Numerical display/distractor behavior. Focused checks and a Numerical Kotlin/JVM smoke pass; the next gate is a fresh GitHub Actions run.
+- Batch 42.08 fixes the shared numerical placeholder-display defect behind the two reported remaining unit-test failures. It renders each generated variable using its configured decimal precision; GitHub Actions must rerun the full JUnit task to confirm.
+- Batch 42.07 repaired four earlier unit-test regressions across backup version restore, Image Occlusion response status and numerical MCQ/display behavior; the subsequent CI run reduced the failures to two placeholder-display assertions.
 - Batch 42.06 aligns the Exam-history verifier with the existing safe Image Occlusion label lookup. Android build certification remains pending.
 
 

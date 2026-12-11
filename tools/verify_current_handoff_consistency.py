@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.07"
+BATCH = "V3.2 Batch 42.08"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,10 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.07 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.08 — Numerical placeholder precision and deterministic generation regression (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.08 (2026-12-12)")
+check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
+check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
 check("handoff preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in handoff)
 check("development log preserves Batch 41.83 entry", "## V3.2 Batch 41.83 — canonical runtime routing" in log)
@@ -75,7 +77,7 @@ check("Batch 41.88 handoff records envelope and stable identity checks", "snapsh
 check("Batch 41.89 authoring payload parity verifier remains in CI", "tools/verify_v32_authoring_payload_parity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
 check("Batch 41.89 handoff records shared final authoring validation", "shared advanced-format authoring acceptance gate" in handoff)
 check("Batch 42.07 Image Occlusion attempt completeness distinguishes extra IDs", "hasAllRegionsAnswered" in (ROOT / "app/src/main/java/com/studyforge/app/data/ImageOcclusionRules.kt").read_text())
-check("Batch 42.07 Numerical formatter preserves fixed decimal precision", "return rounded.toPlainString()" in (ROOT / "app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt").read_text())
+check("Batch 42.08 Numerical placeholder rendering uses each variable's configured decimal precision", "format(values.getValue(variable.name), variable.decimals, 0)" in (ROOT / "app/src/main/java/com/studyforge/app/data/NumericalTemplateEngine.kt").read_text())
 check("Batch 42.07 backup collision test uses distinct stable IDs", "sameSlotWithDifferentSnapshotAndDifferentIdsIsPreservedAsNewHistory" in (ROOT / "app/src/test/java/com/studyforge/app/data/BackupQuestionVersionRulesTest.kt").read_text())
 check("Batch 41.90 Exam evaluation verifier remains in CI", "tools/verify_v32_exam_question_evaluation.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
 check("Batch 41.90 handoff records unified Exam evaluation", "shared Exam response evaluation and weighted-result consistency" in handoff)
