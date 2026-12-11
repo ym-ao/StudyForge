@@ -2037,7 +2037,7 @@ fun ProgressScreen(
                                                     null -> "Unavailable"
                                                 }
                                                 Text(
-                                                    "${regionIndex + 1}. ${region.label} ($regionId) — $status",
+                                                    "${regionIndex + 1}. ${region.optString("label")} ($regionId) — $status",
                                                     fontWeight = FontWeight.Medium,
                                                     color = if (isCorrect) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                                 )

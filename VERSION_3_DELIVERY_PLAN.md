@@ -1,3 +1,10 @@
+## V3.2 Batch 42.04 — Kotlin compile-error reconciliation (2026-12-11)
+
+- Reconciled the supplied `:app:compileDebugKotlin` error list against the Batch 42.03 source archive. The current source already contains the `QuestionFormatRegistry` and `BackupQuestionIdentityRules` imports, the Study Log `read` argument, and JSON-backed Image Occlusion region-label access; those errors therefore correspond to a source revision older than the supplied Batch 42.03 archive, or to a different checkout. This is a source comparison, not proof of a successful compile.
+- Made the two backup restore chunk-lambda parameter types explicit as `List<String>` before calling `deleteContentBlocksForQuestions` and `deleteQuestionPartsForQuestions`, preserving the existing bounded 900-ID deletion strategy and single enclosing transaction.
+- No database schema/migration, backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changes.
+- **Not run:** Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions or emulator acceptance. This environment cannot certify the APK; the next V3.5 checkpoint must run the full CI workflow on this exact ZIP/commit. No phone testing before V3.10.
+
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)
 
 Strengthened the handoff-consistency CI guard to compare the exact 13 maintained root Markdown filenames and print unexpected/missing entries on mismatch. This catches same-count substitutions as well as stale extras. It does not relax the clean-root invariant or change app behavior. Android integration remains at V3.5; broad regression at V3.9; device acceptance at V3.10.

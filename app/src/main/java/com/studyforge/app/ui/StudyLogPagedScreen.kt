@@ -281,7 +281,7 @@ fun StudyLogScreen(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Showing ${page.size} of $totalMatching matching entries", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("study-log-visible-count"))
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = { scope.launch { repository.markMatchingRead(query.copy(unreadOnly = true)); refreshToken++ } }, enabled = matchingUnreadCount > 0) { Text("Mark matching read") }
+                TextButton(onClick = { scope.launch { repository.markMatchingRead(query.copy(unreadOnly = true), true); refreshToken++ } }, enabled = matchingUnreadCount > 0) { Text("Mark matching read") }
                 TextButton(onClick = { scope.launch { repository.markMatchingResolved(query.copy(resolution = "open"), true); refreshToken++ } }, enabled = matchingOpenCount > 0) { Text("Resolve matching") }
                 TextButton(onClick = { scope.launch { repository.markMatchingResolved(query.copy(resolution = "resolved"), false); refreshToken++ } }, enabled = matchingResolvedCount > 0) { Text("Reopen matching") }
             }

@@ -3,8 +3,8 @@
 **Current source version:** 2.1.24  
 **Android versionCode:** 28  
 
-**Current source development is V3.2 Batch 42.00.**
-**Latest implementation baseline: V3.2 Batch 42.00 (2026-12-11).** Study Log production UI now uses bounded database pages, global aggregates, independent incident history, scoped bulk actions and complete transactional exports; Batch 41.97C records host 10k/50k benchmark evidence and closes the pagination documentation; Android Room/emulator gates remain pending at V3.5/V3.9. Batch 42.00 makes the root Markdown inventory guard exact and diagnostic.
+**Current source development is V3.2 Batch 42.04.**
+**Latest implementation baseline: V3.2 Batch 42.04 (2026-12-11).** Study Log production UI now uses bounded database pages, global aggregates, independent incident history, scoped bulk actions and complete transactional exports; Batch 41.97C records host 10k/50k benchmark evidence and closes the pagination documentation; Android Room/emulator gates remain pending at V3.5/V3.9. Batch 42.00 makes the root Markdown inventory guard exact and diagnostic. Batch 42.04 reconciles the supplied Kotlin compile-error list against the Batch 42.03 source and makes backup restore chunk parameter types explicit; Android compilation remains unverified.
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  
 **Working style:** Develop in staged releases, with each ZIP containing the source and updated project records.

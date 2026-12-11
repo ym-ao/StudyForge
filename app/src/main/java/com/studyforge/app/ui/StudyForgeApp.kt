@@ -78,6 +78,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.studyforge.app.viewmodel.LibraryViewModel
 import com.studyforge.app.viewmodel.LibraryViewModelFactory
 import com.studyforge.app.data.QuestionRepository
+import com.studyforge.app.data.QuestionFormatRegistry
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -104,6 +105,7 @@ import com.studyforge.app.data.MediaImportRules
 import com.studyforge.app.data.StudySessionPresetEntity
 import com.studyforge.app.data.StudySessionCollectionRules
 import com.studyforge.app.data.BackupCollectionIdentityRules
+import com.studyforge.app.data.BackupQuestionIdentityRules
 import com.studyforge.app.data.BackupCollectionLinkRules
 import com.studyforge.app.data.BackupReviewLogRules
 import com.studyforge.app.data.BackupExamAttemptRules
@@ -2134,11 +2136,15 @@ private suspend fun importBackup(context: Context, database: StudyDatabase, uri:
             // All dependent rows were validated against incoming question identities
             // before the transaction; no full-library scan is needed here.
             if (contentBlocksPayloadComplete) {
-                restoredQuestionIds.toList().chunked(900).forEach(dao::deleteContentBlocksForQuestions)
+                restoredQuestionIds.toList().chunked(900).forEach { questionIds: List<String> ->
+                    dao.deleteContentBlocksForQuestions(questionIds)
+                }
                 dao.upsertContentBlocks(importedContentBlocks.filter { it.questionId in restoredQuestionIds }.distinctBy { it.questionId to it.position })
             }
             if (questionPartsPayloadComplete) {
-                restoredQuestionIds.toList().chunked(900).forEach(dao::deleteQuestionPartsForQuestions)
+                restoredQuestionIds.toList().chunked(900).forEach { questionIds: List<String> ->
+                    dao.deleteQuestionPartsForQuestions(questionIds)
+                }
                 dao.upsertQuestionParts(importedQuestionParts.filter { it.questionId in restoredQuestionIds }.distinctBy { it.questionId to it.position })
             }
             val sessionCollectionIds = importedSessionPresets.map { it.collectionId }
