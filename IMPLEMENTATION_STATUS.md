@@ -1,6 +1,13 @@
-# Implementation status — V3.2 Batch 42.05 (2026-12-12)
+# Implementation status — V3.2 Batch 42.06 (2026-12-12)
 
-## V3.2 Batch 42.05 — backup restore batching verifier alignment (2026-12-12)
+## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment (2026-12-12)
+
+- Corrected the stale `verify_v32_exam_attempt_history_parity.py` assertion: production history UI safely reads the saved label with `region.optString("label")`; the verifier had expected obsolete `${region.label}` syntax. The label and stable region ID remain required.
+- Focused checks: Exam-history parity 33/33; Image Occlusion 31/31; Image Occlusion feedback 10/10; Image Occlusion geometry 11/11; restore batching 15/15; backup optional-row recovery 66/66; required-payload safety 16/16; Kotlin compile regression 7/7; handoff consistency 75/75; CI inventory 4/4 (199 commands); Python compileall passed.
+- Verifier-only change; no production Kotlin, history persistence, backup/Room schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed.
+- Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly and full GitHub Actions rerun remain pending. No phone testing before V3.10.
+
+## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment (2026-12-12)
 
 - Corrected two stale source assertions to recognize the actual bounded 900-ID bulk-delete loops for content blocks and question parts. Restore batching verifier passes 15/15; no production behavior changed.
 

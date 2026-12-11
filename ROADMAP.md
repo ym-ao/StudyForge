@@ -1,6 +1,6 @@
-# Roadmap — current focus: V3.2 Batch 42.05
+# Roadmap — current focus: V3.2 Batch 42.06
 
-- Batch 42.05 aligns the restore-batching verifier with the bounded 900-ID bulk-delete loops already present in production restore code. Focused source checks pass; the next gate is a fresh GitHub Actions run, not yet Android build certification.
+- Batch 42.06 aligns the Exam-history verifier with the existing safe Image Occlusion label lookup. Focused source checks pass; the next gate is a fresh GitHub Actions run, not yet Android build certification.
 
 
 ## V3.2 Batch 42.00 — root Markdown inventory diagnostics (2026-12-11)

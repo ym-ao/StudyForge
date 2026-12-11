@@ -1,4 +1,13 @@
-# Development log — V3.2 Batch 42.05 (2026-12-12)
+# Development log — V3.2 Batch 42.06 (2026-12-12)
+
+## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment (2026-12-12)
+
+- Investigated the reported `verify_v32_exam_attempt_history_parity.py` failure (32/33). The production Image Occlusion history row already renders the saved human-readable label with `region.optString("label")` and the stable region ID; the verifier still searched for the obsolete `${region.label}` Kotlin interpolation.
+- Updated the verifier assertion to match the actual safe `JSONObject.optString("label")` access while retaining the label-plus-ID requirement. No production Kotlin or persisted history format changes.
+- Focused reruns: Exam-attempt history parity 33/33; Image Occlusion source checks 31/31; Image Occlusion feedback 10/10; Image Occlusion geometry 11/11; current handoff consistency 75/75 before batch metadata rollover.
+- This is a source-verifier alignment change only. Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly, GitHub Actions and device acceptance remain unverified; the complete workflow must be rerun. No phone testing before V3.10.
+- Protected values unchanged: App 2.1.24/code 28, Room schema 17, backup schema 15; FSRS/scheduling, package/signing identity, offline-first behavior and original project plan preserved.
+
 
 ## V3.2 Batch 42.05 — backup restore batching verifier alignment (2026-12-12)
 

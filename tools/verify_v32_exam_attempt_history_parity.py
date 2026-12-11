@@ -43,7 +43,7 @@ checks = {
     "history renders saved expected result and explanation": 'Generated expected result:' in screen and 'Generated explanation:' in screen,
     "history displays persisted status for generated Numerical attempts": 'if (persistedStatus != null || historyType in setOf(' in screen,
     "legacy Numerical attempt history remains readable": 'Legacy Numerical attempt: seed' in screen,
-    "Image Occlusion history displays human-readable region labels": '${region.label} ($regionId)' in screen,
+    "Image Occlusion history displays human-readable region labels": '${region.optString("label")} ($regionId)' in screen,
     "Multipart history exposes per-part status and manual award provenance": 'manual award; automatic' in screen and 'part.optString("status")' in screen,
     "backup preflight validates new numerical history snapshots": 'ExamAttemptHistoryRules.isValidNumericalAttemptSnapshot(numericalAttempt)' in backup_rules,
     "backup accepts complete and rejects malformed Numerical history": all(x in backup_test for x in ('acceptsSelfContainedNumericalAttemptHistory', 'acceptsExplicitNullNumericalSnapshotForNonNumericalQuestion', 'rejectsMalformedPresentNumericalAttemptHistory')),

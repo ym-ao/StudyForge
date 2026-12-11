@@ -1,6 +1,15 @@
-# Build and verification status — V3.2 Batch 42.05 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.06 (2026-12-12)
 
-## V3.2 Batch 42.05 — backup restore batching verifier alignment
+## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment
+
+- Exam-attempt history parity: **33/33 passed**.
+- Image Occlusion source checks: **31/31 passed**; feedback: **10/10**; geometry: **11/11**.
+- Backup restore batching: **15/15**; optional-row recovery: **66/66**; required-payload safety: **16/16**.
+- Kotlin compile regression source checks: **7/7**.
+- Handoff consistency: **75/75**; CI inventory: **4/4** (199 commands); Python compileall passed.
+- Android Gradle/Kotlin/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly and full GitHub Actions rerun: **pending**.
+
+## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment
 
 - `python3 tools/verify_v32_backup_restore_batching.py`: **15/15 passed**.
 - `python3 tools/verify_backup_optional_row_recovery.py`: **66/66 passed**.
