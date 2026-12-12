@@ -1,4 +1,12 @@
-# Development log — V3.2 Batch 42.15 (2026-12-12)
+# Development log — V3.2 Batch 42.16 (2026-12-12)
+
+## V3.2 Batch 42.16 — Study Log confirmation semantics test stabilization (2026-12-12)
+
+- Investigated the Android emulator failure in `studyLogClearResolvedConfirmationInvokesCleanupOnceAndRetainsUnresolvedEntry`. The production `StudyLogScreen` computes the resolved count from the supplied log rows and renders the expected dynamic confirmation sentence; the test fixture supplies two resolved entries and one unresolved entry. The failure was at the Compose semantics lookup for the exact full sentence, not a reported cleanup callback or data-retention assertion.
+- Stabilized the UI assertion by first asserting the confirmation dialog title, then waiting up to five seconds for both the dialog title and expected full confirmation sentence to appear in the semantics tree, and matching that complete sentence as a substring. This accommodates Compose `AlertDialog` semantics that may merge adjacent title/body text into a single node without weakening the expected count or wording. The test still presses “Delete resolved”, checks that the unresolved question remains visible, and verifies cleanup is invoked exactly once.
+- No production Kotlin, SQL, database behavior, schema, backup format, app version, FSRS/scheduling behavior, package/signing identity, or offline-first behavior changed. This is a connected-test assertion stabilization, not proof that the emulator test now passes; GitHub Actions must rerun it.
+- Local source checks for this batch: focused source guards and Python compilation are recorded in `BUILD_STATUS.md`. Android Gradle, JVM JUnit, connected Room/Compose tests, lint, APK assembly and device acceptance were not run in this container.
+- Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling behavior, and original `StudyForge_Plan.txt` checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. No phone testing before V3.10.
 
 ## V3.2 Batch 42.15 — Numerical template Room verifier alignment (2026-12-12)
 

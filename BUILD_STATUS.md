@@ -1,4 +1,11 @@
-# Build and verification status — V3.2 Batch 42.15 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.16 (2026-12-12)
+
+## Batch 42.16 verification status
+
+- Compose Study Log confirmation assertion: source-reviewed and updated to wait for the full expected sentence and match it as a substring; the expected count (2), exact sentence, confirmation action, unresolved-entry retention assertion, and exactly-once cleanup assertion remain intact.
+- Numerical-template block identity: **11/11**; Numerical Practice catalogue: **15/15**; Numerical Practice projection: **12/12**; question-format routing: **15/15**; preflight alignment: **9/9**; saved-session rollback: **11/11**.
+- CI Python command inventory: **4/4 (199 commands)**; handoff consistency: **94/94**; Python `compileall`: passed.
+- These are local static/source checks. Android Gradle/JVM/connected tests: **not run locally**. The change specifically targets the reported connected emulator failure; only a new GitHub Actions run can confirm the runtime result.
 
 ## Batch 42.15 verification status
 

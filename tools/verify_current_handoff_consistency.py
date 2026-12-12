@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.15"
+BATCH = "V3.2 Batch 42.16"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.15 — Numerical template Room verifier alignment (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.15 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.16 — Study Log confirmation semantics test stabilization (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.16 (2026-12-12)")
 check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
 check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
@@ -153,7 +153,12 @@ block_identity_verifier = (ROOT / "tools/verify_v32_numerical_template_block_ide
 check("Batch 42.15 Room catalogue and hydration verifier matches normalized SQL", "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in block_identity_verifier and "trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in block_identity_verifier)
 
 
+# Batch 42.16: preserve the complete expected cleanup confirmation while tolerating merged Compose dialog semantics.
+format_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
+check("Batch 42.16 Study Log cleanup confirmation waits for the full expected sentence and tolerates merged semantics", "studyLogClearResolvedConfirmationInvokesCleanupOnceAndRetainsUnresolvedEntry" in format_test and "This permanently deletes 2 resolved failure entries. Unresolved entries will be kept." in format_test and "onAllNodesWithText(confirmationText, substring = true)" in format_test and "waitUntil(timeoutMillis = 5_000L)" in format_test and "Clear resolved study logs?" in format_test and "assertEquals(1, cleanupCalls.get())" in format_test)
+
 for label, ok in checks:
     print(f"{'PASS' if ok else 'FAIL'}: {label}")
 print(f"RESULT: {sum(ok for _, ok in checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(ok for _, ok in checks) else 1)
+

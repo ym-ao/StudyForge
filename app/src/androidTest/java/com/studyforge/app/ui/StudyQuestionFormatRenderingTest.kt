@@ -1490,9 +1490,18 @@ class StudyQuestionFormatRenderingTest {
         }
 
         composeRule.onNodeWithText("Clear resolved").performClick()
-        composeRule.onNodeWithText(
-            "This permanently deletes 2 resolved failure entries. Unresolved entries will be kept."
-        ).assertExists()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText("Clear resolved study logs?").fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Clear resolved study logs?").assertExists()
+        val confirmationText = "This permanently deletes 2 resolved failure entries. Unresolved entries will be kept."
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText(confirmationText, substring = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        // AlertDialog semantics can merge adjacent title/body text; substring matching
+        // preserves the complete expected sentence while tolerating that merged node.
+        composeRule.onNodeWithText(confirmationText, substring = true).assertExists()
         composeRule.onNodeWithText("Delete resolved").performClick()
 
         composeRule.onNodeWithText("Clear resolved study logs?").assertDoesNotExist()

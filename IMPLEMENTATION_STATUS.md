@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.15 (2026-12-12)
+# Implementation status — V3.2 Batch 42.16 (2026-12-12)
+
+## Batch 42.16 — Study Log confirmation semantics test stabilization
+
+The reported emulator failure occurred while locating the resolved-cleanup confirmation sentence in Compose semantics. The fixture supplies two resolved rows and one unresolved row, and production code renders the corresponding count-based sentence. The instrumentation test now waits for and asserts the dialog title, then waits for the full expected sentence, and uses substring matching to tolerate merged AlertDialog semantics. It retains the cleanup-once and unresolved-entry assertions. Production code is unchanged; the emulator rerun is still required.
 
 ## Batch 42.15 — Numerical template Room verifier correction
 

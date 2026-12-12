@@ -1,6 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.15
+# Roadmap — current focus: V3.2 Batch 42.16
 
-## Batch 42.15 — Current focus
+## Batch 42.16 — Current focus
+
+Stabilized the Study Log resolved-cleanup confirmation assertion against merged Compose AlertDialog semantics. The expected count and wording remain checked, and cleanup-once/unresolved-retention assertions remain. Await the next connected emulator run before closing the issue.
+
+## Batch 42.15 — Previous focus
 
 The current migration/backup CI blocker was two stale SQL-fragment expectations in the Numerical template block-identity verifier. The Room catalogue and hydration queries already use ASCII-whitespace-aware normalization; the verifier is now aligned. Rerun the full workflow and reassess the outstanding connected Study Log and Exam-history failures.
 
