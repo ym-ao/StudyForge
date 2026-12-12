@@ -1,6 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.13
+# Roadmap — current focus: V3.2 Batch 42.14
 
-## Batch 42.13 — Current focus
+## Batch 42.14 — Current focus
+
+The current migration/backup CI blocker is a stale Numerical Practice source verifier. After this guard is aligned, rerun the full workflow and reassess the outstanding connected Study Log and Exam-history failures.
+
+## Batch 42.13 — Previous focus
 
 The immediate CI blocker was a stale collection-rollback source verifier; it now matches the actual Room test fixture. The next CI run must proceed through the remaining migration/backup checks and re-evaluate the still-open Study Log and Exam-history connected-test failures.
 

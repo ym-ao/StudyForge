@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.13"
+BATCH = "V3.2 Batch 42.14"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.13 — Saved-session collection rollback verifier alignment (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.13 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.14 — Numerical Practice catalogue verifier alignment (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.14 (2026-12-12)")
 check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
 check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
@@ -145,3 +145,7 @@ sys.exit(0 if all(ok for _, ok in checks) else 1)
 
 rollback_verifier = (ROOT / "tools/verify_v32_saved_session_collection_delete_rollback.py").read_text()
 check("Batch 42.13 rollback verifier matches the exact inserted collection fixture", "val collection = CollectionEntity(\"fr-rollback-collection\", \"Rollback collection\")" in rollback_verifier and "listOf(collection)" in rollback_verifier)
+
+# Batch 42.14: assert the Numerical Practice catalogue verifier matches the normalized DAO SQL.
+practice_verifier = (ROOT / "tools/verify_v31_numerical_practice.py").read_text()
+check("Batch 42.14 Numerical Practice verifier matches ASCII-whitespace-normalized question and block kinds", "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical'" in practice_verifier and "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in practice_verifier and "LIMIT :limit" in practice_verifier)

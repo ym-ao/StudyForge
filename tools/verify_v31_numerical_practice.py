@@ -10,7 +10,7 @@ dao = (root / 'app/src/main/java/com/studyforge/app/data/StudyDatabase.kt').read
 checks = {
     'Study exposes a dedicated Numerical Practice section': 'FilterChip(selected == "Numerical Practice"' in ui and 'studySection == "Numerical Practice"' in study,
     'Numerical Practice is separate from the ordinary review queue': 'NumericalPracticeScreen(loadItems = loadNumericalPracticeItems' in study,
-    'Practice catalogue is bounded and includes all numerical templates for routing by authoring state': "lower(q.type) = 'numerical'" in dao and 'LIMIT :limit' in dao and "lower(trim(b.kind)) = 'numerical_template'" in dao,
+    'Practice catalogue is bounded and includes all numerical templates for routing by authoring state': "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical'" in dao and 'LIMIT :limit' in dao and "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in dao,
     'Template content is loaded in bounded question-ID chunks': 'questions.chunked(900)' in app and 'getNumericalTemplateBlocksForQuestions' in dao,
     'Draft and Verified templates are loaded into the dedicated section': 'dao.getNumericalQuestionRows(1000)' in app and 'items.filter { it.template.authoringStatus != "VERIFIED" }' in ui,
     'Only Verified templates generate practice variants': 'items.filter { it.template.authoringStatus == "VERIFIED" }' in ui,

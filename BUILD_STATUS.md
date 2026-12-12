@@ -1,4 +1,10 @@
-# Build and verification status — V3.2 Batch 42.13 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.14 (2026-12-12)
+
+## Batch 42.14 verification status
+
+- Numerical Practice verifier: 15/15 passed locally.
+- Handoff consistency: 90/90 passed locally.
+- Android Gradle/JVM/connected tests: not run for this verifier-only batch.
 
 ## Batch 42.13 verification status
 

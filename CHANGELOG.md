@@ -1,3 +1,7 @@
+## V3.2 Batch 42.14 — Numerical Practice catalogue verifier alignment (2026-12-12)
+
+- Updated the stale Numerical Practice source verifier to recognize the DAO's ASCII-whitespace-normalized question type and template block kind while retaining the bounded catalogue assertion. No production code changed.
+
 ## V3.2 Batch 42.13 — Saved-session collection rollback verifier alignment (2026-12-12)
 
 - Investigated the GitHub Actions migration/backup regression failure: `verify_v32_saved_session_collection_delete_rollback.py` reported 10/11, with only “collection remains present after rollback” failing. The Room instrumentation test already stores the inserted collection in `val collection = CollectionEntity(...)` and correctly asserts `listOf(collection)` after closing and reopening Room.

@@ -1,3 +1,10 @@
+## V3.2 Batch 42.14 — Numerical Practice catalogue verifier alignment (2026-12-12)
+
+- Investigated the CI Numerical Practice source-verifier failure (14/15). The DAO query already applies ASCII-whitespace and case normalization to both `questions.type` and `question_content_blocks.kind`, as introduced in Batch 42.11. The older `verify_v31_numerical_practice.py` still expected the pre-normalization `lower(q.type)` and `lower(trim(b.kind))` expressions.
+- Updated only that stale verifier to assert the actual normalized DAO expressions while retaining the bounded `LIMIT :limit` requirement. No production SQL, Kotlin, test expectation, database behavior, or scheduling behavior changed.
+- Local focused checks and handoff consistency are recorded for this batch. Android Gradle, JVM JUnit, and connected Room/Compose tests have not been rerun for this verifier-only correction. Previously reported Study Log and Exam-history connected-test issues remain open pending a new connected-test report.
+- Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling behavior, and original `StudyForge_Plan.txt` checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. No phone testing before V3.10.
+
 ## V3.2 Batch 42.13 — Saved-session collection rollback verifier alignment (2026-12-12)
 
 - Investigated the GitHub Actions migration/backup regression failure: `verify_v32_saved_session_collection_delete_rollback.py` reported 10/11, with only “collection remains present after rollback” failing. The Room instrumentation test already stores the inserted collection in `val collection = CollectionEntity(...)` and correctly asserts `listOf(collection)` after closing and reopening Room.

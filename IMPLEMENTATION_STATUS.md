@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.13 (2026-12-12)
+# Implementation status — V3.2 Batch 42.14 (2026-12-12)
+
+## Batch 42.14 — Numerical Practice catalogue verifier correction
+
+The CI failure was a stale assertion in `verify_v31_numerical_practice.py`; the DAO already normalizes ASCII whitespace for question and content-block kinds. Updated the verifier to match the production SQL and retain the bounded catalogue requirement. No production behavior changed.
 
 ## Batch 42.13 — CI rollback verifier correction
 
