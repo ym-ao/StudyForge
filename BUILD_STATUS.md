@@ -1,4 +1,11 @@
-# Build and verification status — V3.2 Batch 42.19 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.20 (2026-12-12)
+
+## Batch 42.20 verification status
+
+- Repaired `verify_v32_study_log_unread_filter.py`: the previous exact chain check rejected the existing valid `Open (1)` `performScrollTo().performClick()` interaction. The verifier now scopes assertions to the named Compose test and allows optional scroll modifiers.
+- Focused unread-filter source guard: **9/9**; Study Log search: **12/12**; Study Log filters: **13/13**; CI inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **111/111**; Python `compileall tools`: passed.
+- No production, Room, migration, backup, schema, FSRS/scheduling or signing changes. Android Gradle/JVM/Room/Compose/lint/APK runtime tasks are not run locally.
+
 
 ## Batch 42.19 verification status
 

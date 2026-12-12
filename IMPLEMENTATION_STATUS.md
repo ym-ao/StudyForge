@@ -1,3 +1,8 @@
+# Implementation status — V3.2 Batch 42.20 (2026-12-12)
+
+- Fixed the unread-filter source verifier false negative. It now extracts `studyLogUnreadFilterComposesWithResolutionFilterAndSearch` and validates the relevant filter/search assertions without requiring a specific Compose modifier chain.
+- Focused verifier passes **9/9**. No production Kotlin or persistence behavior changed. Runtime Android tests remain for GitHub Actions.
+
 # Implementation status — V3.2 Batch 42.19 (2026-12-12)
 
 - Separated CI's former combined migration/backup mega-step into five truthful groups: command inventory, static migration guards, static backup/restore guards, static Study Log guards, and general static architecture/feature guards. JVM, Room/Compose connected tests, lint and APK build remain separate stages.

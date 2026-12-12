@@ -1,3 +1,11 @@
+## V3.2 Batch 42.20 — unread-filter source-verifier false negative (2026-12-12)
+
+- Reproduced the new CI failure from the supplied output: the `studyLogUnreadFilterComposesWithResolutionFilterAndSearch` Compose test already performs `performScrollTo().performClick()` on `Open (1)`, but `verify_v32_study_log_unread_filter.py` required the brittle literal substring `"Open (1)").performClick()` and rejected the valid scroll modifier.
+- Updated the unread-filter verifier to extract the named Compose test body and verify its actual filter/search contract. Its click matcher accepts optional same-line Compose modifier chains; it still requires the Open filter interaction, `resolved-unread` search input, no-match assertion, and unread/read visibility coverage. No runtime assertion was removed or weakened.
+- Focused local result: unread-filter source guard **9/9**. CI command inventory and architecture, related Study Log guards, handoff consistency and Python compilation are rerun for this batch and recorded in `BUILD_STATUS.md`.
+- No production Kotlin, Room SQL, migration, backup/restore, schema, FSRS/scheduling, app version, package or signing behavior changed. This is a static verifier false negative; it is not evidence of a Room/backup regression. Android Gradle/JVM/Room/Compose/lint/APK runtime tasks were not run locally.
+- Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling behavior, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+
 ## V3.2 Batch 42.19 — CI verification architecture separation (2026-12-12)
 
 - Split static migration, backup/restore, Study Log and general source guards into distinct CI stages; runtime JVM and Room/Compose tests remain separate.

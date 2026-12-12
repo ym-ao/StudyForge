@@ -1,3 +1,9 @@
+## V3.2 Batch 42.20 — unread-filter source-verifier false negative (2026-12-12)
+
+- Fixed the unread-filter static verifier to inspect the named Compose test and accept `performScrollTo().performClick()` without requiring an exact modifier chain.
+- The verifier still requires the Open-filter interaction, unread/read visibility, search input and no-match assertion. No runtime assertions were weakened.
+- Focused static checks pass; fresh Android/JVM/Room/Compose execution remains required.
+
 ## V3.2 Batch 42.19 — CI verification architecture separation (2026-12-12)
 
 - CI stages now report verifier inventory, static migration guards, static backup/restore guards, Study Log source guards, and general static guards separately.

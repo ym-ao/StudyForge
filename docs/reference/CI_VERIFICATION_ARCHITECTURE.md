@@ -39,3 +39,8 @@ CI output must identify the subsystem and verification layer that actually faile
 | `:app:connectedDebugAndroidTest` | Android/Room/Compose runtime failure; use XML, HTML and Logcat. |
 | `:app:lintDebug` | Static Android lint issue. |
 | `:app:assembleDebug` / `assembleRelease` | Build or packaging failure. |
+
+
+## Batch 42.20 verifier maintenance note
+
+The unread-filter source guard must inspect the named Compose test body and accept optional semantics modifiers such as `performScrollTo()` before `performClick()`. It continues to require the meaningful filter/search assertions. Do not encode a single exact Compose modifier chain in a source-contract guard; the instrumentation test remains the runtime authority.
