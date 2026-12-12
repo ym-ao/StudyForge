@@ -1,6 +1,7 @@
 package com.studyforge.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -349,6 +350,7 @@ fun StudyLogScreen(
                                         onClick = {
                                             selectedIncidentKey = incident.questionId to incident.failureCategory
                                             selectedIncidentOccurrenceIndex = incident.occurrenceIds.lastIndex
+                                            highlightedIncidentLogId = incident.occurrenceIds.lastOrNull()
                                             selectedFilter = "all"
                                             selectedFailureCategory = null
                                             selectedTimeRange = "all"
@@ -744,16 +746,21 @@ fun StudyLogScreen(
             visibleLogs.forEachIndexed { index, log ->
                 val detailsExpanded = log.id in expandedLogIds
                 val isInvestigationTarget = log.id == highlightedIncidentLogId
-                Card(
-                    Modifier.fillMaxWidth()
-                        .semantics { traversalIndex = index.toFloat() }
-                        .testTag("study-log-${log.questionId}")
-                        .then(if (isInvestigationTarget) Modifier.testTag("study-log-investigation-highlight-${log.id}") else Modifier),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isInvestigationTarget) MaterialTheme.colorScheme.secondaryContainer
-                        else if (log.isResolved) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+                Box(
+                    Modifier.fillMaxWidth().then(
+                        if (isInvestigationTarget) Modifier.testTag("study-log-investigation-highlight-${log.id}")
+                        else Modifier
                     )
                 ) {
+                    Card(
+                        Modifier.fillMaxWidth()
+                            .semantics { traversalIndex = index.toFloat() }
+                            .testTag("study-log-${log.questionId}"),
+                        colors = CardDefaults.cardColors(
+                            containerColor = if (isInvestigationTarget) MaterialTheme.colorScheme.secondaryContainer
+                            else if (log.isResolved) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+                        )
+                    ) {
                     Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("Question ${log.questionId.take(12)}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
@@ -828,6 +835,7 @@ fun StudyLogScreen(
                                 }
                             ) { Text(if (log.isRead) "Mark unread" else "Mark read") }
                         }
+                    }
                     }
                 }
             }

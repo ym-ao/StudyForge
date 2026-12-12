@@ -553,7 +553,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-open-unread-question").assertExists()
         composeRule.onNodeWithTag("study-log-resolved-unread-question").assertExists()
         composeRule.onNodeWithTag("study-log-open-read-question").assertDoesNotExist()
-        composeRule.onNodeWithText("Open (1)").performScrollTo().performClick()
+        composeRule.onNodeWithText("Open (2)").performScrollTo().performClick()
         composeRule.onNodeWithTag("study-log-open-unread-question").assertExists()
         composeRule.onNodeWithTag("study-log-resolved-unread-question").assertDoesNotExist()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("resolved-unread")
@@ -1473,7 +1473,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText(
             "This permanently deletes 1 resolved failure entry. Unresolved entries will be kept."
         ).assertExists()
-        composeRule.onNodeWithText("Cancel").performScrollTo().performClick()
+        composeRule.onNodeWithText("Cancel").performClick()
 
         composeRule.onNodeWithText("Clear resolved study logs?", substring = true).assertDoesNotExist()
         composeRule.onNodeWithTag("study-log-open-question").assertExists()
@@ -1512,7 +1512,7 @@ class StudyQuestionFormatRenderingTest {
         // AlertDialog semantics can merge adjacent title/body text; substring matching
         // preserves the complete expected sentence while tolerating that merged node.
         composeRule.onNodeWithText(confirmationText, substring = true).assertExists()
-        composeRule.onNodeWithText("Delete resolved").performScrollTo().performClick()
+        composeRule.onNodeWithText("Delete resolved").performClick()
 
         composeRule.onNodeWithText("Clear resolved study logs?").assertDoesNotExist()
         composeRule.onNodeWithTag("study-log-open-question").assertExists()

@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.22 (2026-12-12)
+# Implementation status — V3.2 Batch 42.23 (2026-12-12)
+
+- Addressed the four failures in the latest 100-test Android 15 connected report: adjusted the Open-chip count expectation to the global count contract, removed invalid scroll-to actions from AlertDialog buttons, and made the investigation highlight tag stable and immediately assigned. All 32 Study Log source verifiers pass; unread filter 10/10, clear confirmation 16/16, investigation navigation 15/15, runtime regression contracts 20/20, CI inventory 4/4 (201 commands), architecture 9/9, handoff 123/123 and Python compileall pass. Fresh emulator verification is required; no runtime pass is claimed.
+
+## Previous batch — V3.2 Batch 42.22
 
 - Reconciled the 100-test connected report against Batch 42.21. Corrected stale card-ID/label/read-state/time assertions, made the legacy Study Log controls and header actions wrap responsively, exposed stable accessibility traversal order for sorted cards, waited for asynchronous investigation highlighting, and scrolled the Exam-history attempt into view before clicking. All 32 Study Log source verifiers passed; CI inventory 4/4 (201 commands), architecture 9/9, handoff consistency 119/119, and Python compileall passed. The supplied emulator report is pre-fix; Android connected runtime remains pending.
 

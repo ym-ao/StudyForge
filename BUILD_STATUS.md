@@ -1,4 +1,10 @@
-# Build and verification status — V3.2 Batch 42.22 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.23 (2026-12-12)
+
+## Batch 42.23 verification status
+
+- Latest Android 15 report: 100 connected tests, 96 passed and 4 failed. Addressed the four reported test failures in source: global Open-chip count expectation, invalid dialog-button scrolling, and stable/immediate investigation highlight identity.
+- All **32 Study Log source verifiers passed**; unread filter **10/10**; clear confirmation **16/16**; investigation navigation **15/15**; runtime regression contracts **20/20**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; handoff consistency **123/123**; Python `compileall tools` passed.
+- Android Gradle/JVM/Room/Compose connected tests, lint and APK assembly were not run locally. The four failures remain pending fresh emulator verification.
 
 ## Batch 42.22 verification status
 

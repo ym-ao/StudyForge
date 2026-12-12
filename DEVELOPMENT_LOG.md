@@ -1,3 +1,14 @@
+# Development log — V3.2 Batch 42.23 (2026-12-12)
+
+## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)
+
+- Inspected the latest Android 15 connected-test report: **100 tests, 96 passed, 4 failed**. The failures are limited to one investigation-navigation Compose test, one unread/resolution/search composition test, and two resolved-cleanup dialog tests.
+- Corrected the unread-filter regression fixture to use `Open (2)`, matching the UI's documented global resolution-chip count (two open records overall) while unread-only filtering still narrows the visible rows to one. No filter semantics or record state were changed.
+- Removed invalid `performScrollTo()` calls from the Cancel and Delete buttons inside `AlertDialog`; dialog actions are not children of the screen's vertical scroll container. Their cancellation/no-callback and confirmation/exactly-once callback assertions remain.
+- Made the selected investigation highlight tag a stable wrapper separate from the Card's own stable question tag, and set the latest occurrence ID immediately when opening the investigation. The chronological selection, navigation bounds, and read/resolution immutability assertions remain.
+- Updated the three focused source guards to encode these actual UI/test contracts. **This package has not been run on Android instrumentation locally.** The 4 failures are addressed in source, not declared resolved; a fresh GitHub Actions connected-test run must verify the result.
+- No Room SQL, migrations, backup/restore, database schema, FSRS/scheduling, app version, package or signing identity changed. Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+
 # Development log — V3.2 Batch 42.22 (2026-12-12)
 
 - Reopened the 100-test Android 15 connected-test XML (76 passed / 24 failed) against the cumulative Batch 42.21 source. Confirmed the Study Log production and instrumentation-test files in uploaded Batch 42.20 are identical to Batch 42.21; Batch 42.21 only changed a static verifier.

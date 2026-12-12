@@ -1,6 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.22
+# Roadmap — current focus: V3.2 Batch 42.23
 
-## Batch 42.22 — Current focus
+## Batch 42.23 — Current focus
+
+Resolve the latest four Study Log connected-test failures in source: global Open count fixture, dialog button interaction, and stable investigation highlighting. Await a fresh GitHub Actions emulator run; no connected runtime pass is claimed.
+
+## Batch 42.22 — Previous focus
 
 Repair the legacy Study Log connected-test source/layout mismatches and make controls wrap on narrow screens. Await a fresh GitHub Actions emulator run; no connected runtime pass is claimed.
 

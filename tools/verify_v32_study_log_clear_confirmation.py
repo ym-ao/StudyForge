@@ -15,6 +15,7 @@ checks = {
     "destructive callback is invoked only by confirmation": "confirmButton = {" in ui and ui.index("confirmButton = {") < ui.index("onClearResolved()") < ui.index("dismissButton = {"),
     "database deletion remains restricted to resolved rows": 'DELETE FROM study_failure_logs WHERE isResolved = 1' in db,
     "screen callback still delegates to the resolved-only DAO operation": 'onClearResolved = { dao.deleteResolvedStudyFailureLogs() }' in app and 'scope.launch { onClearResolved(); refreshToken++ }' in (root / 'app/src/main/java/com/studyforge/app/ui/StudyLogPagedScreen.kt').read_text(),
+    "Compose dialog actions are clicked directly without invalid scroll-to requests": 'onNodeWithText("Cancel").performClick()' in ui_tests and 'onNodeWithText("Delete resolved").performClick()' in ui_tests and 'onNodeWithText("Cancel").performScrollTo()' not in ui_tests and 'onNodeWithText("Delete resolved").performScrollTo()' not in ui_tests,
     "Compose cancellation regression is present": "studyLogClearResolvedCancelKeepsCleanupCallbackUntouched" in ui_tests,
     "cancel regression verifies cleanup callback is never called": "assertEquals(0, cleanupCalls.get())" in ui_tests,
     "Compose confirmation regression is present": "studyLogClearResolvedConfirmationInvokesCleanupOnceAndRetainsUnresolvedEntry" in ui_tests,
