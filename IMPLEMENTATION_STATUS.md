@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.35 (2026-12-13)
+# Implementation status — V3.2 Batch 42.36 (2026-12-13)
+
+## Batch 42.36 — CI optional-backup-row verifier repair
+
+The supplied workflow failure was a stale verifier signature lookup, not a Kotlin compile/runtime error: the guard expected `private suspend fun importBackup`, but Batch 42.34 intentionally made the function `internal` for instrumentation access. Updated the verifier to require the current internal declaration. Focused source guard passes 66/66; full GitHub Actions rerun remains required.
 
 ## Batch 42.35 — V3.5 Android integration evidence preflight
 

@@ -1,4 +1,9 @@
-# Development log — V3.2 Batch 42.35 (2026-12-13)
+# Development log — V3.2 Batch 42.36 (2026-12-13)
+
+## V3.2 Batch 42.36 — repair stale optional-backup-row CI verifier entry point
+
+The supplied GitHub Actions log showed the backup/restore source-contract stage passing its 66 checks, then failing at import time because `verify_backup_optional_row_recovery.py` searched for the old `private suspend fun importBackup(` declaration. Batch 42.34 intentionally exposes the production backup import/export entry points as `internal` for direct Android instrumentation. Updated the static verifier to require and locate `internal suspend fun importBackup(...)` with a clear error if the declaration is missing. The focused verifier now passes 66/66. This fixes a stale CI source-guard assumption only; no production Kotlin or backup behavior changed. Android build/runtime gates remain unverified until the workflow is rerun.
+
 
 ## V3.2 Batch 42.35 — V3.5 Android integration evidence preflight
 

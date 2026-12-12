@@ -1,4 +1,9 @@
-# Roadmap — current focus: V3.2 Batch 42.35
+# Roadmap — current focus: V3.2 Batch 42.36
+
+## Batch 42.36 — Current focus
+
+Repair the stale CI optional-backup-row source verifier: the production import entry point is intentionally `internal` for Android instrumentation, while the guard still searched for its pre-Batch-42.34 `private` declaration. The guard now requires the current declaration and passes 66/66. This clears the reported static-stage blocker only; rerun the exact GitHub Actions workflow to establish the rest of V3.5 Android integration evidence.
+
 
 ## Batch 42.35 — Current focus
 

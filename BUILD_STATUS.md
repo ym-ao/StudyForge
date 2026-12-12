@@ -1,4 +1,12 @@
-# Build and verification status — V3.2 Batch 42.35 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.36 (2026-12-13)
+
+## Batch 42.36 verification status
+
+- Reproduced the supplied CI failure: `verify_backup_optional_row_recovery.py` raised `ValueError` at startup because its exact source lookup expected `private suspend fun importBackup(`, while the current production function is intentionally `internal suspend fun importBackup(...)` for the Android backup-file round-trip test.
+- Repaired the existing verifier to require the current internal declaration and locate it with a multiline regular expression. Focused verifier: **66/66** passed. This is a source-guard compatibility repair, not a production-code fix.
+- No Android Gradle/JVM/Room/Compose/lint/APK result is claimed by this repair. GitHub Actions must be rerun on this exact cumulative source to confirm the full workflow.
+- Protected app/schema/backup/FSRS/scheduling/signing/offline-first values and original plan checksum remain unchanged; physical-device acceptance remains V3.10.
+
 
 ## Batch 42.35 verification status
 
