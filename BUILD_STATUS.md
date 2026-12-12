@@ -1,4 +1,13 @@
-# Build and verification status — V3.2 Batch 42.18 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.19 (2026-12-12)
+
+## Batch 42.19 verification status
+
+- CI workflow is separated into inventory, static migration guards, static backup/restore guards, static Study Log guards, and general static architecture/feature guards. Android lint, JVM tests, Room/Compose connected tests and APK build remain separate steps.
+- The 201 Python CI verifier commands remain unique and are each invoked exactly once.
+- `verify_v32_study_log_search.py` no longer rejects valid Compose `performScrollTo().performClick()` chains; it checks the clear-search test body and relevant assertions instead.
+- `docs/reference/CI_VERIFICATION_ARCHITECTURE.md` documents what each stage proves and how to triage failures.
+- Android Gradle/JVM/Room/Compose/lint/APK runtime tasks were not run locally; GitHub Actions must validate the reorganized workflow. No new migration/backup runtime pass is claimed.
+
 
 ## Batch 42.18 verification status
 

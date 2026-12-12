@@ -1,4 +1,11 @@
-# Implementation status — V3.2 Batch 42.18 (2026-12-12)
+# Implementation status — V3.2 Batch 42.19 (2026-12-12)
+
+- Separated CI's former combined migration/backup mega-step into five truthful groups: command inventory, static migration guards, static backup/restore guards, static Study Log guards, and general static architecture/feature guards. JVM, Room/Compose connected tests, lint and APK build remain separate stages.
+- Preserved all previous Python CI verifier commands exactly once and added one architecture guard, for 201 unique commands.
+- Fixed the Study Log search verifier's false failure: a valid `performScrollTo().performClick()` interaction was rejected by an exact source-string assertion. The verifier now checks the test method's semantic assertions while allowing scroll modifiers.
+- Added the CI verification architecture guide. No production, migration, backup, schema, scheduling or signing behavior changed.
+- Local static checks: search verifier **12/12**; CI inventory **4/4**; CI architecture **9/9**; Python `compileall tools` passed. Current handoff-consistency check is rerun below after final metadata reconciliation.
+- Android Gradle/JVM/Room/Compose/lint/APK/connected-emulator tasks were not run locally. The latest supplied runtime baseline remains 100 tests / 29 failures until a fresh emulator report supersedes it.
 
 - Reopened the latest Android connected-test XML and per-test Logcat. The supplied run contains 100 tests with 29 failures: one Room assertion, 27 Study Log Compose tests and one Exam-history rendering test. The earlier 31-failure count belongs to the prior report and is not reused as the current baseline.
 - Corrected the Room fixture's final unread/resolved count. The original `paged-log-01` record is created resolved but unread; the global bulk-resolution operation intentionally does not alter read state. After resolving the three open matching TIMEOUT records, the correct resolved+unread count is therefore one, not zero. The operation's affected-row assertion (3), zero-open-match assertion, and read-state preservation remain explicit.

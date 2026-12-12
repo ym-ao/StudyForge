@@ -1,3 +1,10 @@
+# Development log — V3.2 Batch 42.19 (2026-12-12)
+
+- Separated the CI source-contract checks into distinct inventory, migration, backup/restore, Study Log, and general architecture/feature stages. All are labelled static; JVM and Room/Compose connected runtime stages remain separate.
+- Corrected the Study Log search verifier's false negative for a valid `performScrollTo().performClick()` chain by checking test-method semantics rather than exact modifier syntax.
+- Added `docs/reference/CI_VERIFICATION_ARCHITECTURE.md` with verification-layer responsibilities and failure triage. No production code, migration, backup schema, FSRS/scheduling or signing behavior changed.
+- Local verification: Study Log search **12/12**; CI inventory **4/4 (201 Python commands)**; CI architecture **9/9**; Python `compileall tools` passed. Handoff consistency is validated after final metadata update. Android Gradle/JVM/Room/Compose/lint/APK runtime tasks were not run locally.
+
 # Development log — V3.2 Batch 42.18 (2026-12-12)
 
 - Reopened the latest Android connected-test XML and per-test Logcat. The supplied run contains 100 tests with 29 failures: one Room assertion, 27 Study Log Compose tests and one Exam-history rendering test. The earlier 31-failure count belongs to the prior report and is not reused as the current baseline.
@@ -1551,3 +1558,11 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Added a complete root-level `update.sh` replacement for copying to `~/update.sh`. It validates ZIP integrity and archive paths before modifying the project, stages extraction in a temporary directory, removes obsolete root-level Markdown files absent from the incoming ZIP, preserves the signing key, `.git`, `.github` and other local files, retains the existing `app/src` replacement behavior, marks the ZIP `.used`, and invokes the existing `~/ship.sh` with the supplied commit message.
 - `ship.sh` is intentionally unchanged. Historical entries in `DEVELOPMENT_LOG.md` are not removed; cleanup applies only to separate obsolete root-level Markdown files.
 - Validation: Bash syntax passed. Android build/runtime gates were not run.
+
+
+## V3.2 Batch 42.19 — CI verification architecture separation (2026-12-12)
+
+- Replaced the misleading combined migration/backup workflow step with independently named static stages for inventory, migrations, backup/restore, Study Log, and general architecture/feature source guards. Existing Python verifier commands are retained exactly once; runtime Gradle/Room/Compose tests remain distinct.
+- Repaired the Study Log search static verifier to accept valid scroll-then-click Compose interaction chains and to inspect the clear-search test's semantic assertions rather than an exact modifier-chain spelling.
+- Added `docs/reference/CI_VERIFICATION_ARCHITECTURE.md` describing the static/runtime taxonomy, migration and backup test expectations, and failure triage.
+- No production app, Room migration, backup schema, FSRS/scheduling, app identity or signing changes. Local static validation is recorded in `BUILD_STATUS.md`; Android/Gradle/emulator validation remains for GitHub Actions.

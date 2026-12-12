@@ -1,3 +1,9 @@
+## V3.2 Batch 42.19 — CI verification architecture separation (2026-12-12)
+
+- Split static migration, backup/restore, Study Log and general source guards into distinct CI stages; runtime JVM and Room/Compose tests remain separate.
+- Repaired the Study Log search source verifier so valid Compose scroll-then-click chains are accepted.
+- Added CI verification architecture and failure-triage documentation. No production behavior or schema changed.
+
 ## V3.2 Batch 42.18 — Study Log connected-test follow-up (2026-12-12)
 
 - Corrected the Room test's resolved+unread count to preserve the original resolved-but-unread row.

@@ -1,3 +1,9 @@
+## V3.2 Batch 42.19 — CI verification architecture separation (2026-12-12)
+
+- CI stages now report verifier inventory, static migration guards, static backup/restore guards, Study Log source guards, and general static guards separately.
+- The Study Log search verifier accepts equivalent Compose scroll-then-click chains and checks the clear-search test's behavior rather than exact modifier syntax.
+- Actual JVM, Room/Compose connected tests, lint and APK assembly remain independent execution stages. Fresh GitHub Actions evidence is required; no runtime pass is claimed by this process-only refactor.
+
 ## V3.2 Batch 42.18 — Study Log connected-test follow-up (2026-12-12)
 
 - Reopened the latest Android connected-test XML and per-test Logcat. The supplied run contains 100 tests with 29 failures: one Room assertion, 27 Study Log Compose tests and one Exam-history rendering test. The earlier 31-failure count belongs to the prior report and is not reused as the current baseline.

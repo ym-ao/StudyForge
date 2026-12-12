@@ -1,6 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.18
+# Roadmap — current focus: V3.2 Batch 42.19
 
-## Batch 42.18 — Current focus
+## Batch 42.19 — Current focus
+
+Improve CI diagnosis: separate static migration guards, static backup/restore guards, Study Log source guards and general source guards into distinct stages; preserve independent JVM and Room/Compose runtime stages; remove brittle exact Compose modifier-chain assumptions. The next GitHub Actions run must validate each layer separately. No production or schema changes in this batch.
+
+## Batch 42.18 — Previous focus
 
 Follow up the latest 29-failure connected-test report: preserve unread state in the Room fixture expectation, scroll legacy Study Log controls into view before interactions, scroll Exam-history response details into view before assertions, and render saved Matching/Ordering responses even without optional choices arrays. Static checks pass; fresh Android connected-test evidence is still required.
 
@@ -207,3 +211,8 @@ The immediate CI blocker was a stale collection-rollback source verifier; it now
 - **Remaining V3 work:** complete end-to-end acceptance of all question formats, Derivation and Numerical Practice workflows; execute JUnit and Android integration gates; resolve any concrete build/runtime defects; measure 10k/50k Android query, memory and frame metrics; preserve complete backup/history semantics. Study Log database pagination remains deferred until all complete-history consumers have database-backed parity.
 - **Next strategic checkpoint:** V3.5 Android integration: full Gradle/KSP compilation, JUnit, Room/Compose instrumentation, lint, APK assembly and populated-database checks on the exact cumulative source. V3.9 is the later regression checkpoint; V3.10 is consolidated phone acceptance. Do not request intermediate phone testing.
 - **Protected invariants:** app 2.1.24/code 28, Room schema 17, backup schema 15, registered migrations, FSRS/scheduling, signing/package identity, offline-first behavior and the original `StudyForge_Plan.txt` checksum. Mega Batch 2 remains closed; V4 remains planning-only.
+
+
+## CI verification quality gate (Batch 42.19)
+
+CI checks are categorized and reported separately as static migration guards, static backup/restore guards, Study Log source guards, general static guards, JVM tests, Room/Compose connected tests, lint, and APK builds. Do not interpret a static source-guard failure as a migration/backup runtime failure. See `docs/reference/CI_VERIFICATION_ARCHITECTURE.md`.

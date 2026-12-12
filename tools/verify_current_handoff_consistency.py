@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.18"
+BATCH = "V3.2 Batch 42.19"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.18 — Study Log connected-test follow-up (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.18 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.19 — CI verification architecture separation (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.19 (2026-12-12)")
 check("Batch 42.18 connected report baseline is recorded as 29 failures", "100 tests with 29 failures" in handoff and "100 tests / 29 failures" in build)
 check("Batch 42.18 preserves unread state in the Room fixture", "resolved+unread count is therefore one" in handoff and "assertEquals(1, repository.count(StudyLogQuery(resolution = \"resolved\", unreadOnly = true, category = \"TIMEOUT\")))" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text())
 check("Batch 42.18 scrolls legacy Study Log targets before interactions", "performScrollTo().performClick()" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
@@ -173,6 +173,14 @@ check("Batch 42.17 legacy Study Log compatibility overload remains scrollable an
 check("Batch 42.17 production Study Log remains lazy and exposes count/load-more near the heading", "LazyColumn(Modifier.weight(1f, fill = true)" in paged_study_log and "study-log-visible-count" in paged_study_log and "study-log-load-more" in paged_study_log)
 check("Batch 42.17 explicitly leaves date/category and Exam-history runtime failures open", "date/category filter assertions and Exam-history saved Matching/Ordering rendering failure" in handoff and "not been rerun" in handoff)
 check("Batch 42.17 cleanup-dialog tests tolerate merged title/body semantics", "onAllNodesWithText(\"Clear resolved study logs?\", substring = true)" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+
+# Batch 42.19: CI verification layers are explicitly separated and documented.
+workflow_text = (ROOT / ".github/workflows/android-apk.yml").read_text()
+check("Batch 42.19 has distinct static migration and backup stages", "Run migration source-contract guards (static)" in workflow_text and "Run backup and restore source-contract guards (static)" in workflow_text)
+check("Batch 42.19 Study Log source guards are not in migration/backup stage", "Run Study Log source-contract guards (static)" in workflow_text and "tools/verify_v32_study_log_search.py" in workflow_text)
+check("Batch 42.19 documents static versus runtime verification", (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").is_file() and "static" in (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").read_text().lower())
+check("Batch 42.19 search verifier accepts scroll modifiers", "performScrollTo().performClick()" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and "scroll modifiers allowed" in (ROOT / "tools/verify_v32_study_log_search.py").read_text())
+check("Batch 42.19 handoff records 201 unique Python CI commands", "201 unique commands" in handoff and "201 Python CI verifier commands" in build)
 
 for label, ok in checks:
     print(f"{'PASS' if ok else 'FAIL'}: {label}")
