@@ -1,4 +1,15 @@
-# Build and verification status — V3.2 Batch 42.17 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.18 (2026-12-12)
+
+## Batch 42.18 verification status
+
+- `verify_v32_study_log_runtime_regressions.py`: **20/20**.
+- `verify_v32_study_log_investigation_navigation.py`: **15/15**.
+- `verify_v32_study_log_paged_ui.py`: **23/23**.
+- Study Log filters: **13/13**; time range: **13/13**.
+- `verify_ci_python_command_inventory.py`: **4/4 (200 unique CI commands)**.
+- Python `compileall tools`: passed.
+- The latest supplied connected-test baseline is **100 tests / 29 failures** (one Room assertion, 27 Study Log UI tests, one Exam-history rendering test). Batch 42.18 corrects the known unread/resolved fixture expectation, adds explicit scroll-into-view behavior to legacy Study Log UI tests and Exam-history assertions, and makes saved Matching/Ordering rendering independent of optional choices arrays.
+- **Not run locally:** Gradle/Kotlin Android build, JVM JUnit, Room/Compose connected tests, lint, APK assembly, emulator or phone acceptance. The 20/20 etc. results are source-contract checks only; no post-fix connected-test pass is claimed.
 
 ## Batch 42.17 verification status
 

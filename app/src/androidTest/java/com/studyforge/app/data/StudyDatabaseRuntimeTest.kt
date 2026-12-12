@@ -171,7 +171,8 @@ class StudyDatabaseRuntimeTest {
         // The newer concurrent insert is therefore included in the three open TIMEOUT rows.
         assertEquals(3, repository.markMatchingResolved(StudyLogQuery(resolution = "open", category = "TIMEOUT"), true))
         assertEquals(0, repository.count(StudyLogQuery(resolution = "open", category = "TIMEOUT")))
-        assertEquals(0, repository.count(StudyLogQuery(resolution = "resolved", unreadOnly = true, category = "TIMEOUT")))
+        // The originally resolved row remains unread; bulk resolve must not rewrite read state.
+        assertEquals(1, repository.count(StudyLogQuery(resolution = "resolved", unreadOnly = true, category = "TIMEOUT")))
     }
 
     @Test

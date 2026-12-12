@@ -2066,23 +2066,25 @@ fun ProgressScreen(
                                             }
                                         } else if (historyType != "Image Occlusion") {
                                             val savedOptions = runCatching { JSONArray(item.optString("optionsJson", "[]")) }.getOrDefault(JSONArray())
-                                            if (savedOptions.length() > 0) {
-                                                Text("Choices", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                val questionType = item.optString("questionType")
-                                                val isMultiSelect = questionType == "Multi-select"
-                                                val isMatching = questionType == "Matching"
-                                                val isOrdering = questionType == "Ordering"
-                                                val correctSet = if (isMultiSelect) MultiSelectRules.decode(item.optString("correctAnswerEncoded")).ifEmpty { expected.split("; ").filter { it.isNotBlank() }.toSet() } else emptySet()
-                                                val selectedSet = if (isMultiSelect) MultiSelectRules.decode(item.optString("responseEncoded")).ifEmpty { response.split("; ").filter { it.isNotBlank() }.toSet() } else emptySet()
-                                                if (isMatching) {
-                                                    val expectedPairs = MatchingOrderingRules.decodePairs(item.optString("correctAnswerEncoded"))
-                                                    val responsePairs = MatchingOrderingRules.decodePairs(item.optString("responseEncoded"))
-                                                    expectedPairs.forEach { (left, right) -> Text("$left → ${responsePairs[left] ?: "Not matched"} (expected: $right)", style = MaterialTheme.typography.bodySmall) }
-                                                } else if (isOrdering) {
-                                                    Text("Your sequence: ${MatchingOrderingRules.decodeOrder(item.optString("responseEncoded")).joinToString(" → ").ifBlank { "Not answered" }}", style = MaterialTheme.typography.bodySmall)
-                                                    Text("Expected sequence: ${MatchingOrderingRules.decodeOrder(item.optString("correctAnswerEncoded")).joinToString(" → ")}", style = MaterialTheme.typography.bodySmall)
-                                                }
-                                                if (!isMatching && !isOrdering) for (optionIndex in 0 until savedOptions.length()) {
+                                        val questionType = item.optString("questionType")
+                                        val isMultiSelect = questionType == "Multi-select"
+                                        val isMatching = questionType == "Matching"
+                                        val isOrdering = questionType == "Ordering"
+                                        // Saved Matching/Ordering responses are self-contained. Render them even
+                                        // when a legacy attempt did not persist its optional choices array.
+                                        if (isMatching) {
+                                            val expectedPairs = MatchingOrderingRules.decodePairs(item.optString("correctAnswerEncoded"))
+                                            val responsePairs = MatchingOrderingRules.decodePairs(item.optString("responseEncoded"))
+                                            expectedPairs.forEach { (left, right) -> Text("$left → ${responsePairs[left] ?: "Not matched"} (expected: $right)", style = MaterialTheme.typography.bodySmall) }
+                                        } else if (isOrdering) {
+                                            Text("Your sequence: ${MatchingOrderingRules.decodeOrder(item.optString("responseEncoded")).joinToString(" → ").ifBlank { "Not answered" }}", style = MaterialTheme.typography.bodySmall)
+                                            Text("Expected sequence: ${MatchingOrderingRules.decodeOrder(item.optString("correctAnswerEncoded")).joinToString(" → ")}", style = MaterialTheme.typography.bodySmall)
+                                        }
+                                        if (savedOptions.length() > 0) {
+                                            Text("Choices", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            val correctSet = if (isMultiSelect) MultiSelectRules.decode(item.optString("correctAnswerEncoded")).ifEmpty { expected.split("; ").filter { it.isNotBlank() }.toSet() } else emptySet()
+                                            val selectedSet = if (isMultiSelect) MultiSelectRules.decode(item.optString("responseEncoded")).ifEmpty { response.split("; ").filter { it.isNotBlank() }.toSet() } else emptySet()
+                                            if (!isMatching && !isOrdering) for (optionIndex in 0 until savedOptions.length()) {
                                                     val label = savedOptions.optString(optionIndex)
                                                     val isCorrect = if (isMultiSelect) label in correctSet else label == expected
                                                     val isSelected = if (isMultiSelect) label in selectedSet else response == label

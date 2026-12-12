@@ -1,3 +1,10 @@
+## V3.2 Batch 42.18 — Study Log connected-test follow-up (2026-12-12)
+
+- Corrected the Room test's resolved+unread count to preserve the original resolved-but-unread row.
+- Added scroll-into-view behavior to legacy Study Log Compose interactions and Exam-history response assertions.
+- Rendered saved Matching/Ordering details independently of optional choices arrays; expanded the regression fixture to cover absent choices.
+- Static checks only; fresh Android connected-test run remains required.
+
 ## V3.2 Batch 42.16 — Study Log confirmation semantics test stabilization (2026-12-12)
 
 - Investigated the Android emulator failure in `studyLogClearResolvedConfirmationInvokesCleanupOnceAndRetainsUnresolvedEntry`. The production `StudyLogScreen` computes the resolved count from the supplied log rows and renders the expected dynamic confirmation sentence; the test fixture supplies two resolved entries and one unresolved entry. The failure was at the Compose semantics lookup for the exact full sentence, not a reported cleanup callback or data-retention assertion.

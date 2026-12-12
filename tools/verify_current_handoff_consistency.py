@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.17"
+BATCH = "V3.2 Batch 42.18"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,12 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.17 — Study Log connected-test regression repairs (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.17 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.18 — Study Log connected-test follow-up (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.18 (2026-12-12)")
+check("Batch 42.18 connected report baseline is recorded as 29 failures", "100 tests with 29 failures" in handoff and "100 tests / 29 failures" in build)
+check("Batch 42.18 preserves unread state in the Room fixture", "resolved+unread count is therefore one" in handoff and "assertEquals(1, repository.count(StudyLogQuery(resolution = \"resolved\", unreadOnly = true, category = \"TIMEOUT\")))" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text())
+check("Batch 42.18 scrolls legacy Study Log targets before interactions", "performScrollTo().performClick()" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+check("Batch 42.18 renders Matching and Ordering without optional choices", "Saved Matching/Ordering responses are self-contained" in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text())
 check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
 check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
@@ -68,7 +72,7 @@ format_render_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/Stu
 check("Study Log paging instrumentation test uses existing singular DAO insert", "dao.insertStudyFailureLog(" in android_log_test and "insertStudyFailureLogs(" not in android_log_test)
 check("Study Log paging test has no obsolete Compose assertExists import", "import androidx.compose.ui.test.assertExists" not in android_log_test)
 check("question rendering instrumentation test has no obsolete fetchSemanticsNode import", "import androidx.compose.ui.test.fetchSemanticsNode" not in format_render_test)
-check("question rendering test selects first matching semantics node through indexed collection access", '.onAllNodesWithText("Show details")[0].performClick()' in format_render_test and ".onFirst()" not in format_render_test)
+check("question rendering test selects first matching semantics node through indexed collection access", '.onAllNodesWithText("Show details")[0].performScrollTo().performClick()' in format_render_test and ".onFirst()" not in format_render_test)
 check("numerical physics unit and distractor regression tests are present", "physicsDerivedUnitsAndCommonAliasesConvertWithinTheirDimensions" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text() and "distractorsRemainDistinctForSmallAnswersAndLargeToleranceBands" in (ROOT / "app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt").read_text())
 check("new Study snapshot restoration verifier remains in CI", "tools/verify_v32_study_session_snapshot_restore.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
 check("derivation payload integrity verifier remains in CI", "tools/verify_v32_derivation_payload_integrity.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())

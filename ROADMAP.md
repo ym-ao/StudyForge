@@ -1,8 +1,11 @@
-# Roadmap — current focus: V3.2 Batch 42.17
+# Roadmap — current focus: V3.2 Batch 42.18
 
-## Batch 42.17 — Current focus
+## Batch 42.18 — Current focus
 
-Repair the reported Study Log Room bulk-update result and legacy/paged screen visibility contracts; align the All-mode queue test with documented DAO ordering. The production list remains database-paged and virtualized. The date/category filter and Exam-history rendering failures still need a fresh connected emulator run and may require further fixes.
+Follow up the latest 29-failure connected-test report: preserve unread state in the Room fixture expectation, scroll legacy Study Log controls into view before interactions, scroll Exam-history response details into view before assertions, and render saved Matching/Ordering responses even without optional choices arrays. Static checks pass; fresh Android connected-test evidence is still required.
+
+## Batch 42.17 — Previous focus
+
 
 ## Batch 42.16 — Previous focus
 
