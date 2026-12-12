@@ -2,6 +2,8 @@ package com.studyforge.app.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -117,6 +119,17 @@ class StudyQuestionFormatRenderingTest {
 
     @Test fun flashcardRendersAnswerRevealInsteadOfLoadingForever() {
         renderReviewQuestion(QuestionEntity("ui-flashcard", "Define speed.", "Distance divided by time.", type = "Flashcard"), "Show answer")
+    }
+
+    @Test fun flashcardPracticeRevealsTheAnswer() {
+        renderReviewQuestion(
+            QuestionEntity("ui-flashcard-interaction", "Define speed.", "Distance divided by time.", type = "Flashcard"),
+            "Show answer"
+        )
+
+        composeRule.onNodeWithText("Show answer").performClick()
+        composeRule.onNodeWithText("Answer").assertExists()
+        composeRule.onNodeWithText("Distance divided by time.").assertExists()
     }
 
     @Test fun slowOptionalContentDoesNotBlockBaseQuestionRenderer() {
@@ -393,8 +406,48 @@ class StudyQuestionFormatRenderingTest {
         renderReviewQuestion(QuestionEntity("ui-true-false", "The SI unit of force is the newton.", "True", type = "True/False", optionsJson = JSONArray(listOf("True", "False")).toString()), "Check answer")
     }
 
+    @Test fun trueFalsePracticeSubmitsAnIncorrectChoiceAndRevealsTheCorrectAnswer() {
+        val question = QuestionEntity(
+            "ui-true-false-interaction",
+            "The SI unit of force is the newton.",
+            "True",
+            type = "True/False",
+            optionsJson = JSONArray(listOf("True", "False")).toString()
+        )
+        renderReviewQuestion(question, "Check answer")
+
+        composeRule.onNodeWithContentDescription("Option B, False").performClick()
+        composeRule.onNodeWithText("Check answer").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Not quite — review the correct answer.").assertExists()
+        composeRule.onNodeWithText("Answer: True").assertExists()
+    }
+
     @Test fun multiSelectRendersMultiAnswerControls() {
         renderReviewQuestion(QuestionEntity("ui-multi", "Select prime numbers.", MultiSelectRules.encode(listOf("2", "3")), type = "Multi-select", optionsJson = JSONArray(listOf("2", "3", "4", "6")).toString()), "Select all correct answers")
+    }
+
+    @Test fun mcqPracticeChecksAnIncorrectChoiceAndRevealsTheCorrectAnswer() {
+        val question = QuestionEntity("ui-mcq-interaction", "What is 2 + 2?", "4", type = "MCQ", optionsJson = JSONArray(listOf("3", "4", "5", "6")).toString())
+        renderReviewQuestion(question, "Check answer")
+
+        composeRule.onNodeWithContentDescription("Option A, 3").performClick()
+        composeRule.onNodeWithText("Check answer").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Not quite — review the correct answer.").assertExists()
+        composeRule.onNodeWithText("Answer: 4").assertExists()
+    }
+
+    @Test fun multiSelectPracticeChecksTheCompleteSelectedSet() {
+        val question = QuestionEntity(
+            "ui-multi-interaction", "Select prime numbers.", MultiSelectRules.encode(listOf("2", "3")),
+            type = "Multi-select", optionsJson = JSONArray(listOf("2", "3", "4", "6")).toString()
+        )
+        renderReviewQuestion(question, "Select all correct answers")
+
+        composeRule.onNodeWithContentDescription("Option A, 2").performClick()
+        composeRule.onNodeWithContentDescription("Option B, 3").performClick()
+        composeRule.onNodeWithText("Check answers").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("All correct options selected").assertExists()
+        composeRule.onNodeWithText("Correct answers: 2; 3").assertExists()
     }
 
     @Test fun clozeRendersMaskedDeletion() {
@@ -402,9 +455,29 @@ class StudyQuestionFormatRenderingTest {
         renderReviewQuestion(QuestionEntity("ui-cloze", prompt, "newton", type = "Cloze"), ClozeRules.mask(prompt))
     }
 
+    @Test fun clozePracticeRevealsTheDeletedAnswer() {
+        val prompt = "The SI unit of force is {{c1::newton}}."
+        renderReviewQuestion(QuestionEntity("ui-cloze-interaction", prompt, "newton", type = "Cloze"), ClozeRules.mask(prompt))
+
+        composeRule.onNodeWithText("Show answer").performClick()
+        composeRule.onNodeWithText("Answer").assertExists()
+        composeRule.onNodeWithText("newton").assertExists()
+    }
+
     @Test fun matchingRendersPairSelectors() {
         val pairs = MatchingOrderingRules.encodePairs(linkedMapOf("Mass" to "kilogram (kg)", "Time" to "second (s)"))
         renderReviewQuestion(QuestionEntity("ui-matching", "Match each quantity to its SI unit.", pairs, type = "Matching", optionsJson = JSONArray(listOf("Mass", "Time")).toString()), "Match each item with its corresponding pair")
+    }
+
+    @Test fun matchingPracticeSubmitsSelectedPairsAndReportsIncorrectMapping() {
+        val pairs = MatchingOrderingRules.encodePairs(linkedMapOf("Mass" to "kilogram (kg)", "Time" to "second (s)"))
+        val question = QuestionEntity("ui-matching-interaction", "Match each quantity to its SI unit.", pairs, type = "Matching", optionsJson = JSONArray(listOf("Mass", "Time")).toString())
+        renderReviewQuestion(question, "Match each item with its corresponding pair")
+
+        composeRule.onNodeWithContentDescription("Match Mass with second (s)").performClick()
+        composeRule.onNodeWithContentDescription("Match Time with kilogram (kg)").performClick()
+        composeRule.onNodeWithText("Check matches").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Some matches are incorrect.").assertExists()
     }
 
     @Test fun studyLogRetryCanonicalizesLegacyMatchingTypeCasingAndWhitespace() {
@@ -430,6 +503,17 @@ class StudyQuestionFormatRenderingTest {
         renderReviewQuestion(QuestionEntity("ui-ordering", "Arrange the stages in order.", answer, type = "Ordering", optionsJson = JSONArray(listOf("First", "Second", "Third")).toString()), "Arrange the items in the correct order")
     }
 
+    @Test fun orderingPracticeMovesItemsAndSubmitsTheCorrectSequence() {
+        val answer = MatchingOrderingRules.encodeOrder(listOf("First", "Second", "Third"))
+        val question = QuestionEntity("ui-ordering-interaction", "Arrange the stages in order.", answer, type = "Ordering", optionsJson = JSONArray(listOf("First", "Second", "Third")).toString())
+        renderReviewQuestion(question, "Arrange the items in the correct order")
+
+        composeRule.onNodeWithContentDescription("Move First up from position 3").performClick()
+        composeRule.onNodeWithContentDescription("Move First up from position 2").performClick()
+        composeRule.onNodeWithText("Check order").performClick()
+        composeRule.onNodeWithText("Correct order").assertExists()
+    }
+
     @Test fun multipartLoadsAndRendersSubquestions() {
         val question = QuestionEntity("ui-multipart", "A cyclist travels 150 m in 10 s. Answer both parts.", "", type = "Multipart")
         val parts = listOf(
@@ -439,11 +523,55 @@ class StudyQuestionFormatRenderingTest {
         renderReviewQuestion(question, "Part A: Calculate average speed", parts = parts)
     }
 
+    @Test fun multipartPracticeRevealsEveryPartAnswerAndExplanation() {
+        val question = QuestionEntity("ui-multipart-reveal", "A cyclist travels 150 m in 10 s. Answer both parts.", "", type = "Multipart")
+        val parts = listOf(
+            QuestionPartEntity("ui-part-reveal-a", question.id, 0, "Part A: Calculate average speed.", "15 m/s", explanation = "Divide distance by time.", points = 2.0),
+            QuestionPartEntity("ui-part-reveal-b", question.id, 1, "Part B: State the SI unit of speed.", "m/s", explanation = "The SI unit is metre per second.", points = 1.0)
+        )
+        renderReviewQuestion(question, "Part A: Calculate average speed", parts = parts)
+        composeRule.onNodeWithText("Reveal all part answers").performClick()
+        composeRule.onNodeWithText("15 m/s").assertExists()
+        composeRule.onNodeWithText("m/s").assertExists()
+        composeRule.onNodeWithText("Divide distance by time.").assertExists()
+        composeRule.onNodeWithText("The SI unit is metre per second.").assertExists()
+    }
+
     @Test fun derivationRendersInteractiveSteps() {
         val question = QuestionEntity("ui-derivation", "Derive acceleration from Newton's second law.", "a = F/m", type = "Derivation")
         val source = DerivationRules.serialize(listOf(DerivationRules.Step("Rearrange Newton's second law", "a = F/m", "Divide both sides by mass.")))
         val block = QuestionContentBlockEntity("ui-derivation-block", question.id, 0, "DERIVATION", source)
         renderReviewQuestion(question, "Derivation practice", blocks = listOf(block))
+    }
+
+    @Test fun derivationPracticeChecksAnswersRevealsHintsAndCompletesEveryStep() {
+        val source = DerivationRules.serialize(listOf(
+            DerivationRules.Step("Rearrange", "a = F/m", "Divide both sides by mass.", hint = "Make a the subject."),
+            DerivationRules.Step("Substitute", "a = 12/3", "Insert the known values.", hint = "Replace force and mass with their values.")
+        ))
+        composeRule.setContent {
+            MaterialTheme { DerivationBlock(source) }
+        }
+
+        composeRule.onNodeWithText("Derivation practice · 1 / 2").assertExists()
+        composeRule.onNodeWithText("Next step").assertIsNotEnabled()
+        composeRule.onNodeWithText("Show hint").performClick()
+        composeRule.onNodeWithText("Make a the subject.").assertExists()
+        composeRule.onNodeWithText("Hide hint").performClick()
+        composeRule.onNodeWithText("Make a the subject.").assertDoesNotExist()
+
+        composeRule.onNodeWithText("Your equation for this step").performTextInput("a = F/m")
+        composeRule.onNodeWithText("Check step").performClick()
+        composeRule.onNodeWithText("Correct — this matches an accepted form.").assertExists()
+        composeRule.onNodeWithText("Next step").assertIsEnabled().performClick()
+        composeRule.onNodeWithText("Derivation practice · 2 / 2").assertExists()
+
+        composeRule.onNodeWithText("Your equation for this step").performTextInput("a = 0")
+        composeRule.onNodeWithText("Check step").performClick()
+        composeRule.onNodeWithText("Not an accepted form yet. Try again or reveal the step.").assertExists()
+        composeRule.onNodeWithText("Reveal step").performClick()
+        composeRule.onNodeWithText("Expected equation").assertExists()
+        composeRule.onNodeWithText("Derivation complete — all 2 steps completed.").assertExists()
     }
 
     @Test fun imageOcclusionRendersDiagramAndRegionAnswerFields() {
@@ -459,6 +587,28 @@ class StudyQuestionFormatRenderingTest {
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithContentDescription("Sample labelled diagram").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test fun imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback() {
+        val regions = ImageOcclusionRules.encodeRegions(listOf(
+            ImageOcclusionRules.Region("R1", 10.0, 10.0, 20.0, 20.0, "Nucleus"),
+            ImageOcclusionRules.Region("R2", 40.0, 10.0, 20.0, 20.0, "Cell membrane")
+        ))
+        val answer = ImageOcclusionRules.encodeResponse(mapOf("R1" to "Nucleus", "R2" to "Cell membrane"))
+        val question = QuestionEntity("ui-occlusion-interaction", "Label both cell diagram regions.", answer, type = "Image Occlusion", optionsJson = regions)
+        val image = QuestionContentBlockEntity(
+            "ui-occlusion-interaction-image", question.id, 0, "IMAGE",
+            mediaBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAk+Uzr4AAAAASUVORK5CYII=",
+            altText = "Sample cell diagram"
+        )
+        renderReviewQuestion(question, "Label each numbered region", blocks = listOf(image))
+        composeRule.onNodeWithContentDescription("Answer for diagram region 1, R1").performTextInput("Wrong label")
+        composeRule.onNodeWithContentDescription("Answer for diagram region 2, R2").performTextInput("Cell membrane")
+        composeRule.onNodeWithText("Check labels").performClick()
+        composeRule.onNodeWithText("1 of 2 diagram labels correct").assertExists()
+        composeRule.onNodeWithText("Your label: Wrong label").assertExists()
+        composeRule.onNodeWithText("Correct label: Nucleus").assertExists()
+        composeRule.onNodeWithContentDescription("Answer for diagram region 1, R1").assertExists()
     }
 
     private fun sampleStudyFailureLog(id: String, questionId: String, resolved: Boolean) = StudyFailureLogEntity(
@@ -1589,6 +1739,10 @@ class StudyQuestionFormatRenderingTest {
                 composeRule.onAllNodesWithText("Your answer").fetchSemanticsNodes().isNotEmpty() &&
                 composeRule.onAllNodesWithText("Check answer").fetchSemanticsNodes().isNotEmpty()
         }
+        composeRule.onNodeWithText("Your answer").performTextInput("0")
+        composeRule.onNodeWithText("Check answer").performClick()
+        composeRule.onNodeWithText("Not quite. Review the correct answer and working below.").assertExists()
+        composeRule.onNodeWithText("Correct answer:", substring = true).assertExists()
     }
 
     @Test fun numericalPracticeRendersVerifiedTemplateAndGeneratedValues() {
@@ -1691,6 +1845,56 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("B → Not matched (expected: y)").assertExists()
         composeRule.onNodeWithText("Your sequence: C → B → A").assertExists()
         composeRule.onNodeWithText("Expected sequence: A → B → C").assertExists()
+    }
+
+    @Test fun examHistoryRendersSavedImageOcclusionAndMultipartPartOutcomes() {
+        val regions = ImageOcclusionRules.encodeRegions(listOf(
+            ImageOcclusionRules.Region("R1", 10.0, 10.0, 20.0, 20.0, "Nucleus")
+        ))
+        val items = JSONArray()
+            .put(JSONObject()
+                .put("position", 1).put("questionId", "history-occlusion").put("questionType", "Image Occlusion")
+                .put("prompt", "Label the cell diagram").put("response", "R1: Wrong label")
+                .put("correctAnswer", "R1: Nucleus").put("optionsJson", regions)
+                .put("responseEncoded", ImageOcclusionRules.encodeResponse(mapOf("R1" to "Wrong label")))
+                .put("correctAnswerEncoded", ImageOcclusionRules.encodeResponse(mapOf("R1" to "Nucleus")))
+                .put("answerStatus", "INCORRECT"))
+            .put(JSONObject()
+                .put("position", 2).put("questionId", "history-multipart").put("questionType", "Multipart")
+                .put("prompt", "Solve both parts").put("response", "15 m/s; km/h")
+                .put("correctAnswer", "15 m/s; m/s").put("answerStatus", "INCORRECT")
+                .put("parts", JSONArray().put(JSONObject()
+                    .put("prompt", "Part A: Calculate speed")
+                    .put("response", "15 m/s").put("correctAnswer", "15 m/s")
+                    .put("status", "CORRECT").put("awardedPoints", 2.0).put("possiblePoints", 2.0))
+                    .put(JSONObject()
+                        .put("prompt", "Part B: Give the SI unit")
+                        .put("response", "km/h").put("correctAnswer", "m/s")
+                        .put("status", "INCORRECT").put("awardedPoints", 0.0).put("possiblePoints", 1.0))))
+        val attempt = RecentExamAttemptRow(
+            id = "history-occlusion-multipart-attempt", completedAt = 1_700_000_000_000L,
+            durationSeconds = 120, questionCount = 2, answeredCount = 2, markedCount = 0,
+            earnedPoints = 2.0, possiblePoints = 5.0, scorePercent = 40.0, label = "Mixed-format exam"
+        )
+        val loadedId = AtomicReference<String?>(null)
+        composeRule.setContent {
+            MaterialTheme {
+                ProgressScreen(
+                    coreStats = ProgressCoreStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                    typeAccuracy = emptyList(), weakTopics = emptyList(), weakSubjects = emptyList(),
+                    weakChapters = emptyList(), mistakes = emptyList(), recentReviews = emptyList(),
+                    dailyReviews = emptyList(), examStats = ProgressExamStats(1, 40.0, 40.0, 40.0, null, 1, 0, 0, 0),
+                    examResponseStats = ProgressExamResponseStats(2, 0), recentExamAttempts = listOf(attempt),
+                    onLoadExamAttemptItems = { id -> loadedId.set(id); items.toString() }
+                )
+            }
+        }
+        composeRule.onNodeWithContentDescription("Exam attempt 1, 40 percent").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) { loadedId.get() == attempt.id }
+        composeRule.onNodeWithText("Correct label: Nucleus").performScrollTo().assertExists()
+        composeRule.onNodeWithText("Your label: Wrong label").assertExists()
+        composeRule.onNodeWithText("Part A: Calculate speed: CORRECT — 2.00/2.00 pts", substring = true).assertExists()
+        composeRule.onNodeWithText("Your answer: km/h • Expected: m/s").assertExists()
     }
 
     @Test fun studyLogRetryUsesSavedQuestionIdentityAndPreservesFailureContext() {

@@ -1,3 +1,94 @@
+# Development log — V3.2 Batch 42.35 (2026-12-13)
+
+## V3.2 Batch 42.35 — V3.5 Android integration evidence preflight
+
+- Reviewed the complete Batch 42.34 handoff, the V3.5 workflow and the existing checkpoint guards. Added a practical evidence-capture document so the next full Android run is tied to the exact archive/commit and has inspectable, separate JVM and connected-test XML results.
+- The checklist records the production backup-file round-trip test by exact method name; captures Room/migration, Compose, Study Log and Exam/history totals; requires debug/release artifact evidence and signing-certificate continuity; and distinguishes host 10k/50k SQLite timings from Android Room/device performance. Missing signing secrets or missing reports are explicitly not counted as passes.
+- Extended the existing V3.5 readiness verifier from 15 to **22** checks and the current handoff consistency guard with Batch 42.35 and checklist integrity requirements. No new workflow command was added.
+- Verification: V3.5 readiness **22/22**; V3.5 preflight alignment **9/9**; backup round-trip acceptance **35/35**; CI inventory **4/4 (201 commands)**; CI architecture **9/9**; handoff consistency and Python compileall rerun after metadata update. Original plan SHA-256 remains protected.
+- Environment bootstrap was retried with the official Android tools URL but timed out at Debian Trixie APT `Ign` responses after 60 seconds. OpenJDK 21.0.12.1 exists; Gradle, wrapper, Android SDK and ADB do not. No Android/JVM/Room/Compose/lint/APK runtime gate is claimed.
+- No production Kotlin, Room/backup schema, app version, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changed. Phone acceptance remains deferred to V3.10.
+
+# Development log — V3.2 Batch 42.35 (2026-12-13)
+
+## V3.2 Batch 42.34 — real JSON backup-file round-trip instrumentation (2026-12-13)
+
+- Continued from Batch 42.33 and read the full handoff plus the required project, delivery, roadmap, implementation, build, development, testing and tooling documents. Replaced the previously documented gap with a real Android instrumentation scenario that invokes the production `exportBackup` and `importBackup` functions through a test-only content provider.
+- Added `realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase` to `StudyDatabaseRuntimeTest`. It seeds a Multipart question, structured LaTeX content block, part grading/tolerances, collection and link, complete saved-version snapshot, review log, Exam attempt with a valid item/part snapshot, and saved Study-session preset. It exports schema-15 JSON to a real provider-backed file, reopens the file, closes and deletes the source Room database, imports into a clean Room database, then compares all seeded record families exactly.
+- Changed only the Kotlin visibility of the existing top-level backup entry points from `private` to `internal` so instrumentation can invoke the exact production functions without reflection. Added a provider isolated to `src/androidTest` and its test manifest. No new CI command was added; extended the already CI-wired `verify_v32_backup_round_trip_acceptance.py` from **29/29** to **35/35** to guard the real-file test, production entry-point calls, clean-database import, and record comparisons.
+- Static/source checks passed: backup round-trip acceptance **35/35**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; handoff consistency is recorded below after final verification; Python `compileall` passed. ZIP integrity and protected blueprint checksum are verified before delivery.
+- **Runtime limitation:** the new Android instrumentation test is authored but has not been compiled or executed in this environment. Re-attempted the documented toolchain bootstrap with the official Android command-line-tools URL; Debian Trixie APT repositories returned `Ign` and the 45-second timeout expired before installation. No Android Gradle build, JVM suite, Room/Compose connected test, lint or APK build is claimed. GitHub Actions at V3.5 must execute the new test. The test source uses the actual production export/import functions; static verification does not prove it compiles or passes on Android.
+- No Room schema/migrations, JSON backup schema/serialization, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original `StudyForge_Plan.txt` changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
+
+## V3.2 Batch 42.33 — backup serialization parity and restore-preflight audit (2026-12-13)
+
+- Continued from Batch 42.32 and read the complete current handoff before making changes. Audited the production JSON backup writer and importer field-by-field for structured content blocks/media, Multipart grading/tolerances, Exam scores and item snapshots, question-version identity/snapshots, and saved Study-session filters.
+- Extended the existing CI-wired `verify_v32_backup_round_trip_acceptance.py` from **21/21** to **29/29**. New checks require export/import field parity for those five record families, verify incomplete advanced-payload snapshots cannot trigger destructive dependent-row replacement, and verify advanced-payload and Exam-history semantic checks occur before the Room restore transaction. No new CI workflow command was added.
+- Focused checks passed: backup round-trip/source parity **29/29**; backup question-payload semantics **17/17**; Exam history parity **33/33**; Exam evaluator parity **10/10**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; handoff consistency **128/128**; Python `compileall` passed.
+- **Scope limitation:** this batch adds static export/import source-parity guards only. It does not claim an actual JSON file export → clear database → import → compare runtime round-trip. Existing Room fixtures test persistence/reopen and Exam JSON snapshots, but a real end-to-end backup-file round-trip still needs dedicated Android instrumentation coverage and execution at the V3.5 checkpoint.
+- No production Kotlin, Room SQL/schema/migrations, backup schema/serialization, app version, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
+
+
+## V3.2 Batch 42.32 — editor update, version recovery and Exam-history Room acceptance (2026-12-13)
+
+- Audited the editor save transaction, saved-version snapshot/restore rules, Exam-attempt persistence and backup export/import. Existing source guards already cover backup schema, transactional snapshot, advanced payload validation, Exam snapshot validation and restore transaction boundaries; no additional production change was justified.
+- Added `editorUpdatePersistsNewPayloadAndPreviousVersionAcrossRoomReopen` to `StudyDatabaseRuntimeTest`. It seeds an existing Multipart question with content blocks, parts and collection membership; mirrors the editor's atomic update path; records the previous version snapshot; saves a new payload and collection link; persists an Exam-attempt item snapshot; closes/reopens Room; and checks current content, previous-version restoration, collection membership and saved Exam history.
+- Extended the existing CI-wired `verify_v32_backup_round_trip_acceptance.py` from **16/16** to **21/21** to require the editor update/reopen regression and its key transaction/version/history assertions. No new CI workflow command was added.
+- Focused static checks: backup round-trip acceptance **21/21**; backup payload semantics **17/17**; Exam history parity **33/33**; Exam evaluator parity **10/10**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; handoff consistency **126/126**; Python `compileall` passed.
+- The new Room test is instrumentation-test source only and has not run locally. This environment has OpenJDK 21 but no Gradle executable/wrapper, Android SDK or ADB; no Android compilation, JUnit, Room/Compose instrumentation, lint or APK build is claimed. GitHub Actions at V3.5 remains the next Android integration checkpoint.
+- No production Kotlin, Room SQL/schema/migrations, backup schema/serialization, app version, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
+
+
+- Reviewed the existing V3 lifecycle coverage and found that the Room reopen test covered generic rich-content blocks, while Multipart parts and advanced-format content/version records did not have one combined persistence assertion across a database close/reopen boundary.
+- Added `advancedQuestionPayloadsAndVersionSnapshotsPersistAcrossRoomReopen` to `StudyDatabaseRuntimeTest`. It writes Numerical, Derivation, Multipart and Image Occlusion question rows; structured template/derivation/occlusion content blocks; ordered Multipart parts; and a version snapshot for each question, then closes and reopens Room and compares the persisted records exactly.
+- Extended the already CI-wired `verify_v32_backup_round_trip_acceptance.py` to require this runtime regression. No CI workflow command was added.
+- Static verifier: **16/16**. Android Room instrumentation was not run locally; this test is source-only evidence until the V3.5 GitHub Actions connected-test run executes it. No editor screen interaction, full JSON backup export/import UI, or full Exam submission workflow was newly certified by this batch.
+- No production Kotlin, Room SQL/schema/migrations, JSON backup schema/serialization, app version, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, and `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
+
+
+## V3.2 Batch 42.30 — Multipart, Numerical and Image Occlusion interaction acceptance (2026-12-13)
+
+- Extended the Compose acceptance suite where a source review found genuine interaction gaps: Multipart now reveals all part answers and explanations; Image Occlusion now submits region labels and checks per-region feedback; Numerical Practice now checks incorrect-answer feedback and the generated expected answer after regeneration.
+- Added Exam-history parity coverage for saved Image Occlusion labels and Multipart part-level outcomes. Existing Numerical Exam history snapshot rendering and validation remain covered by the established history suites.
+- Extended the existing CI-wired `verify_study_format_rendering.py`; no workflow command was added. Focused static checks are recorded in `BUILD_STATUS.md`.
+- These are instrumentation-test source additions, not executed Android evidence. Gradle/JUnit/Room/Compose/lint/APK gates remain pending GitHub Actions. No production behavior, protected schema/version/FSRS/scheduling/signing/offline-first invariant changed. Physical-device acceptance remains deferred until V3.10.
+
+## V3.2 Batch 42.29 — True/False, Cloze and Flashcard interaction acceptance (2026-12-13)
+
+- Extended the existing question-format Compose acceptance suite with learner-driven interaction tests: True/False submits an incorrect choice and checks feedback plus the correct answer; Cloze reveals its masked deletion; Flashcard reveals its answer.
+- Extended the existing CI-wired `verify_study_format_rendering.py`; no new workflow command was added. The renderer verifier passed **44/44**.
+- These are instrumentation-test source additions; Android execution is pending. No production behavior or protected schema/version/FSRS/scheduling/signing/offline-first invariant changed. Physical-device acceptance remains deferred until V3.10.
+
+
+## V3.2 Batch 42.28 — Matching and Ordering learner interaction acceptance (2026-12-13)
+
+- Added Compose instrumentation scenarios that drive Matching and Ordering controls rather than only asserting that they render. Matching selects a deliberately incorrect complete mapping, submits it, and checks incorrect feedback. Ordering starts from the reversed default display, moves the first item upward twice, submits, and checks correct-order feedback.
+- Extended the existing CI-wired `verify_study_format_rendering.py`; no new workflow command was added. Renderer verifier: **41/41**; CI inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **125/125**; Python compile check passed.
+- These Compose tests are source additions and have **not** been executed on Android. Gradle compilation, JVM tests, Room/Compose instrumentation, lint and APK gates remain pending exact GitHub Actions evidence. No production behavior, Room/backup schema, app version, FSRS/scheduling, package/signing identity or offline-first behavior changed. Physical-device acceptance remains deferred until V3.10.
+
+
+## V3.2 Batch 42.27 — MCQ and Multi-select learner interaction acceptance
+
+Added two Compose instrumentation scenarios to move MCQ and Multi-select beyond render-only smoke coverage. MCQ now exercises selecting an incorrect option, submitting, checking error feedback and revealing the correct answer. Multi-select exercises choosing both correct options, submitting the set and checking success feedback and the canonical answer summary. Extended the existing CI-wired renderer verifier without increasing the workflow command count. Static results: renderer 39/39, format routing 15/15, format lifecycle 30/30, CI inventory 4/4 (201 commands), CI architecture 9/9, handoff 125/125, Python compileall passed. Android instrumentation/build/runtime execution remains pending. No production behavior or protected invariants changed.
+
+## V3.2 Batch 42.26 — Derivation interaction acceptance
+
+Added a Compose instrumentation acceptance scenario for the learner-facing Derivation flow. It drives hint reveal/hide, correct and incorrect answer feedback, step navigation, expected-equation reveal, and completion across two steps. The prior rendering test only checked the entry point, leaving interactive behavior unexercised at Compose level. Extended the existing CI-wired Derivation practice source verifier to guard the new scenario. Static checks: 22/22 practice, 15/15 editor, 12/12 integrity, 10/10 payload integrity, 15/15 format routing, 30/30 format lifecycle canonicalization; Python compileall passed. Android/Compose execution remains pending; no production code or protected invariants changed.
+
+
+## V3.2 Batch 42.25 — source-to-test acceptance audit (2026-12-13)
+
+- Added `docs/V3_SOURCE_TEST_ACCEPTANCE_AUDIT.md` documenting verified source/test path presence for Numerical Practice, Derivation, question-format rendering, Exam history, Study sessions, Study Log paging, and Room runtime/migrations. The audit explicitly distinguishes source presence from executed test evidence.
+- Documentation-only batch. No production Kotlin, Room schema/migrations, backup schema, app version, FSRS/scheduling, package/signing identity, offline-first behavior, or protected original plan changed.
+- GitHub XML inspection remains pending; no new Android/JVM/Room/Compose/lint/APK run is claimed.
+
+## V3.2 Batch 42.24 — V3 completion acceptance inventory (2026-12-13)
+
+- Added `docs/V3_COMPLETION_ACCEPTANCE_MATRIX.md` to map V3 workstreams to implementation/test locations and explicit evidence requirements. The matrix covers question-format lifecycles, Numerical Practice, Derivation, Study queue/scheduling, session restoration, Exam/history, backup/restore, Room migrations, Study Log, performance, accessibility and the V3.5/V3.9/V3.10 gates.
+- This is documentation and acceptance planning only; no production behavior, schema, migration, backup contract, scheduling, app identity or signing material changed. Local checks: handoff consistency **125/125**, CI inventory **4/4 (201 unique commands)**, CI architecture **9/9**, Study Log source verifiers **32/32**, and Python `compileall tools` passed. These checks are static/source evidence, not Android runtime execution.
+- The supplied screenshot shows a successful GitHub Actions build job and a successful Room runtime-test step. It does not expose connected-test XML totals. The exact run commit and XML artifact remain pending inspection; preserve the last detailed 100-test / 96-passed / 4-failed report as the last inspectable test baseline.
+- Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling behavior, and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. No phone testing before V3.10.
+
 # Development log — V3.2 Batch 42.23 (2026-12-12)
 
 ## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)

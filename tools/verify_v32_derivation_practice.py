@@ -5,6 +5,7 @@ rules = (root / "app/src/main/java/com/studyforge/app/data/DerivationRules.kt").
 ui = (root / "app/src/main/java/com/studyforge/app/ui/StudyContent.kt").read_text()
 tests = (root / "app/src/test/java/com/studyforge/app/data/DerivationRulesTest.kt").read_text()
 editor = (root / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
+compose_tests = (root / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
 checks = {
     "legacy three-column derivations remain parseable": "split('|', limit = 5)" in rules and "acceptedAnswers: List<String> = emptyList()" in rules,
     "optional step hints are parsed and length-bounded": "hint = decodeField(parts.getOrNull(4).orEmpty()).trim()" in rules and "it.hint.length > 1000" in rules,
@@ -25,6 +26,7 @@ checks = {
     "learner sees overall derivation progress": "LinearProgressIndicator" in ui and "completedCount" in ui,
     "learner can revisit numbered steps": "FilterChip(" in ui and "moveTo(index)" in ui,
     "completed steps remain complete when revisited": "completedSteps.count" in ui and "completedSteps[activeStep] = true" in ui,
+    "Compose acceptance covers derivation answer checking, hints, navigation and completion": all(token in compose_tests for token in ["derivationPracticeChecksAnswersRevealsHintsAndCompletesEveryStep", "Make a the subject.", "Correct — this matches an accepted form.", "Not an accepted form yet.", "Derivation practice · 2 / 2", "Derivation complete — all 2 steps completed."]),
     "attempt counts are tracked per step": "attempts[activeStep] = attempts[activeStep] + 1" in ui,
     "completion requires every derivation step": "allComplete" in ui and "all ${steps.size} steps completed" in ui,
 }

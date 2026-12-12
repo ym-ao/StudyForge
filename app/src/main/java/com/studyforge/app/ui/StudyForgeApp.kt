@@ -1677,7 +1677,7 @@ private suspend fun importQuestionTable(
     return TableImportResult(imported = preview.rows.size, updated = updatedCount, skipped = preview.skippedCount, issues = preview.issues)
 }
 
-private suspend fun exportBackup(context: Context, database: StudyDatabase, uri: Uri) {
+internal suspend fun exportBackup(context: Context, database: StudyDatabase, uri: Uri) {
     // Read every table from one Room transaction. Without this snapshot, edits made
     // during export could produce a backup whose questions, links and dependent
     // records represent different moments in time.
@@ -1819,7 +1819,7 @@ private suspend fun exportBackup(context: Context, database: StudyDatabase, uri:
         ?: error("Could not open the selected file for writing")
 }
 
-private suspend fun importBackup(context: Context, database: StudyDatabase, uri: Uri) {
+internal suspend fun importBackup(context: Context, database: StudyDatabase, uri: Uri) {
     val raw = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
         ?: error("Could not read the selected file")
     val root = JSONObject(raw)

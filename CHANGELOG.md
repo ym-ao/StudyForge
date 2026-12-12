@@ -1,3 +1,15 @@
+## V3.2 Batch 42.35 — V3.5 Android integration evidence preflight (2026-12-13)
+
+- Added a run-specific checklist for exact ZIP/commit/Actions identity, separate JVM and connected-test XML results, Room/Compose/migration/backup coverage, APK artifacts, signing continuity and benchmark scope.
+- Strengthened existing V3.5 readiness and handoff-consistency verifiers. No new CI command or production behavior was added; Android runtime acceptance remains pending.
+
+## V3.2 Batch 42.30 — Multipart, Numerical and Image Occlusion interaction acceptance (2026-12-13)
+
+- Added Compose instrumentation source coverage for revealing all Multipart part answers/explanations, submitting Image Occlusion region labels and inspecting per-region feedback, and checking Numerical Practice grading feedback plus the generated expected answer.
+- Added Exam-history Compose coverage for saved Image Occlusion labels and Multipart per-part outcomes. Extended the existing CI-wired question-format renderer verifier; no workflow command was added.
+- Static source checks passed: renderer 48/48; Multipart grading 11/11; Image Occlusion 31/31; Image Occlusion feedback 10/10; Numerical Practice UI acceptance 10/10; Numerical regeneration 14/14; Exam history parity 33/33; Exam evaluator parity 10/10; CI inventory 4/4 (201 commands); CI architecture 9/9; handoff consistency 125/125; Python compileall passed.
+- Android instrumentation/build/runtime, Room, lint and APK gates remain pending. No production behavior or protected app/schema/backup/FSRS/scheduling/signing/offline-first invariant changed. Physical-device acceptance remains deferred until V3.10.
+
 ## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)
 
 - Inspected the latest Android 15 connected-test report: **100 tests, 96 passed, 4 failed**. The failures are limited to one investigation-navigation Compose test, one unread/resolution/search composition test, and two resolved-cleanup dialog tests.

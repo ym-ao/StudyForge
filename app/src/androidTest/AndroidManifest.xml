@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="com.studyforge.app.testing.BackupRoundTripContentProvider"
+            android:authorities="com.studyforge.app.backup-roundtrip-test"
+            android:exported="true"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>

@@ -1,3 +1,56 @@
+# Implementation status — V3.2 Batch 42.35 (2026-12-13)
+
+## Batch 42.35 — V3.5 Android integration evidence preflight
+
+Added a run-specific checklist for exact archive/commit/Actions identity, JVM and connected-test XML totals, Room/Compose/migration/backup evidence, APK artifacts, signing continuity and benchmark scope. Existing V3.5 readiness and handoff guards enforce the checklist. Android execution is still pending; no runtime acceptance is claimed.
+
+## Batch 42.34 — real JSON backup-file round-trip instrumentation
+
+Added an Android Room instrumentation scenario that calls the actual production JSON backup exporter and importer through a test-only content provider. It writes a schema-15 backup file, deletes the source database, imports into a clean database and compares question, structured content, Multipart grading, collection membership, saved version, review log, Exam attempt and Study-session records. The existing CI source verifier requires the scenario (35/35). The test has not yet been Android-compiled or executed; V3.5 CI is the required runtime checkpoint.
+
+
+## Batch 42.33 — backup serialization parity audit
+
+Extended the existing CI-wired backup verifier to require matching writer/importer fields for advanced content/media, Multipart grading and tolerances, Exam score/item snapshots, question-version snapshots and saved Study-session filters. It also guards incomplete advanced-payload snapshot preservation and pre-transaction semantic validation. Static verifier: 29/29. This is not a real JSON file export/import runtime round-trip; Android instrumentation remains pending V3.5.
+
+
+## Batch 42.32 — editor update, saved-version and Exam-history Room-reopen acceptance
+
+Added a Room instrumentation scenario mirroring the production editor's atomic update path: old question/payload/collection state is snapshotted, new question/content blocks/Multipart parts/collection membership are committed, and an Exam-attempt snapshot is saved. After closing and reopening Room, the test checks the new state and restores the prior version snapshot to verify the original payload and collection membership. The existing backup round-trip verifier now requires this test (21/21). This is instrumentation-test source only; Android execution remains pending V3.5.
+
+## Batch 42.31 — advanced-format payload and version Room-reopen acceptance
+
+- Added a Room instrumentation source test that persists Numerical, Derivation, Multipart and Image Occlusion question rows, content blocks, Multipart parts and per-question version snapshots, closes the database, reopens it and asserts exact record equality.
+- Extended the existing CI-wired backup round-trip verifier; no new workflow command. Static verifier: **16/16**.
+- Android Room instrumentation was not run locally; runtime evidence remains pending the V3.5 GitHub Actions checkpoint. No production behavior or protected schema/version/scheduling/signing invariant changed.
+
+## Batch 42.30 — Multipart, Numerical and Image Occlusion interaction acceptance
+
+Compose instrumentation source now covers Multipart reveal of all part answers/explanations, Image Occlusion region submission with per-region feedback, Numerical Practice incorrect-answer feedback and expected-answer display, and Exam-history rendering of Image Occlusion labels and Multipart part outcomes. These tests have not been executed on Android.
+
+## Batch 42.29 — True/False, Cloze and Flashcard interaction acceptance
+
+True/False now has a Compose instrumentation scenario that submits an incorrect option and checks incorrect feedback plus the correct answer. Cloze and Flashcard each have a scenario that activates Show answer and checks the revealed answer. These are source-level test additions; Android runtime execution remains pending.
+
+## Batch 42.28 — Matching and Ordering interaction acceptance
+
+Matching now has Compose instrumentation source coverage for submitting a complete but incorrect pair mapping and checking feedback. Ordering now has source coverage for moving items through the reorder controls and submitting the correct sequence. Neither test has yet been executed on Android.
+
+
+## Batch 42.27 — MCQ and Multi-select learner interaction acceptance
+
+MCQ now has Compose instrumentation source coverage for selecting an incorrect option, submitting, receiving incorrect feedback and seeing the correct answer. Multi-select now has source coverage for selecting the full correct set, submitting and receiving success feedback plus the canonical answer summary. These are test-source additions; runtime status remains pending until Android instrumentation executes on the exact cumulative commit.
+
+## Batch 42.26 — Derivation interaction acceptance
+
+Derivation learner interaction has explicit Compose instrumentation source coverage for hint reveal/hide, answer checking, correct/incorrect feedback, step progression, expected-equation reveal, and final completion. Runtime status remains pending.
+
+
+- Added a source-to-test acceptance audit documenting key production/test path presence. No feature implementation changed; source inventory is not runtime acceptance.
+- Added a V3 completion acceptance matrix covering supported question formats, Derivation, Numerical Practice, Study engine/session restoration, Exam history, backup/restore, migrations, Study Log, performance and accessibility. Each workstream identifies source/test locations and the evidence required before acceptance.
+- No feature implementation changed. Batch 42.23's four connected-test source fixes remain pending exact XML confirmation from the successful GitHub Actions run; the screenshot does not show test totals or test-case outcomes.
+- V3.5 Android integration, V3.9 broad regression/performance, and V3.10 physical-device acceptance remain open.
+
 # Implementation status — V3.2 Batch 42.23 (2026-12-12)
 
 - Addressed the four failures in the latest 100-test Android 15 connected report: adjusted the Open-chip count expectation to the global count contract, removed invalid scroll-to actions from AlertDialog buttons, and made the investigation highlight tag stable and immediately assigned. All 32 Study Log source verifiers pass; unread filter 10/10, clear confirmation 16/16, investigation navigation 15/15, runtime regression contracts 20/20, CI inventory 4/4 (201 commands), architecture 9/9, handoff 123/123 and Python compileall pass. Fresh emulator verification is required; no runtime pass is claimed.

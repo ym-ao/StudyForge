@@ -1,11 +1,14 @@
 package com.studyforge.app.data
 
 import android.content.Context
+import android.net.Uri
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.paging.PagingSource
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.studyforge.app.ui.exportBackup
+import com.studyforge.app.ui.importBackup
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
@@ -18,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.json.JSONObject
 
 /** Exercises the generated Room schema against a real Android SQLite runtime. */
 @RunWith(AndroidJUnit4::class)
@@ -1523,6 +1527,148 @@ class StudyDatabaseRuntimeTest {
 
 
     @Test
+    fun advancedQuestionPayloadsAndVersionSnapshotsPersistAcrossRoomReopen() = runBlocking {
+        val firstOpen = openDatabase()
+        val dao = firstOpen.dao()
+        val questions = listOf(
+            QuestionEntity(id = "roundtrip-numerical", prompt = "Calculate speed", answer = "template", type = "Numerical"),
+            QuestionEntity(id = "roundtrip-derivation", prompt = "Derive the equation", answer = "", type = "Derivation"),
+            QuestionEntity(id = "roundtrip-multipart", prompt = "Answer each part", answer = "", type = "Multipart"),
+            QuestionEntity(id = "roundtrip-occlusion", prompt = "Label the diagram", answer = "", type = "Image Occlusion")
+        )
+        val blocks = listOf(
+            QuestionContentBlockEntity(
+                id = "roundtrip-numerical-template", questionId = "roundtrip-numerical", position = 0,
+                kind = "NUMERICAL_TEMPLATE", text = "{distance} / {time}", altText = "distance and time variables"
+            ),
+            QuestionContentBlockEntity(
+                id = "roundtrip-derivation-steps", questionId = "roundtrip-derivation", position = 0,
+                kind = "DERIVATION", text = "[{\"equation\":\"v = u + at\",\"explanation\":\"constant acceleration\"}]"
+            ),
+            QuestionContentBlockEntity(
+                id = "roundtrip-occlusion-regions", questionId = "roundtrip-occlusion", position = 0,
+                kind = "IMAGE_OCCLUSION", text = "[{\"id\":\"region-a\",\"label\":\"heart\"}]",
+                mediaBase64 = "aGVsbG8=", mediaMimeType = "image/png", altText = "Labeled diagram"
+            )
+        )
+        val parts = listOf(
+            QuestionPartEntity(
+                id = "roundtrip-part-a", questionId = "roundtrip-multipart", position = 0,
+                prompt = "Part A", answer = "v = d/t", explanation = "Divide distance by time", points = 2.0,
+                optionsJson = "[\"v=d/t\",\"v=dt\"]", acceptedAnswers = "v=d/t"
+            ),
+            QuestionPartEntity(
+                id = "roundtrip-part-b", questionId = "roundtrip-multipart", position = 1,
+                prompt = "Part B", answer = "m/s", explanation = "SI unit", points = 1.0
+            )
+        )
+        val versions = questions.mapIndexed { index, question ->
+            QuestionVersionEntity(
+                id = "roundtrip-version-${index + 1}", questionId = question.id,
+                versionNumber = 1, savedAt = 100L + index,
+                snapshotJson = "{\"questionId\":\"${question.id}\",\"type\":\"${question.type}\"}"
+            )
+        }
+        dao.upsertQuestions(questions)
+        dao.upsertContentBlocks(blocks)
+        dao.upsertQuestionParts(parts)
+        dao.insertQuestionVersions(versions)
+
+        firstOpen.close()
+        database = null
+
+        val reopened = openDatabase().dao()
+        questions.forEach { expected -> assertEquals(expected, reopened.getQuestion(expected.id)) }
+        blocks.groupBy { it.questionId }.forEach { (questionId, expected) ->
+            assertEquals(expected, reopened.getContentBlocks(questionId).sortedBy { it.position })
+        }
+        assertEquals(parts, reopened.getQuestionParts("roundtrip-multipart").sortedBy { it.position })
+        versions.forEach { expected -> assertEquals(expected, reopened.getQuestionVersionById(expected.id)) }
+    }
+
+    @Test
+    fun editorUpdatePersistsNewPayloadAndPreviousVersionAcrossRoomReopen() = runBlocking {
+        val db = openDatabase()
+        val dao = db.dao()
+        val original = QuestionEntity(
+            id = "editor-roundtrip-question", prompt = "Original prompt", answer = "Original answer",
+            explanation = "Original explanation", type = "Multipart", updatedAt = 10L
+        )
+        val originalBlocks = listOf(QuestionContentBlockEntity(
+            id = "editor-roundtrip-old-block", questionId = original.id, position = 0,
+            kind = "TEXT", text = "Original structured content"
+        ))
+        val originalParts = listOf(QuestionPartEntity(
+            id = "editor-roundtrip-old-part", questionId = original.id, position = 0,
+            prompt = "Original part", answer = "Original part answer", explanation = "Original part explanation", points = 2.0
+        ))
+        val collection = CollectionEntity("editor-roundtrip-collection", "Editor collection")
+        dao.upsertQuestion(original)
+        dao.upsertCollection(collection)
+        dao.upsertContentBlocks(originalBlocks)
+        dao.upsertQuestionParts(originalParts)
+        dao.insertLinks(listOf(QuestionCollectionCrossRef(original.id, collection.id)))
+
+        val updated = original.copy(
+            prompt = "Edited prompt", answer = "Edited answer", explanation = "Edited explanation", updatedAt = 20L
+        )
+        val updatedBlocks = listOf(QuestionContentBlockEntity(
+            id = "editor-roundtrip-new-block", questionId = updated.id, position = 0,
+            kind = "LATEX", text = "v = u + at"
+        ))
+        val updatedParts = listOf(QuestionPartEntity(
+            id = "editor-roundtrip-new-part", questionId = updated.id, position = 0,
+            prompt = "Edited part", answer = "Edited part answer", explanation = "Edited part explanation", points = 3.0
+        ))
+        val updatedCollection = CollectionEntity("editor-roundtrip-next-collection", "Updated collection")
+        dao.upsertCollection(updatedCollection)
+
+        // Mirrors the production editor's single transaction: snapshot the old state,
+        // then replace the question, dependent payload and collection membership atomically.
+        db.withTransaction {
+            val old = dao.getQuestion(updated.id) ?: error("Original editor row disappeared")
+            val oldBlocks = dao.getContentBlocks(updated.id)
+            val oldParts = dao.getQuestionParts(updated.id)
+            val oldCollectionIds = dao.getCollectionIds(updated.id)
+            dao.insertQuestionVersion(QuestionVersionEntity(
+                id = "editor-roundtrip-version-1", questionId = updated.id,
+                versionNumber = dao.nextQuestionVersion(updated.id), savedAt = 30L,
+                snapshotJson = QuestionVersionRules.createSnapshot(old, oldBlocks, oldParts, oldCollectionIds)
+            ))
+            dao.upsertQuestion(updated)
+            dao.deleteContentBlocks(updated.id)
+            dao.deleteQuestionParts(updated.id)
+            dao.upsertContentBlocks(QuestionAuthoringRules.normalizeBlocks(updated.id, updatedBlocks))
+            dao.upsertQuestionParts(QuestionAuthoringRules.normalizeParts(updated.id, updatedParts))
+            dao.clearQuestionCollections(updated.id)
+            dao.insertLinks(listOf(QuestionCollectionCrossRef(updated.id, updatedCollection.id)))
+        }
+
+        val examItems = """[{"position":1,"questionId":"${updated.id}","questionType":"Multipart","prompt":"${updated.prompt}","parts":[{"partId":"${updatedParts.single().id}","prompt":"Edited part","response":"Edited part answer","correctAnswer":"Edited part answer","automaticPoints":3.0,"awardedPoints":3.0,"possiblePoints":3.0,"manualMarked":false,"status":"CORRECT"}]}]"""
+        dao.upsertExamAttempt(ExamAttemptEntity(
+            id = "editor-roundtrip-exam", startedAt = 40L, completedAt = 50L,
+            durationSeconds = 10, questionCount = 1, answeredCount = 1, markedCount = 0,
+            earnedPoints = 3.0, possiblePoints = 3.0, scorePercent = 100.0, itemsJson = examItems
+        ))
+
+        db.close()
+        database = null
+        val reopened = openDatabase().dao()
+        assertEquals(updated, reopened.getQuestion(updated.id))
+        assertEquals(updatedBlocks, reopened.getContentBlocks(updated.id).map { it.copy(questionId = updated.id) })
+        assertEquals(updatedParts, reopened.getQuestionParts(updated.id))
+        assertEquals(listOf(updatedCollection.id), reopened.getCollectionIds(updated.id))
+        val savedVersion = reopened.getQuestionVersionById("editor-roundtrip-version-1")
+        assertNotNull(savedVersion)
+        val restoredOriginal = QuestionVersionRules.restore(savedVersion!!.snapshotJson, updated)
+        assertEquals(original.prompt, restoredOriginal.question.prompt)
+        assertEquals(originalBlocks, restoredOriginal.contentBlocks.map { it.copy(questionId = original.id) })
+        assertEquals(originalParts, restoredOriginal.parts.map { it.copy(questionId = original.id) })
+        assertEquals(listOf(collection.id), restoredOriginal.collectionIds)
+        assertEquals(examItems, reopened.getExamAttemptItemsJson("editor-roundtrip-exam"))
+    }
+
+    @Test
     fun examHistoryItemsJsonRoundTripsAdvancedResponseSnapshots() = runBlocking {
         val payload = """[
           {"position":1,"questionId":"history-multi","questionType":"Multi-select","prompt":"Choose every correct property","optionsJson":"[\"A\",\"B\",\"C\"]","response":"A","correctAnswer":"A; B","responseEncoded":"[\"A\"]","correctAnswerEncoded":"[\"A\",\"B\"]","answerStatus":"INCORRECT"},
@@ -1542,6 +1688,84 @@ class StudyDatabaseRuntimeTest {
         database = null
         val reopened = openDatabase().dao()
         assertEquals(payload, reopened.getExamAttemptItemsJson(attempt.id))
+    }
+
+    @Test
+    fun realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase() = runBlocking {
+        val source = openDatabase()
+        val dao = source.dao()
+        val question = QuestionEntity(
+            id = "backup-file-roundtrip-q", prompt = "Calculate and explain", answer = "v=d/t",
+            explanation = "Speed is distance divided by time", type = "Multipart", subject = "Physics"
+        )
+        val collection = CollectionEntity("backup-file-roundtrip-c", "Round-trip collection", "Portable collection")
+        val block = QuestionContentBlockEntity(
+            id = "backup-file-roundtrip-block", questionId = question.id, position = 0,
+            kind = "LATEX", text = "v = \\(\\frac{d}{t}\\)", altText = "Speed equation"
+        )
+        val part = QuestionPartEntity(
+            id = "backup-file-roundtrip-part", questionId = question.id, position = 0,
+            prompt = "State the SI unit", answer = "m/s", explanation = "Metres per second",
+            points = 2.5, absoluteTolerance = 0.01, acceptedAnswers = "m/s|metre per second"
+        )
+        val version = QuestionVersionEntity(
+            id = "backup-file-roundtrip-version", questionId = question.id, versionNumber = 1,
+            savedAt = 100L, snapshotJson = QuestionVersionRules.createSnapshot(
+                question, listOf(block), listOf(part), listOf(collection.id)
+            )
+        )
+        val review = ReviewLogEntity(
+            id = "backup-file-roundtrip-review", questionId = question.id, reviewedAt = 200L,
+            rating = "Good", wasCorrect = true, reviewMode = "Review", scheduledDueAt = 300L
+        )
+        val exam = ExamAttemptEntity(
+            id = "backup-file-roundtrip-exam", startedAt = 400L, completedAt = 500L,
+            durationSeconds = 100, questionCount = 1, answeredCount = 1, markedCount = 0,
+            earnedPoints = 2.5, possiblePoints = 2.5, scorePercent = 100.0,
+            itemsJson = """[{"position":1,"questionId":"${question.id}","questionType":"Multipart","prompt":"Calculate and explain","response":"m/s","correctAnswer":"m/s","answerStatus":"CORRECT","responseEncoded":"","correctAnswerEncoded":"","optionsJson":"[]","answered":true,"marked":false,"earnedPoints":2.5,"possiblePoints":2.5,"parts":[{"partId":"${part.id}","prompt":"State the SI unit","response":"m/s","correctAnswer":"m/s","status":"CORRECT","manualMarked":false,"automaticPoints":2.5,"awardedPoints":2.5,"possiblePoints":2.5}]}]""",
+            label = "Backup round-trip exam"
+        )
+        val session = StudySessionPresetEntity(
+            id = "backup-file-roundtrip-session", name = "Physics Multipart",
+            mode = "Practice", subject = "Physics", questionType = "Multipart",
+            collectionId = collection.id, questionLimit = 12, createdAt = 600L, updatedAt = 700L
+        )
+        dao.upsertQuestion(question)
+        dao.upsertCollection(collection)
+        dao.insertLinks(listOf(QuestionCollectionCrossRef(question.id, collection.id)))
+        dao.upsertContentBlocks(listOf(block))
+        dao.upsertQuestionParts(listOf(part))
+        dao.insertQuestionVersion(version)
+        dao.insertReviewLog(review)
+        dao.upsertExamAttempt(exam)
+        dao.upsertStudySessionPreset(session)
+
+        val backupUri = Uri.parse("content://com.studyforge.app.backup-roundtrip-test/roundtrip.json")
+        exportBackup(context, source, backupUri)
+        val rawBackup = context.contentResolver.openInputStream(backupUri)?.bufferedReader()?.use { it.readText() }
+            ?: error("Exported backup file could not be reopened")
+        assertTrue("Export must create a non-empty JSON file", rawBackup.isNotBlank())
+        assertTrue(rawBackup.contains("\"schemaVersion\": 15"))
+        assertTrue(rawBackup.contains(question.id))
+        val exportedVersions = JSONObject(rawBackup).getJSONArray("questionVersions")
+        assertEquals(version.snapshotJson, exportedVersions.getJSONObject(0).getString("snapshotJson"))
+        source.close()
+        database = null
+
+        // Import into a genuinely clean Room database, not back into the source database.
+        context.deleteDatabase(databaseName)
+        val restoredDatabase = openDatabase()
+        importBackup(context, restoredDatabase, backupUri)
+        val restored = restoredDatabase.dao()
+        assertEquals(listOf(question), restored.getAllQuestions())
+        assertEquals(listOf(collection), restored.getAllCollections())
+        assertEquals(listOf(QuestionCollectionCrossRef(question.id, collection.id)), restored.getAllLinks())
+        assertEquals(listOf(block), restored.getAllContentBlocks())
+        assertEquals(listOf(part), restored.getAllQuestionParts())
+        assertEquals(listOf(version), restored.getAllQuestionVersions())
+        assertEquals(listOf(review), restored.getAllReviewLogs())
+        assertEquals(listOf(exam), restored.getAllExamAttempts())
+        assertEquals(listOf(session), restored.getAllStudySessionPresets())
     }
 
     private fun openDatabase(): StudyDatabase {

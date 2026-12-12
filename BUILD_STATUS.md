@@ -1,3 +1,96 @@
+# Build and verification status — V3.2 Batch 42.35 (2026-12-13)
+
+## Batch 42.35 verification status
+
+- Added `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md` to capture the exact cumulative ZIP hash, Actions commit/run identity, separate JVM and connected-test XML totals, Room/Compose test categories, APK artifacts, signing continuity and benchmark scope. It explicitly prevents skipped signed-release work or absent XML from being reported as passed.
+- `tools/verify_v35_checkpoint_readiness.py`: **22/22**; `tools/verify_v35_preflight_guard_alignment.py`: **9/9**; `tools/verify_v32_backup_round_trip_acceptance.py`: **35/35**; CI inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **137/137**; Python `compileall tools` passed.
+- Environment: OpenJDK **21.0.12.1**; no global Gradle, checked-in Gradle wrapper, Android SDK/`ANDROID_HOME`, or ADB. Re-attempted `timeout 60s bash scripts/bootstrap_android_tools.sh` with the official Android command-line-tools URL; Debian Trixie APT repositories returned `Ign`, and the command timed out before installation. No Android Gradle/JVM/Room/Compose/lint/APK task was run.
+- V3.5 CI still must run on the exact source commit and its connected-test XML must be inspected. The historical detailed baseline remains **100 tests / 96 passed / 4 failed** until matching post-fix XML is available. The release-signing step is conditional on secrets; a skip is not a signed-release pass.
+- No production code or protected invariant changed. App **2.1.24 / code 28**, Room schema **17**, backup schema **15**, FSRS/scheduling, package/signing identity, offline-first behavior and original plan checksum remain unchanged. No phone testing before V3.10.
+
+---
+
+# Build and verification status — V3.2 Batch 42.35 (2026-12-13)
+
+## Batch 42.34 verification status
+
+- `tools/verify_v32_backup_round_trip_acceptance.py`: **35/35** passed. New static guards require a real provider-backed JSON export/import instrumentation scenario, invocation of the production backup entry points, import into a clean Room database, and exact comparison of advanced payload and history records.
+- CI Python inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; Python `compileall tools` passed. Handoff consistency and protected blueprint checksum are checked again after documentation updates.
+- Added Android instrumentation source `realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase`. It exercises the real JSON file URI path, but **has not been compiled or executed**. No Gradle/JVM/Room/Compose/lint/APK result is claimed; Android integration remains pending the V3.5 GitHub Actions checkpoint.
+- Environment recheck: OpenJDK 21.0.12.1 and `kotlinc` are present; no checked-in Gradle wrapper, global Gradle executable, Android SDK or ADB is available. Re-attempted `timeout 45s env ANDROID_CMDLINE_TOOLS_ZIP_URL='https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip' bash scripts/bootstrap_android_tools.sh`; it stalled on Debian Trixie APT `Ign` responses and timed out after 45 seconds before installing anything. No Android build/test was run. Follow `TOOLING.md` for a network-enabled V3.5 bootstrap.
+- No Room/backup schema, app version, FSRS/scheduling, signing identity or offline-first invariant changed. Original plan checksum remains protected.
+
+## Batch 42.33 verification status
+
+- `tools/verify_v32_backup_round_trip_acceptance.py`: **29/29** passed. This is static export/import source parity, including advanced content/media, Multipart scoring/tolerances, Exam scores/items, question versions and saved Study-session filters; it also guards incomplete-snapshot preservation and pre-transaction semantic validation.
+- `tools/verify_v32_backup_question_payload_semantics.py`: **17/17**; `tools/verify_v32_exam_attempt_history_parity.py`: **33/33**; `tools/verify_v32_exam_history_evaluator_parity.py`: **10/10**.
+- CI Python inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **128/128**; Python `compileall` passed.
+- No actual JSON file export/clear/import runtime round-trip was added or executed. No Android build, JUnit, Room/Compose instrumentation, lint or APK build is claimed. Android integration remains pending GitHub Actions at V3.5.
+- No production or protected version/schema/FSRS/scheduling/signing/offline-first invariant changed. Original plan checksum remains unchanged.
+
+## Batch 42.32 verification status
+
+- `tools/verify_v32_backup_round_trip_acceptance.py`: **21/21** passed, including checks for editor update transaction, previous-version snapshot, restored payload/collection membership and Exam-attempt persistence across Room reopen.
+- `tools/verify_v32_backup_question_payload_semantics.py`: **17/17**; `tools/verify_v32_exam_attempt_history_parity.py`: **33/33**; `tools/verify_v32_exam_history_evaluator_parity.py`: **10/10**.
+- CI Python inventory: **4/4 (201 unique commands)**; CI verification architecture: **9/9**; handoff consistency: **128/128**; Python `compileall` passed.
+- Environment inspection: OpenJDK **21.0.12.1** present; no Gradle executable, checked-in wrapper, Android SDK or ADB. Attempted the documented bootstrap using `bash scripts/bootstrap_android_tools.sh` with the documented official SDK-tools URL; it reached `apt-get update` but timed out after 45 seconds while Debian repositories remained unreachable (`Ign` responses). No JDK 17, Gradle, SDK, wrapper or ADB was installed. Android/JUnit/Room/Compose/lint/APK tasks were not run. The new Room scenario is source-only until GitHub Actions executes it at V3.5.
+- No production code or protected version/schema/FSRS/scheduling/signing/offline-first invariant changed. Original plan checksum remains unchanged.
+
+## Batch 42.31 verification status
+
+- `tools/verify_v32_backup_round_trip_acceptance.py`: **16/16** passed. The new checks require the advanced-format Room close/reopen instrumentation test and assert coverage of Numerical, Derivation, Multipart, Image Occlusion, ordered Multipart parts, content blocks and saved version snapshots.
+- This is static/source verification only. The added Android Room instrumentation test was not executed: this environment has JDK 21 but no Gradle executable or checked-in Gradle Wrapper, Android SDK, or ADB. Android/Kotlin compilation, JUnit, Room/Compose instrumentation, lint and APK tasks remain pending GitHub Actions at V3.5.
+- No production code, Room schema/migrations, backup schema, app version, FSRS/scheduling, package/signing identity or offline-first behavior changed. Original plan checksum remains unchanged.
+
+## Batch 42.30 verification status
+
+- Question-format renderer verifier: **48/48**; Multipart grading: **11/11**; Image Occlusion source verifier: **31/31**; Image Occlusion feedback: **10/10**; Numerical Practice UI acceptance: **10/10**; Numerical regeneration: **14/14**; Exam-attempt history parity: **33/33**; Exam history evaluator parity: **10/10**.
+- Added Compose source scenarios for Multipart answer/explanation reveal, Image Occlusion label submission/per-region feedback, Numerical Practice incorrect-answer feedback/expected answer, and Exam-history parity for Image Occlusion and Multipart.
+- CI Python command inventory: **4/4**, **201 unique commands**; CI verification architecture: **9/9**; handoff consistency: **125/125**; Python `compileall` passed. Original `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- These are instrumentation-test source additions only. Android Compose instrumentation, Gradle/JVM, Room, lint and APK tasks were not run in this environment.
+- No new CI workflow command was added. Protected app/schema/backup/FSRS/scheduling/signing/offline-first invariants were not changed.
+- CI verifier inventory remains **201 unique Python verifier commands**; exact focused outcomes are recorded below after execution.
+- Environment has no usable Gradle/Android SDK/ADB toolchain; no Android/Kotlin compilation or emulator test is claimed.
+
+## Batch 42.29 verification status
+
+- Existing question-format renderer source verifier: **44/44** passed. It guarded True/False incorrect-answer submission/correct-answer reveal, Cloze answer reveal, and Flashcard answer reveal.
+- Android Compose instrumentation, Gradle/JVM, Room, lint and APK tasks were not run in that environment.
+- No new CI workflow command was added. Protected invariants were unchanged.
+
+## Batch 42.28 verification status
+
+- Question-format renderer verifier: **41/41**; CI inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **125/125**.
+- Added Matching incorrect-mapping submission and Ordering reorder/correct-submission Compose instrumentation scenarios. Android runtime execution remains pending.
+- Gradle/JVM/Compose/Room/lint/APK tasks were not run locally.
+
+
+## Batch 42.27 verification status
+
+- Renderer source verifier: **39/39**; question-format routing: **15/15**; format lifecycle canonicalization: **30/30**.
+- CI Python command inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **125/125**; Python `compileall` passed.
+- Added Compose instrumentation source coverage for MCQ incorrect-answer feedback/correct-answer reveal and Multi-select complete-set submission/success feedback. These tests have not been executed.
+- Android Gradle compilation, JVM tests, Compose/Room connected tests, lint, and APK builds were not run locally. Await exact GitHub Actions evidence and connected-test XML.
+
+## Batch 42.26 verification status
+
+- Static/source verifiers passed: Derivation practice **22/22**, Derivation editor **15/15**, Derivation integrity **12/12**, Derivation payload integrity **10/10**, question-format routing **15/15**, format lifecycle canonicalization **30/30**.
+- Python `compileall` passed. The new Compose test source was not executed.
+
+
+## Batch 42.25 verification status
+
+- Documentation-only source/test path audit added. Verified presence of key source/test files for Numerical Practice, Derivation, format rendering, Exam history, Study sessions, Study Log paging and Room runtime/migrations.
+- No executable test suite or Android build was run in this batch. This environment lacks the Android/Gradle toolchain; GitHub connected-test XML remains pending.
+- Historical detailed connected report remains 100 tests / 96 passed / 4 failed until the exact successful run XML is inspected.
+
+## Batch 42.24 verification status
+
+- Documentation-only batch: added `docs/V3_COMPLETION_ACCEPTANCE_MATRIX.md` with source/test pointers, end-to-end acceptance evidence requirements, and V3.5/V3.9/V3.10 gates. No Android production or database behavior changed.
+- The user-provided GitHub Actions screenshot shows a successful `build` job, including the Room runtime test step, but does not expose the connected-test XML summary. Exact workflow commit and XML artifact were not available for inspection in this batch.
+- Retain the last detailed connected-test XML baseline recorded by Batch 42.23: 100 tests, 96 passed, 4 failed. The four source fixes are not declared runtime-resolved until the exact matching successful run's XML is inspected.
+- Local checks: handoff consistency **125/125**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Study Log source verifiers **32/32**; Python `compileall tools` passed. These are static/source checks only. Android Gradle, JVM, Room/Compose connected tests, lint and APK tasks were not run locally.
+
 # Build and verification status — V3.2 Batch 42.23 (2026-12-12)
 
 ## Batch 42.23 verification status

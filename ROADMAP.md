@@ -1,3 +1,29 @@
+# Roadmap — current focus: V3.2 Batch 42.35
+
+## Batch 42.35 — Current focus
+
+Prepare the V3.5 Android integration checkpoint with run-specific evidence capture. The checklist requires exact source archive/commit/run identity, separate JVM and connected-test XML counts, Room/Compose/migration/backup results, APK artifacts, signing continuity and correct benchmark labeling. Readiness/source checks pass, but Android runtime acceptance remains pending; do not infer success from static checks or a workflow badge without the exact artifacts.
+
+## Batch 42.34 — Previous focus
+
+Added a real production JSON export → file reopen → clean Room database import → exact record comparison instrumentation scenario. Static backup verifier passes 35/35. Next validate this test and the accumulated V3.2 Room/Compose regressions in the V3.5 Android integration checkpoint; do not substitute static checks for runtime evidence.
+
+## Batch 42.33 — Previous focus
+
+Added a Room close/reopen instrumentation scenario for editor update semantics: preserve the previous question version, atomically replace structured payload/Multipart parts/collection membership, and retain the saved Exam-attempt snapshot. Extended the existing backup round-trip verifier to require this regression (21/21). Android execution remains pending V3.5. Next audit backup export/import execution-level coverage and complete the V3.5 Android checkpoint preparation.
+
+## Batch 42.31 — Previous focus
+
+Added Room close/reopen instrumentation source coverage for Numerical, Derivation, Multipart and Image Occlusion payload records plus saved question-version snapshots. The CI-wired backup round-trip source verifier now requires the regression. Android execution remains pending. Next audit editor create/edit/save/reopen parity and full Exam submission/history plus backup/restore round-trip parity, then prepare the V3.5 Android integration checkpoint.
+
+## Batch 42.29 — Previous focus
+
+Extend supported question-format learner-interaction acceptance beyond the prior render-only coverage. True/False now tests incorrect-choice submission and correct-answer reveal; Cloze and Flashcard test their answer-reveal actions. Static renderer verifier passed 44/44. Android execution remains pending.
+
+## Batch 42.23 — Previous focus
+
+Resolve the latest four Study Log connected-test failures in source: global Open count fixture, dialog button interaction, and stable investigation highlighting. Await a fresh GitHub Actions emulator run; no connected runtime pass is claimed.
+
 # Roadmap — current focus: V3.2 Batch 42.23
 
 ## Batch 42.23 — Current focus

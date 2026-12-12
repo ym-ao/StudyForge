@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.23"
+BATCH = "V3.2 Batch 42.35"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -22,12 +22,27 @@ log = (ROOT / "DEVELOPMENT_LOG.md").read_text()
 
 check("handoff names current cumulative ZIP", f"Current source ZIP:** {BATCH}" in handoff)
 check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
-check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
-check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
+check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-13)"))
+check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-13)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.23 (2026-12-12)")
-check("Batch 42.23 records the 100-test / 4-failure report accurately", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
+check("V3 completion acceptance matrix exists", (ROOT / "docs/V3_COMPLETION_ACCEPTANCE_MATRIX.md").is_file())
+check("V3.5 run-specific Android evidence checklist exists", (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").is_file())
+check("V3.5 checklist requires exact source/run identity and XML inspection", all(term in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text() for term in ("SHA-256 of the exact ZIP", "Git commit SHA built by Actions", "Download and inspect", "100-test / 96-pass / 4-failure baseline")))
+check("V3.5 checklist does not misclassify skipped signed release as passed", "not a signed-release pass" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
+check("Batch 42.31 advanced-format Room reopen regression is recorded", "advancedQuestionPayloadsAndVersionSnapshotsPersistAcrossRoomReopen" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text() and "advanced-format Room close/reopen payload" in handoff)
+check("Batch 42.32 editor update/version/Exam Room reopen regression is recorded", "editorUpdatePersistsNewPayloadAndPreviousVersionAcrossRoomReopen" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text() and "editor update, version recovery and Exam-history Room acceptance" in handoff)
+check("Batch 42.32 backup round-trip guard requires editor regression", "editorUpdatePersistsNewPayloadAndPreviousVersionAcrossRoomReopen" in (ROOT / "tools/verify_v32_backup_round_trip_acceptance.py").read_text())
+check("Batch 42.33 backup serialization parity audit is preserved", "backup serialization parity and restore-preflight audit" in handoff and "29/29" in build)
+check("Batch 42.33 parity guard covers advanced payload, Multipart, Exam, versions and saved sessions", all(x in (ROOT / "tools/verify_v32_backup_round_trip_acceptance.py").read_text() for x in ("export and import both retain structured content-block identity", "Multipart part grading and tolerance fields", "Exam attempt scores and item snapshots", "question-version identity and snapshot data", "saved study-session filters")))
+room_test_source = (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text()
+check("Batch 42.34 real JSON backup-file Room round-trip test is recorded", "realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase" in room_test_source and "real JSON backup-file round-trip instrumentation" in handoff)
+check("Batch 42.34 test invokes production export and import into a clean database", "exportBackup(context, source, backupUri)" in room_test_source and "importBackup(context, restoredDatabase, backupUri)" in room_test_source and "context.deleteDatabase(databaseName)" in room_test_source)
+check("Batch 42.34 test-only provider remains outside production source", (ROOT / "app/src/androidTest/java/com/studyforge/app/testing/BackupRoundTripContentProvider.kt").is_file() and (ROOT / "app/src/androidTest/AndroidManifest.xml").is_file())
+check("Batch 42.34 static/runtime evidence distinction is explicit", "has not been compiled or executed" in handoff and "not been compiled or executed" in build)
+check("current batch keeps successful screenshot distinct from XML proof", "does not expose the connected-test XML" in build and "96 passed, 4 failed" in build)
+check("delivery plan preserves Batch 42.23 source-fix entry", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.35 (2026-12-13)")
+check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())
 check("Batch 42.23 leaves emulator verification explicitly pending", "fresh GitHub Actions connected-test run" in handoff and "no connected runtime pass is claimed" in roadmap)
