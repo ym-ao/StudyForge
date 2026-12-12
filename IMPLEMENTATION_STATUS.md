@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.12 (2026-12-12)
+# Implementation status — V3.2 Batch 42.13 (2026-12-12)
+
+## Batch 42.13 — CI rollback verifier correction
+
+The saved-session collection rollback test already compares the reopened Room row with the exact inserted `collection` fixture. The 10/11 CI failure was a stale static verifier that expected an inline constructor; the verifier now checks `listOf(collection)`. No production or test behavior changed. Connected Study Log and Exam-history issues remain open.
 
 ## V3.2 Batch 42.11 — Database connected-test regression corrections (2026-12-12)
 

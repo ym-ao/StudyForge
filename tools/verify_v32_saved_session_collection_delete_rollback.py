@@ -18,7 +18,7 @@ checks = {
     "test confirms the injected failure was caught": "transactionFailed = true" in test and 'assertTrue("the injected transaction failure must be observed", transactionFailed)' in test,
     "database is closed and reopened before persistence assertions": "firstDb.close()" in test and "val reopenedDao = openDatabase().dao()" in test,
     "saved session remains byte-for-byte equivalent after rollback": "assertEquals(preset, reopenedDao.getAllStudySessionPresets().single())" in test,
-    "collection remains present after rollback": 'listOf(CollectionEntity("fr-rollback-collection", "Rollback collection"))' in test and "reopenedDao.getAllCollections()" in test,
+    "collection remains present after rollback": "val collection = CollectionEntity(\"fr-rollback-collection\", \"Rollback collection\")" in test and "listOf(collection)" in test and "reopenedDao.getAllCollections()" in test,
     "foreign-key cascade membership deletion is also rolled back": 'QuestionCollectionCrossRef("fr-rollback-linked-question", "fr-rollback-collection")' in test and "reopenedDao.getAllLinks()" in test,
     "DAO cleanup remains scoped to the selected collection ID": "SET collectionId = '' WHERE collectionId = :collectionId" in db,
     "rollback regression is registered in Android CI": "tools/verify_v32_saved_session_collection_delete_rollback.py" in workflow,

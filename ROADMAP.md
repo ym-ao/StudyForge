@@ -1,4 +1,8 @@
-# Roadmap — current focus: V3.2 Batch 42.12
+# Roadmap — current focus: V3.2 Batch 42.13
+
+## Batch 42.13 — Current focus
+
+The immediate CI blocker was a stale collection-rollback source verifier; it now matches the actual Room test fixture. The next CI run must proceed through the remaining migration/backup checks and re-evaluate the still-open Study Log and Exam-history connected-test failures.
 
 ## V3.2 Batch 42.11 — Database connected-test regression corrections (2026-12-12)
 

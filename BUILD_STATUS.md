@@ -1,4 +1,10 @@
-# Build and verification status — V3.2 Batch 42.12 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.13 (2026-12-12)
+
+## Batch 42.13 verification status
+
+- Rollback verifier: 11/11 passed locally.
+- Handoff consistency: 90/90 passed locally.
+- Android Gradle/JVM/connected tests: not run in this environment; GitHub Actions must confirm.
 
 ## V3.2 Batch 42.11 — Database connected-test regression corrections (2026-12-12)
 
