@@ -2,11 +2,11 @@ package com.studyforge.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -160,12 +161,16 @@ fun StudyLogScreen(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Study logs", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                 Text("Loading failures are recorded here without changing review scheduling.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
                 if (unreadCount > 0) {
                     TextButton(
                         onClick = { logs.filterNot { it.isRead }.forEach { onMarkRead(it.id) } },
@@ -425,9 +430,10 @@ fun StudyLogScreen(
                     }
                 }
             )
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 FilterChip(
                     selected = selectedFilter == "all",
@@ -455,9 +461,10 @@ fun StudyLogScreen(
                     label = { Text(if (oldestFirst) "Oldest first" else "Newest first") }
                 )
             }
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf("all" to "All time", "24h" to "24 hours", "7d" to "7 days", "30d" to "30 days").forEach { (range, label) ->
                     val rangeCount = when (range) {
@@ -525,9 +532,10 @@ fun StudyLogScreen(
                 }
             }
             if (availableFailureCategories.size > 1 || selectedFailureCategory != null) {
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     FilterChip(
                         selected = selectedFailureCategory == null,
@@ -626,9 +634,10 @@ fun StudyLogScreen(
             val visibleUnresolvedCount = visibleLogs.count { !it.isResolved }
             val visibleResolvedCount = visibleLogs.count { it.isResolved }
             val allVisibleDetailsExpanded = visibleLogs.all { it.id in expandedLogIds }
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.End
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 TextButton(
                     onClick = {
@@ -732,11 +741,12 @@ fun StudyLogScreen(
                 }
             }
         } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            visibleLogs.forEach { log ->
+            visibleLogs.forEachIndexed { index, log ->
                 val detailsExpanded = log.id in expandedLogIds
                 val isInvestigationTarget = log.id == highlightedIncidentLogId
                 Card(
                     Modifier.fillMaxWidth()
+                        .semantics { traversalIndex = index.toFloat() }
                         .testTag("study-log-${log.questionId}")
                         .then(if (isInvestigationTarget) Modifier.testTag("study-log-investigation-highlight-${log.id}") else Modifier),
                     colors = CardDefaults.cardColors(

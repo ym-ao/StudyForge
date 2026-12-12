@@ -19,7 +19,7 @@ checks = {
     "bulk statements bind query arguments before executeUpdateDelete": "query.bindTo(statement)" in repo and "statement.executeUpdateDelete()" in repo,
     "bulk mutations remain transactional when the Room database is supplied": "owner.withTransaction" in repo and "owner.openHelper.writableDatabase.compileStatement(query.sql)" in repo,
     "bulk update fallback remains available for DAO-only repository construction": "if (owner == null) return dao.updateStudyFailureLogs(query)" in repo,
-    "legacy list-backed screen is scrollable without changing production paging": "verticalScroll(rememberScrollState())" in legacy and "visibleLogs.forEach { log ->" in legacy,
+    "legacy list-backed screen is scrollable without changing production paging": "verticalScroll(rememberScrollState())" in legacy and "visibleLogs.forEachIndexed { index, log ->" in legacy,
     "legacy Study Log Compose tests scroll off-screen controls into view before interaction": "import androidx.compose.ui.test.performScrollTo" in ui_tests and ui_tests.count(".performScrollTo().performClick()") >= 35,
     "legacy details retain stable per-entry test/accessibility identity": 'testTag("study-log-details-expand-${log.id}")' in legacy,
     "production paged screen retains LazyColumn virtualization": "LazyColumn(Modifier.weight(1f, fill = true)" in paged,

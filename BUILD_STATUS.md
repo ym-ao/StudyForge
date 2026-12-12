@@ -1,4 +1,11 @@
-# Build and verification status — V3.2 Batch 42.21 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.22 (2026-12-12)
+
+## Batch 42.22 verification status
+
+- Reconciled the 100-test connected report against Batch 42.21 source. The 24 failures were in the legacy Study Log Compose suite plus one Exam-history interaction. Identified stale ID/label/read-state/time fixtures and an off-screen Exam-history click, alongside horizontal overflow risk in the legacy screen.
+- Changed the legacy list-backed Study Log controls to responsive `FlowRow` wrapping and separated the header actions from the title/subtitle so they remain reachable on narrow screens. Production paged navigation and persistence are untouched.
+- Updated affected Compose tests and source verifiers that encoded the old horizontal-scroll/text-selector assumptions. All **32 Study Log verifiers passed**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; handoff consistency **119/119**; Python `compileall tools` passed.
+- The supplied emulator report is pre-fix evidence. Android Gradle/JVM/Room/Compose connected tests, lint and APK assembly were not run locally; a fresh CI run is required to establish runtime status.
 
 ## Batch 42.21 verification status
 

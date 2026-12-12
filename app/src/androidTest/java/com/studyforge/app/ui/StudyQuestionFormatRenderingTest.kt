@@ -493,7 +493,7 @@ class StudyQuestionFormatRenderingTest {
             }
         }
 
-        composeRule.onNodeWithContentDescription("Retry loading question deleted-source").performScrollTo().performClick()
+        composeRule.onNodeWithContentDescription("Retry loading question deleted-sour").performScrollTo().performClick()
 
         assertEquals(listOf("deleted-source-question"), retryIds)
         assertTrue("Retry must not silently mark the failure as read", readChanges.isEmpty())
@@ -521,14 +521,14 @@ class StudyQuestionFormatRenderingTest {
 
         composeRule.onNodeWithText("All (3)").assertExists()
         composeRule.onNodeWithText("Open (1)").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question open-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-question-a").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question-a").assertDoesNotExist()
         composeRule.onNodeWithText("Resolved (2)").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question resolved-question-a").assertExists()
-        composeRule.onNodeWithText("Question resolved-question-b").assertExists()
-        composeRule.onNodeWithText("Question open-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-resolved-question-a").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question-b").assertExists()
+        composeRule.onNodeWithTag("study-log-open-question").assertDoesNotExist()
         composeRule.onNodeWithText("All (3)").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
     }
 
     @Test fun studyLogUnreadFilterComposesWithResolutionFilterAndSearch() {
@@ -550,17 +550,17 @@ class StudyQuestionFormatRenderingTest {
         }
 
         composeRule.onNodeWithText("Unread (2)").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question open-unread-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-unread-question").assertExists()
-        composeRule.onNodeWithText("Question open-read-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-unread-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-unread-question").assertExists()
+        composeRule.onNodeWithTag("study-log-open-read-question").assertDoesNotExist()
         composeRule.onNodeWithText("Open (1)").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question open-unread-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-unread-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-unread-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-unread-question").assertDoesNotExist()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("resolved-unread")
         composeRule.onNodeWithText("No matching study logs").assertExists()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
         composeRule.onNodeWithText("Unread (2)").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question open-read-question").assertExists()
+        composeRule.onNodeWithTag("study-log-open-read-question").assertExists()
     }
 
     @Test fun studyLogCanExpandAndCollapseFullFailureDetails() {
@@ -881,7 +881,7 @@ class StudyQuestionFormatRenderingTest {
 
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 3 of 3 entries")
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("Needle target")
-        composeRule.onNodeWithText("Oldest first").performScrollTo().performClick()
+        composeRule.onNodeWithText("Newest first").performScrollTo().performClick()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 1 of 3 entries")
         composeRule.onNodeWithTag("study-log-reset-filters").assertExists().performScrollTo().performClick()
 
@@ -951,15 +951,15 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-category-timeout").assertExists().performScrollTo().performClick()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 2 of 3 entries")
         composeRule.onNodeWithTag("study-log-category-load-error").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question load-question").assertExists()
-        composeRule.onNodeWithText("Question timeout-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-load-question").assertExists()
+        composeRule.onNodeWithTag("study-log-timeout-question").assertDoesNotExist()
 
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("timeout")
         composeRule.onNodeWithText("No matching study logs").assertExists()
         composeRule.onNodeWithTag("study-log-reset-filters").performScrollTo().performClick()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 3 of 3 entries")
-        composeRule.onNodeWithText("Question timeout-question").assertExists()
-        composeRule.onNodeWithText("Question load-question").assertExists()
+        composeRule.onNodeWithTag("study-log-timeout-question").assertExists()
+        composeRule.onNodeWithTag("study-log-load-question").assertExists()
     }
 
     @Test fun studyLogTimeRangeFilterComposesWithCategoryAndSearchAndCanBeReset() {
@@ -1003,7 +1003,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 1 of 4 entries")
         composeRule.onNodeWithTag("study-log-reset-filters").performScrollTo().performClick()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 4 of 4 entries")
-        composeRule.onNodeWithText("Question older-load-question").assertExists()
+        composeRule.onNodeWithTag("study-log-older-load-question").assertExists()
         assertTrue(readChanges.isEmpty())
         assertTrue(resolvedChanges.isEmpty())
         assertEquals(listOf(false, true, false, true), logs.map { it.isResolved })
@@ -1044,8 +1044,8 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-custom-end-date").performScrollTo().performTextInput("2026-12-04")
         composeRule.onNodeWithTag("study-log-custom-date-active").assertExists()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 2 of 4 entries")
-        composeRule.onNodeWithText("Question end-question").assertExists()
-        composeRule.onNodeWithText("Question before-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-end-question").assertExists()
+        composeRule.onNodeWithTag("study-log-before-question").assertDoesNotExist()
 
         composeRule.onNodeWithTag("study-log-category-timeout").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
@@ -1221,6 +1221,9 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-toggle-failure-insights").performScrollTo().performClick()
         composeRule.onNodeWithText("Resolved (1)").performScrollTo().performClick()
         composeRule.onNodeWithTag("study-log-investigation-open-question-navigation-TIMEOUT").performScrollTo().performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("study-log-investigation-highlight-investigation-latest").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithText("Occurrence 3 of 3 · latest").assertExists()
         composeRule.onNodeWithTag("study-log-investigation-highlight-investigation-latest").assertExists()
 
@@ -1244,7 +1247,7 @@ class StudyQuestionFormatRenderingTest {
     }
 
     @Test fun studyLogFailureTrendsCompareSevenDayPeriodsAndShowCategoryCounts() {
-        val now = 1_700_000_000_000L
+        val now = System.currentTimeMillis()
         val day = 24L * 60L * 60L * 1000L
         val logs = listOf(
             sampleStudyFailureLog("trend-a", "q-a", false).copy(occurredAt = now - 1_000L, failureCategory = "TIMEOUT"),
@@ -1351,14 +1354,14 @@ class StudyQuestionFormatRenderingTest {
         }
 
         composeRule.onNodeWithText("Newest first").assertExists()
-        val newestTop = composeRule.onNodeWithTag("study-log-new-question").fetchSemanticsNode().boundsInRoot.top
-        val oldestTopBeforeToggle = composeRule.onNodeWithTag("study-log-old-question").fetchSemanticsNode().boundsInRoot.top
-        assertTrue(newestTop < oldestTopBeforeToggle)
+        val newestIndex = composeRule.onNodeWithTag("study-log-new-question").fetchSemanticsNode().config[SemanticsProperties.TraversalIndex]
+        val oldestIndexBeforeToggle = composeRule.onNodeWithTag("study-log-old-question").fetchSemanticsNode().config[SemanticsProperties.TraversalIndex]
+        assertTrue(newestIndex < oldestIndexBeforeToggle)
         composeRule.onNodeWithText("Newest first").performScrollTo().performClick()
         composeRule.onNodeWithText("Oldest first").assertExists()
-        val oldestTop = composeRule.onNodeWithTag("study-log-old-question").fetchSemanticsNode().boundsInRoot.top
-        val newestTopAfterToggle = composeRule.onNodeWithTag("study-log-new-question").fetchSemanticsNode().boundsInRoot.top
-        assertTrue(oldestTop < newestTopAfterToggle)
+        val oldestIndex = composeRule.onNodeWithTag("study-log-old-question").fetchSemanticsNode().config[SemanticsProperties.TraversalIndex]
+        val newestIndexAfterToggle = composeRule.onNodeWithTag("study-log-new-question").fetchSemanticsNode().config[SemanticsProperties.TraversalIndex]
+        assertTrue(oldestIndex < newestIndexAfterToggle)
     }
 
     @Test fun studyLogSearchMatchesQuestionAndMetadataAndCombinesWithResolutionFilter() {
@@ -1384,23 +1387,23 @@ class StudyQuestionFormatRenderingTest {
         }
 
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("kinematics")
-        composeRule.onNodeWithText("Question open-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("acceleration")
-        composeRule.onNodeWithText("Question open-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("payload")
-        composeRule.onNodeWithText("Question open-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("open-question")
-        composeRule.onNodeWithText("Question open-question").assertExists()
-        composeRule.onNodeWithText("Question resolved-question").assertDoesNotExist()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("derivation")
-        composeRule.onNodeWithText("Question resolved-question").assertExists()
+        composeRule.onNodeWithTag("study-log-resolved-question").assertExists()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("kinematics")
         composeRule.onNodeWithText("Resolved (1)").performScrollTo().performClick()
@@ -1425,7 +1428,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Search study logs").performScrollTo().performTextInput("not-present")
         composeRule.onNodeWithText("No matching study logs").assertExists()
         composeRule.onNodeWithContentDescription("Clear search").performScrollTo().performClick()
-        composeRule.onNodeWithText("Question open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
     }
 
     @Test fun studyLogShowsHelpfulEmptyStateForSelectedFilter() {
@@ -1473,7 +1476,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Cancel").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Clear resolved study logs?", substring = true).assertDoesNotExist()
-        composeRule.onNodeWithText("Question open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
         assertEquals(0, cleanupCalls.get())
     }
 
@@ -1512,7 +1515,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Delete resolved").performScrollTo().performClick()
 
         composeRule.onNodeWithText("Clear resolved study logs?").assertDoesNotExist()
-        composeRule.onNodeWithText("Question open-question").assertExists()
+        composeRule.onNodeWithTag("study-log-open-question").assertExists()
         assertEquals(1, cleanupCalls.get())
     }
 
@@ -1678,7 +1681,7 @@ class StudyQuestionFormatRenderingTest {
                 )
             }
         }
-        composeRule.onNodeWithContentDescription("Exam attempt 1, 33 percent").performClick()
+        composeRule.onNodeWithContentDescription("Exam attempt 1, 33 percent").performScrollTo().performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) { loadedId.get() == attempt.id }
         assertEquals(attempt.id, loadedId.get())
         // Exam history is well below the preceding Progress cards in a scroll container.
@@ -1712,7 +1715,7 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Original required-content failure message").assertExists()
         composeRule.onNodeWithText("Retry").performScrollTo().performClick()
         assertEquals(listOf(log.questionId), retriedQuestionIds)
-        assertEquals(listOf(log.id), markedReadIds)
+        assertTrue("Retry must preserve the current read state", markedReadIds.isEmpty())
     }
 
 }

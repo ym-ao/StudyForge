@@ -49,7 +49,7 @@ checks = {
     "no-match state has a dedicated explanation": '"No matching study logs"' in ui and '"Try a different search or clear it' in ui,
     "clear action resets the search query": 'IconButton(onClick = { searchQuery = "" })' in ui,
     "Compose metadata/filter behavior test exists": bool(metadata_test) and all(x in metadata_test for x in ['performTextInput("kinematics")', 'performTextInput("acceleration")', 'performTextInput("payload")', 'performTextInput("open-question")', 'performTextInput("derivation")']),
-    "Compose clear-search test verifies no-match and restored result": bool(clear_test) and 'onNodeWithText("No matching study logs").assertExists()' in clear_test and 'onNodeWithText("Question open-question").assertExists()' in clear_test,
+    "Compose clear-search test verifies no-match and restored result": bool(clear_test) and 'onNodeWithText("No matching study logs").assertExists()' in clear_test and 'onNodeWithTag("study-log-open-question").assertExists()' in clear_test,
     "Compose clear-search test invokes clear action (scroll modifiers allowed)": bool(re.search(r'onNodeWithContentDescription\("Clear search"\)[^\n]*performClick\(\)', clear_test)),
 }
 for name, ok in checks.items():

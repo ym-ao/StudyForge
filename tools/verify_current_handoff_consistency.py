@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.21"
+BATCH = "V3.2 Batch 42.22"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.21 — expandable-details source-verifier false negative (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.21 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.22 — Study Log connected-test source and layout repairs (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.22 (2026-12-12)")
 check("Batch 42.18 connected report baseline is recorded as 29 failures", "100 tests with 29 failures" in handoff and "100 tests / 29 failures" in build)
 check("Batch 42.18 preserves unread state in the Room fixture", "resolved+unread count is therefore one" in handoff and "assertEquals(1, repository.count(StudyLogQuery(resolution = \"resolved\", unreadOnly = true, category = \"TIMEOUT\")))" in (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text())
 check("Batch 42.18 scrolls legacy Study Log targets before interactions", "performScrollTo().performClick()" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
@@ -180,6 +180,12 @@ check("Batch 42.20 unread-filter verifier accepts scroll modifiers", "performScr
 check("Batch 42.20 handoff records the unread-filter verifier repair", "unread-filter source-verifier false negative" in handoff)
 check("Batch 42.21 expandable-details verifier accepts scroll modifiers", "node_text_is_clicked" in (ROOT / "tools/verify_v32_study_log_expand_details.py").read_text() and "performClick" in (ROOT / "tools/verify_v32_study_log_expand_details.py").read_text() and "studyLogCanExpandAndCollapseFullFailureDetails" in (ROOT / "tools/verify_v32_study_log_expand_details.py").read_text())
 check("Batch 42.21 handoff records the expandable-details verifier repair", "expandable-details source-verifier false negative" in handoff)
+check("Batch 42.22 legacy Study Log controls wrap responsively", "FlowRow(" in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text() and "horizontalScroll(rememberScrollState())" not in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())
+check("Batch 42.22 sorted cards expose accessibility traversal order", "traversalIndex = index.toFloat()" in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text() and "SemanticsProperties.TraversalIndex" in format_render_test)
+check("Batch 42.22 Compose tests use stable card tags for truncated IDs", 'onNodeWithTag("study-log-open-question")' in format_render_test and 'onNodeWithText("Question open-question")' not in format_render_test)
+check("Batch 42.22 retry preserves unread state", 'Retry must preserve the current read state' in format_render_test)
+check("Batch 42.22 Exam history scrolls attempt into view", 'onNodeWithContentDescription("Exam attempt 1, 33 percent").performScrollTo().performClick()' in format_render_test)
+check("Batch 42.22 handoff records connected-test baseline and runtime caveat", "100-test Android 15 connected-test XML" in handoff and "fresh GitHub Actions emulator run" in handoff)
 check("Batch 42.19 has distinct static migration and backup stages", "Run migration source-contract guards (static)" in workflow_text and "Run backup and restore source-contract guards (static)" in workflow_text)
 check("Batch 42.19 Study Log source guards are not in migration/backup stage", "Run Study Log source-contract guards (static)" in workflow_text and "tools/verify_v32_study_log_search.py" in workflow_text)
 check("Batch 42.19 documents static versus runtime verification", (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").is_file() and "static" in (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").read_text().lower())

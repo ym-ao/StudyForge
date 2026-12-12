@@ -1,8 +1,8 @@
-# Roadmap — current focus: V3.2 Batch 42.21
+# Roadmap — current focus: V3.2 Batch 42.22
 
-## Batch 42.21 — Current focus
+## Batch 42.22 — Current focus
 
-Remove the unread-filter verifier false negative by checking the named Compose test's behavior while accepting valid scroll modifiers. Await a fresh CI run to verify the separated static stages and Android runtime suites. No production or schema changes.
+Repair the legacy Study Log connected-test source/layout mismatches and make controls wrap on narrow screens. Await a fresh GitHub Actions emulator run; no connected runtime pass is claimed.
 
 # Roadmap — current focus: V3.2 Batch 42.19
 

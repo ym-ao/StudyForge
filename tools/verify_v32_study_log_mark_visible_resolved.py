@@ -13,7 +13,7 @@ checks = {
     "button label exposes affected count": 'Text("Mark visible resolved ($visibleUnresolvedCount)")' in screen,
     "accessibility description exposes affected count": 'contentDescription = "Mark ${visibleUnresolvedCount} visible unresolved study log entries as resolved"' in screen,
     "stable test tag is present": 'testTag("study-log-mark-visible-resolved")' in screen,
-    "bulk-action row remains horizontally scrollable on narrow screens": "Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())" in screen,
+    "bulk-action controls wrap responsively on narrow screens": "FlowRow(" in screen and "study-log-mark-visible-resolved" in screen,
     "Compose regression covers search-filtered subset": "studyLogMarkVisibleResolvedRespectsSearchAndPreservesHiddenEntries" in tests,
     "Compose regression checks only matching unresolved ID": 'assertEquals(listOf("matching-open"), markedResolved)' in tests,
     "Compose regression protects already-resolved and hidden entries": 'markedResolved.contains("matching-resolved")' in tests and 'markedResolved.contains("hidden-open")' in tests,

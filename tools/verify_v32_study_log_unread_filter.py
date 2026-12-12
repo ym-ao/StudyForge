@@ -62,7 +62,7 @@ checks = {
     "search composes after unread filtering": ui.index('val readFilteredLogs = if (unreadOnly)') < ui.index('val categoryFilteredLogs =') < ui.index('val timeFilteredLogs =') < ui.index('val searchedLogs = if (normalizedSearchQuery.isBlank()) timeFilteredLogs'),
     "unread chip reports count and toggles without mutation": 'label = { Text("Unread ($unreadCount)") }' in ui and 'onClick = { unreadOnly = !unreadOnly }' in ui,
     "empty unread state explains how to restore read entries": '"No unread study logs"' in ui and '"Turn off Unread to include entries you have already read."' in ui,
-    "Compose regression covers unread/read visibility": bool(composition_test) and '"Question open-read-question").assertDoesNotExist()' in composition_test,
+    "Compose regression covers unread/read visibility": bool(composition_test) and 'onNodeWithTag("study-log-open-read-question").assertDoesNotExist()' in composition_test,
     "Compose regression exercises Open filter and search composition": bool(composition_test) and node_text_is_clicked(composition_test, "Open (1)") and 'performTextInput("resolved-unread")' in composition_test and 'onNodeWithText("No matching study logs").assertExists()' in composition_test,
     "existing search and resolution controls remain": 'label = { Text("Search study logs") }' in ui and 'label = { Text("Open ($unresolvedCount)") }' in ui and 'label = { Text("Resolved ($resolvedCount)") }' in ui,
 }

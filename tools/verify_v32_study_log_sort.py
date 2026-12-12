@@ -12,8 +12,8 @@ checks = {
     "sort is applied after search and filters": ui.index('val searchedLogs =') < ui.index('val visibleLogs = if (oldestFirst)'),
     "sort toggle is presentation-only local state": 'onClick = { oldestFirst = !oldestFirst }' in ui,
     "sort control communicates active direction": 'Text(if (oldestFirst) "Oldest first" else "Newest first")' in ui,
-    "cards expose stable test identity": 'testTag("study-log-${log.questionId}")' in ui,
-    "Compose regression checks both sort directions": 'studyLogSortsNewestFirstByDefaultAndCanShowOldestFirst' in tests and 'assertTrue(newestTop < oldestTopBeforeToggle)' in tests and 'assertTrue(oldestTop < newestTopAfterToggle)' in tests,
+    "cards expose stable test identity and traversal order": 'testTag("study-log-${log.questionId}")' in ui and "traversalIndex = index.toFloat()" in ui,
+    "Compose regression checks both sort directions": 'studyLogSortsNewestFirstByDefaultAndCanShowOldestFirst' in tests and 'assertTrue(newestIndex < oldestIndexBeforeToggle)' in tests and 'assertTrue(oldestIndex < newestIndexAfterToggle)' in tests,
     "existing unread/search/resolution controls remain": all(x in ui for x in ['Unread ($unreadCount)', 'Search study logs', 'Open ($unresolvedCount)', 'Resolved ($resolvedCount)']),
 }
 for name, ok in checks.items():

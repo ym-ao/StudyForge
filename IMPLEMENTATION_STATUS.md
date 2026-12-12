@@ -1,9 +1,12 @@
-# Implementation status — V3.2 Batch 42.21 (2026-12-12)
+# Implementation status — V3.2 Batch 42.22 (2026-12-12)
+
+- Reconciled the 100-test connected report against Batch 42.21. Corrected stale card-ID/label/read-state/time assertions, made the legacy Study Log controls and header actions wrap responsively, exposed stable accessibility traversal order for sorted cards, waited for asynchronous investigation highlighting, and scrolled the Exam-history attempt into view before clicking. All 32 Study Log source verifiers passed; CI inventory 4/4 (201 commands), architecture 9/9, handoff consistency 119/119, and Python compileall passed. The supplied emulator report is pre-fix; Android connected runtime remains pending.
+
+## Previous batch — V3.2 Batch 42.21
 
 - Fixed the expandable-details static verifier false negative: the Compose regression already scrolls Show details and Hide details into view before clicking. The guard now inspects the named test body and accepts modifier chains while preserving both interaction and visibility assertions. Focused verifier passes 10/10; Android runtime tests remain pending.
+- Fixed the unread-filter source verifier false negative. It now extracts `studyLogUnreadFilterComposesWithResolutionFilterAndSearch` and validates the relevant filter/search assertions without requiring a specific Compose modifier chain. Focused verifier passes **9/9**. No production Kotlin or persistence behavior changed; Android runtime tests remain for GitHub Actions.
 
-- Fixed the unread-filter source verifier false negative. It now extracts `studyLogUnreadFilterComposesWithResolutionFilterAndSearch` and validates the relevant filter/search assertions without requiring a specific Compose modifier chain.
-- Focused verifier passes **9/9**. No production Kotlin or persistence behavior changed. Runtime Android tests remain for GitHub Actions.
 
 # Implementation status — V3.2 Batch 42.19 (2026-12-12)
 

@@ -7,7 +7,7 @@ screen = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").re
 tests = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
 checks = {
-    "legacy compatibility list renders all supplied rows in a scroll container": "verticalScroll(rememberScrollState())" in screen and "visibleLogs.forEach { log ->" in screen and "LazyColumn" not in screen,
+    "legacy compatibility list renders all supplied rows in a scroll container": "verticalScroll(rememberScrollState())" in screen and "visibleLogs.forEachIndexed { index, log ->" in screen and "LazyColumn" not in screen,
     "navigation retains the selected question/category identity": "selectedIncidentKey by remember" in screen and "incident.questionId to incident.failureCategory" in screen,
     "timeline action opens the latest occurrence": "selectedIncidentOccurrenceIndex = incident.occurrenceIds.lastIndex" in screen and 'Text("Investigate latest")' in screen,
     "opening an incident clears list filters to expose all related records": all(token in screen for token in ["selectedFilter = \"all\"", "selectedFailureCategory = null", "selectedTimeRange = \"all\"", "unreadOnly = false", "oldestFirst = false", "searchQuery = \"\""]),
