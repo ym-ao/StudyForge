@@ -1,6 +1,6 @@
-# Roadmap — current focus: V3.2 Batch 42.20
+# Roadmap — current focus: V3.2 Batch 42.21
 
-## Batch 42.20 — Current focus
+## Batch 42.21 — Current focus
 
 Remove the unread-filter verifier false negative by checking the named Compose test's behavior while accepting valid scroll modifiers. Await a fresh CI run to verify the separated static stages and Android runtime suites. No production or schema changes.
 

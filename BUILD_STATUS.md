@@ -1,4 +1,10 @@
-# Build and verification status — V3.2 Batch 42.20 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.21 (2026-12-12)
+
+## Batch 42.21 verification status
+
+- Repaired `verify_v32_study_log_expand_details.py`: the real Compose test already uses `performScrollTo().performClick()` for Show details and Hide details; the previous exact-string verifier rejected those valid modifier chains. The verifier now inspects the named test body and retains checks for both actions and collapsed/expanded/collapsed prompt visibility.
+- Focused source checks: expandable details **10/10**; visible expandable details **11/11**; unread filter **9/9**; Study Log search **12/12**; Study Log filters **13/13**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Python `compileall tools`: passed.
+- No production Kotlin or runtime behavior changed. Android Gradle/JVM/Room/Compose/lint/APK runtime tasks were not run locally; no runtime pass is claimed.
 
 ## Batch 42.20 verification status
 

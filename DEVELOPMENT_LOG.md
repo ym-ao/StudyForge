@@ -1,4 +1,10 @@
-# Development log — V3.2 Batch 42.20 (2026-12-12)
+# Development log — V3.2 Batch 42.21 (2026-12-12)
+
+## V3.2 Batch 42.21 — expandable-details source-verifier false negative (2026-12-12)
+
+- Reproduced the CI failure: `studyLogCanExpandAndCollapseFullFailureDetails` uses `performScrollTo().performClick()` for both details actions, while the source verifier required exact `.performClick()` strings.
+- Updated the verifier to scope checks to the named Compose test body and accept optional same-line Compose modifiers. Both click actions and collapsed/expanded/collapsed prompt assertions remain required; no test or production behavior was weakened.
+- Focused checks: expandable details **10/10**; visible details **11/11**; unread filter **9/9**; search **12/12**; filters **13/13**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Python compileall passed. Android runtime/build tasks were not run locally.
 
 ## V3.2 Batch 42.20 — unread-filter source-verifier false negative (2026-12-12)
 

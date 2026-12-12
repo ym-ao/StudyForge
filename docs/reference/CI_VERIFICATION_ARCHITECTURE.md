@@ -44,3 +44,8 @@ CI output must identify the subsystem and verification layer that actually faile
 ## Batch 42.20 verifier maintenance note
 
 The unread-filter source guard must inspect the named Compose test body and accept optional semantics modifiers such as `performScrollTo()` before `performClick()`. It continues to require the meaningful filter/search assertions. Do not encode a single exact Compose modifier chain in a source-contract guard; the instrumentation test remains the runtime authority.
+
+
+## Batch 42.21 verifier maintenance note
+
+The expandable-details source guard must inspect the body of `studyLogCanExpandAndCollapseFullFailureDetails` and allow valid Compose modifiers such as `performScrollTo()` before `performClick()` for both Show details and Hide details. It must continue to require the collapsed/expanded/collapsed visibility assertions. Avoid exact modifier-chain matching; Android instrumentation remains the runtime authority.

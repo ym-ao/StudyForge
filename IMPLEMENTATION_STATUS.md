@@ -1,4 +1,6 @@
-# Implementation status — V3.2 Batch 42.20 (2026-12-12)
+# Implementation status — V3.2 Batch 42.21 (2026-12-12)
+
+- Fixed the expandable-details static verifier false negative: the Compose regression already scrolls Show details and Hide details into view before clicking. The guard now inspects the named test body and accepts modifier chains while preserving both interaction and visibility assertions. Focused verifier passes 10/10; Android runtime tests remain pending.
 
 - Fixed the unread-filter source verifier false negative. It now extracts `studyLogUnreadFilterComposesWithResolutionFilterAndSearch` and validates the relevant filter/search assertions without requiring a specific Compose modifier chain.
 - Focused verifier passes **9/9**. No production Kotlin or persistence behavior changed. Runtime Android tests remain for GitHub Actions.
