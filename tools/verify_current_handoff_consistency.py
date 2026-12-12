@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.14"
+BATCH = "V3.2 Batch 42.15"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.14 — Numerical Practice catalogue verifier alignment (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.14 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.15 — Numerical template Room verifier alignment (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.15 (2026-12-12)")
 check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
 check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
@@ -138,14 +138,22 @@ check("Batch 41.98 handoff records repaired stale CI guard assumptions", "repair
 check("Batch 42.03 Kotlin compile regression verifier remains in CI", "tools/verify_v32_kotlin_compile_regressions.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
 check("Batch 42.03 handoff records compile repairs", "Kotlin compile regression repairs" in handoff and "JSONObject" in handoff)
 
-for label, ok in checks:
-    print(f"{'PASS' if ok else 'FAIL'}: {label}")
-print(f"RESULT: {sum(ok for _, ok in checks)}/{len(checks)} checks passed")
-sys.exit(0 if all(ok for _, ok in checks) else 1)
 
 rollback_verifier = (ROOT / "tools/verify_v32_saved_session_collection_delete_rollback.py").read_text()
-check("Batch 42.13 rollback verifier matches the exact inserted collection fixture", "val collection = CollectionEntity(\"fr-rollback-collection\", \"Rollback collection\")" in rollback_verifier and "listOf(collection)" in rollback_verifier)
+rollback_room_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text()
+check("Batch 42.13 rollback verifier matches the exact inserted collection fixture", 'val collection = CollectionEntity("fr-rollback-collection", "Rollback collection")' in rollback_room_test and "listOf(collection)" in rollback_verifier and "reopenedDao.getAllCollections()" in rollback_verifier)
 
 # Batch 42.14: assert the Numerical Practice catalogue verifier matches the normalized DAO SQL.
 practice_verifier = (ROOT / "tools/verify_v31_numerical_practice.py").read_text()
 check("Batch 42.14 Numerical Practice verifier matches ASCII-whitespace-normalized question and block kinds", "trim(lower(q.type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical'" in practice_verifier and "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in practice_verifier and "LIMIT :limit" in practice_verifier)
+
+
+# Batch 42.15: Room block-identity verifier must match both ASCII-whitespace-aware SQL predicates.
+block_identity_verifier = (ROOT / "tools/verify_v32_numerical_template_block_identity.py").read_text()
+check("Batch 42.15 Room catalogue and hydration verifier matches normalized SQL", "trim(lower(b.kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in block_identity_verifier and "trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'numerical_template'" in block_identity_verifier)
+
+
+for label, ok in checks:
+    print(f"{'PASS' if ok else 'FAIL'}: {label}")
+print(f"RESULT: {sum(ok for _, ok in checks)}/{len(checks)} checks passed")
+sys.exit(0 if all(ok for _, ok in checks) else 1)

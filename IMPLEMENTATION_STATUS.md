@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.14 (2026-12-12)
+# Implementation status — V3.2 Batch 42.15 (2026-12-12)
+
+## Batch 42.15 — Numerical template Room verifier correction
+
+The 9/11 CI failure came from two stale SQL string expectations in the block-identity verifier. Room catalogue and hydration already use ASCII-whitespace-aware normalization, and the runtime fixture covers tab/newline-padded mixed-case legacy data. Updated only the verifier to match the actual expressions. No production or test behavior changed.
 
 ## Batch 42.14 — Numerical Practice catalogue verifier correction
 

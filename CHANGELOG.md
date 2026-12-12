@@ -1,3 +1,10 @@
+## V3.2 Batch 42.15 — Numerical template Room verifier alignment (2026-12-12)
+
+- Investigated the GitHub Actions migration/backup regression failure in `verify_v32_numerical_template_block_identity.py` (9/11). Both failing checks expected the older `lower(trim(...))` SQL fragments, but the Room catalogue and hydration queries already use the newer ASCII-whitespace-aware `trim(lower(...), char(9) || ... || ' ')` predicate introduced in Batch 42.11. The runtime Room test already inserts a mixed-case kind padded with a tab/newline and exercises both catalogue and hydration paths.
+- Updated only the two stale source-verifier expectations to match the exact qualified catalogue predicate (`b.kind`) and hydration predicate (`kind`). The verifier still requires both query paths and the padded legacy-kind runtime fixture; no production SQL, Kotlin, test assertion, database behavior, schema, or scheduling behavior changed.
+- Local checks: numerical-template block identity verifier **11/11**; Python compileall passed; handoff consistency and CI inventory results are recorded in this batch. Android Gradle, JVM JUnit, and connected Room/Compose tests were not run in this environment. Previously reported Study Log and Exam-history connected-test issues remain open pending a new connected-test report.
+- Protected values remain App 2.1.24/code 28, Room schema 17, JSON backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling behavior, and original `StudyForge_Plan.txt` checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. No phone testing before V3.10.
+
 ## V3.2 Batch 42.14 — Numerical Practice catalogue verifier alignment (2026-12-12)
 
 - Updated the stale Numerical Practice source verifier to recognize the DAO's ASCII-whitespace-normalized question type and template block kind while retaining the bounded catalogue assertion. No production code changed.

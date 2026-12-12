@@ -1,4 +1,13 @@
-# Build and verification status — V3.2 Batch 42.14 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.15 (2026-12-12)
+
+## Batch 42.15 verification status
+
+- Numerical-template block identity verifier: **11/11 passed locally**.
+- CI Python command inventory: **4/4 passed (199 commands)**.
+- Handoff consistency: **93/93 passed locally**.
+- Python `compileall`: passed.
+- These are static/source checks only; Android Gradle/JVM/connected tests were not run.
+- Android Gradle/JVM/connected tests: not run in this environment.
 
 ## Batch 42.14 verification status
 

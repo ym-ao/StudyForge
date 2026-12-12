@@ -1,8 +1,12 @@
-# Roadmap — current focus: V3.2 Batch 42.14
+# Roadmap — current focus: V3.2 Batch 42.15
 
-## Batch 42.14 — Current focus
+## Batch 42.15 — Current focus
 
-The current migration/backup CI blocker is a stale Numerical Practice source verifier. After this guard is aligned, rerun the full workflow and reassess the outstanding connected Study Log and Exam-history failures.
+The current migration/backup CI blocker was two stale SQL-fragment expectations in the Numerical template block-identity verifier. The Room catalogue and hydration queries already use ASCII-whitespace-aware normalization; the verifier is now aligned. Rerun the full workflow and reassess the outstanding connected Study Log and Exam-history failures.
+
+## Batch 42.14 — Previous focus
+
+The Numerical Practice catalogue verifier was aligned with the DAO's ASCII-whitespace-normalized question and template-kind expressions; production code was unchanged.
 
 ## Batch 42.13 — Previous focus
 
