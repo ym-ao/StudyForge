@@ -164,6 +164,43 @@ fun StudyLogScreen(
                 TextButton(onClick = { showClearConfirmation = true }, enabled = aggregate.resolved > 0) { Text("Clear resolved") }
             }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                "Showing ${page.size} of $totalMatching matching entries",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("study-log-visible-count")
+            )
+            if (hasMore && !loading) {
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            val requestQuery = query
+                            val requestCursor = cursor ?: return@launch
+                            val requestUpperBound = pageUpperBound
+                            loading = true
+                            loadError = null
+                            try {
+                                val next = repository.loadPage(requestQuery, requestCursor, STUDY_LOG_PAGE_SIZE, requestUpperBound)
+                                if (query == requestQuery && cursor == requestCursor) {
+                                    page = page + next
+                                    val last = next.lastOrNull()
+                                    cursor = last?.let { StudyLogCursor(it.occurredAt, it.id) } ?: cursor
+                                    hasMore = next.size == STUDY_LOG_PAGE_SIZE && page.size < totalMatching
+                                }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                if (query == requestQuery && cursor == requestCursor) loadError = error.message ?: "Unable to load the next page"
+                            } finally {
+                                if (query == requestQuery) loading = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("study-log-load-more")
+                ) { Text("Load more") }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("all" to "All", "open" to "Open", "resolved" to "Resolved").forEach { (value, label) ->
                 FilterChip(selected = resolution == value, onClick = { resolution = value }, label = { Text(label) })
@@ -278,8 +315,7 @@ fun StudyLogScreen(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Showing ${page.size} of $totalMatching matching entries", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("study-log-visible-count"))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 TextButton(onClick = { scope.launch { repository.markMatchingRead(query.copy(unreadOnly = true), true); refreshToken++ } }, enabled = matchingUnreadCount > 0) { Text("Mark matching read") }
                 TextButton(onClick = { scope.launch { repository.markMatchingResolved(query.copy(resolution = "open"), true); refreshToken++ } }, enabled = matchingOpenCount > 0) { Text("Resolve matching") }
@@ -338,30 +374,6 @@ fun StudyLogScreen(
                             }
                         }
                     }
-                }
-                if (hasMore) {
-                    OutlinedButton(onClick = {
-                        scope.launch {
-                            val requestQuery = query
-                            val requestCursor = cursor ?: return@launch
-                            val requestUpperBound = pageUpperBound
-                            loading = true
-                            loadError = null
-                            try {
-                                val next = repository.loadPage(requestQuery, requestCursor, STUDY_LOG_PAGE_SIZE, requestUpperBound)
-                                // Ignore a stale page response if the user changed filters while it was loading.
-                                if (query == requestQuery && cursor == requestCursor) {
-                                    page = page + next
-                                    val last = next.lastOrNull()
-                                    cursor = last?.let { StudyLogCursor(it.occurredAt, it.id) } ?: cursor
-                                    hasMore = next.size == STUDY_LOG_PAGE_SIZE && page.size < totalMatching
-                                }
-                            } catch (cancelled: CancellationException) { throw cancelled }
-                            catch (error: Exception) {
-                                if (query == requestQuery && cursor == requestCursor) loadError = error.message ?: "Unable to load the next page"
-                            } finally { if (query == requestQuery) loading = false }
-                        }
-                    }, modifier = Modifier.fillMaxWidth().testTag("study-log-load-more")) { Text("Load more") }
                 }
             }
         }

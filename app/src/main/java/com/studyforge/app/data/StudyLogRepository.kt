@@ -43,11 +43,32 @@ class StudyLogRepository(private val dao: StudyDao, private val database: StudyD
     }
 
     suspend fun markMatchingRead(filter: StudyLogQuery, read: Boolean): Int =
-        dao.updateStudyFailureLogs(StudyLogQuerySql.bulkUpdate(filter, "isRead", read))
+        executeBulkUpdate(StudyLogQuerySql.bulkUpdate(filter, "isRead", read))
 
     suspend fun markMatchingResolved(filter: StudyLogQuery, resolved: Boolean): Int =
-        if (resolved) dao.updateStudyFailureLogs(StudyLogQuerySql.bulkResolve(filter))
-        else dao.updateStudyFailureLogs(StudyLogQuerySql.bulkUpdate(filter, "isResolved", false))
+        executeBulkUpdate(
+            if (resolved) StudyLogQuerySql.bulkResolve(filter)
+            else StudyLogQuerySql.bulkUpdate(filter, "isResolved", false)
+        )
+
+    /**
+     * Room's @RawQuery result adapter is intended for row projections. Execute mutation
+     * statements through SQLiteStatement so callers receive SQLite's affected-row count
+     * rather than a cursor-derived zero. Keep the complete bound query and transaction.
+     */
+    private suspend fun executeBulkUpdate(query: androidx.sqlite.db.SupportSQLiteQuery): Int {
+        val owner = database
+        if (owner == null) return dao.updateStudyFailureLogs(query)
+        return owner.withTransaction {
+            val statement = owner.openHelper.writableDatabase.compileStatement(query.sql)
+            try {
+                query.bindTo(statement)
+                statement.executeUpdateDelete()
+            } finally {
+                statement.close()
+            }
+        }
+    }
 
     suspend fun loadIncident(questionId: String, category: String): List<StudyFailureLogEntity> =
         dao.getStudyFailureIncidentHistory(questionId, category)

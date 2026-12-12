@@ -13,7 +13,7 @@ checks = {
     "resolved filter displays resolved count": 'label = { Text("Resolved ($resolvedCount)") }' in ui,
     "filter controls remain horizontally scrollable on narrow screens": 'horizontalScroll(rememberScrollState())' in ui,
     "empty selected filter has a distinct explanation": '"No unresolved failures"' in ui and '"No resolved failures"' in ui,
-    "list is rendered from filtered entries": 'items(visibleLogs, key = { it.id })' in ui,
+    "list is rendered from filtered entries": 'visibleLogs.forEach { log ->' in ui and 'verticalScroll(rememberScrollState())' in ui,
     "filter interaction regression test exists": 'studyLogFiltersShowOnlyTheSelectedResolutionState' in tests,
     "filter test checks each state and restores all entries": all(x in tests for x in ['"Open (1)"', '"Resolved (2)"', '"All (3)"']),
     "empty-filter regression test exists": 'studyLogShowsHelpfulEmptyStateForSelectedFilter' in tests,

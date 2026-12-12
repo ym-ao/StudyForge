@@ -1,4 +1,15 @@
-# Build and verification status — V3.2 Batch 42.16 (2026-12-12)
+# Build and verification status — V3.2 Batch 42.17 (2026-12-12)
+
+## Batch 42.17 verification status
+
+- `verify_v32_study_log_runtime_regressions.py`: **18/18**.
+- `verify_v32_study_log_investigation_navigation.py`: **15/15**.
+- `verify_v32_study_log_paged_ui.py`: **23/23**.
+- Study Log clear confirmation **15/15**; filters **13/13**; time range **13/13**; search **13/13**; base failure-log architecture **13/13**; copy diagnostics **10/10**; mark-all-read **10/10**; expandable details **10/10**; expand-visible-details **11/11**; investigation timeline **18/18**; incident comparison **13/13**; final polish **20/20**.
+- `verify_current_handoff_consistency.py`: **100/100**; `verify_ci_python_command_inventory.py`: **4/4 (200 unique CI commands)**; Python `compileall tools`: passed.
+- A host SQLite statement smoke confirmed the intended global bulk-resolution predicate changes all three matching open rows and leaves zero open matches. This does **not** exercise Android Room's `SupportSQLiteQuery` binding/transaction adapter.
+- Android environment inspection: Java is present; Gradle, Gradle Wrapper, Android SDK/ADB and `kotlinc` are absent. Android Gradle/JVM/connected tests cannot be run locally without bootstrapping the toolchain.
+- The uploaded emulator report remains the pre-fix evidence: **100 tests, 31 failures**. No post-fix Android test result is available. Date/category filter assertions and Exam-history saved Matching/Ordering rendering remain open pending GitHub Actions. Do not interpret the static checks as connected-test success.
 
 ## Batch 42.16 verification status
 

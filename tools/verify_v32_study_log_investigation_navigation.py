@@ -7,12 +7,12 @@ screen = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").re
 tests = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
 checks = {
-    "lazy list has a stable scroll state": "rememberLazyListState()" in screen and "LazyColumn(state = logListState" in screen,
+    "legacy compatibility list renders all supplied rows in a scroll container": "verticalScroll(rememberScrollState())" in screen and "visibleLogs.forEach { log ->" in screen and "LazyColumn" not in screen,
     "navigation retains the selected question/category identity": "selectedIncidentKey by remember" in screen and "incident.questionId to incident.failureCategory" in screen,
     "timeline action opens the latest occurrence": "selectedIncidentOccurrenceIndex = incident.occurrenceIds.lastIndex" in screen and 'Text("Investigate latest")' in screen,
     "opening an incident clears list filters to expose all related records": all(token in screen for token in ["selectedFilter = \"all\"", "selectedFailureCategory = null", "selectedTimeRange = \"all\"", "unreadOnly = false", "oldestFirst = false", "searchQuery = \"\""]),
     "related records are ordered chronologically with stable IDs": "logs.filter { it.questionId == questionId && it.failureCategory == category }" in screen and "compareBy<StudyFailureLogEntity> { it.occurredAt }.thenBy { it.id }" in screen,
-    "selection scrolls the list to the requested related record": "LaunchedEffect(visibleLogs, selectedIncidentEntries, selectedIncidentOccurrenceIndex)" in screen and "logListState.animateScrollToItem(targetIndex)" in screen,
+    "selection highlights the requested related record in the fully rendered legacy list": "LaunchedEffect(selectedIncidentEntries, selectedIncidentOccurrenceIndex)" in screen and "highlightedIncidentLogId = selectedIncidentEntries.getOrNull(selectedIncidentOccurrenceIndex)?.id" in screen,
     "previous and next controls stay within the incident bounds": "(selectedIncidentOccurrenceIndex - 1).coerceAtLeast(0)" in screen and "(selectedIncidentOccurrenceIndex + 1).coerceAtMost(selectedIncidentEntries.lastIndex)" in screen,
     "navigation reports the current occurrence and latest state": 'Occurrence ${selectedIncidentOccurrenceIndex + 1} of ${selectedIncidentEntries.size}' in screen and '· latest' in screen,
     "selected occurrence is visually highlighted": "isInvestigationTarget = log.id == highlightedIncidentLogId" in screen and "MaterialTheme.colorScheme.secondaryContainer" in screen and 'study-log-investigation-highlight-${log.id}' in screen,

@@ -994,6 +994,9 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithTag("study-log-time-7d").assertExists().performClick()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 2 of 4 entries")
         composeRule.onNodeWithTag("study-log-category-timeout").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText("Showing 1 of 4 entries").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 1 of 4 entries")
         composeRule.onNodeWithText("Search study logs").performTextInput("recent-timeout")
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 1 of 4 entries")
@@ -1044,6 +1047,9 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Question before-question").assertDoesNotExist()
 
         composeRule.onNodeWithTag("study-log-category-timeout").performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText("Showing 1 of 4 entries").fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 1 of 4 entries")
         composeRule.onNodeWithTag("study-log-clear-custom-date").performClick()
         composeRule.onNodeWithTag("study-log-visible-count").assertTextEquals("Showing 3 of 4 entries")
@@ -1459,13 +1465,13 @@ class StudyQuestionFormatRenderingTest {
         }
 
         composeRule.onNodeWithText("Clear resolved").performClick()
-        composeRule.onNodeWithText("Clear resolved study logs?").assertExists()
+        composeRule.onNodeWithText("Clear resolved study logs?", substring = true).assertExists()
         composeRule.onNodeWithText(
             "This permanently deletes 1 resolved failure entry. Unresolved entries will be kept."
         ).assertExists()
         composeRule.onNodeWithText("Cancel").performClick()
 
-        composeRule.onNodeWithText("Clear resolved study logs?").assertDoesNotExist()
+        composeRule.onNodeWithText("Clear resolved study logs?", substring = true).assertDoesNotExist()
         composeRule.onNodeWithText("Question open-question").assertExists()
         assertEquals(0, cleanupCalls.get())
     }
@@ -1491,9 +1497,9 @@ class StudyQuestionFormatRenderingTest {
 
         composeRule.onNodeWithText("Clear resolved").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
-            composeRule.onAllNodesWithText("Clear resolved study logs?").fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithText("Clear resolved study logs?", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Clear resolved study logs?").assertExists()
+        composeRule.onNodeWithText("Clear resolved study logs?", substring = true).assertExists()
         val confirmationText = "This permanently deletes 2 resolved failure entries. Unresolved entries will be kept."
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText(confirmationText, substring = true)
@@ -1672,8 +1678,9 @@ class StudyQuestionFormatRenderingTest {
             }
         }
         composeRule.onNodeWithContentDescription("Exam attempt 1, 33 percent").performClick()
-        composeRule.waitUntil(5_000L) {
-            composeRule.onAllNodesWithText("Expected sequence: A → B → C").fetchSemanticsNodes().isNotEmpty()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            loadedId.get() == attempt.id &&
+                composeRule.onAllNodesWithText("Expected sequence: A → B → C").fetchSemanticsNodes().isNotEmpty()
         }
         assertEquals(attempt.id, loadedId.get())
         composeRule.onNodeWithText("Expected: A; B").assertExists()

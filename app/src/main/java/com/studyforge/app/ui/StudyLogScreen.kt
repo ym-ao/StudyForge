@@ -8,9 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Refresh
@@ -75,7 +74,6 @@ fun StudyLogScreen(
     var selectedIncidentOccurrenceIndex by remember { mutableStateOf(0) }
     var selectedComparisonIncidentKeys by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     var highlightedIncidentLogId by remember { mutableStateOf<String?>(null) }
-    val logListState = rememberLazyListState()
     val failureCategoryCounts = remember(logs) { logs.groupingBy { it.failureCategory }.eachCount().entries.sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key }) }
     val recurringQuestionCounts = remember(logs) {
         logs.groupBy { it.questionId }
@@ -152,16 +150,17 @@ fun StudyLogScreen(
         logs.filter { it.questionId == questionId && it.failureCategory == category }
             .sortedWith(compareBy<StudyFailureLogEntity> { it.occurredAt }.thenBy { it.id })
     }.orEmpty()
-    LaunchedEffect(visibleLogs, selectedIncidentEntries, selectedIncidentOccurrenceIndex) {
-        val target = selectedIncidentEntries.getOrNull(selectedIncidentOccurrenceIndex) ?: return@LaunchedEffect
-        val targetIndex = visibleLogs.indexOfFirst { it.id == target.id }
-        if (targetIndex >= 0) {
-            highlightedIncidentLogId = target.id
-            logListState.animateScrollToItem(targetIndex)
-        }
+    LaunchedEffect(selectedIncidentEntries, selectedIncidentOccurrenceIndex) {
+        highlightedIncidentLogId = selectedIncidentEntries.getOrNull(selectedIncidentOccurrenceIndex)?.id
     }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // This list-backed overload is retained for compatibility and focused UI tests.
+    // Production navigation uses StudyLogPagedScreen, which remains database-paged and virtualized.
+    // A single scroll container keeps the legacy screen's full set of controls and rows reachable.
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Study logs", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
@@ -733,8 +732,8 @@ fun StudyLogScreen(
                     )
                 }
             }
-        } else LazyColumn(state = logListState, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            items(visibleLogs, key = { it.id }) { log ->
+        } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            visibleLogs.forEach { log ->
                 val detailsExpanded = log.id in expandedLogIds
                 val isInvestigationTarget = log.id == highlightedIncidentLogId
                 Card(
@@ -767,7 +766,7 @@ fun StudyLogScreen(
                             modifier = Modifier.semantics {
                                 contentDescription = if (detailsExpanded) "Hide full details for question ${log.questionId.take(12)}" else "Show full details for question ${log.questionId.take(12)}"
                                 stateDescription = if (detailsExpanded) "Expanded" else "Collapsed"
-                            }
+                            }.testTag("study-log-details-expand-${log.id}")
                         ) { Text(if (detailsExpanded) "Hide details" else "Show details") }
                         if (detailsExpanded) {
                             Column(

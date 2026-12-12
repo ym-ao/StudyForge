@@ -167,7 +167,10 @@ class StudyDatabaseRuntimeTest {
         val exportedIds = mutableListOf<String>()
         repository.forEachExportPage(StudyLogQuery(), pageSize = 2) { chunk -> exportedIds += chunk.map { it.id } }
         assertEquals(listOf("paged-log-concurrent-newer", "paged-log-03", "paged-log-02", "paged-log-01", "paged-log-other"), exportedIds)
-        assertEquals(2, repository.markMatchingResolved(StudyLogQuery(resolution = "open", category = "TIMEOUT"), true))
+        // Matching bulk actions are global, not limited to the first-page snapshot.
+        // The newer concurrent insert is therefore included in the three open TIMEOUT rows.
+        assertEquals(3, repository.markMatchingResolved(StudyLogQuery(resolution = "open", category = "TIMEOUT"), true))
+        assertEquals(0, repository.count(StudyLogQuery(resolution = "open", category = "TIMEOUT")))
         assertEquals(0, repository.count(StudyLogQuery(resolution = "resolved", unreadOnly = true, category = "TIMEOUT")))
     }
 
@@ -647,7 +650,7 @@ class StudyDatabaseRuntimeTest {
             repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "DueReview", limit = 20), now = 100L)
         )
         assertEquals(
-            listOf("fast-space-subject", "fast-future", "fast-due-last", "fast-due-first-a", "fast-due-first-b", "fast-due-null"),
+            listOf("fast-space-subject", "fast-future", "fast-due-last", "fast-due-first-b", "fast-due-first-a", "fast-due-null"),
             repository.createStudyQueueSnapshot(StudyQueueQuery(mode = "All", limit = 20), now = 100L)
         )
         // Whitespace is a non-empty value to the Room query contract, so it must bypass the fast path.

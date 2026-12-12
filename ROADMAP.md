@@ -1,8 +1,12 @@
-# Roadmap — current focus: V3.2 Batch 42.16
+# Roadmap — current focus: V3.2 Batch 42.17
 
-## Batch 42.16 — Current focus
+## Batch 42.17 — Current focus
 
-Stabilized the Study Log resolved-cleanup confirmation assertion against merged Compose AlertDialog semantics. The expected count and wording remain checked, and cleanup-once/unresolved-retention assertions remain. Await the next connected emulator run before closing the issue.
+Repair the reported Study Log Room bulk-update result and legacy/paged screen visibility contracts; align the All-mode queue test with documented DAO ordering. The production list remains database-paged and virtualized. The date/category filter and Exam-history rendering failures still need a fresh connected emulator run and may require further fixes.
+
+## Batch 42.16 — Previous focus
+
+Stabilized the Study Log resolved-cleanup confirmation assertion against merged Compose AlertDialog semantics. The expected count and wording remain checked, and cleanup-once/unresolved-retention assertions remain.
 
 ## Batch 42.15 — Previous focus
 

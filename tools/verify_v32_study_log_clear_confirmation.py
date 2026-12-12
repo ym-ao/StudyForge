@@ -20,6 +20,7 @@ checks = {
     "Compose confirmation regression is present": "studyLogClearResolvedConfirmationInvokesCleanupOnceAndRetainsUnresolvedEntry" in ui_tests,
     "confirmation regression verifies cleanup is called exactly once": "assertEquals(1, cleanupCalls.get())" in ui_tests,
     "Compose tests cover singular and plural resolved-entry counts": "1 resolved failure entry" in ui_tests and "2 resolved failure entries" in ui_tests,
+    "dialog title assertions tolerate merged AlertDialog semantics": ui_tests.count('onNodeWithText("Clear resolved study logs?", substring = true)') >= 3 and 'onAllNodesWithText("Clear resolved study logs?", substring = true)' in ui_tests,
     "Compose tests verify unresolved entries remain visible": ui_tests.count('onNodeWithText("Question open-question").assertExists()') >= 2,
 }
 for name, ok in checks.items():

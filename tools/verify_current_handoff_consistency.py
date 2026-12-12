@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.16"
+BATCH = "V3.2 Batch 42.17"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -25,8 +25,8 @@ check("master plan current-source marker matches handoff", f"Current source deve
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-12)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
-check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.16 — Study Log confirmation semantics test stabilization (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.16 (2026-12-12)")
+check("delivery plan starts with current batch", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.17 — Study Log connected-test regression repairs (2026-12-12)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.17 (2026-12-12)")
 check("development log preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in log)
 check("handoff preserves Batch 42.07 entry", "## V3.2 Batch 42.07 — Unit-test regressions: version restore, exam grading and numerical display" in handoff)
 check("development log preserves Batch 42.06 entry", "## V3.2 Batch 42.06 — Image Occlusion Exam-history label verifier alignment" in log)
@@ -157,8 +157,22 @@ check("Batch 42.15 Room catalogue and hydration verifier matches normalized SQL"
 format_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
 check("Batch 42.16 Study Log cleanup confirmation waits for the full expected sentence and tolerates merged semantics", "studyLogClearResolvedConfirmationInvokesCleanupOnceAndRetainsUnresolvedEntry" in format_test and "This permanently deletes 2 resolved failure entries. Unresolved entries will be kept." in format_test and "onAllNodesWithText(confirmationText, substring = true)" in format_test and "waitUntil(timeoutMillis = 5_000L)" in format_test and "Clear resolved study logs?" in format_test and "assertEquals(1, cleanupCalls.get())" in format_test)
 
+
+# Batch 42.17: guard the Study Log connected-test regression repairs and honest open items.
+runtime_verifier = (ROOT / "tools/verify_v32_study_log_runtime_regressions.py").read_text()
+repository = (ROOT / "app/src/main/java/com/studyforge/app/data/StudyLogRepository.kt").read_text()
+legacy_study_log = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text()
+paged_study_log = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogPagedScreen.kt").read_text()
+check("Batch 42.17 runtime regression verifier is registered in Android CI", "tools/verify_v32_study_log_runtime_regressions.py" in (ROOT / ".github/workflows/android-apk.yml").read_text())
+check("Batch 42.17 bulk updates execute bound SQLite statements and return affected rows", "query.bindTo(statement)" in repository and "statement.executeUpdateDelete()" in repository and "owner.withTransaction" in repository)
+check("Batch 42.17 legacy Study Log compatibility overload remains scrollable and test-tagged", "verticalScroll(rememberScrollState())" in legacy_study_log and 'testTag("study-log-details-expand-${log.id}")' in legacy_study_log)
+check("Batch 42.17 production Study Log remains lazy and exposes count/load-more near the heading", "LazyColumn(Modifier.weight(1f, fill = true)" in paged_study_log and "study-log-visible-count" in paged_study_log and "study-log-load-more" in paged_study_log)
+check("Batch 42.17 explicitly leaves date/category and Exam-history runtime failures open", "date/category filter assertions and Exam-history saved Matching/Ordering rendering failure" in handoff and "not been rerun" in handoff)
+check("Batch 42.17 cleanup-dialog tests tolerate merged title/body semantics", "onAllNodesWithText(\"Clear resolved study logs?\", substring = true)" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+
 for label, ok in checks:
     print(f"{'PASS' if ok else 'FAIL'}: {label}")
 print(f"RESULT: {sum(ok for _, ok in checks)}/{len(checks)} checks passed")
 sys.exit(0 if all(ok for _, ok in checks) else 1)
+
 
