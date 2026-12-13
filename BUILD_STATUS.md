@@ -1,4 +1,14 @@
-# Build and verification status — V3.2 Batch 42.39 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.40 (2026-12-13)
+
+## Batch 42.40 verification status
+
+- The supplied post-Batch-42.39 log reproduced `ClassNotFoundException: kotlin.jvm.internal.Intrinsics` in the installed instrumentation APK. Batch 42.39's direct `androidTestImplementation` dependency alone did not establish runtime packaging.
+- Added explicit `androidTestRuntimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")` and a CI pre-emulator gate that emits `debugAndroidTestRuntimeClasspath`, checks that Kotlin stdlib 2.2.10 is resolved, builds `assembleDebugAndroidTest`, and parses every DEX file's class definitions for `Lkotlin/jvm/internal/Intrinsics;`. This will show whether resolution and APK packaging are both correct before the emulator is launched.
+- Extended existing source-integrity and handoff-consistency guards. No new Python verifier command was added; CI Python inventory remains 4/4 (201 unique commands). No application Kotlin/runtime behavior or protected schema/version/scheduling/signing invariant changed.
+- Local checks: `verify_v2_source_integrity.py` passed; handoff consistency **144/144**; CI Python inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Python `compileall tools` passed; workflow YAML parsed; the embedded preflight shell passed `bash -n`; original plan SHA-256 remained unchanged. OpenJDK 21.0.12.1 is available; Gradle, wrapper, Android SDK and ADB are absent. Therefore Gradle dependency resolution, instrumentation APK assembly, DEX class-definition inspection and connected tests were not run locally. The GitHub Actions gate is the required evidence.
+- Do not claim the issue fixed until the CI DEX gate passes and `connectedDebugAndroidTest` runs past class loading. Inspect the exact connected-test XML for actual test totals and failures.
+- Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan checksum `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Phone acceptance remains V3.10.
+
 
 ## Batch 42.39 verification status
 

@@ -1,3 +1,7 @@
+## V3.2 Batch 42.40 — instrumentation runtime class packaging verification (2026-12-13)
+
+The Batch 42.39 dependency-only attempt did not stop the missing `kotlin.jvm.internal.Intrinsics` crash. Batch 42.40 adds an explicit runtime-only dependency and a CI preflight that inspects the resolved `debugAndroidTestRuntimeClasspath` and actual instrumentation APK DEX class definitions before emulator launch. The preflight is designed to distinguish unresolved dependency from DEX packaging. It has not yet run; no Android runtime pass is claimed.
+
 ## V3.2 Batch 42.39 — instrumentation APK Kotlin runtime dependency repair (2026-12-13)
 
 - Investigated the Android 15 connected-test runtime crash: `ClassNotFoundException: kotlin.jvm.internal.Intrinsics` while starting `:app:connectedDebugAndroidTest`.

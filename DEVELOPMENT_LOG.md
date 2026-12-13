@@ -1,4 +1,8 @@
-# Development log — V3.2 Batch 42.39 (2026-12-13)
+# Development log — V3.2 Batch 42.40 (2026-12-13)
+
+## V3.2 Batch 42.40 — instrumentation runtime class packaging verification (2026-12-13)
+
+- The CI gate independently verifies runtime classpath resolution and actual DEX class definition before emulator startup. Verification: V2 source-integrity guard passed; handoff consistency **144/144**; CI inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Python `compileall tools`, workflow YAML parsing and embedded Bash syntax passed; original plan checksum preserved. No Android build, APK assembly, DEX inspection or connected runtime pass is claimed because Gradle/SDK/ADB are unavailable locally.
 
 ## V3.2 Batch 42.39 — instrumentation APK Kotlin runtime dependency repair (2026-12-13)
 

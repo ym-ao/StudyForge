@@ -1,8 +1,12 @@
-# Implementation status — V3.2 Batch 42.39 (2026-12-13)
+# Implementation status — V3.2 Batch 42.40 (2026-12-13)
+
+## Batch 42.40 — instrumentation runtime class packaging verification
+
+Added an explicit Kotlin stdlib runtime dependency and a pre-emulator CI gate that checks the resolved Android-test runtime classpath and verifies `kotlin.jvm.internal.Intrinsics` is actually defined in the instrumentation APK DEX. The gate is not yet executed; GitHub Actions must confirm it before connected tests can be interpreted.
 
 ## Batch 42.39 — instrumentation APK Kotlin runtime dependency repair
 
-Added the Kotlin 2.2.10 standard library directly to `androidTestImplementation` after Android 15 failed to load `kotlin.jvm.internal.Intrinsics` from the separate instrumentation APK. Extended existing CI-wired source and handoff guards; no workflow command or production behavior changed. GitHub Actions must verify actual connected-test execution.
+Added the Kotlin 2.2.10 standard library directly to `androidTestImplementation` after Android 15 failed to load `kotlin.jvm.internal.Intrinsics` from the separate instrumentation APK. This did not prevent the same failure on the next run; Batch 42.40 adds runtime-classpath and DEX-level verification.
 
 ## Batch 42.38 — complete backup verifier visibility audit
 

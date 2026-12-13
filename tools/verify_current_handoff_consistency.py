@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.39"
+BATCH = "V3.2 Batch 42.40"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -22,8 +22,10 @@ log = (ROOT / "DEVELOPMENT_LOG.md").read_text()
 
 check("handoff names current cumulative ZIP", f"Current source ZIP:** {BATCH}" in handoff)
 app_gradle = (ROOT / "app/build.gradle.kts").read_text()
-check("instrumentation APK directly packages the Kotlin stdlib matching the Kotlin plugin", 'androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' in app_gradle and 'id("org.jetbrains.kotlin.android") version "2.2.10"' in (ROOT / "build.gradle.kts").read_text())
-check("V2 source-integrity verifier protects instrumentation Kotlin runtime dependency", 'Instrumentation APK must package the Kotlin 2.2.10 standard library directly' in (ROOT / "tools/verify_v2_source_integrity.py").read_text())
+check("instrumentation APK compile and runtime classpaths directly include Kotlin stdlib", 'androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' in app_gradle and 'androidTestRuntimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' in app_gradle and 'id("org.jetbrains.kotlin.android") version "2.2.10"' in (ROOT / "build.gradle.kts").read_text())
+workflow_text = (ROOT / ".github/workflows/android-apk.yml").read_text()
+check("CI checks resolved instrumentation runtime graph and DEX-defined Intrinsics before emulator", "debugAndroidTestRuntimeClasspath" in workflow_text and ":app:assembleDebugAndroidTest" in workflow_text and "Lkotlin/jvm/internal/Intrinsics;" in workflow_text and workflow_text.index("Verify Kotlin runtime is packaged in instrumentation APK") < workflow_text.index("Run Room runtime tests on Android emulator"))
+check("V2 source-integrity verifier protects instrumentation compile and runtime dependencies", 'Instrumentation APK must package the Kotlin 2.2.10 standard library directly' in (ROOT / "tools/verify_v2_source_integrity.py").read_text() and 'Instrumentation runtime classpath must explicitly include Kotlin 2.2.10 stdlib' in (ROOT / "tools/verify_v2_source_integrity.py").read_text())
 check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
 check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-13)"))
 check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-13)"))
@@ -65,7 +67,7 @@ check("no backup verifier retains a private-only import/export declaration assum
 ))
 check("current batch keeps successful screenshot distinct from XML proof", "does not expose the connected-test XML" in build and "96 passed, 4 failed" in build)
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.39 (2026-12-13)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.40 (2026-12-13)")
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())

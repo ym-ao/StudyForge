@@ -126,6 +126,7 @@ assert "getAllQuestionVersions()" in backup_snapshot_check and "getAllExamAttemp
 assert "androidTestImplementation(\"androidx.test:runner" in app_gradle
 assert "androidTestImplementation(\"androidx.test.ext:junit" in app_gradle
 assert re.search(r'androidTestImplementation\("org\.jetbrains\.kotlin:kotlin-stdlib:2\.2\.10"\)', app_gradle), "Instrumentation APK must package the Kotlin 2.2.10 standard library directly"
+assert re.search(r'androidTestRuntimeOnly\("org\.jetbrains\.kotlin:kotlin-stdlib:2\.2\.10"\)', app_gradle), "Instrumentation runtime classpath must explicitly include Kotlin 2.2.10 stdlib"
 assert "connectedDebugAndroidTest" in workflow, "CI must execute Room runtime instrumentation tests"
 assert "currentSchemaPersistsAndReadsEveryCoreStudyRecord" in room_runtime_test
 assert "structuredBlockKindsAndOfflineImagePayloadPersistAcrossReopen" in room_runtime_test

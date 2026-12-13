@@ -1,8 +1,12 @@
-# Roadmap — current focus: V3.2 Batch 42.39
+# Roadmap — current focus: V3.2 Batch 42.40
 
-## Batch 42.39 — Current focus
+## Batch 42.40 — Current focus
 
-Fix the Android instrumentation APK's missing Kotlin runtime (`kotlin.jvm.internal.Intrinsics`) by declaring the Kotlin 2.2.10 stdlib directly in `androidTestImplementation`. Existing CI source-integrity and handoff guards protect this dependency. Next run GitHub Actions and inspect connected-test XML; do not count static checks as Android runtime acceptance.
+Resolve the still-reproducing instrumentation APK Kotlin class-loading failure by explicitly adding Kotlin stdlib to `androidTestRuntimeOnly` and introducing a pre-emulator CI gate that checks the resolved runtime graph and the actual DEX class definition. Await CI evidence; do not count the source changes or static checks as a runtime pass.
+
+## Batch 42.39 — Previous focus
+
+Added Kotlin stdlib to `androidTestImplementation`; the next CI run reproduced the same `Intrinsics` failure, showing this alone was insufficient.
 
 ## Batch 42.38 — Previous focus
 
