@@ -1,3 +1,13 @@
+# Development log — V3.2 Batch 42.49 (2026-12-13)
+
+## V3.2 Batch 42.49 — include rendered semantics in connected-test failure output (2026-12-13)
+
+- Inspected the complete Batch 42.48 GitHub Actions log ZIP. The instrumentation APK DEX gate passed and the emulator executed all 114 tests; 113 passed and the sole failure remained `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` at the strict `1 of 2 diagram labels correct` assertion. The log does not include the separate uploaded connected-test report or the `IMAGE_OCCLUSION_AFTER_SUBMIT` Logcat dump, so the actual rendered feedback is still unknown.
+- Kept the field-retention assertions, enabled-button check, post-submit Logcat dump and strict expected count/per-region assertions. Added a displayed, unmerged Compose text-semantics snapshot to the failing assertion message so the next ordinary Actions log contains the rendered text even if the separate report artifact is unavailable. This is diagnostic-only; no production grading/state logic was changed.
+- Extended the existing CI-wired Image Occlusion feedback verifier and current-handoff consistency verifier to guard the failure-message diagnostic and preserve strict acceptance assertions.
+- Local static checks passed: Image Occlusion source 31/31, geometry 11/11, feedback 14/14, question-format routing 15/15, format-rendering 48/48, response-grading parity 19/19, handoff consistency 153/153, CI inventory 4/4 (201 commands), CI architecture 9/9, V2 source integrity 153/153, Python compileall, workflow YAML parsing and Bash syntax. Kotlin/Gradle compilation, Android lint/JUnit, APK assembly, DEX inspection and emulator execution are not available in this environment. GitHub Actions must confirm compilation and all 114 connected tests. If the count still fails, the failure message should reveal whether the app displayed a different count, the all-correct message, or no feedback text.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan checksum remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Development log — V3.2 Batch 42.48 (2026-12-13)
 
 ## V3.2 Batch 42.48 — Compose editable-text assertion correction (2026-12-13)

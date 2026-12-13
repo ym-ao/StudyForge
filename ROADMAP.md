@@ -1,3 +1,9 @@
+# Roadmap — current focus: V3.2 Batch 42.49
+
+## Batch 42.49 — expose rendered feedback in CI failure output
+
+Batch 42.48's full Actions log confirms the APK DEX gate passed and 113/114 connected tests passed. The remaining Image Occlusion test reaches the final feedback assertion but the Actions log lacks the separate semantics/Logcat artifact. Batch 42.49 adds the displayed unmerged text semantics to the assertion's failure message while preserving the existing Logcat dump and strict grading/per-region assertions. Run GitHub Actions on this exact cumulative ZIP. If it fails, inspect the emitted rendered text before changing production grading. Physical-device acceptance remains V3.10.
+
 # Roadmap — current focus: V3.2 Batch 42.48
 
 ## Batch 42.48 — Compose editable-text assertion correction

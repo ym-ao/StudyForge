@@ -1,3 +1,9 @@
+# Implementation status — V3.2 Batch 42.49 (2026-12-13)
+
+## V3.2 Batch 42.49 — expose post-submit Compose text in CI failure output
+
+The Batch 42.48 GitHub Actions log shows 113/114 connected tests passed; the sole Image Occlusion test now passes the editable-field checks and enabled-button check but fails to find the expected `1 of 2 diagram labels correct` text. The separate connected-test report/Logcat dump was not supplied, so the actual rendered feedback is unknown. Batch 42.49 captures all displayed unmerged Compose text semantics in the assertion failure message, while preserving the Logcat dump and strict count/per-region assertions. Diagnostic-only; no production behavior changed. Android compilation and emulator execution remain pending GitHub Actions.
+
 # Implementation status — V3.2 Batch 42.48 (2026-12-13)
 
 ## V3.2 Batch 42.48 — Compose editable-text assertion correction

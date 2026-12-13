@@ -1,3 +1,7 @@
+## V3.2 Batch 42.49 — connected-test diagnostics (2026-12-13)
+
+Added rendered Compose text semantics to the Image Occlusion connected-test failure message so GitHub Actions logs expose the actual post-submit feedback. No production behavior changed.
+
 ## V3.2 Batch 42.48 — Compose editable-text assertion correction (2026-12-13)
 
 Corrected false-negative Image Occlusion instrumentation assertions by checking the editable field text as a substring while allowing its instructional label. Preserved the diagnostic semantics dump and strict feedback acceptance assertions. No production behavior changed; Android CI validation is pending.

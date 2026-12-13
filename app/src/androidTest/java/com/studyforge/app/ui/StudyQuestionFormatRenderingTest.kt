@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -620,6 +621,16 @@ class StudyQuestionFormatRenderingTest {
         checkLabelsButton.performClick()
         composeRule.waitForIdle()
         composeRule.onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")
+        // Keep the rendered semantics in the Gradle failure itself as well as Logcat. The
+        // uploaded Actions log is available even when the separate test-report artifact is not.
+        val renderedTextSemantics = composeRule.onAllNodes(isDisplayed(), useUnmergedTree = true)
+            .fetchSemanticsNodes()
+            .flatMap { node -> node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } }
+            .distinct()
+        assertTrue(
+            "Expected 1 of 2 diagram labels correct after submission; displayed text semantics: ${renderedTextSemantics.joinToString(" | ")}",
+            "1 of 2 diagram labels correct" in renderedTextSemantics
+        )
         composeRule.onNodeWithText("1 of 2 diagram labels correct").assertExists()
         composeRule.onNodeWithText("Your label: Wrong label").assertExists()
         composeRule.onNodeWithText("Correct label: Nucleus").assertExists()

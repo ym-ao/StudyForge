@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 42.49 (2026-12-13)
+
+## Batch 42.49 verification status
+
+- Inspected the complete Batch 42.48 GitHub Actions log ZIP. The instrumentation APK `Intrinsics` DEX gate passed; all **114 connected tests** ran, with **113 passed and 1 failed**. The sole failure remains `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` at the strict `1 of 2 diagram labels correct` assertion.
+- The uploaded connected-test report/Logcat artifact for this run was not supplied. The Actions log does not expose the post-submit semantics dump, so the actual feedback rendered by the app remains unverified.
+- Added a displayed, unmerged Compose text-semantics snapshot to the failing assertion message. This supplements (does not replace) the Logcat dump and strict expected count/per-region assertions, ensuring the next failure's rendered text appears in the Actions log itself. No production grading or state behavior changed.
+- Local static verification passed: Image Occlusion source **31/31**, geometry **11/11**, feedback **14/14**, question-format routing **15/15**, format-rendering **48/48**, response-grading parity **19/19**, handoff consistency **153/153**, CI inventory **4/4 (201 commands)**, CI architecture **9/9**, and V2 source integrity **153/153**. Python `compileall tools`, Android workflow YAML parsing and `bash -n update.sh` also passed.
+- **Not run for Batch 42.49:** Kotlin/Gradle compilation, Android lint/JUnit, Room/Compose instrumentation, APK assembly, DEX inspection or emulator/device acceptance. GitHub Actions must compile the test and confirm the instrumentation APK gate plus all 114 connected tests.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Build and verification status — V3.2 Batch 42.48 (2026-12-13)
 
 ## Batch 42.48 verification status

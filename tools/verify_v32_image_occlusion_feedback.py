@@ -17,7 +17,9 @@ checks = [
     ('JUnit covers correct incorrect and unanswered', 'gradesEachRegionWithoutLosingUnansweredStatus' in tests),
     ('malformed region payload safely yields no rows', 'malformedRegionPayloadProducesNoFeedbackRows' in tests),
     ('Compose input assertions inspect editable text without exact combined-label matching', 'assertTextContains("Wrong label", substring = true)' in ui_tests and 'assertTextContains("Cell membrane", substring = true)' in ui_tests and 'assertTextEquals("Wrong label")' not in ui_tests),
-    ('post-submit semantics diagnostic and strict grading assertions remain', 'IMAGE_OCCLUSION_AFTER_SUBMIT' in ui_tests and '1 of 2 diagram labels correct' in ui_tests and 'Your label: Wrong label' in ui_tests and 'Correct label: Nucleus' in ui_tests),
+    ('post-submit semantics diagnostic is emitted', 'IMAGE_OCCLUSION_AFTER_SUBMIT' in ui_tests),
+    ('failure message includes displayed text semantics for CI-log diagnosis', 'onAllNodes(isDisplayed(), useUnmergedTree = true)' in ui_tests and 'SemanticsProperties.Text' in ui_tests and 'displayed text semantics:' in ui_tests),
+    ('strict grading and per-region acceptance assertions remain', 'onNodeWithText("1 of 2 diagram labels correct").assertExists()' in ui_tests and 'Your label: Wrong label' in ui_tests and 'Correct label: Nucleus' in ui_tests),
 ]
 for name, ok in checks:
     print(('PASS' if ok else 'FAIL') + ': ' + name)
