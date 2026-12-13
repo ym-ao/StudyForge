@@ -263,29 +263,9 @@ jobs:
           test -n "$STDLIB_JAR" || { echo "Resolved Kotlin stdlib JAR not found under $STDLIB_DIR"; exit 1; }
           jar tf "$STDLIB_JAR" | grep -Fx 'kotlin/jvm/internal/Intrinsics.class'
           echo "Resolved Kotlin stdlib artifact: $STDLIB_JAR"
-          # Record why Gradle selected the artifact and whether it is on the Android-test runtime graph.
-          gradle --no-daemon :app:dependencyInsight --configuration debugAndroidTestRuntimeClasspath --dependency org.jetbrains.kotlin:kotlin-stdlib | tee "$RUNNER_TEMP/androidTestStdlibDependencyInsight.txt"
           # Force a fresh APK rather than accepting cached dex/package outputs from an earlier dependency graph.
           gradle --no-daemon :app:clean --no-build-cache
-          # Trace the actual AGP task inputs. A resolved JAR is not proof that AGP fed it to D8.
-          cat > "$RUNNER_TEMP/trace-android-test-dex-inputs.gradle" <<'GRADLETRACE'
-          gradle.projectsEvaluated {
-              def app = gradle.rootProject.project(":app")
-              ["dexBuilderDebugAndroidTest", "mergeLibDexDebugAndroidTest", "mergeProjectDexDebugAndroidTest", "packageDebugAndroidTest"].each { taskName ->
-                  app.tasks.matching { it.name == taskName }.configureEach {
-                      doFirst {
-                          println("ANDROID_TEST_PACKAGING_TRACE task=${path}")
-                          inputs.files.files.sort { a, b -> a.absolutePath <=> b.absolutePath }.each { input ->
-                              println("ANDROID_TEST_PACKAGING_INPUT task=${path} path=${input.absolutePath}")
-                          }
-                      }
-                  }
-              }
-          }
-          GRADLETRACE
-          gradle --no-daemon --init-script "$RUNNER_TEMP/trace-android-test-dex-inputs.gradle" :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks --info | tee "$RUNNER_TEMP/androidTestPackagingTrace.txt"
-          echo 'Android-test intermediate artifacts mentioning Kotlin stdlib or DEX:'
-          find app/build/intermediates -type f \( -iname '*kotlin-stdlib*' -o -iname 'classes*.dex' \) -print | sort | tee "$RUNNER_TEMP/androidTestDexIntermediateFiles.txt"
+          gradle --no-daemon :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks
           TEST_APK="$(find app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$TEST_APK" || { echo 'Instrumentation APK was not produced'; exit 1; }
           echo "Inspecting freshly assembled instrumentation APK: $TEST_APK"

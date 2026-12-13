@@ -1,13 +1,4 @@
-# Development log — V3.2 Batch 42.42 (2026-12-13)
-
-## V3.2 Batch 42.42 — AGP instrumentation DEX input tracing
-
-- Batch 42.41's fresh uncached build confirmed the Kotlin stdlib JAR contains `Intrinsics.class` while the freshly assembled instrumentation APK still omits it. This proves the issue is beyond dependency resolution and is not explained by stale DEX cache outputs.
-- Added exact dependency insight plus temporary Gradle task-input tracing for Android-test DEX builder, DEX merge and APK package tasks, and intermediate artifact inventory. No further dependency declaration or production code was changed.
-- This is diagnostic-only. Static checks are not Android build/runtime acceptance; Gradle/SDK/ADB are unavailable locally. The CI DEX gate must pass before connected Room/Compose tests can run.
-- Protected app 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, signing identity, offline-first behavior and original plan checksum remain unchanged. Physical-device acceptance remains V3.10.
-
-# Development log — V3.2 Batch 42.42 (2026-12-13)
+# Development log — V3.2 Batch 42.41 (2026-12-13)
 
 ## Batch 42.41 — clean instrumentation APK rebuild diagnostics
 

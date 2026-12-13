@@ -1,12 +1,8 @@
-# Roadmap — current focus: V3.2 Batch 42.42
+# Roadmap — current focus: V3.2 Batch 42.41
 
-## Batch 42.42 — Current focus
+## Batch 42.41 — Current focus
 
-Trace the Android Gradle Plugin's actual Android-test DEX builder/merge/package task inputs. Batch 42.41 proved that the resolved stdlib JAR contains `Intrinsics.class` and a clean uncached instrumentation APK build still omits it. Use dependency insight, task-input paths and intermediate artifact inventory to find the precise point where AGP drops the stdlib. Do not add duplicate dependencies or claim runtime acceptance before the DEX gate and connected tests pass.
-
-## Batch 42.41 — Previous focus
-
-Force a clean uncached instrumentation APK rebuild and verify the resolved Kotlin stdlib JAR plus the final DEX class definitions. The fresh APK still omitted `Intrinsics.class`, ruling out the stale-cache explanation; next inspect AGP packaging inputs/artifact transforms.
+Resolve the still-reproducing instrumentation APK Kotlin class-loading failure by explicitly adding Kotlin stdlib to `androidTestRuntimeOnly` and introducing a pre-emulator CI gate that checks the resolved runtime graph and the actual DEX class definition. Await CI evidence; do not count the source changes or static checks as a runtime pass.
 
 ## Batch 42.39 — Previous focus
 
