@@ -2,6 +2,7 @@ package com.studyforge.app.ui
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertContentDescriptionEquals
@@ -609,11 +610,11 @@ class StudyQuestionFormatRenderingTest {
         val secondAnswerField = composeRule.onNodeWithContentDescription("Answer for diagram region 2, R2")
         firstAnswerField.performTextInput("Wrong label")
         composeRule.waitForIdle()
-        firstAnswerField.assertTextEquals("Wrong label")
+        firstAnswerField.assertTextContains("Wrong label", substring = true)
         secondAnswerField.performTextInput("Cell membrane")
         composeRule.waitForIdle()
-        firstAnswerField.assertTextEquals("Wrong label")
-        secondAnswerField.assertTextEquals("Cell membrane")
+        firstAnswerField.assertTextContains("Wrong label", substring = true)
+        secondAnswerField.assertTextContains("Cell membrane", substring = true)
         val checkLabelsButton = composeRule.onNodeWithText("Check labels")
         checkLabelsButton.assertIsEnabled()
         checkLabelsButton.performClick()

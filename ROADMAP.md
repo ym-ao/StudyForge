@@ -1,8 +1,8 @@
-# Roadmap — current focus: V3.2 Batch 42.47
+# Roadmap — current focus: V3.2 Batch 42.48
 
-## Batch 42.47 — Image Occlusion feedback diagnostics
+## Batch 42.48 — Compose editable-text assertion correction
 
-The Batch 42.46 connected report confirms the instrumentation APK `Intrinsics` gate passed and 113/114 tests passed; only Image Occlusion feedback count remains failing. Batch 42.47 adds input-retention and enabled-action assertions plus a Compose semantics dump without changing production logic or relaxing feedback expectations. Run GitHub Actions on this exact source. Use the first failing assertion and `IMAGE_OCCLUSION_AFTER_SUBMIT` output to identify the actual state/rendering boundary. Do not call the connected suite green until all 114 tests pass; preserve the other 113 passing tests. If green, continue the V3.5 Android integration evidence gates; physical-device acceptance remains V3.10.
+The Batch 42.47 report confirms the instrumentation APK DEX gate passed and 113/114 connected tests passed. The only failure was a false-negative exact text assertion: Compose exposed the entered value in `EditableText` together with the field's instructional label. Batch 42.48 changes only those test assertions to substring-aware `assertTextContains`; the enabled-action check, post-submit semantics dump and strict feedback expectations remain. Run GitHub Actions on this exact source, confirm the APK DEX gate and all 114 tests. If the feedback assertion still fails, inspect `IMAGE_OCCLUSION_AFTER_SUBMIT`; do not change production grading without evidence. Physical-device acceptance remains V3.10.
 
 # Roadmap — current focus: V3.2 Batch 42.45
 

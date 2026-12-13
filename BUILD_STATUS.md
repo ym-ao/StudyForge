@@ -1,13 +1,14 @@
-# Build and verification status — V3.2 Batch 42.47 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.48 (2026-12-13)
 
-## Batch 42.47 verification status
+## Batch 42.48 verification status
 
-- The supplied Batch 42.46 connected-test XML reports **114 tests, 113 passed, 1 failed**. The instrumentation APK `Intrinsics` gate passed. The sole failure is the Image Occlusion feedback count assertion.
-- Added Compose test assertions for both entered field values after editing, verifies the Check labels action is enabled, and emits a post-submit semantics tree tagged `IMAGE_OCCLUSION_AFTER_SUBMIT`. The original feedback and per-region assertions remain strict.
-- This batch changes Android instrumentation test source and project documentation only. It does not change production grading, answer state, schemas, app version, FSRS/scheduling, signing identity or offline-first behavior.
-- Local checks passed: Image Occlusion source verifier **31/31**, geometry verifier **11/11**, feedback verifier **10/10**, question-format routing verifier **15/15**; handoff consistency **152/152**; Python `compileall tools`; Android workflow YAML parse; and `bash -n update.sh`.
-- **Not run locally:** Kotlin/Gradle compilation, Android lint/JUnit, Room/Compose instrumentation, APK assembly, emulator or device acceptance. Gradle, wrapper, Android SDK and ADB are unavailable in this environment. GitHub Actions must compile the diagnostic test and provide the semantics output; no runtime pass is claimed.
-- Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
+- Inspected the exact Batch 42.47 CI log and connected-test XML. The instrumentation APK DEX gate passed (`target_has_intrinsics=True instrumentation_has_intrinsics=True`). All **114 tests** ran; **113 passed and 1 failed**.
+- The sole failure was at the diagnostic input assertion, not the grading assertion. Compose semantics reported `EditableText = 'Wrong label'` and `InputText = 'Wrong label'`, while the same merged node also contained its instructional label as `Text`. The exact `assertTextEquals("Wrong label")` matcher therefore produced a false negative despite the input being retained.
+- Replaced the two editable-field exact assertions with `assertTextContains(..., substring = true)`. The pre-submit Check labels enabled assertion, post-submit semantics dump and original strict 1-of-2/per-region feedback assertions remain.
+- Extended the existing Image Occlusion feedback verifier with source guards for the editable-text matcher and retained diagnostics/feedback assertions.
+- Local static verification passed: Image Occlusion source **31/31**, geometry **11/11**, feedback **12/12**, question-format routing **15/15**, and handoff consistency **152/152**. Python `compileall tools`, Android workflow YAML parsing and `bash -n update.sh` also passed. The Python environment emitted a non-fatal spreadsheet-runtime warmup warning during verifier startup; all five verifier processes returned exit code 0.
+- **Not run for Batch 42.48:** Kotlin/Gradle compilation, Android lint/JUnit, Room/Compose instrumentation, APK assembly or emulator/device acceptance. GitHub Actions must verify compilation, the instrumentation APK DEX gate and the full 114-test connected suite. No runtime pass is claimed.
+- No production code, grading/state behavior, schema/migration, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
 # Build and verification status — V3.2 Batch 42.46 (2026-12-13)
 

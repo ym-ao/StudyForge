@@ -1,8 +1,8 @@
-# Implementation status — V3.2 Batch 42.47 (2026-12-13)
+# Implementation status — V3.2 Batch 42.48 (2026-12-13)
 
-## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics
+## V3.2 Batch 42.48 — Compose editable-text assertion correction
 
-The latest connected report shows 113/114 tests pass; the sole remaining failure is the Image Occlusion feedback count. Added field-retention assertions, a pre-submit enabled-button assertion and a post-submit Compose semantics dump. The original expected feedback checks remain strict. No production behavior changed. Android compilation and emulator execution remain pending GitHub Actions; inspect the dump before any grading/state modification.
+The Batch 42.47 report shows 113/114 tests passed. The sole failure was a false-negative test assertion: Compose exposed the correct editable value (`EditableText`) plus the field's instructional label, while `assertTextEquals` expected only the entered value. Replaced the two editable-field assertions with substring-aware `assertTextContains`; retained the pre-submit enabled-button check, post-submit semantics dump and strict feedback assertions. No production behavior changed. Android compilation and emulator execution remain pending GitHub Actions.
 
 # Implementation status — V3.2 Batch 42.46 (2026-12-13)
 

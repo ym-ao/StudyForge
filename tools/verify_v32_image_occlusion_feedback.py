@@ -4,6 +4,7 @@ root = Path(__file__).resolve().parents[1]
 rules = (root / 'app/src/main/java/com/studyforge/app/data/ImageOcclusionRules.kt').read_text()
 study = (root / 'app/src/main/java/com/studyforge/app/ui/StudyScreens.kt').read_text()
 tests = (root / 'app/src/test/java/com/studyforge/app/data/ImageOcclusionRulesTest.kt').read_text()
+ui_tests = (root / 'app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt').read_text()
 checks = [
     ('explicit per-region result model', 'enum class RegionStatus' in rules and 'data class RegionResult' in rules),
     ('grading follows authored region order', 'decodeRegions(regionsJson).map { region ->' in rules),
@@ -15,6 +16,8 @@ checks = [
     ('study distinguishes all three statuses', 'RegionStatus.UNANSWERED' in study and 'RegionStatus.CORRECT' in study and 'RegionStatus.INCORRECT' in study),
     ('JUnit covers correct incorrect and unanswered', 'gradesEachRegionWithoutLosingUnansweredStatus' in tests),
     ('malformed region payload safely yields no rows', 'malformedRegionPayloadProducesNoFeedbackRows' in tests),
+    ('Compose input assertions inspect editable text without exact combined-label matching', 'assertTextContains("Wrong label", substring = true)' in ui_tests and 'assertTextContains("Cell membrane", substring = true)' in ui_tests and 'assertTextEquals("Wrong label")' not in ui_tests),
+    ('post-submit semantics diagnostic and strict grading assertions remain', 'IMAGE_OCCLUSION_AFTER_SUBMIT' in ui_tests and '1 of 2 diagram labels correct' in ui_tests and 'Your label: Wrong label' in ui_tests and 'Correct label: Nucleus' in ui_tests),
 ]
 for name, ok in checks:
     print(('PASS' if ok else 'FAIL') + ': ' + name)

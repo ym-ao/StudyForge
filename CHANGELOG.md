@@ -1,3 +1,7 @@
+## V3.2 Batch 42.48 — Compose editable-text assertion correction (2026-12-13)
+
+Corrected false-negative Image Occlusion instrumentation assertions by checking the editable field text as a substring while allowing its instructional label. Preserved the diagnostic semantics dump and strict feedback acceptance assertions. No production behavior changed; Android CI validation is pending.
+
 ## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics (2026-12-13)
 
 Added stronger input-retention and enabled-action assertions to the Image Occlusion connected test, plus a post-submit Compose semantics dump. Existing grading and feedback acceptance assertions remain intact. This is diagnostic test coverage only; no user-visible production behavior changed.

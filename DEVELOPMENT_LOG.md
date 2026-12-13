@@ -1,4 +1,11 @@
-# Development log — V3.2 Batch 42.47 (2026-12-13)
+# Development log — V3.2 Batch 42.48 (2026-12-13)
+
+## V3.2 Batch 42.48 — Compose editable-text assertion correction (2026-12-13)
+
+- The Batch 42.47 CI report confirms the instrumentation APK DEX gate passed and 114 Android 15 connected tests ran; 113 passed and one failed.
+- The failure was the first diagnostic field assertion. Compose semantics showed `EditableText = 'Wrong label'` and `InputText = 'Wrong label'`, but the merged node also included the instructional label. The exact `assertTextEquals` matcher compared combined text plus editable text against only the input value and failed despite retained state.
+- Changed the two editable-field checks to substring-aware `assertTextContains` assertions. Kept the Check labels enabled assertion, post-submit semantics dump and original strict feedback assertions. Extended the existing Image Occlusion feedback verifier to guard this matcher contract.
+- No production code or grading/state behavior changed. Local Android compilation/emulator execution is not claimed; GitHub Actions must validate the batch and, if feedback still fails, provide the post-submit semantics tree.
 
 ## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics (2026-12-13)
 
