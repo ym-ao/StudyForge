@@ -1,8 +1,12 @@
-# Roadmap — current focus: V3.2 Batch 42.43
+# Roadmap — current focus: V3.2 Batch 42.44
 
-## Batch 42.43 — Current focus
+## Batch 42.44 — Current focus
 
-Trace `mergeExtDexDebugAndroidTest` directly and compare its actual D8 inputs with the resolved Kotlin-stdlib artifact and selected variant. Batch 42.42 omitted the external DEX merge task from its structured init-script trace; the supplied Gradle `--info` log lists external D8 inputs without a Kotlin-stdlib transform. Do not add duplicate dependencies or claim runtime acceptance before the instrumentation APK DEX gate and connected tests pass.
+Compare `Intrinsics` class definitions in the clean-built target APK and instrumentation APK, while tracing both AGP packaging paths. The instrumentation APK must still contain the class before emulator startup. Use the next CI comparison output to identify whether the class is absent from both APKs or only from the test APK; do not add another dependency workaround without that evidence.
+
+## Batch 42.43 — Previous focus
+
+Trace `mergeExtDexDebugAndroidTest` directly and compare its actual D8 inputs with the resolved Kotlin-stdlib artifact and selected variant. Batch 42.42 omitted the external DEX merge task from its structured init-script trace; the supplied Gradle `--info` log lists external D8 inputs without a Kotlin-stdlib transform.
 
 ## Batch 42.42 — Previous focus
 

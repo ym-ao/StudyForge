@@ -1,4 +1,4 @@
-# Development log — V3.2 Batch 42.43 (2026-12-13)
+# Development log — V3.2 Batch 42.44 (2026-12-13)
 
 ## Batch 42.43 — trace external Android-test DEX merge inputs
 
@@ -15,7 +15,14 @@
 - This is diagnostic-only. Static checks are not Android build/runtime acceptance; Gradle/SDK/ADB are unavailable locally. The CI DEX gate must pass before connected Room/Compose tests can run.
 - Protected app 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, signing identity, offline-first behavior and original plan checksum remain unchanged. Physical-device acceptance remains V3.10.
 
-# Development log — V3.2 Batch 42.42 (2026-12-13)
+# Development log — V3.2 Batch 42.44 (2026-12-13)
+
+## V3.2 Batch 42.44 — target and instrumentation APK comparison
+
+- Extended the existing clean pre-emulator diagnostic to build `assembleDebug` and `assembleDebugAndroidTest` together, trace target and test AGP DEX builder/merge/package tasks, and inspect both APKs for `Lkotlin/jvm/internal/Intrinsics;`. The structured `APK_COMPARISON` line will distinguish a class missing from both APKs from a test-APK-only packaging gap.
+- Kept the instrumentation APK class-definition assertion unchanged. Target APK presence is diagnostic only; the emulator remains blocked unless the test APK itself defines the class. No new CI command, dependency declaration, production Kotlin, test source, schema, version, scheduling or signing change.
+- Local static verification and ZIP integrity are recorded in `BUILD_STATUS.md`. No Gradle/Android SDK/ADB is available here, so APK assembly, DEX inspection and connected runtime tests are not claimed.
+
 
 ## Batch 42.41 — clean instrumentation APK rebuild diagnostics
 

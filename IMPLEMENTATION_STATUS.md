@@ -1,8 +1,12 @@
-# Implementation status — V3.2 Batch 42.43 (2026-12-13)
+# Implementation status — V3.2 Batch 42.44 (2026-12-13)
+
+## Batch 42.44 — target and instrumentation APK comparison
+
+The clean pre-emulator build now assembles both APKs, traces target and instrumentation AGP DEX packaging tasks, and compares the DEX class definitions for Kotlin `Intrinsics`. The test-APK assertion remains mandatory; the target APK result is diagnostic only. No dependency or production behavior change, and no Android runtime acceptance claimed.
 
 ## Batch 42.43 — external instrumentation DEX merge tracing
 
-The CI diagnostic now traces `mergeExtDexDebugAndroidTest`, the external D8 merge task omitted from Batch 42.42's structured task-input list, and reports the resolved Kotlin-stdlib artifact and variant attributes. This isolates whether the resolved artifact reaches AGP's external DEX transform. Diagnostic-only; no dependency or production behavior change, and no Android runtime acceptance claimed.
+The CI diagnostic traces `mergeExtDexDebugAndroidTest`, the external D8 merge task omitted from Batch 42.42's structured task-input list, and reports the resolved Kotlin-stdlib artifact and variant attributes. This isolates whether the resolved artifact reaches AGP's external DEX transform. Diagnostic-only; no dependency or production behavior change, and no Android runtime acceptance claimed.
 
 
 ## Batch 42.42 — AGP instrumentation DEX input tracing

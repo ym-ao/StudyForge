@@ -265,9 +265,9 @@ jobs:
           echo "Resolved Kotlin stdlib artifact: $STDLIB_JAR"
           # Record why Gradle selected the artifact and whether it is on the Android-test runtime graph.
           gradle --no-daemon :app:dependencyInsight --configuration debugAndroidTestRuntimeClasspath --dependency org.jetbrains.kotlin:kotlin-stdlib | tee "$RUNNER_TEMP/androidTestStdlibDependencyInsight.txt"
-          # Force a fresh APK rather than accepting cached dex/package outputs from an earlier dependency graph.
+          # Compare the target app and instrumentation APKs from the same clean build.
+          # This distinguishes a missing runtime class in both APKs from a test-APK-only packaging gap.
           gradle --no-daemon :app:clean --no-build-cache
-          # Trace the actual AGP task inputs. A resolved JAR is not proof that AGP fed it to D8.
           cat > "$RUNNER_TEMP/trace-android-test-dex-inputs.gradle" <<'GRADLETRACE'
           gradle.projectsEvaluated {
               def app = gradle.rootProject.project(":app")
@@ -281,28 +281,31 @@ jobs:
                       }
                   }
               }
-              ["dexBuilderDebugAndroidTest", "mergeExtDexDebugAndroidTest", "mergeLibDexDebugAndroidTest", "mergeProjectDexDebugAndroidTest", "packageDebugAndroidTest"].each { taskName ->
+              ["dexBuilderDebug", "mergeExtDexDebug", "mergeLibDexDebug", "mergeProjectDexDebug", "packageDebug", "dexBuilderDebugAndroidTest", "mergeExtDexDebugAndroidTest", "mergeLibDexDebugAndroidTest", "mergeProjectDexDebugAndroidTest", "packageDebugAndroidTest"].each { taskName ->
                   app.tasks.matching { it.name == taskName }.configureEach {
                       doFirst {
-                          println("ANDROID_TEST_PACKAGING_TRACE task=${path}")
+                          def isAndroidTest = taskName.endsWith("AndroidTest")
+                          println("${isAndroidTest ? 'ANDROID_TEST_PACKAGING_TRACE' : 'ANDROID_TARGET_PACKAGING_TRACE'} task=${path}")
                           inputs.files.files.sort { a, b -> a.absolutePath <=> b.absolutePath }.each { input ->
-                              println("ANDROID_TEST_PACKAGING_INPUT task=${path} path=${input.absolutePath}")
+                              println("${isAndroidTest ? 'ANDROID_TEST_PACKAGING_INPUT' : 'ANDROID_TARGET_PACKAGING_INPUT'} task=${path} path=${input.absolutePath}")
                           }
                       }
                   }
               }
           }
           GRADLETRACE
-          gradle --no-daemon --init-script "$RUNNER_TEMP/trace-android-test-dex-inputs.gradle" :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks --info | tee "$RUNNER_TEMP/androidTestPackagingTrace.txt"
-          echo 'Android-test intermediate artifacts mentioning Kotlin stdlib or DEX:'
-          find app/build/intermediates -type f \( -iname '*kotlin-stdlib*' -o -iname 'classes*.dex' \) -print | sort | tee "$RUNNER_TEMP/androidTestDexIntermediateFiles.txt"
+          gradle --no-daemon --init-script "$RUNNER_TEMP/trace-android-test-dex-inputs.gradle" :app:assembleDebug :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks --info | tee "$RUNNER_TEMP/androidPackagingComparisonTrace.txt"
+          echo 'Android intermediate artifacts mentioning Kotlin stdlib or DEX:'
+          find app/build/intermediates -type f \( -iname '*kotlin-stdlib*' -o -iname 'classes*.dex' \) -print | sort | tee "$RUNNER_TEMP/androidDexIntermediateFiles.txt"
+          TARGET_APK="$(find app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
           TEST_APK="$(find app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          test -n "$TARGET_APK" || { echo 'Target application APK was not produced'; exit 1; }
           test -n "$TEST_APK" || { echo 'Instrumentation APK was not produced'; exit 1; }
-          echo "Inspecting freshly assembled instrumentation APK: $TEST_APK"
-          python3 - "$TEST_APK" <<'PYDEX'
+          echo "Comparing target application APK: $TARGET_APK"
+          echo "Comparing instrumentation APK: $TEST_APK"
+          python3 - "$TARGET_APK" "$TEST_APK" <<'PYDEX'
           import struct, sys, zipfile
 
-          apk = sys.argv[1]
           wanted = "Lkotlin/jvm/internal/Intrinsics;"
 
           def uleb(data, offset):
@@ -316,7 +319,7 @@ jobs:
                   shift += 7
 
           def defined_classes(dex):
-              if dex[:8] != b"dex\n035\0" and not dex.startswith(b"dex\n"):
+              if not dex.startswith(b"dex\n"):
                   return set()
               string_count, string_off = struct.unpack_from("<II", dex, 0x38)
               type_count, type_off = struct.unpack_from("<II", dex, 0x40)
@@ -328,24 +331,28 @@ jobs:
                   end = dex.find(b"\0", pos)
                   strings.append(dex[pos:end].decode("utf-8", "replace"))
               descriptors = [strings[struct.unpack_from("<I", dex, type_off + 4*i)[0]] for i in range(type_count)]
-              found = set()
-              for i in range(class_count):
-                  class_idx = struct.unpack_from("<I", dex, class_off + 32*i)[0]
-                  found.add(descriptors[class_idx])
-              return found
+              return {descriptors[struct.unpack_from("<I", dex, class_off + 32*i)[0]] for i in range(class_count)}
 
-          with zipfile.ZipFile(apk) as archive:
-              dex_files = [n for n in archive.namelist() if n.startswith("classes") and n.endswith(".dex")]
-              if not dex_files:
-                  raise SystemExit(f"FAIL: no DEX files found in instrumentation APK {apk}")
-              found = False
-              for name in dex_files:
-                  defined = defined_classes(archive.read(name))
-                  print(f"DEX diagnostic: {name}: {len(defined)} defined classes")
-                  found = found or wanted in defined
-          if not found:
-              raise SystemExit(f"FAIL: {wanted} is present in the resolved stdlib JAR but absent from freshly assembled instrumentation APK {apk}; inspect Android test packaging inputs")
-          print(f"PASS: {wanted} is defined in freshly assembled {apk}")
+          results = {}
+          for apk in sys.argv[1:]:
+              with zipfile.ZipFile(apk) as archive:
+                  dex_files = sorted(n for n in archive.namelist() if n.startswith("classes") and n.endswith(".dex"))
+                  if not dex_files:
+                      raise SystemExit(f"FAIL: no DEX files found in {apk}")
+                  found = False
+                  for name in dex_files:
+                      defined = defined_classes(archive.read(name))
+                      has_class = wanted in defined
+                      found = found or has_class
+                      print(f"DEX diagnostic: apk={apk} file={name} defined_classes={len(defined)} intrinsics={has_class}")
+                  results[apk] = found
+              print(f"APK_CLASS_RESULT apk={apk} class={wanted} defined={results[apk]}")
+
+          target, instrumentation = sys.argv[1], sys.argv[2]
+          print(f"APK_COMPARISON target_has_intrinsics={results[target]} instrumentation_has_intrinsics={results[instrumentation]}")
+          if not results[instrumentation]:
+              raise SystemExit(f"FAIL: {wanted} is absent from freshly assembled instrumentation APK {instrumentation}; target APK presence={results[target]}. Compare the two APK results and AGP packaging inputs above.")
+          print(f"PASS: {wanted} is defined in freshly assembled instrumentation APK {instrumentation}")
           PYDEX
 
       # GitHub-hosted Ubuntu runners expose KVM. Set its permissions before

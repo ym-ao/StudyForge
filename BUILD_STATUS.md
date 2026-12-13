@@ -1,4 +1,12 @@
-# Build and verification status — V3.2 Batch 42.43 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.44 (2026-12-13)
+
+## Batch 42.44 verification status
+
+- Added a same-clean-build comparison of the normal target APK and Android instrumentation APK. The AGP trace now covers target and test DEX builder/external merge/library merge/project merge/package tasks, and the DEX inspector emits per-APK class results plus `APK_COMPARISON target_has_intrinsics=... instrumentation_has_intrinsics=...`.
+- The instrumentation APK must still define `Lkotlin/jvm/internal/Intrinsics;`; target APK presence is diagnostic only and does not bypass the existing pre-emulator gate. No dependency workaround or runtime fix is claimed.
+- Local static verification: pending final rerun. Gradle, Android SDK and ADB are unavailable; APK assembly, AGP execution, DEX inspection and emulator tests were not run locally.
+- No production/test source, dependency declaration, protected app/schema/FSRS/scheduling/signing/offline-first invariant changed. App 2.1.24/code 28, Room schema 17, backup schema 15 and plan SHA-256 remain protected. Phone acceptance remains V3.10.
+
 
 ## Batch 42.43 verification status
 
