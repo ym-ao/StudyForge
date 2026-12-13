@@ -1,8 +1,8 @@
-# Roadmap — current focus: V3.2 Batch 42.46
+# Roadmap — current focus: V3.2 Batch 42.47
 
-## Batch 42.46 — connected-test regression repairs
+## Batch 42.47 — Image Occlusion feedback diagnostics
 
-The Batch 42.45 report confirms the instrumentation APK `Intrinsics` gate passed and the emulator ran 114 tests, with 111 passing and three failures. Batch 42.46 fixes the canonical backup fixture, the Ordering test interaction sequence, and Image Occlusion response-state merging. Run the full GitHub Actions workflow on this exact source and inspect connected-test XML. Do not call the connected suite green until all 114 tests pass. If green, continue the V3.5 Android integration evidence gates; physical-device acceptance remains V3.10.
+The Batch 42.46 connected report confirms the instrumentation APK `Intrinsics` gate passed and 113/114 tests passed; only Image Occlusion feedback count remains failing. Batch 42.47 adds input-retention and enabled-action assertions plus a Compose semantics dump without changing production logic or relaxing feedback expectations. Run GitHub Actions on this exact source. Use the first failing assertion and `IMAGE_OCCLUSION_AFTER_SUBMIT` output to identify the actual state/rendering boundary. Do not call the connected suite green until all 114 tests pass; preserve the other 113 passing tests. If green, continue the V3.5 Android integration evidence gates; physical-device acceptance remains V3.10.
 
 # Roadmap — current focus: V3.2 Batch 42.45
 

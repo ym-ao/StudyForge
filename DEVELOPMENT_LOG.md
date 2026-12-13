@@ -1,4 +1,12 @@
-# Development log — V3.2 Batch 42.46 (2026-12-13)
+# Development log — V3.2 Batch 42.47 (2026-12-13)
+
+## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics (2026-12-13)
+
+- The supplied Batch 42.46 connected-test report shows the instrumentation APK `Intrinsics` gate passed and **113/114** Android 15 connected tests passed. The sole failure remains `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, which cannot find the expected `1 of 2 diagram labels correct` feedback text.
+- Do not infer a grading defect from the assertion alone: the report does not reveal whether both field values survived, whether the Check labels action was enabled, or what feedback text was actually rendered.
+- Added diagnostic assertions that each Image Occlusion text field retains its expected value after both edits, that **Check labels** is enabled before submission, and a Compose semantics-tree dump tagged `IMAGE_OCCLUSION_AFTER_SUBMIT` immediately after submission. The original expected 1-of-2 count, per-region feedback, and field-presence assertions remain unchanged. No production grading or state logic was changed.
+- This is a test-diagnostic batch. Android compilation and emulator execution are not available locally; the next GitHub Actions run must compile the test and provide the semantics dump. Use that evidence to select a narrowly scoped follow-up rather than changing grading behavior speculatively.
+- No schema/migration, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
 ## V3.2 Batch 42.46 — connected-test regression repairs
 

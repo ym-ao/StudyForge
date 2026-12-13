@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -603,12 +605,20 @@ class StudyQuestionFormatRenderingTest {
             altText = "Sample cell diagram"
         )
         renderReviewQuestion(question, "Label each numbered region", blocks = listOf(image))
-        composeRule.onNodeWithContentDescription("Answer for diagram region 1, R1").performTextInput("Wrong label")
+        val firstAnswerField = composeRule.onNodeWithContentDescription("Answer for diagram region 1, R1")
+        val secondAnswerField = composeRule.onNodeWithContentDescription("Answer for diagram region 2, R2")
+        firstAnswerField.performTextInput("Wrong label")
         composeRule.waitForIdle()
-        composeRule.onNodeWithContentDescription("Answer for diagram region 2, R2").performTextInput("Cell membrane")
+        firstAnswerField.assertTextEquals("Wrong label")
+        secondAnswerField.performTextInput("Cell membrane")
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Check labels").performClick()
+        firstAnswerField.assertTextEquals("Wrong label")
+        secondAnswerField.assertTextEquals("Cell membrane")
+        val checkLabelsButton = composeRule.onNodeWithText("Check labels")
+        checkLabelsButton.assertIsEnabled()
+        checkLabelsButton.performClick()
         composeRule.waitForIdle()
+        composeRule.onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")
         composeRule.onNodeWithText("1 of 2 diagram labels correct").assertExists()
         composeRule.onNodeWithText("Your label: Wrong label").assertExists()
         composeRule.onNodeWithText("Correct label: Nucleus").assertExists()

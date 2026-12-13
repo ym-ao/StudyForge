@@ -1,3 +1,9 @@
+# Implementation status — V3.2 Batch 42.47 (2026-12-13)
+
+## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics
+
+The latest connected report shows 113/114 tests pass; the sole remaining failure is the Image Occlusion feedback count. Added field-retention assertions, a pre-submit enabled-button assertion and a post-submit Compose semantics dump. The original expected feedback checks remain strict. No production behavior changed. Android compilation and emulator execution remain pending GitHub Actions; inspect the dump before any grading/state modification.
+
 # Implementation status — V3.2 Batch 42.46 (2026-12-13)
 
 ## V3.2 Batch 42.46 — connected-test regression repairs

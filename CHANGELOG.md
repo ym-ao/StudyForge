@@ -1,3 +1,7 @@
+## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics (2026-12-13)
+
+Added stronger input-retention and enabled-action assertions to the Image Occlusion connected test, plus a post-submit Compose semantics dump. Existing grading and feedback acceptance assertions remain intact. This is diagnostic test coverage only; no user-visible production behavior changed.
+
 ## V3.2 Batch 42.46 — connected-test regression repairs (2026-12-13)
 
 - The inspected Batch 42.45 Android 15 connected-test XML reports 114 tests, 111 passed and 3 failed; the instrumentation APK Kotlin `Intrinsics` DEX gate passed before emulator startup.

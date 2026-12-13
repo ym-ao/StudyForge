@@ -1,3 +1,7 @@
+## V3.2 Batch 42.47 — Image Occlusion feedback diagnostics (2026-12-13)
+
+The Batch 42.46 connected report passed the instrumentation APK gate and reported 113/114 connected tests passing. Added assertions proving both entered Image Occlusion values remain in their fields, the submit action is enabled, and the post-submit Compose semantics tree is emitted for diagnosis. The original 1-of-2 and per-region acceptance assertions remain unchanged. This is test-only diagnostics; no production grading/state behavior changed. GitHub Actions must compile and execute the test before the actual feedback state can be diagnosed.
+
 ## V3.2 Batch 42.46 — connected-test regression repairs
 
 The Batch 42.45 connected-test report confirms the instrumentation APK `Intrinsics` gate passed; 114 tests ran with 111 passes and 3 failures. Batch 42.46 fixes the canonical lowercase backup fixture, the Ordering test's incomplete move sequence, and Image Occlusion's response-state merge. Focused source checks passed; Kotlin/Gradle compilation and a fresh Android connected run remain required before acceptance.
