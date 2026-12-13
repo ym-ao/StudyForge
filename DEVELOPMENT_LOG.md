@@ -1,4 +1,11 @@
-# Development log — V3.2 Batch 42.38 (2026-12-13)
+# Development log — V3.2 Batch 42.39 (2026-12-13)
+
+## V3.2 Batch 42.39 — instrumentation APK Kotlin runtime dependency repair (2026-12-13)
+
+- Investigated the Android 15 connected-test runtime failure `ClassNotFoundException: kotlin.jvm.internal.Intrinsics` during `:app:connectedDebugAndroidTest`. The instrumentation test APK is separate from the application APK and lacked the Kotlin standard-library class at runtime.
+- Added explicit `androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")`, matching the Kotlin Android and Compose plugin versions. Extended the existing CI-wired V2 source-integrity and handoff-consistency verifiers; no new workflow command was added.
+- Focused verification: pending final rerun below. This environment has no Gradle executable/wrapper or Android SDK/ADB, so no Android build, instrumentation compilation or connected runtime test is claimed. GitHub Actions must verify class loading and the connected suite; inspect the exact XML before reporting test totals.
+- No production Kotlin, Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original `StudyForge_Plan.txt` changed. Protected app 2.1.24/code 28, Room schema 17, backup schema 15 and original plan SHA-256 remain unchanged. Physical-device acceptance remains deferred until V3.10.
 
 ## V3.2 Batch 42.38 — complete backup verifier visibility audit (2026-12-13)
 

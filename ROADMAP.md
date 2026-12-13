@@ -1,6 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.38
+# Roadmap — current focus: V3.2 Batch 42.39
 
-## Batch 42.38 — Current focus
+## Batch 42.39 — Current focus
+
+Fix the Android instrumentation APK's missing Kotlin runtime (`kotlin.jvm.internal.Intrinsics`) by declaring the Kotlin 2.2.10 stdlib directly in `androidTestImplementation`. Existing CI source-integrity and handoff guards protect this dependency. Next run GitHub Actions and inspect connected-test XML; do not count static checks as Android runtime acceptance.
+
+## Batch 42.38 — Previous focus
 
 Complete the audit of backup source verifiers after `exportBackup` and `importBackup` became internal for direct instrumentation access. Eighteen import/export verifiers now accept either visibility, and the CI handoff guard protects the matcher inventory. Next: run the exact cumulative source through GitHub Actions and inspect connected-test XML at the V3.5 checkpoint.
 

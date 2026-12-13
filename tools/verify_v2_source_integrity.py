@@ -125,6 +125,7 @@ assert "val snapshot = database.withTransaction" in app_ui, "JSON export must us
 assert "getAllQuestionVersions()" in backup_snapshot_check and "getAllExamAttempts()" in backup_snapshot_check
 assert "androidTestImplementation(\"androidx.test:runner" in app_gradle
 assert "androidTestImplementation(\"androidx.test.ext:junit" in app_gradle
+assert re.search(r'androidTestImplementation\("org\.jetbrains\.kotlin:kotlin-stdlib:2\.2\.10"\)', app_gradle), "Instrumentation APK must package the Kotlin 2.2.10 standard library directly"
 assert "connectedDebugAndroidTest" in workflow, "CI must execute Room runtime instrumentation tests"
 assert "currentSchemaPersistsAndReadsEveryCoreStudyRecord" in room_runtime_test
 assert "structuredBlockKindsAndOfflineImagePayloadPersistAcrossReopen" in room_runtime_test

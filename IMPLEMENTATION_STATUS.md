@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.38 (2026-12-13)
+# Implementation status — V3.2 Batch 42.39 (2026-12-13)
+
+## Batch 42.39 — instrumentation APK Kotlin runtime dependency repair
+
+Added the Kotlin 2.2.10 standard library directly to `androidTestImplementation` after Android 15 failed to load `kotlin.jvm.internal.Intrinsics` from the separate instrumentation APK. Extended existing CI-wired source and handoff guards; no workflow command or production behavior changed. GitHub Actions must verify actual connected-test execution.
 
 ## Batch 42.38 — complete backup verifier visibility audit
 

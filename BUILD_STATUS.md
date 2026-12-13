@@ -1,4 +1,12 @@
-# Build and verification status — V3.2 Batch 42.38 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.39 (2026-12-13)
+
+## Batch 42.39 verification status
+
+- Diagnosed `ClassNotFoundException: kotlin.jvm.internal.Intrinsics` from `:app:connectedDebugAndroidTest` as a missing Kotlin runtime class in the separate instrumentation APK. Added direct `androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")`, aligned with the Kotlin Android/Compose plugin version.
+- Extended the existing CI-wired V2 source-integrity verifier and handoff consistency guard to protect the instrumentation dependency. No CI workflow command was added.
+- Focused verification: V2 source-integrity guard passed; handoff consistency **143/143**; CI Python inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Python `compileall tools` passed; original plan SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Environment: OpenJDK **21.0.12.1** is present; no Gradle executable, checked-in Gradle wrapper, Android SDK/`ANDROID_HOME`, or ADB is available. Android Gradle, instrumentation compilation and connected runtime tests were not run locally. A fresh GitHub Actions run must establish whether class loading is fixed and provide connected-test XML.
+- No production Kotlin, Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original project plan changed. Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15 and the original plan checksum.
 
 ## Batch 42.38 verification status
 

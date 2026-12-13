@@ -1,3 +1,10 @@
+## V3.2 Batch 42.39 — instrumentation APK Kotlin runtime dependency repair (2026-12-13)
+
+- Investigated the Android 15 connected-test runtime crash: `ClassNotFoundException: kotlin.jvm.internal.Intrinsics` while starting `:app:connectedDebugAndroidTest`.
+- Added a direct Kotlin stdlib 2.2.10 dependency to `androidTestImplementation`, because the instrumentation test APK is packaged separately from the app APK. Extended existing CI-wired source-integrity and handoff guards; no new workflow command was added.
+- Static/source verification only. Gradle, instrumentation compilation and Android connected tests were not run locally; a fresh GitHub Actions run and connected-test XML inspection are required.
+- No production Kotlin, schema, app version, FSRS/scheduling, signing identity, offline-first behavior or original blueprint changed.
+
 ## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)
 
 - Inspected the latest Android 15 connected-test report: **100 tests, 96 passed, 4 failed**. The failures are limited to one investigation-navigation Compose test, one unread/resolution/search composition test, and two resolved-cleanup dialog tests.
