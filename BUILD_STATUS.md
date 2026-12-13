@@ -1,4 +1,14 @@
-# Build and verification status — V3.2 Batch 42.41 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.42 (2026-12-13)
+
+## Batch 42.42 verification status
+
+- The supplied Batch 42.41 run performed a clean, uncached rebuild: Kotlin compilation, instrumentation compilation, DEX merging and APK packaging all completed. The resolved stdlib JAR contains `Intrinsics.class`, yet the fresh instrumentation APK DEX files do not define it. This is no longer plausibly explained by stale build-cache outputs. Deprecation warnings are non-fatal and unrelated.
+- Added a Gradle `dependencyInsight` report for `debugAndroidTestRuntimeClasspath` and a temporary init-script trace of the actual AGP task inputs for Android-test DEX building/merging and APK packaging. The workflow also lists intermediate stdlib/DEX artifacts. The goal is to identify the exact boundary where the resolved stdlib artifact is dropped; no further duplicate dependency was added.
+- The existing DEX gate remains in place, so the emulator stage is blocked until the instrumentation APK contains the class. This batch is diagnostic-only and does not claim the runtime issue fixed.
+- Local verification: pending final static rerun. Gradle, Android SDK and ADB are unavailable in this environment; no Gradle dependency insight, AGP trace, APK assembly, DEX inspection or emulator test is claimed locally.
+- No production Kotlin, test sources, dependency declarations, protected app/schema/FSRS/scheduling/signing/offline-first invariant changed. Protected values: App 2.1.24/code 28, Room schema 17, backup schema 15, plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Phone acceptance remains V3.10.
+
+# Build and verification status — V3.2 Batch 42.42 (2026-12-13)
 
 ## Batch 42.41 verification status
 

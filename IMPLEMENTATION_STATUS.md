@@ -1,8 +1,8 @@
-# Implementation status — V3.2 Batch 42.41 (2026-12-13)
+# Implementation status — V3.2 Batch 42.42 (2026-12-13)
 
-## Batch 42.41 — clean instrumentation APK rebuild diagnostics
+## Batch 42.42 — AGP instrumentation DEX input tracing
 
-Added an explicit Kotlin stdlib runtime dependency and a pre-emulator CI gate that checks the resolved Android-test runtime classpath and verifies `kotlin.jvm.internal.Intrinsics` is actually defined in the instrumentation APK DEX. The gate is not yet executed; GitHub Actions must confirm it before connected tests can be interpreted.
+Added dependency insight and actual Android Gradle Plugin DEX-builder/merge/package task-input tracing after Batch 42.41 proved a clean APK still omitted `Intrinsics` despite the resolved JAR containing it. Diagnostic only; no further dependency or production-code change. CI must identify the artifact handoff before connected tests can proceed.
 
 ## Batch 42.39 — instrumentation APK Kotlin runtime dependency repair
 
