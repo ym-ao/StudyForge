@@ -1,6 +1,6 @@
-# Implementation status — V3.2 Batch 42.40 (2026-12-13)
+# Implementation status — V3.2 Batch 42.41 (2026-12-13)
 
-## Batch 42.40 — instrumentation runtime class packaging verification
+## Batch 42.41 — clean instrumentation APK rebuild diagnostics
 
 Added an explicit Kotlin stdlib runtime dependency and a pre-emulator CI gate that checks the resolved Android-test runtime classpath and verifies `kotlin.jvm.internal.Intrinsics` is actually defined in the instrumentation APK DEX. The gate is not yet executed; GitHub Actions must confirm it before connected tests can be interpreted.
 

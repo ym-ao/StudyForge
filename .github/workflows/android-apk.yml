@@ -258,9 +258,17 @@ jobs:
           set -euo pipefail
           gradle --no-daemon :app:dependencies --configuration debugAndroidTestRuntimeClasspath | tee "$RUNNER_TEMP/androidTestRuntimeClasspath.txt"
           grep -F 'org.jetbrains.kotlin:kotlin-stdlib:2.2.10' "$RUNNER_TEMP/androidTestRuntimeClasspath.txt"
-          gradle --no-daemon :app:assembleDebugAndroidTest
+          STDLIB_DIR="$HOME/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.2.10"
+          STDLIB_JAR="$(find "$STDLIB_DIR" -type f -name '*.jar' -print -quit)"
+          test -n "$STDLIB_JAR" || { echo "Resolved Kotlin stdlib JAR not found under $STDLIB_DIR"; exit 1; }
+          jar tf "$STDLIB_JAR" | grep -Fx 'kotlin/jvm/internal/Intrinsics.class'
+          echo "Resolved Kotlin stdlib artifact: $STDLIB_JAR"
+          # Force a fresh APK rather than accepting cached dex/package outputs from an earlier dependency graph.
+          gradle --no-daemon :app:clean --no-build-cache
+          gradle --no-daemon :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks
           TEST_APK="$(find app/build/outputs/apk/androidTest/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
           test -n "$TEST_APK" || { echo 'Instrumentation APK was not produced'; exit 1; }
+          echo "Inspecting freshly assembled instrumentation APK: $TEST_APK"
           python3 - "$TEST_APK" <<'PYDEX'
           import struct, sys, zipfile
 
@@ -298,10 +306,16 @@ jobs:
 
           with zipfile.ZipFile(apk) as archive:
               dex_files = [n for n in archive.namelist() if n.startswith("classes") and n.endswith(".dex")]
-              found = any(wanted in defined_classes(archive.read(name)) for name in dex_files)
+              if not dex_files:
+                  raise SystemExit(f"FAIL: no DEX files found in instrumentation APK {apk}")
+              found = False
+              for name in dex_files:
+                  defined = defined_classes(archive.read(name))
+                  print(f"DEX diagnostic: {name}: {len(defined)} defined classes")
+                  found = found or wanted in defined
           if not found:
-              raise SystemExit(f"FAIL: {wanted} is not defined in instrumentation APK {apk}; inspect debugAndroidTestRuntimeClasspath")
-          print(f"PASS: {wanted} is defined in {apk}")
+              raise SystemExit(f"FAIL: {wanted} is present in the resolved stdlib JAR but absent from freshly assembled instrumentation APK {apk}; inspect Android test packaging inputs")
+          print(f"PASS: {wanted} is defined in freshly assembled {apk}")
           PYDEX
 
       # GitHub-hosted Ubuntu runners expose KVM. Set its permissions before

@@ -1,4 +1,12 @@
-# Build and verification status — V3.2 Batch 42.40 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.41 (2026-12-13)
+
+## Batch 42.41 verification status
+
+- The Batch 42.40 pre-emulator gate failed after Gradle dependency resolution and APK assembly: `Lkotlin/jvm/internal/Intrinsics;` was not defined in the instrumentation APK. The build log showed DEX merge/package tasks served `FROM-CACHE`; the failure did not prove whether the stdlib JAR itself contained the class or whether cached outputs obscured packaging.
+- Strengthened the existing preflight to verify the resolved Kotlin stdlib 2.2.10 JAR contains `kotlin/jvm/internal/Intrinsics.class`, then clean the app build and assemble the instrumentation APK with `--no-build-cache --rerun-tasks`. DEX diagnostics now report all DEX entries and defined-class counts. This isolates artifact resolution from fresh APK packaging.
+- This batch does **not** claim the runtime issue fixed. If the fresh APK still lacks the class, inspect AGP test APK packaging inputs/artifact transforms; do not add further duplicate stdlib declarations without evidence.
+- Local verification: source/static checks, workflow YAML, embedded shell syntax, Python compile checks and ZIP integrity are to be run/recorded for this archive. No Gradle executable/wrapper, Android SDK or ADB is available here; no Android build, DEX or emulator test is claimed.
+- No production source or protected app/schema/FSRS/scheduling/signing/offline-first invariant changed. Protected values: App 2.1.24/code 28, Room schema 17, backup schema 15, plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Phone acceptance remains V3.10.
 
 ## Batch 42.40 verification status
 

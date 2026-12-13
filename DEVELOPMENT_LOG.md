@@ -1,4 +1,11 @@
-# Development log — V3.2 Batch 42.40 (2026-12-13)
+# Development log — V3.2 Batch 42.41 (2026-12-13)
+
+## Batch 42.41 — clean instrumentation APK rebuild diagnostics
+
+- The Batch 42.40 DEX gate confirmed that resolving Kotlin stdlib 2.2.10 and assembling the test APK did not result in `Intrinsics` being defined in the instrumentation APK. Strengthened the existing preflight to verify the resolved JAR contents and force a clean, uncached, rerun-task instrumentation APK build; report DEX files and class counts. This is diagnostic isolation, not a claimed runtime fix.
+- No production Kotlin, test sources, app/schema/FSRS/scheduling/signing/offline-first behavior or original plan changed. Android build/runtime remains unverified locally because Gradle/Android SDK/ADB are unavailable.
+
+# Development log — V3.2 Batch 42.41 (2026-12-13)
 
 ## V3.2 Batch 42.40 — instrumentation runtime class packaging verification (2026-12-13)
 

@@ -1,6 +1,6 @@
-# Roadmap — current focus: V3.2 Batch 42.40
+# Roadmap — current focus: V3.2 Batch 42.41
 
-## Batch 42.40 — Current focus
+## Batch 42.41 — Current focus
 
 Resolve the still-reproducing instrumentation APK Kotlin class-loading failure by explicitly adding Kotlin stdlib to `androidTestRuntimeOnly` and introducing a pre-emulator CI gate that checks the resolved runtime graph and the actual DEX class definition. Await CI evidence; do not count the source changes or static checks as a runtime pass.
 
