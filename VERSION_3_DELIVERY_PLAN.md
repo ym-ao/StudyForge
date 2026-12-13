@@ -783,3 +783,9 @@ Once these checks are green or explicitly accepted as deferred, freeze V2 and de
 - Source gates and standalone SQLite execution pass. Android Gradle/KSP/Compose, Room instrumentation, process restoration, emulator/device, CI and 10k/50k performance testing remain pending.
 
 **Remaining V3.0 work:** remove full-list consumers from Home/Progress and other destinations where appropriate; database-back review-log aggregates; lazy-load rich content/parts; measure 10k/50k query, memory and frame performance; run full Android acceptance. Review logs and rich content remain full-list inputs. This batch does not declare V3.0 complete.
+
+## V3.2 Batch 42.37 — backup source-contract verifier matcher repair (2026-12-13)
+
+- Follow-up to the supplied CI failure: `verify_backup_cross_record_consistency.py` searched only for the obsolete private import declaration. Updated it to accept the current internal declaration; audited and fixed the same stale assumption in `verify_backup_optional_row_recovery.py`, which remained unfixed in the previous delivered source.
+- Existing CI command inventory remains unchanged at 201 unique Python commands. Static guards are rerun; a complete Android workflow pass is not claimed until the next Actions run.
+

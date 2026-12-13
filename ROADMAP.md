@@ -1,15 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.36
+# Roadmap — current focus: V3.2 Batch 42.37
 
-## Batch 42.36 — Current focus
+## Batch 42.37 — Current focus
 
-Repair the stale CI optional-backup-row source verifier: the production import entry point is intentionally `internal` for Android instrumentation, while the guard still searched for its pre-Batch-42.34 `private` declaration. The guard now requires the current declaration and passes 66/66. This clears the reported static-stage blocker only; rerun the exact GitHub Actions workflow to establish the rest of V3.5 Android integration evidence.
+Repair the two CI-wired backup import source-contract verifiers that still assumed `private suspend fun importBackup` after the production entry point became `internal`. Both now use a visibility-tolerant declaration matcher. Focused source checks pass; a fresh complete Android workflow run is still required to establish V3.5 integration acceptance.
 
-
-## Batch 42.35 — Current focus
-
-Prepare the V3.5 Android integration checkpoint with run-specific evidence capture. The checklist requires exact source archive/commit/run identity, separate JVM and connected-test XML counts, Room/Compose/migration/backup results, APK artifacts, signing continuity and correct benchmark labeling. Readiness/source checks pass, but Android runtime acceptance remains pending; do not infer success from static checks or a workflow badge without the exact artifacts.
-
-## Batch 42.34 — Previous focus
+## Batch 42.35 — Previous focus: V3.5 Android integration evidence preflight
 
 Added a real production JSON export → file reopen → clean Room database import → exact record comparison instrumentation scenario. Static backup verifier passes 35/35. Next validate this test and the accumulated V3.2 Room/Compose regressions in the V3.5 Android integration checkpoint; do not substitute static checks for runtime evidence.
 

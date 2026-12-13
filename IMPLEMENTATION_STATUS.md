@@ -1,8 +1,8 @@
-# Implementation status — V3.2 Batch 42.36 (2026-12-13)
+# Implementation status — V3.2 Batch 42.37 (2026-12-13)
 
-## Batch 42.36 — CI optional-backup-row verifier repair
+## Batch 42.37 — backup import verifier matcher repair
 
-The supplied workflow failure was a stale verifier signature lookup, not a Kotlin compile/runtime error: the guard expected `private suspend fun importBackup`, but Batch 42.34 intentionally made the function `internal` for instrumentation access. Updated the verifier to require the current internal declaration. Focused source guard passes 66/66; full GitHub Actions rerun remains required.
+Both existing CI backup verifiers now locate the top-level `importBackup` function whether it is declared `private` or `internal`, matching the production source and test-access visibility introduced for the real backup-file instrumentation scenario. This changes static verifier parsing only; no production Kotlin behavior changed. Android integration remains pending a fresh GitHub Actions run.
 
 ## Batch 42.35 — V3.5 Android integration evidence preflight
 

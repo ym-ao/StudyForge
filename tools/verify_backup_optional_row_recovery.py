@@ -5,12 +5,9 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
-# importBackup is intentionally internal so the Android instrumentation suite can
-# exercise the production JSON file round-trip directly. Keep this verifier aligned
-# with that supported visibility instead of the pre-round-trip private declaration.
-match = re.search(r"^internal\s+suspend\s+fun\s+importBackup\s*\(", APP, re.MULTILINE)
+match = re.search(r"(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", APP)
 if match is None:
-    raise SystemExit("FAIL: expected internal suspend fun importBackup(...) entry point")
+    raise SystemExit("FAIL: could not locate private/internal suspend importBackup declaration")
 START = match.start()
 END = APP.index("\n}\n", APP.index("database.withTransaction {", START)) + 2
 IMPORT = APP[START:END]

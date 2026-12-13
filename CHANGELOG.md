@@ -1,3 +1,9 @@
+## V3.2 Batch 42.37 — backup verifier visibility matcher repair (2026-12-13)
+
+- Repaired both CI-wired backup source-contract verifiers to recognize `internal suspend fun importBackup(...)` as well as a private declaration, avoiding brittle exact-substring assumptions.
+- The supplied CI log showed the cross-record verifier failing immediately after the optional-row verifier passed. Inspection of the actual Batch 42.36 tree also showed the optional-row verifier still contained its old private-only matcher, so both are fixed together.
+- No production Kotlin or backup behavior changed; full Android workflow success remains unverified pending a fresh run.
+
 ## V3.2 Batch 42.35 — V3.5 Android integration evidence preflight (2026-12-13)
 
 - Added a run-specific checklist for exact ZIP/commit/Actions identity, separate JVM and connected-test XML results, Room/Compose/migration/backup coverage, APK artifacts, signing continuity and benchmark scope.

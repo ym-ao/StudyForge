@@ -1,24 +1,16 @@
-# Build and verification status — V3.2 Batch 42.36 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.37 (2026-12-13)
 
-## Batch 42.36 verification status
+## Batch 42.37 verification status
 
-- Reproduced the supplied CI failure: `verify_backup_optional_row_recovery.py` raised `ValueError` at startup because its exact source lookup expected `private suspend fun importBackup(`, while the current production function is intentionally `internal suspend fun importBackup(...)` for the Android backup-file round-trip test.
-- Repaired the existing verifier to require the current internal declaration and locate it with a multiline regular expression. Focused verifier: **66/66** passed. This is a source-guard compatibility repair, not a production-code fix.
-- No Android Gradle/JVM/Room/Compose/lint/APK result is claimed by this repair. GitHub Actions must be rerun on this exact cumulative source to confirm the full workflow.
-- Protected app/schema/backup/FSRS/scheduling/signing/offline-first values and original plan checksum remain unchanged; physical-device acceptance remains V3.10.
-
-
-## Batch 42.35 verification status
-
-- Added `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md` to capture the exact cumulative ZIP hash, Actions commit/run identity, separate JVM and connected-test XML totals, Room/Compose test categories, APK artifacts, signing continuity and benchmark scope. It explicitly prevents skipped signed-release work or absent XML from being reported as passed.
-- `tools/verify_v35_checkpoint_readiness.py`: **22/22**; `tools/verify_v35_preflight_guard_alignment.py`: **9/9**; `tools/verify_v32_backup_round_trip_acceptance.py`: **35/35**; CI inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **137/137**; Python `compileall tools` passed.
-- Environment: OpenJDK **21.0.12.1**; no global Gradle, checked-in Gradle wrapper, Android SDK/`ANDROID_HOME`, or ADB. Re-attempted `timeout 60s bash scripts/bootstrap_android_tools.sh` with the official Android command-line-tools URL; Debian Trixie APT repositories returned `Ign`, and the command timed out before installation. No Android Gradle/JVM/Room/Compose/lint/APK task was run.
-- V3.5 CI still must run on the exact source commit and its connected-test XML must be inspected. The historical detailed baseline remains **100 tests / 96 passed / 4 failed** until matching post-fix XML is available. The release-signing step is conditional on secrets; a skip is not a signed-release pass.
-- No production code or protected invariant changed. App **2.1.24 / code 28**, Room schema **17**, backup schema **15**, FSRS/scheduling, package/signing identity, offline-first behavior and original plan checksum remain unchanged. No phone testing before V3.10.
+- Repaired both CI-wired backup source-contract verifiers to recognize the current `internal suspend fun importBackup(...)` declaration as well as a private declaration. The previous Batch 42.36 archive still had the old private-only matcher in both files, so both stale assumptions were fixed together.
+- Optional-row recovery: **66/66**; cross-record consistency: **15/15**; backup round-trip acceptance: **35/35**; CI Python inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **139/139**; Python `compileall tools` passed.
+- The supplied CI failure is repaired at source level. The full GitHub Actions workflow has not yet been rerun; no Android/JVM/Room/Compose/lint/APK runtime pass is claimed. Use a fresh run on this exact ZIP/commit and inspect its XML reports.
+- No production Kotlin or backup behavior changed. App **2.1.24 / code 28**, Room schema **17**, backup schema **15**, FSRS/scheduling, package/signing identity, offline-first behavior and original plan checksum remain protected. No phone testing before V3.10.
 
 ---
 
-# Build and verification status — V3.2 Batch 42.35 (2026-12-13)
+
+# Build and verification status — V3.2 Batch 42.37 (2026-12-13)
 
 ## Batch 42.34 verification status
 

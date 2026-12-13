@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Static checks for backup preset identity and cross-record restore ordering."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 RULES = (ROOT / "app/src/main/java/com/studyforge/app/data/BackupPresetIdentityRules.kt").read_text(encoding="utf-8")
 TESTS = (ROOT / "app/src/test/java/com/studyforge/app/data/BackupPresetIdentityRulesTest.kt").read_text(encoding="utf-8")
 WORKFLOW = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
-IMPORT = APP[APP.index("private suspend fun importBackup"): ]
+match = re.search(r"(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", APP)
+if match is None:
+    raise SystemExit("FAIL: could not locate private/internal suspend importBackup declaration")
+IMPORT = APP[match.start():]
 checks = {
     "saved-filter preset identities are validated before transaction": IMPORT.index("validateSavedFilters(savedPresets)") < IMPORT.index("database.withTransaction"),
     "study-session preset identities are validated before transaction": IMPORT.index("validateStudySessions(importedSessionPresets)") < IMPORT.index("database.withTransaction"),

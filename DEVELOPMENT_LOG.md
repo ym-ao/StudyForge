@@ -1,9 +1,11 @@
-# Development log — V3.2 Batch 42.36 (2026-12-13)
+# Development log — V3.2 Batch 42.37 (2026-12-13)
 
-## V3.2 Batch 42.36 — repair stale optional-backup-row CI verifier entry point
+## V3.2 Batch 42.37 — backup import verifier visibility matcher repair
 
-The supplied GitHub Actions log showed the backup/restore source-contract stage passing its 66 checks, then failing at import time because `verify_backup_optional_row_recovery.py` searched for the old `private suspend fun importBackup(` declaration. Batch 42.34 intentionally exposes the production backup import/export entry points as `internal` for direct Android instrumentation. Updated the static verifier to require and locate `internal suspend fun importBackup(...)` with a clear error if the declaration is missing. The focused verifier now passes 66/66. This fixes a stale CI source-guard assumption only; no production Kotlin or backup behavior changed. Android build/runtime gates remain unverified until the workflow is rerun.
-
+- Reproduced the supplied CI failure in `verify_backup_cross_record_consistency.py`: it searched for `private suspend fun importBackup`, but the production function is `internal suspend fun importBackup` so the script raised `ValueError` before its checks.
+- Inspected the full Batch 42.36 source and found the same stale private-only matcher still present in `verify_backup_optional_row_recovery.py`; the prior delivery had not actually fixed it. Updated both scripts to accept either private or internal visibility using a whitespace-tolerant regular expression and a clear missing-declaration diagnostic.
+- Focused verification: optional-row recovery **66/66**; cross-record consistency **15/15**; backup round-trip acceptance **35/35**; CI inventory **4/4 (201 commands)**; CI architecture **9/9**; handoff consistency **139/139**; Python `compileall tools` passed. No CI command was added.
+- No production Kotlin or backup behavior changed. The new static results repair the two observed verifier crashes but do not establish a full Android workflow pass; fresh GitHub Actions evidence is still required. Protected versions/schemas/FSRS/signing identity and original plan remain unchanged; phone acceptance stays deferred until V3.10.
 
 ## V3.2 Batch 42.35 — V3.5 Android integration evidence preflight
 
@@ -14,7 +16,7 @@ The supplied GitHub Actions log showed the backup/restore source-contract stage 
 - Environment bootstrap was retried with the official Android tools URL but timed out at Debian Trixie APT `Ign` responses after 60 seconds. OpenJDK 21.0.12.1 exists; Gradle, wrapper, Android SDK and ADB do not. No Android/JVM/Room/Compose/lint/APK runtime gate is claimed.
 - No production Kotlin, Room/backup schema, app version, FSRS/scheduling, package/signing identity, offline-first behavior or original blueprint changed. Phone acceptance remains deferred to V3.10.
 
-# Development log — V3.2 Batch 42.35 (2026-12-13)
+# Development log — V3.2 Batch 42.37 (2026-12-13)
 
 ## V3.2 Batch 42.34 — real JSON backup-file round-trip instrumentation (2026-12-13)
 
