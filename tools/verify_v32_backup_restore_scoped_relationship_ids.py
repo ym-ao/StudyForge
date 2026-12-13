@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Ensure backup restore validates only relationship IDs referenced by incoming rows."""
 from pathlib import Path
+import re
 root = Path(__file__).resolve().parents[1]
 app = (root / 'app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt').read_text(encoding='utf-8')
 db = (root / 'app/src/main/java/com/studyforge/app/data/StudyDatabase.kt').read_text(encoding='utf-8')
-start = app.index('private suspend fun importBackup')
+start = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", app).start()
 transaction = app[app.index('database.withTransaction {', start):]
 checks = [
     ('question ID lookup is identity-only and scoped', '@Query("SELECT id FROM questions WHERE id IN (:ids)")' in db and 'referencedQuestionIds.chunked(900)' in transaction and 'dao.getExistingQuestionIds(it)' in transaction),

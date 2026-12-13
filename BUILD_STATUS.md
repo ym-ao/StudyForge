@@ -1,6 +1,14 @@
-# Build and verification status — V3.2 Batch 42.37 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.38 (2026-12-13)
 
-## Batch 42.37 verification status
+## Batch 42.38 verification status
+
+- Repaired 18 stale CI-wired backup verifiers: 15 expected `importBackup` to be private and 3 expected `exportBackup` to be private. They now accept both private and internal declarations; export snapshot guards also locate the correct end boundary at `importBackup`.
+- Focused verifier results: preset/collection reconciliation 13/13; backup snapshot passed; required-payload safety 16/16; question identity 8/8; collection links 15/15; Exam attempts 15/15; question-version integrity 26/26; restore projection/batching 16/16; scoped version projection 14/14; history identity 15/15; review-log integrity 21/21; question-version identity 22/22; scoped relationship IDs 12/12; question-version transaction 12/12; derivation integrity 12/12; full-scan budget 24/24; full-table guardrails 23/23; snapshot scalability 13/13.
+- The CI-wired handoff consistency verifier now checks the complete 18-script visibility-matcher inventory and rejects remaining private-only backup entry-point assumptions. No new CI command was added. Final checks: optional-row recovery **66/66**; cross-record consistency **15/15**; backup round-trip acceptance **35/35**; CI inventory **4/4 (201 commands)**; CI architecture **9/9**; handoff consistency **141/141**; Python `compileall tools` passed; all 18 repaired verifiers passed their focused checks (individual counts above). The protected `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Static source checks do not establish Android compilation or runtime correctness. No Gradle/JVM/Room/Compose/lint/APK or full GitHub Actions run is claimed. Fresh CI evidence and connected-test XML are still required.
+- No production Kotlin, backup behavior, Room/backup schema, app version/code, FSRS/scheduling, package/signing identity, offline-first behavior or original plan changed. Protected app 2.1.24/code 28, Room schema 17, backup schema 15 and original plan checksum remain unchanged.
+
+## Batch 42.38 verification status
 
 - Repaired both CI-wired backup source-contract verifiers to recognize the current `internal suspend fun importBackup(...)` declaration as well as a private declaration. The previous Batch 42.36 archive still had the old private-only matcher in both files, so both stale assumptions were fixed together.
 - Optional-row recovery: **66/66**; cross-record consistency: **15/15**; backup round-trip acceptance: **35/35**; CI Python inventory: **4/4 (201 unique commands)**; CI architecture: **9/9**; handoff consistency: **139/139**; Python `compileall tools` passed.

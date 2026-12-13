@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.37"
+BATCH = "V3.2 Batch 42.38"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -41,9 +41,28 @@ check("Batch 42.34 test-only provider remains outside production source", (ROOT 
 check("Batch 42.34 static/runtime evidence distinction is explicit", "has not been compiled or executed" in handoff and "not been compiled or executed" in build)
 check("Batch 42.37 optional-row verifier accepts internal importBackup declaration", "(?:private|internal)\\s+suspend\\s+fun\\s+importBackup" in (ROOT / "tools/verify_backup_optional_row_recovery.py").read_text())
 check("Batch 42.37 cross-record verifier accepts internal importBackup declaration", "(?:private|internal)\\s+suspend\\s+fun\\s+importBackup" in (ROOT / "tools/verify_backup_cross_record_consistency.py").read_text())
+backup_visibility_verifiers = [
+    "verify_v32_derivation_integrity.py", "verify_backup_preset_collection_reconciliation.py",
+    "verify_backup_snapshot.py", "verify_v32_backup_restore_required_payload_safety.py",
+    "verify_v32_backup_question_identity.py", "verify_v32_backup_collection_link_integrity.py",
+    "verify_v32_backup_exam_attempt_integrity.py", "verify_v32_backup_question_version_integrity.py",
+    "verify_v32_backup_restore_projection_and_version_batching.py", "verify_v32_backup_question_version_scoped_projection.py",
+    "verify_v32_backup_history_identity_scope.py", "verify_v32_backup_review_log_integrity.py",
+    "verify_v32_backup_question_version_identity.py", "verify_v32_backup_restore_scoped_relationship_ids.py",
+    "verify_v32_backup_question_version_transaction.py", "verify_v32_remaining_full_scan_budget.py",
+    "verify_v32_full_table_read_guardrails.py", "verify_v32_backup_snapshot_scalability.py",
+]
+check("all 18 backup verifiers use visibility-tolerant import/export declaration matching", all(
+    "(?:private|internal)\\s+suspend\\s+fun\\s+" in (ROOT / "tools" / name).read_text()
+    for name in backup_visibility_verifiers
+))
+check("no backup verifier retains a private-only import/export declaration assumption", not any(
+    "private suspend fun importBackup" in path.read_text() or "private suspend fun exportBackup" in path.read_text()
+    for path in (ROOT / "tools").glob("*.py") if path.name != "verify_current_handoff_consistency.py"
+))
 check("current batch keeps successful screenshot distinct from XML proof", "does not expose the connected-test XML" in build and "96 passed, 4 failed" in build)
 check("delivery plan preserves Batch 42.23 source-fix entry", delivery.lstrip().splitlines()[0] == "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)")
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.37 (2026-12-13)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.38 (2026-12-13)")
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())

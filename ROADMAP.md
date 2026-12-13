@@ -1,6 +1,10 @@
-# Roadmap — current focus: V3.2 Batch 42.37
+# Roadmap — current focus: V3.2 Batch 42.38
 
-## Batch 42.37 — Current focus
+## Batch 42.38 — Current focus
+
+Complete the audit of backup source verifiers after `exportBackup` and `importBackup` became internal for direct instrumentation access. Eighteen import/export verifiers now accept either visibility, and the CI handoff guard protects the matcher inventory. Next: run the exact cumulative source through GitHub Actions and inspect connected-test XML at the V3.5 checkpoint.
+
+## Batch 42.37 — Previous focus
 
 Repair the two CI-wired backup import source-contract verifiers that still assumed `private suspend fun importBackup` after the production entry point became `internal`. Both now use a visibility-tolerant declaration matcher. Focused source checks pass; a fresh complete Android workflow run is still required to establish V3.5 integration acceptance.
 

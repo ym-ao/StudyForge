@@ -7,8 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ui = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 dao = (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
-start = ui.index("private suspend fun exportBackup(")
-end = ui.index("\nprivate ", start + 1)
+start = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+exportBackup\s*\(", ui).start()
+end = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", ui).start()
 backup = ui[start:end]
 
 checks = {}

@@ -8,8 +8,8 @@ ui = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_te
 dao = (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
 
-snapshot_start = ui.index("private suspend fun exportBackup(")
-snapshot_end = ui.index("\nprivate ", snapshot_start + 1)
+snapshot_start = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+exportBackup\s*\(", ui).start()
+snapshot_end = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", ui).start()
 export = ui[snapshot_start:snapshot_end]
 methods = [
     "getAllQuestions", "getAllCollections", "getAllLinks", "getAllReviewLogs",

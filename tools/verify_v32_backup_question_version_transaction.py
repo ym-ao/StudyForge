@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Static contract for atomic rollback of backup question-version conflicts."""
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -8,7 +9,7 @@ runtime = (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabas
 rules = (ROOT / "app/src/main/java/com/studyforge/app/data/BackupQuestionVersionRules.kt").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
 
-transaction_start = app.index("database.withTransaction {", app.index("private suspend fun importBackup"))
+transaction_start = app.index("database.withTransaction {", re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", app).start())
 transaction = app[transaction_start:]
 test_name = "backupQuestionVersionConflictRollsBackEarlierQuestionUpsertsAcrossRoomReopen"
 test_start = runtime.index(test_name)

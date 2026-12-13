@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Static contract for idempotent, identity-safe question-version restore."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 app = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 rules = (ROOT / "app/src/main/java/com/studyforge/app/data/BackupQuestionVersionRules.kt").read_text(encoding="utf-8")
 tests = (ROOT / "app/src/test/java/com/studyforge/app/data/BackupQuestionVersionRulesTest.kt").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
-transaction = app[app.index("database.withTransaction {", app.index("private suspend fun importBackup")):]
+transaction = app[app.index("database.withTransaction {", re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", app).start()):]
 checks = {
     "dedicated question-version identity rules exist": "object BackupQuestionVersionRules" in rules,
     "blank version IDs are rejected": 'it.id.isBlank()' in rules,

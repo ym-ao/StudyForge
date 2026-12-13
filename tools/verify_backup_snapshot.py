@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Static guard: every exported StudyForge table is read in one Room transaction."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 source = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
-start = source.index("private suspend fun exportBackup(")
-end = source.index("private suspend fun importBackup(", start)
+start = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+exportBackup\s*\(", source).start()
+end = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", source).start()
 exporter = source[start:end]
 assert "val snapshot = database.withTransaction" in exporter
 transaction_start = exporter.index("val snapshot = database.withTransaction")

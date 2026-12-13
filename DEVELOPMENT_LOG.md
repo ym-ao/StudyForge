@@ -1,4 +1,12 @@
-# Development log — V3.2 Batch 42.37 (2026-12-13)
+# Development log — V3.2 Batch 42.38 (2026-12-13)
+
+## V3.2 Batch 42.38 — complete backup verifier visibility audit (2026-12-13)
+
+- Investigated the supplied CI traceback in `verify_backup_preset_collection_reconciliation.py`. The production `importBackup` entry point is `internal`, but the verifier still searched for the obsolete exact `private` declaration.
+- Audited every Python verifier for stale backup entry-point assumptions. Found and repaired **15 import-side** verifiers and **3 export-side** verifiers (18 total), including the related export snapshot/full-scan guards whose function boundary logic also assumed `private`. All now recognize either `private` or `internal` declarations with whitespace-tolerant regular expressions.
+- Extended the existing CI-wired handoff consistency verifier to protect all 18 corrected scripts and reject future private-only backup entry-point assumptions. No CI workflow command was added; the workflow command inventory remains unchanged.
+- Focused checks are recorded in `BUILD_STATUS.md`. This is static verifier maintenance only: no production Kotlin, backup behavior, Room/backup schema, app version, FSRS/scheduling, signing identity, offline-first behavior or original plan changed.
+- Android/JVM/Room/Compose/lint/APK and full GitHub Actions runtime acceptance are not claimed. A fresh workflow run on this exact archive and inspection of its connected-test XML remain required; physical-device acceptance remains V3.10.
 
 ## V3.2 Batch 42.37 — backup import verifier visibility matcher repair
 

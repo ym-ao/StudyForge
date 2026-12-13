@@ -5,7 +5,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 app = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
-start = app.index("private suspend fun importBackup(")
+start = re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", app).start()
 end = app.index("\n}\n", app.index("database.withTransaction {", start)) + 2
 imp = app[start:end]
 checks = {

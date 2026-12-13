@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Regression contract for scoped backup review-log and exam-attempt identity reads."""
 from pathlib import Path
+import re
 ROOT = Path(__file__).resolve().parents[1]
 db = (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text()
 app = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
-start = app.index("database.withTransaction {", app.index("private suspend fun importBackup"))
+start = app.index("database.withTransaction {", re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", app).start())
 transaction = app[start:]
 checks = {
     "review log lookup is scoped by incoming IDs": 'SELECT id, questionId FROM review_logs WHERE id IN (:ids)' in db,

@@ -1,4 +1,8 @@
-# Implementation status — V3.2 Batch 42.37 (2026-12-13)
+# Implementation status — V3.2 Batch 42.38 (2026-12-13)
+
+## Batch 42.38 — complete backup verifier visibility audit
+
+Audited all Python source verifiers for backup entry-point visibility assumptions. Repaired 15 import-side and 3 export-side verifiers to accept either private or internal declarations, including snapshot boundary guards. The existing CI-wired handoff guard now protects the full 18-script inventory. No production code changed; Android runtime acceptance remains pending.
 
 ## Batch 42.37 — backup import verifier matcher repair
 

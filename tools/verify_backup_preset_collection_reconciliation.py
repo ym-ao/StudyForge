@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Source-contract checks for preset-to-collection identity reconciliation."""
 from pathlib import Path
+import re
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 RULES = (ROOT / "app/src/main/java/com/studyforge/app/data/BackupPresetCollectionRules.kt").read_text(encoding="utf-8")
 TESTS = (ROOT / "app/src/test/java/com/studyforge/app/data/BackupPresetCollectionRulesTest.kt").read_text(encoding="utf-8")
-IMPORT = APP[APP.index("private suspend fun importBackup"):]
+IMPORT = APP[re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", APP).start():]
 checks = {
     "saved-filter reconciliation runs after collection merge": IMPORT.index("dao.upsertCollections(collections)") < IMPORT.index("BackupPresetCollectionRules.reconcileSavedFilters"),
     "saved filters reconcile against post-merge collection IDs using bounded identity reads": "presetCollectionIds.distinct().chunked(900)" in IMPORT and "dao.getExistingCollectionIds(it)" in IMPORT,

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Static contract for narrow backup identity reads and batched version restore."""
 from pathlib import Path
+import re
 root = Path(__file__).resolve().parents[1]
 db = (root / 'app/src/main/java/com/studyforge/app/data/StudyDatabase.kt').read_text()
 app = (root / 'app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt').read_text()
 workflow = (root / '.github/workflows/android-apk.yml').read_text()
-start = app.index('database.withTransaction {', app.index('private suspend fun importBackup'))
+start = app.index('database.withTransaction {', re.search(r"\b(?:private|internal)\s+suspend\s+fun\s+importBackup\s*\(", app).start())
 transaction = app[start:]
 checks = {
     'review-log identity query selects only ID and question ID': 'SELECT id, questionId FROM review_logs WHERE id IN (:ids)' in db,
