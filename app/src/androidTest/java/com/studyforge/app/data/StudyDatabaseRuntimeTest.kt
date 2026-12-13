@@ -1701,7 +1701,7 @@ class StudyDatabaseRuntimeTest {
         val collection = CollectionEntity("backup-file-roundtrip-c", "Round-trip collection", "Portable collection")
         val block = QuestionContentBlockEntity(
             id = "backup-file-roundtrip-block", questionId = question.id, position = 0,
-            kind = "LATEX", text = "v = \\(\\frac{d}{t}\\)", altText = "Speed equation"
+            kind = "latex", text = "v = \\(\\frac{d}{t}\\)", altText = "Speed equation"
         )
         val part = QuestionPartEntity(
             id = "backup-file-roundtrip-part", questionId = question.id, position = 0,

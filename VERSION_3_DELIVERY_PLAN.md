@@ -1,3 +1,7 @@
+## V3.2 Batch 42.46 — connected-test regression repairs
+
+The Batch 42.45 connected-test report confirms the instrumentation APK `Intrinsics` gate passed; 114 tests ran with 111 passes and 3 failures. Batch 42.46 fixes the canonical lowercase backup fixture, the Ordering test's incomplete move sequence, and Image Occlusion's response-state merge. Focused source checks passed; Kotlin/Gradle compilation and a fresh Android connected run remain required before acceptance.
+
 ## V3.2 Batch 42.45 — instrumentation Kotlin runtime packaging experiment
 
 Batch 42.44's same-build APK comparison found `Intrinsics` in the target APK but not the instrumentation APK. The resolved stdlib module was not represented in `mergeExtDexDebugAndroidTest` inputs. Batch 42.45 routes the pinned stdlib JAR through a dedicated resolvable configuration and a local file dependency on `androidTestImplementation`, and updates the CI artifact trace. This is not yet a confirmed fix; the instrumentation APK DEX assertion remains mandatory. Static source/CI checks passed (V2 integrity, handoff 145/145, CI inventory 4/4, architecture 9/9, compileall, YAML, Bash and embedded Python syntax); Android build/runtime execution must be confirmed by CI.

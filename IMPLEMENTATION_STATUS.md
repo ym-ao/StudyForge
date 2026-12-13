@@ -1,3 +1,9 @@
+# Implementation status — V3.2 Batch 42.46 (2026-12-13)
+
+## V3.2 Batch 42.46 — connected-test regression repairs
+
+The Batch 42.45 connected report proves the instrumentation APK DEX gate passed and the emulator suite ran: **114 tests, 111 passed, 3 failed**. Batch 42.46 corrects the uppercase-vs-canonical-lowercase backup fixture, fixes the Ordering test's incomplete move sequence, and hardens Image Occlusion multi-field updates to merge from current response state. Focused static checks passed (backup round-trip 35/35, Image Occlusion feedback 10/10, Matching/Ordering 27/27). No Kotlin/Gradle compile or emulator rerun is available locally; all three fixes await fresh GitHub Actions confirmation.
+
 # Implementation status — V3.2 Batch 42.45 (2026-12-13)
 
 ## V3.2 Batch 42.45 — force Kotlin runtime into instrumentation DEX inputs

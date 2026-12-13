@@ -510,6 +510,7 @@ class StudyQuestionFormatRenderingTest {
 
         composeRule.onNodeWithContentDescription("Move First up from position 3").performClick()
         composeRule.onNodeWithContentDescription("Move First up from position 2").performClick()
+        composeRule.onNodeWithContentDescription("Move Third down from position 2").performClick()
         composeRule.onNodeWithText("Check order").performClick()
         composeRule.onNodeWithText("Correct order").assertExists()
     }
@@ -603,8 +604,11 @@ class StudyQuestionFormatRenderingTest {
         )
         renderReviewQuestion(question, "Label each numbered region", blocks = listOf(image))
         composeRule.onNodeWithContentDescription("Answer for diagram region 1, R1").performTextInput("Wrong label")
+        composeRule.waitForIdle()
         composeRule.onNodeWithContentDescription("Answer for diagram region 2, R2").performTextInput("Cell membrane")
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("Check labels").performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithText("1 of 2 diagram labels correct").assertExists()
         composeRule.onNodeWithText("Your label: Wrong label").assertExists()
         composeRule.onNodeWithText("Correct label: Nucleus").assertExists()

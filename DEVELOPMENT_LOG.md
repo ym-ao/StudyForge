@@ -1,3 +1,14 @@
+# Development log — V3.2 Batch 42.46 (2026-12-13)
+
+## V3.2 Batch 42.46 — connected-test regression repairs
+
+- Inspected the exact connected-test report ZIP. The instrumentation APK `Intrinsics` assertion passed and 114 emulator tests ran; 111 passed and three failed.
+- The backup round-trip failure was a fixture mismatch: the test used uppercase `LATEX`, while the backup round-trip correctly returned canonical lowercase `latex`. Changed only the test fixture to canonical lowercase.
+- The Ordering test's two moves left the sequence as `[First, Third, Second]`; added the missing `Third`-down interaction so the test actually submits `[First, Second, Third]`.
+- Hardened Image Occlusion field edits to merge against the latest encoded `selectedAnswer` rather than a captured decoded response map; added `waitForIdle()` boundaries in the instrumentation test between text edits and submission.
+- Focused source checks passed: backup round-trip 35/35, Image Occlusion feedback 10/10, Matching/Ordering 27/27. A combined verifier invocation exceeded the environment's 60-second limit and is not counted as complete. No Gradle/Kotlin compilation or emulator rerun is claimed.
+- No schema/migration, app version/code, FSRS/scheduling, signing identity, offline-first behavior or original plan changed. Physical-device acceptance remains V3.10.
+
 # Development log — V3.2 Batch 42.45 (2026-12-13)
 
 ## V3.2 Batch 42.45 — force Kotlin runtime into instrumentation DEX inputs

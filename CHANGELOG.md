@@ -1,3 +1,9 @@
+## V3.2 Batch 42.46 — connected-test regression repairs (2026-12-13)
+
+- The inspected Batch 42.45 Android 15 connected-test XML reports 114 tests, 111 passed and 3 failed; the instrumentation APK Kotlin `Intrinsics` DEX gate passed before emulator startup.
+- Corrected the backup round-trip test fixture to use canonical lowercase `latex`, fixed the Ordering test to perform the final move needed to reach the expected sequence, and hardened Image Occlusion multi-field response updates.
+- Focused static checks passed. The changes await a fresh GitHub Actions build and connected-test XML; no runtime pass is claimed.
+
 ## V3.2 Batch 42.37 — backup verifier visibility matcher repair (2026-12-13)
 
 - Repaired both CI-wired backup source-contract verifiers to recognize `internal suspend fun importBackup(...)` as well as a private declaration, avoiding brittle exact-substring assumptions.

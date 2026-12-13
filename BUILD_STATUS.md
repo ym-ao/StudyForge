@@ -1,3 +1,15 @@
+# Build and verification status — V3.2 Batch 42.46 (2026-12-13)
+
+## Batch 42.46 verification status
+
+- Inspected the exact connected-test report ZIP from the Batch 42.45 run. The instrumentation APK `Intrinsics` DEX gate passed before emulator tests; the XML reports **114 tests, 111 passed, 3 failed**.
+- Repaired the three reported failures: canonicalized the backup round-trip fixture to lowercase `latex`; corrected the Ordering test's move sequence so it actually submits the correct order; and hardened Image Occlusion field updates to merge from the latest response state, with explicit Compose idle boundaries in the test.
+- The backup and Ordering changes are test-only. The Image Occlusion change is a focused production UI state-update hardening. No database schema, migration, app version/code, FSRS/scheduling, signing/package identity, offline-first behavior or original plan changed.
+- Focused source-contract checks passed: backup round-trip **35/35**, Image Occlusion feedback **10/10**, Matching/Ordering **27/27**; handoff consistency **150/150**. In-process Python syntax compilation passed for **209/209** tool scripts; workflow YAML parsed; Bash syntax passed for **3/3** shell scripts; the SHA-256 manifest covers **372/372** packaged files. Python process startup emitted a non-fatal spreadsheet-runtime warmup warning; the focused verifier processes still returned exit code 0. A longer combined verifier invocation was interrupted by the environment's 60-second execution limit, so it is not counted as a completed check.
+- **Toolchain inspection:** OpenJDK **21.0.12.1** is present. No Gradle executable, repository Gradle wrapper, Android SDK (`ANDROID_HOME`/`ANDROID_SDK_ROOT` unset), `sdkmanager`, or ADB is present; common SDK paths are absent. A pinned Android toolchain bootstrap cannot be completed in this restricted workspace without fetching the missing Gradle/SDK distributions.
+- **Not run:** Kotlin/Gradle compilation, Android lint, JVM tests, Room/Compose connected tests, APK rebuild, or device acceptance. The three fixes are not yet runtime-confirmed; next CI must inspect the XML and confirm all 114 tests pass.
+- The original plan SHA-256 and protected App 2.1.24/code 28, Room schema 17, backup schema 15 remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Build and verification status — V3.2 Batch 42.45 (2026-12-13)
 
 ## Batch 42.45 verification status

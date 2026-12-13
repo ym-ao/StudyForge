@@ -1,3 +1,9 @@
+# Roadmap — current focus: V3.2 Batch 42.46
+
+## Batch 42.46 — connected-test regression repairs
+
+The Batch 42.45 report confirms the instrumentation APK `Intrinsics` gate passed and the emulator ran 114 tests, with 111 passing and three failures. Batch 42.46 fixes the canonical backup fixture, the Ordering test interaction sequence, and Image Occlusion response-state merging. Run the full GitHub Actions workflow on this exact source and inspect connected-test XML. Do not call the connected suite green until all 114 tests pass. If green, continue the V3.5 Android integration evidence gates; physical-device acceptance remains V3.10.
+
 # Roadmap — current focus: V3.2 Batch 42.45
 
 # Roadmap — current focus: V3.2 Batch 42.45

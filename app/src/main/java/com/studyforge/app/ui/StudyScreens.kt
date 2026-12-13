@@ -970,7 +970,7 @@ fun StudyScreen(
                     regions.forEachIndexed { regionIndex, region ->
                         OutlinedTextField(
                             value = response[region.id].orEmpty(),
-                            onValueChange = { value -> selectedAnswer = ImageOcclusionRules.encodeResponse(response + (region.id to value.take(200))) },
+                            onValueChange = { value -> selectedAnswer = ImageOcclusionRules.encodeResponse(ImageOcclusionRules.decodeResponse(selectedAnswer.orEmpty()) + (region.id to value.take(200))) },
                             enabled = !checked,
                             label = { Text("${regionIndex + 1}. Region ${region.id}") },
                             modifier = Modifier.fillMaxWidth().semantics {
