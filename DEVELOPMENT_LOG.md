@@ -1,4 +1,12 @@
-# Development log — V3.2 Batch 42.42 (2026-12-13)
+# Development log — V3.2 Batch 42.43 (2026-12-13)
+
+## Batch 42.43 — trace external Android-test DEX merge inputs
+
+- The supplied Batch 42.42 log exposed a tracing omission: `mergeExtDexDebugAndroidTest` was not included in the init-script task list. Its Gradle `--info` D8 merge line lists external transformed inputs but not the Kotlin stdlib transform. The previous trace therefore did not provide structured input records for the decisive external merge task.
+- Added that task to the trace and added structured resolved-artifact output for the Kotlin stdlib on `debugAndroidTestRuntimeClasspath`, including selected variant attributes and the artifact file. This is diagnostic-only; no duplicate dependency, production source, test source or protected project behavior changed.
+- Static verification only. No Gradle/Android SDK/ADB is available locally; CI must produce the new trace and the final DEX gate result before the root cause or runtime fix can be claimed.
+
+# Development log — V3.2 Batch 42.43 (2026-12-13)
 
 ## V3.2 Batch 42.42 — AGP instrumentation DEX input tracing
 

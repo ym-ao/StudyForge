@@ -1,8 +1,12 @@
-# Roadmap — current focus: V3.2 Batch 42.42
+# Roadmap — current focus: V3.2 Batch 42.43
 
-## Batch 42.42 — Current focus
+## Batch 42.43 — Current focus
 
-Trace the Android Gradle Plugin's actual Android-test DEX builder/merge/package task inputs. Batch 42.41 proved that the resolved stdlib JAR contains `Intrinsics.class` and a clean uncached instrumentation APK build still omits it. Use dependency insight, task-input paths and intermediate artifact inventory to find the precise point where AGP drops the stdlib. Do not add duplicate dependencies or claim runtime acceptance before the DEX gate and connected tests pass.
+Trace `mergeExtDexDebugAndroidTest` directly and compare its actual D8 inputs with the resolved Kotlin-stdlib artifact and selected variant. Batch 42.42 omitted the external DEX merge task from its structured init-script trace; the supplied Gradle `--info` log lists external D8 inputs without a Kotlin-stdlib transform. Do not add duplicate dependencies or claim runtime acceptance before the instrumentation APK DEX gate and connected tests pass.
+
+## Batch 42.42 — Previous focus
+
+Added dependency insight and AGP DEX-builder/merge/package tracing. The actual Gradle log showed that the structured trace omitted `mergeExtDexDebugAndroidTest`, so Batch 42.43 adds the missing task and resolved-artifact detail.
 
 ## Batch 42.41 — Previous focus
 

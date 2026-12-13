@@ -271,7 +271,17 @@ jobs:
           cat > "$RUNNER_TEMP/trace-android-test-dex-inputs.gradle" <<'GRADLETRACE'
           gradle.projectsEvaluated {
               def app = gradle.rootProject.project(":app")
-              ["dexBuilderDebugAndroidTest", "mergeLibDexDebugAndroidTest", "mergeProjectDexDebugAndroidTest", "packageDebugAndroidTest"].each { taskName ->
+              def runtime = app.configurations.findByName("debugAndroidTestRuntimeClasspath")
+              if (runtime != null) {
+                  runtime.incoming.artifacts.artifacts.each { artifact ->
+                      def component = artifact.id.componentIdentifier.displayName
+                      if (component.contains("kotlin-stdlib")) {
+                          println("ANDROID_TEST_RESOLVED_STDLIB component=${component} file=${artifact.file.absolutePath} exists=${artifact.file.exists()} bytes=${artifact.file.exists() ? artifact.file.length() : 0}")
+                          println("ANDROID_TEST_RESOLVED_STDLIB_VARIANT attributes=${artifact.variant.attributes}")
+                      }
+                  }
+              }
+              ["dexBuilderDebugAndroidTest", "mergeExtDexDebugAndroidTest", "mergeLibDexDebugAndroidTest", "mergeProjectDexDebugAndroidTest", "packageDebugAndroidTest"].each { taskName ->
                   app.tasks.matching { it.name == taskName }.configureEach {
                       doFirst {
                           println("ANDROID_TEST_PACKAGING_TRACE task=${path}")

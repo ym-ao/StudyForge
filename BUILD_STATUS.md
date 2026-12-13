@@ -1,4 +1,13 @@
-# Build and verification status — V3.2 Batch 42.42 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.43 (2026-12-13)
+
+## Batch 42.43 verification status
+
+- The supplied Batch 42.42 log confirms `:app:mergeExtDexDebugAndroidTest` is the D8 merge task for external instrumentation dependencies. The previous init-script task list omitted it, although Gradle `--info` exposed its merge input paths. The log's displayed D8 input list does not show a Kotlin-stdlib transform, while `dependencyInsight` resolves Kotlin stdlib 2.2.10 on `debugAndroidTestRuntimeClasspath`.
+- Added structured trace output for `mergeExtDexDebugAndroidTest` and for the resolved Kotlin-stdlib artifact/selected variant. The next CI run will directly compare the resolved artifact with the external DEX merge task's inputs. No dependency or production-code change is justified yet.
+- The existing APK DEX assertion remains active. This is diagnostic-only; no Android runtime fix or connected-test pass is claimed.
+- Local verification: pending final static rerun. Gradle, Android SDK and ADB are unavailable here; no Gradle dependency resolution, AGP task execution, APK assembly, DEX inspection or emulator test is claimed locally.
+- No production Kotlin, test sources, dependency declarations, protected app/schema/FSRS/scheduling/signing/offline-first invariant changed. Protected values: App 2.1.24/code 28, Room schema 17, backup schema 15, plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Phone acceptance remains V3.10.
+
 
 ## Batch 42.42 verification status
 
