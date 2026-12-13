@@ -1,3 +1,7 @@
+## V3.2 Batch 42.45 — instrumentation Kotlin runtime packaging experiment
+
+Batch 42.44's same-build APK comparison found `Intrinsics` in the target APK but not the instrumentation APK. The resolved stdlib module was not represented in `mergeExtDexDebugAndroidTest` inputs. Batch 42.45 routes the pinned stdlib JAR through a dedicated resolvable configuration and a local file dependency on `androidTestImplementation`, and updates the CI artifact trace. This is not yet a confirmed fix; the instrumentation APK DEX assertion remains mandatory. Static source/CI checks passed (V2 integrity, handoff 145/145, CI inventory 4/4, architecture 9/9, compileall, YAML, Bash and embedded Python syntax); Android build/runtime execution must be confirmed by CI.
+
 ## V3.2 Batch 42.40 — instrumentation runtime class packaging verification (2026-12-13)
 
 The Batch 42.39 dependency-only attempt did not stop the missing `kotlin.jvm.internal.Intrinsics` crash. Batch 42.40 adds an explicit runtime-only dependency and a CI preflight that inspects the resolved `debugAndroidTestRuntimeClasspath` and actual instrumentation APK DEX class definitions before emulator launch. The preflight is designed to distinguish unresolved dependency from DEX packaging. It has not yet run; no Android runtime pass is claimed.

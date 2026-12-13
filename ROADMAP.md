@@ -1,4 +1,11 @@
-# Roadmap — current focus: V3.2 Batch 42.44
+# Roadmap — current focus: V3.2 Batch 42.45
+
+# Roadmap — current focus: V3.2 Batch 42.45
+
+## Batch 42.45 — force Kotlin runtime into instrumentation DEX inputs
+
+Batch 42.44 established that the target APK includes `Intrinsics`, but the instrumentation APK does not, even though the Kotlin stdlib JAR resolves. The instrumentation external DEX merge task does not receive the transformed stdlib artifact. Batch 42.45 exposes the pinned JAR as a file dependency through a dedicated resolvable configuration. Await the next CI run; preserve the final test-APK DEX assertion. If it passes, proceed to V3.5 Android integration verification. If it fails, inspect the file dependency's transformed artifact handoff before changing dependencies again.
+
 
 ## Batch 42.44 — Current focus
 

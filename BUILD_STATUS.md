@@ -1,4 +1,14 @@
-# Build and verification status — V3.2 Batch 42.44 (2026-12-13)
+# Build and verification status — V3.2 Batch 42.45 (2026-12-13)
+
+## Batch 42.45 verification status
+
+- The supplied Batch 42.44 CI run proved the target APK defines `Intrinsics`, while the instrumentation APK does not. The Kotlin stdlib 2.2.10 JAR resolves and contains the class; the target external DEX merge receives the transformed stdlib artifact, but `mergeExtDexDebugAndroidTest` does not.
+- Replaced the instrumentation Maven module dependency with a dedicated resolvable configuration exposed as a local file dependency to `androidTestImplementation`. Updated the existing preflight to report the dedicated configuration and runtime file collection. This is a targeted packaging-path experiment, not a confirmed fix.
+- - Local static verification passed: V2 source integrity; handoff consistency **145/145**; CI Python inventory **4/4 (201 unique commands)**; CI architecture **9/9**; Python `compileall tools`; workflow YAML parsing; embedded Bash syntax; and embedded DEX-inspector Python compilation. The original plan SHA-256 is unchanged.
+- **Not run:** Gradle/AGP dependency resolution, target/test APK assembly, DEX inspection, Android lint/JUnit/Room instrumentation, emulator or physical-device acceptance. This environment has OpenJDK 21 but no Gradle executable/wrapper, Android SDK or ADB. The next GitHub Actions run must verify that the file dependency reaches `mergeExtDexDebugAndroidTest` and that the instrumentation APK defines `Intrinsics`.
+- The instrumentation APK `Intrinsics` assertion remains mandatory before emulator startup. No production/test source, app dependency behavior beyond this test-only packaging experiment, Room/backup schema, app version/code, FSRS/scheduling, signing/package identity, offline-first behavior or blueprint changed. App 2.1.24/code 28, Room schema 17, backup schema 15 and original plan SHA-256 remain protected. Phone acceptance remains V3.10.
+
+# Build and verification status — V3.2 Batch 42.45 (2026-12-13)
 
 ## Batch 42.44 verification status
 

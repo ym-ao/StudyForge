@@ -1,4 +1,12 @@
-# Development log — V3.2 Batch 42.44 (2026-12-13)
+# Development log — V3.2 Batch 42.45 (2026-12-13)
+
+## V3.2 Batch 42.45 — force Kotlin runtime into instrumentation DEX inputs
+
+- The supplied Batch 42.44 run confirmed the class is present in the target APK but absent from the instrumentation APK. The resolved stdlib JAR contains `Intrinsics.class`, and the target DEX merge receives the transformed stdlib artifact; the instrumentation external DEX merge does not.
+- Replaced the instrumentation Maven module dependency with a dedicated resolvable configuration exposed to `androidTestImplementation` as a file dependency. Updated the existing CI preflight to report the configuration artifact and runtime file collection. This is an evidence-based packaging-path experiment, not a confirmed fix.
+- The instrumentation APK class assertion remains a hard pre-emulator gate. Local static checks passed: V2 source integrity, handoff consistency 145/145, CI inventory 4/4 (201 commands), CI architecture 9/9, Python compileall, workflow YAML, embedded Bash and DEX-inspector syntax. No Gradle/AGP/APK/emulator/device pass is claimed because Gradle, SDK and ADB are unavailable.
+- No production Kotlin/test source, schema, app version/code, FSRS/scheduling, signing identity, offline-first behavior or original project plan changed. Physical-device acceptance remains V3.10.
+
 
 ## Batch 42.43 — trace external Android-test DEX merge inputs
 

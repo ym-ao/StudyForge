@@ -1,3 +1,5 @@
+import org.gradle.api.attributes.Usage
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -63,6 +65,19 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
+// AGP 8.13.2 resolves the Maven module on debugAndroidTestRuntimeClasspath but
+// omits that module artifact from mergeExtDexDebugAndroidTest. Resolve the same
+// pinned JAR separately and expose it as a file dependency so AGP treats it as
+// an explicit instrumentation-APK input rather than a shared module component.
+val androidTestKotlinStdlib by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+    isTransitive = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage::class.java, Usage.JAVA_RUNTIME))
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.activity:activity-compose:1.10.1")
@@ -93,10 +108,9 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:core:1.6.1")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    // The instrumentation APK is a separate APK and must package Kotlin runtime classes.
-    androidTestImplementation("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
-    // Keep the runtime artifact explicit as well: the test APK must carry its own Kotlin classes.
-    androidTestRuntimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
+    // Feed the pinned stdlib JAR to the test variant as a local file dependency.
+    add(androidTestKotlinStdlib.name, "org.jetbrains.kotlin:kotlin-stdlib:2.2.10")
+    androidTestImplementation(files(androidTestKotlinStdlib))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     // Direct API dependency for Compose semantics assertions and test queries.
     androidTestImplementation("androidx.compose.ui:ui-test")

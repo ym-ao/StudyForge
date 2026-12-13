@@ -1,4 +1,9 @@
-# Implementation status — V3.2 Batch 42.44 (2026-12-13)
+# Implementation status — V3.2 Batch 42.45 (2026-12-13)
+
+## V3.2 Batch 42.45 — force Kotlin runtime into instrumentation DEX inputs
+
+The Batch 42.44 comparison showed `Intrinsics` in the target APK but not the instrumentation APK. Although Kotlin stdlib 2.2.10 resolves on the Android-test runtime configuration, its transformed DEX artifact is absent from `mergeExtDexDebugAndroidTest` inputs. Re-exposed the pinned stdlib JAR through a dedicated resolvable configuration as a file dependency on `androidTestImplementation`, and updated CI diagnostics. This is an unconfirmed packaging-path experiment; the final instrumentation APK assertion remains mandatory. Local static checks passed: V2 source integrity, handoff consistency 145/145, CI inventory 4/4 (201 commands), CI architecture 9/9, Python compileall, workflow YAML, embedded Bash and DEX-inspector syntax. Gradle/SDK/ADB are unavailable, so no Android build/runtime pass is claimed.
+
 
 ## Batch 42.44 — target and instrumentation APK comparison
 

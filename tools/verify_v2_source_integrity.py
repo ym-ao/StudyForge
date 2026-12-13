@@ -125,8 +125,10 @@ assert "val snapshot = database.withTransaction" in app_ui, "JSON export must us
 assert "getAllQuestionVersions()" in backup_snapshot_check and "getAllExamAttempts()" in backup_snapshot_check
 assert "androidTestImplementation(\"androidx.test:runner" in app_gradle
 assert "androidTestImplementation(\"androidx.test.ext:junit" in app_gradle
-assert re.search(r'androidTestImplementation\("org\.jetbrains\.kotlin:kotlin-stdlib:2\.2\.10"\)', app_gradle), "Instrumentation APK must package the Kotlin 2.2.10 standard library directly"
-assert re.search(r'androidTestRuntimeOnly\("org\.jetbrains\.kotlin:kotlin-stdlib:2\.2\.10"\)', app_gradle), "Instrumentation runtime classpath must explicitly include Kotlin 2.2.10 stdlib"
+assert re.search(r'val androidTestKotlinStdlib by configurations\.creating', app_gradle), "Instrumentation Kotlin stdlib must have a dedicated resolvable configuration"
+assert re.search(r'add\(androidTestKotlinStdlib\.name, "org\.jetbrains\.kotlin:kotlin-stdlib:2\.2\.10"\)', app_gradle), "Instrumentation Kotlin stdlib configuration must resolve the pinned 2.2.10 module"
+assert "androidTestImplementation(files(androidTestKotlinStdlib))" in app_gradle, "Instrumentation APK must receive Kotlin stdlib as an explicit local file dependency"
+assert 'androidTestRuntimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' not in app_gradle, "Do not reintroduce the module dependency that AGP omitted from the instrumentation DEX merge"
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
 assert "kotlin/jvm/internal/Intrinsics.class" in workflow and ":app:clean --no-build-cache" in workflow and ":app:assembleDebugAndroidTest --no-build-cache --rerun-tasks" in workflow, "Instrumentation DEX diagnostic must inspect the resolved JAR and force an uncached rebuild"
 assert "connectedDebugAndroidTest" in workflow, "CI must execute Room runtime instrumentation tests"
