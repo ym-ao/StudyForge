@@ -1,8 +1,8 @@
-# Implementation status — V3.2 Batch 42.50 (2026-12-14)
+# Implementation status — V3.2 Batch 42.51 (2026-12-14)
 
-## V3.2 Batch 42.50 — repair Compose semantics diagnostic compilation
+## V3.2 Batch 42.51 — Image Occlusion submit-state diagnostics
 
-The supplied Batch 42.49 Actions log fails during Android-test Kotlin compilation, before connected tests. The new diagnostic passed a Boolean-returning `isDisplayed()` call where `onAllNodes` requires a `SemanticsMatcher`, and used an unavailable `getOrNull` semantics-config access. Replaced it with recursive traversal of the unmerged root `SemanticsNode` tree and safe reads of `SemanticsProperties.Text`. The Logcat dump and strict Image Occlusion assertions remain. This is test-diagnostic-only; production grading/state behavior is unchanged. Android compilation and all 114 connected tests remain pending a fresh GitHub Actions run.
+The supplied Batch 42.50 Actions log shows 113/114 connected tests passed; the sole Image Occlusion feedback test still sees the original Check labels action after tapping it. The uploaded log ZIP omits the separate connected-test XML. The exact source click handler assigns `checked = true`, so no production grading/state change is justified yet. Added stable semantic tags to the submit action and feedback count, waits for the feedback count, asserts the submit action disappears, and expands failure diagnostics to include Text, EditableText, content descriptions and state descriptions. This is diagnostic/acceptance hardening only; Android execution remains pending.
 
 # Implementation status — V3.2 Batch 42.49 (2026-12-13)
 

@@ -981,7 +981,7 @@ fun StudyScreen(
                             supportingText = { Text("Enter the name or term for diagram region ${regionIndex + 1}.") }
                         )
                     }
-                    if (!checked) Button(onClick = { checked = true }, enabled = ImageOcclusionRules.hasCompleteResponse(q.optionsJson, selectedAnswer.orEmpty()), modifier = Modifier.fillMaxWidth()) { Text("Check labels") }
+                    if (!checked) Button(onClick = { checked = true }, enabled = ImageOcclusionRules.hasCompleteResponse(q.optionsJson, selectedAnswer.orEmpty()), modifier = Modifier.fillMaxWidth().testTag("image-occlusion-check-labels")) { Text("Check labels") }
                     else {
                         val regionResults = ImageOcclusionRules.gradeRegions(q.optionsJson, selectedAnswer.orEmpty())
                         val correctCount = regionResults.count { it.status == ImageOcclusionRules.RegionStatus.CORRECT }
@@ -990,7 +990,7 @@ fun StudyScreen(
                             if (correct) "All diagram labels are correct" else "$correctCount of ${regionResults.size} diagram labels correct",
                             fontWeight = FontWeight.Bold,
                             color = if (correct) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error,
-                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                            modifier = Modifier.testTag("image-occlusion-feedback-count").semantics { liveRegion = LiveRegionMode.Polite }
                         )
                         regionResults.forEachIndexed { resultIndex, result ->
                             val statusText = when (result.status) {

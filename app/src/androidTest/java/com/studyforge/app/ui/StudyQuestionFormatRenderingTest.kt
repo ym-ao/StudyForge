@@ -619,21 +619,29 @@ class StudyQuestionFormatRenderingTest {
         val checkLabelsButton = composeRule.onNodeWithText("Check labels")
         checkLabelsButton.assertIsEnabled()
         checkLabelsButton.performClick()
-        composeRule.waitForIdle()
-        composeRule.onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")
-        // Keep the rendered semantics in the Gradle failure itself as well as Logcat. The
-        // uploaded Actions log is available even when the separate test-report artifact is not.
-        val semanticsRoot = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
-        fun collectRenderedText(node: SemanticsNode): List<String> {
-            val ownText = runCatching { node.config[SemanticsProperties.Text].map { it.text } }
-                .getOrDefault(emptyList())
-            return ownText + node.children.flatMap(::collectRenderedText)
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("image-occlusion-feedback-count").fetchSemanticsNodes().isNotEmpty()
         }
-        val renderedTextSemantics = collectRenderedText(semanticsRoot).distinct()
+        composeRule.onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")
+        // Keep all useful state in the Gradle failure itself: Text, editable input, descriptions,
+        // and state descriptions. The Actions log remains useful if the XML artifact is absent.
+        val semanticsRoot = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
+        fun collectRenderedSemantics(node: SemanticsNode): List<String> {
+            val values = buildList {
+                runCatching { node.config[SemanticsProperties.Text].map { it.text } }.getOrDefault(emptyList()).forEach { add("Text=$it") }
+                runCatching { node.config[SemanticsProperties.EditableText].text }.getOrNull()?.let { add("EditableText=$it") }
+                runCatching { node.config[SemanticsProperties.ContentDescription].joinToString() }.getOrNull()?.takeIf { it.isNotBlank() }?.let { add("ContentDescription=$it") }
+                runCatching { node.config[SemanticsProperties.StateDescription] }.getOrNull()?.let { add("StateDescription=$it") }
+            }
+            return values + node.children.flatMap(::collectRenderedSemantics)
+        }
+        val renderedSemantics = collectRenderedSemantics(semanticsRoot).distinct()
         assertTrue(
-            "Expected 1 of 2 diagram labels correct after submission; displayed text semantics: ${renderedTextSemantics.joinToString(" | ")}",
-            "1 of 2 diagram labels correct" in renderedTextSemantics
+            "Expected feedback count after submission; rendered semantics: ${renderedSemantics.joinToString(" | ")}",
+            renderedSemantics.any { it == "Text=1 of 2 diagram labels correct" }
         )
+        composeRule.onNodeWithTag("image-occlusion-feedback-count").assertExists()
+        assertTrue(composeRule.onAllNodesWithTag("image-occlusion-check-labels").fetchSemanticsNodes().isEmpty())
         composeRule.onNodeWithText("1 of 2 diagram labels correct").assertExists()
         composeRule.onNodeWithText("Your label: Wrong label").assertExists()
         composeRule.onNodeWithText("Correct label: Nucleus").assertExists()

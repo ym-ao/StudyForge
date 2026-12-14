@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 42.51 (2026-12-14)
+
+## Batch 42.51 verification status
+
+- Inspected the supplied `logs_133236440065.zip`. It contains only `0_build.txt` and `build/system.txt`; the separate `StudyForge-android-connected-test-reports.zip` was not included. The build log proves the instrumentation APK DEX gate passed and all **114 connected tests executed: 113 passed, 1 failed**. The sole failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`; the assertion's recursively collected `Text` semantics show the original `Check labels` action still present after the test click, with no feedback count.
+- Re-examined the exact Batch 42.50 production and test source. The production click handler assigns `checked = true`; no source evidence yet justifies changing grading or production state behavior. Batch 42.51 strengthens the existing Compose regression: the feedback count receives a stable test tag; the submit action receives a stable test tag; the test waits up to five seconds for feedback, asserts the submit action disappears, and captures `Text`, `EditableText`, `ContentDescription` and `StateDescription` from the unmerged semantics tree if it still fails. This is diagnostic/acceptance hardening, not a claimed production fix.
+- Extended the already CI-wired Image Occlusion feedback verifier and handoff consistency guard. No new verifier command or CI workflow step was added.
+- Focused local verification passed: Image Occlusion feedback **16/16**, geometry **11/11**, Image Occlusion source **31/31**, format rendering **48/48**, response-grading parity **19/19**, CI inventory **4/4 (201 unique commands)**, CI architecture **9/9**, handoff consistency **153/153**, V2 source integrity passed, Python `compileall tools`, Android workflow YAML parsing and Bash syntax. These are static/source checks only.
+- **Not run locally:** Kotlin/Gradle compilation, Android lint/JUnit, APK assembly/DEX inspection or emulator tests. This environment still lacks Gradle, Android SDK and ADB. GitHub Actions must compile the exact ZIP and execute all 114 connected tests. No Android runtime pass is claimed.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Build and verification status — V3.2 Batch 42.50 (2026-12-14)
 
 ## Batch 42.50 verification status

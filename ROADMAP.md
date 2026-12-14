@@ -1,8 +1,8 @@
-# Roadmap — current focus: V3.2 Batch 42.50
+# Roadmap — current focus: V3.2 Batch 42.51
 
-## Batch 42.50 — repair Compose semantics diagnostic compilation
+## Batch 42.51 — Image Occlusion submit-state diagnostics
 
-The supplied Batch 42.49 Actions log failed at `compileDebugAndroidTestKotlin` in the diagnostic code added by Batch 42.49; the emulator suite did not run. The failure came from using Boolean-returning `isDisplayed()` as a matcher and calling an unavailable `getOrNull` API. Batch 42.50 traverses the unmerged root semantics tree recursively and collects text safely for the failure message. Run GitHub Actions on this exact cumulative ZIP; require Android-test compilation, the instrumentation APK DEX gate and all 114 connected tests. If the feedback assertion still fails, inspect the emitted text before changing production grading. Physical-device acceptance remains V3.10.
+The supplied Batch 42.50 Actions log proves the instrumentation APK DEX gate passed and all 114 connected tests ran: 113 passed and the Image Occlusion feedback test failed. Its diagnostic text still contains the Check labels action after the tap. The separate XML artifact was not included. Batch 42.51 adds stable semantic tags, waits for the feedback state, asserts the submit action disappears, and records editable text/content/state descriptions. This does not claim a production fix. Run GitHub Actions on this exact ZIP; require compilation, DEX verification and all 114 connected tests. Use the richer semantics report to isolate any remaining state-transition failure before modifying production behavior. Physical-device acceptance remains V3.10.
 
 # Roadmap — current focus: V3.2 Batch 42.49
 

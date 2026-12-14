@@ -1,3 +1,9 @@
+# Development log — V3.2 Batch 42.51 (2026-12-14)
+
+## V3.2 Batch 42.51 — Image Occlusion submit-state diagnostics (2026-12-14)
+
+Inspected the supplied Batch 42.50 build log: instrumentation APK DEX verification passed and all 114 connected tests ran, with 113 passed and one Image Occlusion feedback test failing. The log ZIP did not contain the separate connected-test XML. The failure's semantics snapshot still showed the Check labels action after submission. Re-inspected the production callback (`checked = true`) and avoided an unsupported production-state change. Added stable semantic tags for the submit action and feedback count; the Compose test now waits for feedback, asserts the submit action disappears, and captures Text, EditableText, ContentDescription and StateDescription recursively. Extended the existing CI-wired feedback verifier and handoff consistency guard without adding a workflow command. This is diagnostic/acceptance hardening, not a claimed production fix. Static checks passed: Image Occlusion feedback 16/16, geometry 11/11, Image Occlusion source 31/31, format rendering 48/48, response parity 19/19, CI inventory 4/4 (201 commands), CI architecture 9/9, handoff consistency 153/153, V2 source integrity, Python compileall, workflow YAML and Bash syntax. Android build and emulator acceptance remain for GitHub Actions. Protected app/schema/scheduler/signing/offline/original-plan invariants remain unchanged; device acceptance stays V3.10.
+
 # Development log — V3.2 Batch 42.50 (2026-12-14)
 
 ## V3.2 Batch 42.50 — repair Compose semantics diagnostic compilation (2026-12-14)
