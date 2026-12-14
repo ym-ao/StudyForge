@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.49"
+BATCH = "V3.2 Batch 42.50"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -28,8 +28,8 @@ check("CI traces external DEX merge and resolved stdlib artifact before final in
 check("CI clean-build comparison inspects Intrinsics in both target and instrumentation APK DEX files", "assembleDebug :app:assembleDebugAndroidTest" in workflow_text and "APK_COMPARISON target_has_intrinsics=" in workflow_text and "TARGET_APK=" in workflow_text and "TEST_APK=" in workflow_text and "dexBuilderDebug" in workflow_text and "mergeExtDexDebug" in workflow_text)
 check("V2 source-integrity verifier protects the instrumentation stdlib file-dependency route", 'Instrumentation Kotlin stdlib must have a dedicated resolvable configuration' in (ROOT / "tools/verify_v2_source_integrity.py").read_text() and 'Instrumentation APK must receive Kotlin stdlib as an explicit local file dependency' in (ROOT / "tools/verify_v2_source_integrity.py").read_text())
 check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
-check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-13)"))
-check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-13)"))
+check("implementation status heading matches", implementation.splitlines()[0].endswith(BATCH + " (2026-12-14)"))
+check("build status heading matches", build.splitlines()[0].endswith(BATCH + " (2026-12-14)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0].endswith(BATCH))
 check("V3 completion acceptance matrix exists", (ROOT / "docs/V3_COMPLETION_ACCEPTANCE_MATRIX.md").is_file())
 check("V3.5 run-specific Android evidence checklist exists", (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").is_file())
@@ -73,10 +73,10 @@ check("current batch ordering interaction reaches the correct sequence",  'Move 
 check("current batch Image Occlusion updates merge against latest response state", 'decodeResponse(selectedAnswer.orEmpty()) + (region.id to value.take(200))' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text())
 check("current batch Image Occlusion test asserts both field values are retained", 'firstAnswerField.assertTextContains("Wrong label", substring = true)' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'secondAnswerField.assertTextContains("Cell membrane", substring = true)' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("current batch Image Occlusion test verifies enabled submission and emits post-submit semantics", 'checkLabelsButton.assertIsEnabled()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
-check("current batch Image Occlusion CI failure includes rendered semantics", 'onAllNodes(isDisplayed(), useUnmergedTree = true)' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'displayed text semantics:' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
+check("current batch Image Occlusion CI failure includes recursively collected unmerged text semantics", 'onRoot(useUnmergedTree = true).fetchSemanticsNode()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'node.children.flatMap(::collectRenderedText)' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'displayed text semantics:' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("current batch Image Occlusion expected grading and per-region assertions remain strict", 'onNodeWithText("1 of 2 diagram labels correct").assertExists()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Correct label: Nucleus").assertExists()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.49 (2026-12-13)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.50 (2026-12-14)")
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())

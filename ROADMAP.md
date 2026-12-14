@@ -1,3 +1,9 @@
+# Roadmap — current focus: V3.2 Batch 42.50
+
+## Batch 42.50 — repair Compose semantics diagnostic compilation
+
+The supplied Batch 42.49 Actions log failed at `compileDebugAndroidTestKotlin` in the diagnostic code added by Batch 42.49; the emulator suite did not run. The failure came from using Boolean-returning `isDisplayed()` as a matcher and calling an unavailable `getOrNull` API. Batch 42.50 traverses the unmerged root semantics tree recursively and collects text safely for the failure message. Run GitHub Actions on this exact cumulative ZIP; require Android-test compilation, the instrumentation APK DEX gate and all 114 connected tests. If the feedback assertion still fails, inspect the emitted text before changing production grading. Physical-device acceptance remains V3.10.
+
 # Roadmap — current focus: V3.2 Batch 42.49
 
 ## Batch 42.49 — expose rendered feedback in CI failure output

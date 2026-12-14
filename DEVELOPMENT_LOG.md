@@ -1,3 +1,15 @@
+# Development log — V3.2 Batch 42.50 (2026-12-14)
+
+## V3.2 Batch 42.50 — repair Compose semantics diagnostic compilation (2026-12-14)
+
+- Inspected the supplied Batch 42.49 GitHub Actions log. The instrumentation APK DEX gate was not the blocker; Android-test Kotlin compilation failed in `StudyQuestionFormatRenderingTest.kt` because `isDisplayed()` returns a Boolean rather than the `SemanticsMatcher` required by `onAllNodes`, and the attempted `getOrNull` access did not match the Compose semantics API. Connected tests therefore did not run in this supplied build.
+- Replaced the invalid matcher-based collection with a recursive walk of the unmerged root `SemanticsNode` tree. Each node's `SemanticsProperties.Text` is read safely, and the collected text remains attached to the strict feedback assertion message. The existing `IMAGE_OCCLUSION_AFTER_SUBMIT` Logcat dump, editable-field checks, enabled-button assertion, expected 1-of-2 count and per-region assertions remain intact. No production grading/state logic changed.
+- Updated the existing CI-wired Image Occlusion feedback verifier and current-handoff consistency guard to require the valid recursive diagnostic rather than the invalid `isDisplayed()` matcher.
+- Focused checks passed: Image Occlusion source **31/31**, geometry **11/11**, feedback **14/14**, format rendering **48/48**, response-grading parity **19/19**, handoff consistency **153/153**, CI inventory **4/4 (201 unique commands)**, CI architecture **9/9**, and V2 source-integrity verifier (all reported checks passed). Python `compileall tools`, Android workflow YAML parsing and Bash syntax checks for `update.sh` and the bootstrap script passed. These are source/static checks only.
+- Environment: OpenJDK 21.0.12.1 is present; Gradle, the repository wrapper, Android SDK and ADB are absent. The required toolchain bootstrap was attempted through `bash scripts/bootstrap_android_tools.sh` but timed out while Debian Trixie APT repositories repeatedly returned `Ign`; no SDK/build tools were installed. Kotlin/Gradle compilation, Android lint/JUnit, APK assembly, DEX inspection and emulator tests remain unrun.
+- Next: run GitHub Actions on this exact cumulative ZIP. Confirm Android-test Kotlin compilation, instrumentation APK DEX gate and all 114 connected tests. If the Image Occlusion feedback assertion still fails, use the recursively collected semantics in the failure message before considering any production change.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and `StudyForge_Plan.txt` checksum remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Development log — V3.2 Batch 42.49 (2026-12-13)
 
 ## V3.2 Batch 42.49 — include rendered semantics in connected-test failure output (2026-12-13)

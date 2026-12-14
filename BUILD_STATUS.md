@@ -1,3 +1,15 @@
+# Build and verification status — V3.2 Batch 42.50 (2026-12-14)
+
+## Batch 42.50 verification status
+
+- The supplied Batch 42.49 Actions log fails at `:app:compileDebugAndroidTestKotlin`, before APK packaging or connected tests. The reported errors are confined to the newly added test diagnostic: `isDisplayed()` is a Boolean, not a `SemanticsMatcher`, and `SemanticsConfiguration.getOrNull` is not available for the attempted call. The log contains no connected-test XML for this run.
+- Replaced the invalid query with a recursive traversal of the unmerged root `SemanticsNode` tree, safely collecting each node's `SemanticsProperties.Text` for the assertion failure message. Retained the Logcat dump and all strict Image Occlusion input, enabled-action, expected-count and per-region assertions. Production code is unchanged.
+- Updated the existing Image Occlusion feedback verifier and current-handoff consistency guard to enforce the recursive semantics traversal.
+- Focused static checks passed: Image Occlusion source **31/31**, geometry **11/11**, feedback **14/14**, format rendering **48/48**, response-grading parity **19/19**, handoff consistency **153/153**, CI inventory **4/4 (201 unique commands)**, CI architecture **9/9**, and the V2 source-integrity verifier. Python `compileall tools`, Android workflow YAML parsing and Bash syntax checks for `update.sh` and the bootstrap script passed. These checks validate source contracts and tooling syntax; they do not compile Kotlin or execute Android tests.
+- **Toolchain bootstrap attempt:** OpenJDK **21.0.12.1** is present. No Gradle executable, checked-in wrapper, Android SDK, `sdkmanager` or ADB is present. `bash scripts/bootstrap_android_tools.sh` was attempted; Debian Trixie APT repositories repeatedly returned `Ign` and the command timed out before installation. No Android build or runtime task was run.
+- **Not run:** Kotlin/Gradle compilation, Android lint/JUnit, Room/Compose instrumentation, APK assembly, DEX inspection, emulator or physical-device acceptance. The new diagnostic's Kotlin compilation and the full 114-test suite require GitHub Actions confirmation.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Build and verification status — V3.2 Batch 42.49 (2026-12-13)
 
 ## Batch 42.49 verification status
