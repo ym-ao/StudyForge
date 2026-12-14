@@ -1,3 +1,13 @@
+# Build and verification status — V3.2 Batch 42.52 (2026-12-14)
+
+## Batch 42.52 verification status
+
+- Inspected `logs_133376432269.zip`: 114 connected tests executed, 113 passed, one failed (`imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`) with a five-second Compose `waitUntil` timeout. The ZIP does not contain the separate connected-test XML artifact.
+- The failed wait queried the feedback test tag in the merged semantics tree, while diagnostics traversed the unmerged tree. Batch 42.52 now queries the feedback tag with `useUnmergedTree = true`, logs semantics immediately after the click, and attaches recursive Text/EditableText/ContentDescription/StateDescription data if the wait still times out. The strict grading count and per-region assertions remain.
+- This is test-only observability hardening. No production grading/state, schema, scheduling, signing or plan changes.
+- Local checks are source/static only. Android/Kotlin compilation, lint/JUnit, APK/DEX and emulator execution are not available locally and are not claimed.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Device acceptance remains V3.10.
+
 # Build and verification status — V3.2 Batch 42.51 (2026-12-14)
 
 ## Batch 42.51 verification status

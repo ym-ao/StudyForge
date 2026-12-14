@@ -1,3 +1,9 @@
+# Implementation status — V3.2 Batch 42.52 (2026-12-14)
+
+## V3.2 Batch 42.52 — Image Occlusion unmerged-tag wait and failure evidence
+
+The Batch 42.51 Android 15 run executed 114 connected tests: 113 passed and one Image Occlusion feedback test timed out while waiting for a feedback tag in the merged Compose semantics tree. Batch 42.52 changes the test query to the unmerged tree and emits the semantic snapshot even when the wait fails. This addresses a plausible test-observability defect, not a confirmed production fix. No production grading/state code changed. GitHub Actions must compile and execute the exact ZIP.
+
 # Implementation status — V3.2 Batch 42.51 (2026-12-14)
 
 ## V3.2 Batch 42.51 — Image Occlusion submit-state diagnostics

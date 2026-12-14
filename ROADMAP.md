@@ -1,3 +1,9 @@
+# Roadmap — current focus: V3.2 Batch 42.52
+
+## Batch 42.52 — Image Occlusion unmerged-tag wait and failure evidence
+
+The Batch 42.51 Actions log confirms 113/114 connected tests passed; the remaining Image Occlusion test timed out while waiting for a feedback tag in the merged semantics tree. Batch 42.52 queries the tag in the unmerged tree and preserves failure-time semantic evidence. This is not a claimed production fix. Run GitHub Actions on the exact ZIP, inspect connected-test XML and require all 114 tests to pass. Physical-device acceptance remains V3.10.
+
 # Roadmap — current focus: V3.2 Batch 42.51
 
 ## Batch 42.51 — Image Occlusion submit-state diagnostics

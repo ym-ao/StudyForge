@@ -619,13 +619,9 @@ class StudyQuestionFormatRenderingTest {
         val checkLabelsButton = composeRule.onNodeWithText("Check labels")
         checkLabelsButton.assertIsEnabled()
         checkLabelsButton.performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
-            composeRule.onAllNodesWithTag("image-occlusion-feedback-count").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")
-        // Keep all useful state in the Gradle failure itself: Text, editable input, descriptions,
-        // and state descriptions. The Actions log remains useful if the XML artifact is absent.
-        val semanticsRoot = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
+        composeRule.onRoot().printToLog("IMAGE_OCCLUSION_IMMEDIATELY_AFTER_SUBMIT")
+        // A merged ancestor can hide descendant test tags. Query the feedback node in the
+        // unmerged tree and retain a semantic snapshot if the state transition still times out.
         fun collectRenderedSemantics(node: SemanticsNode): List<String> {
             val values = buildList {
                 runCatching { node.config[SemanticsProperties.Text].map { it.text } }.getOrDefault(emptyList()).forEach { add("Text=$it") }
@@ -635,7 +631,19 @@ class StudyQuestionFormatRenderingTest {
             }
             return values + node.children.flatMap(::collectRenderedSemantics)
         }
+        val feedbackWait = runCatching {
+            composeRule.waitUntil(timeoutMillis = 5_000L) {
+                composeRule.onAllNodesWithTag("image-occlusion-feedback-count", useUnmergedTree = true)
+                    .fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        val semanticsRoot = composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode()
         val renderedSemantics = collectRenderedSemantics(semanticsRoot).distinct()
+        composeRule.onRoot().printToLog("IMAGE_OCCLUSION_AFTER_SUBMIT")
+        assertTrue(
+            "Feedback node did not appear after submit; rendered semantics: ${renderedSemantics.joinToString(" | ")}",
+            feedbackWait.isSuccess
+        )
         assertTrue(
             "Expected feedback count after submission; rendered semantics: ${renderedSemantics.joinToString(" | ")}",
             renderedSemantics.any { it == "Text=1 of 2 diagram labels correct" }

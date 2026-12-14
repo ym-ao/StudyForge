@@ -1,10 +1,18 @@
-# Development log — V3.2 Batch 42.51 (2026-12-14)
+# Development log — V3.2 Batch 42.52 (2026-12-14)
 
 ## V3.2 Batch 42.51 — Image Occlusion submit-state diagnostics (2026-12-14)
 
 Inspected the supplied Batch 42.50 build log: instrumentation APK DEX verification passed and all 114 connected tests ran, with 113 passed and one Image Occlusion feedback test failing. The log ZIP did not contain the separate connected-test XML. The failure's semantics snapshot still showed the Check labels action after submission. Re-inspected the production callback (`checked = true`) and avoided an unsupported production-state change. Added stable semantic tags for the submit action and feedback count; the Compose test now waits for feedback, asserts the submit action disappears, and captures Text, EditableText, ContentDescription and StateDescription recursively. Extended the existing CI-wired feedback verifier and handoff consistency guard without adding a workflow command. This is diagnostic/acceptance hardening, not a claimed production fix. Static checks passed: Image Occlusion feedback 16/16, geometry 11/11, Image Occlusion source 31/31, format rendering 48/48, response parity 19/19, CI inventory 4/4 (201 commands), CI architecture 9/9, handoff consistency 153/153, V2 source integrity, Python compileall, workflow YAML and Bash syntax. Android build and emulator acceptance remain for GitHub Actions. Protected app/schema/scheduler/signing/offline/original-plan invariants remain unchanged; device acceptance stays V3.10.
 
-# Development log — V3.2 Batch 42.50 (2026-12-14)
+## V3.2 Batch 42.52 — Image Occlusion unmerged-tag wait and failure evidence (2026-12-14)
+
+- Inspected `logs_133376432269.zip`: Android 15 executed **114 connected tests, 113 passed and 1 failed**. The only failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, with `ComposeTimeoutException` at the five-second `waitUntil`. The ZIP contains workflow logs but no connected-test XML, so the exact runtime semantics tree remains unavailable.
+- Re-inspected Batch 42.51 source. The wait queried `image-occlusion-feedback-count` in Compose's default merged semantics tree, while the diagnostic traversal used the unmerged tree. A merged ancestor can hide a descendant test tag; the wait may therefore be false even if feedback is present. This is a test-observability hypothesis, not proof that the production transition works.
+- Updated the wait to query the feedback tag with `useUnmergedTree = true`. The test logs immediately after submission and captures Text, EditableText, ContentDescription and StateDescription in the assertion if the wait still fails. Strict count, per-region feedback, retained input and submit-action disappearance assertions remain. No production grading/state logic changed.
+- Extended the existing CI-wired Image Occlusion feedback verifier and handoff consistency guard; no new CI command was added. Android compilation, lint/JUnit, APK DEX inspection and emulator tests must run in GitHub Actions on this exact ZIP.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
+# Development log — V3.2 Batch 42.51 (2026-12-14)
 
 ## V3.2 Batch 42.50 — repair Compose semantics diagnostic compilation (2026-12-14)
 
