@@ -1,0 +1,73 @@
+# StudyForge — Common Bugs and Prevention Rules
+
+**Purpose:** A persistent regression-prevention guide for every future StudyForge change. Read this file together with `HANDOFF_FOR_NEW_CHAT.md` before editing code, tests, CI verifiers, or project documentation. Add a dated entry whenever a new bug is confirmed. Do not record guesses as confirmed bugs.
+
+This document supplements the authoritative product plan and the detailed historical evidence. It does not override `StudyForge_Plan.txt`, protected invariants, acceptance requirements, or actual source/test behavior.
+
+## Rules before making a change
+
+1. **Inspect the exact current source and exact failure evidence.** Identify the ZIP/commit, workflow run, failing task, test name, assertion, stack trace and available Compose semantics/log snapshot. Never diagnose from a filename, old summary, or a previous batch's result alone.
+2. **Separate test defects from production defects.** A failing UI test is not proof of a production bug. Reproduce the user-visible path and inspect the fixture, selected mode/filter, async state and target semantics before changing production code.
+3. **Do not weaken assertions to make CI green.** Preserve meaningful outcome checks: submitted response, grading, expected answer, persistence, retry result and relevant state. Fix the selector, fixture, synchronization or implementation that is actually wrong.
+4. **Treat Compose UI as asynchronous and semantics-aware.** Wait for the state that makes the next action valid. Do not assume a parent screen being visible means a popup, snackbar, dialog, lazy item or optional-content result is ready.
+5. **Keep test fixtures aligned with the real query path.** Check active mode, queue/filter parameters, IDs, seeded records and expected counts. A fixture that only serves `DueNew` cannot validate a path querying `All`.
+6. **Prefer stable semantics/test tags for interactive controls.** Text may be decorated, localized, truncated, merged with parent semantics, or not be the clickable node. Target the actual clickable control with a stable tag and use merged/unmerged semantics intentionally.
+7. **Make source verifiers describe valid source behavior, not brittle spelling.** A verifier must tolerate semantically equivalent valid code (for example, scroll modifiers in a Compose interaction, visibility modifiers, or internal declarations where valid). When production/test code intentionally changes, update the existing verifier's contract rather than adding duplicate CI commands.
+8. **Wait for the specific asynchronous outcome.** For loading/retry flows, wait for the explicit success/failure state before asserting its dependent UI. Do not use arbitrary sleeps as the default synchronization strategy.
+9. **Distinguish evidence levels.** Static source checks, Python verifiers, Kotlin compilation, JVM tests, Room/Compose instrumentation, APK/DEX checks, emulator tests and physical-device acceptance are separate gates. Never report a later gate as passed based on an earlier one.
+10. **Preserve protected project invariants.** Before and after changes, verify app identity/version, Room and backup schemas, migration compatibility, signing/package identity, offline-first behavior, FSRS/scheduling, original plan checksum and any batch-specific protected contract. Do not modify them incidentally.
+11. **Avoid documentation drift.** Update current baseline markers when a new batch becomes current. Historical batch entries may retain their old version numbers and results. Regenerate `SHA256SUMS.txt` after all file changes.
+12. **Keep the repository free of run artifacts.** Do not commit downloaded workflow ZIPs, raw logs, APKs, build outputs, caches, temporary files or duplicate project ZIPs. Summarize durable findings in the existing status/log documents and this guide.
+
+## Confirmed recurring bug patterns
+
+### 1. Compose selectors that target visible text instead of the clickable control
+
+- **Observed:** Image Occlusion submission used a child text selector (`Check labels`) even though the clickable action was a Button with the stable tag `image-occlusion-check-labels`. A child-text click could leave the action visible and never invoke the Button.
+- **Prevention:** Click the actual tagged Button node. Assert it is enabled before clicking and verify the resulting feedback, not merely that the control exists.
+- **Evidence:** V3.2 Batches 42.53–42.54; `StudyQuestionFormatRenderingTest.kt`; `tools/verify_study_format_rendering.py`.
+
+### 2. Compose menu selection can fail because the popup is not ready or labels are decorated
+
+- **Observed:** The Practice menu item was selected using a brittle text assumption. The selected item can include a checkmark prefix, and a test that does not establish popup visibility can time out before item lookup.
+- **Prevention:** Open the real menu, wait for a visible popup-specific heading/state, then locate the item by a stable tag such as `study-mode-option-Practice`. Keep a separate diagnostic wait for popup opening and item availability.
+- **Evidence:** V3.2 Batches 42.53, 42.55 and 42.56; `StudyQuestionFormatRenderingTest.kt`.
+
+### 3. Test fixtures can disagree with the active Study mode or filter
+
+- **Observed:** A test named for Practice mode inherited the default Due mode, and its fake queue returned a question only for `DueNew`, while Practice queried `All`. The test therefore did not exercise the intended path.
+- **Prevention:** Explicitly select the intended mode through the UI and make fake repositories return the fixture for the exact query/filter values used by that mode. Assert the mode indicator before interacting with the question.
+- **Evidence:** V3.2 Batch 42.53; Image Occlusion Practice interaction test.
+
+### 4. Tests can assert asynchronous UI too early
+
+- **Observed:** The optional-rich-content retry test asserted the retry card as soon as the base question appeared. Base-question readiness occurs before optional-content loading necessarily emits its failure notice.
+- **Prevention:** Wait for the explicit failure notice (or success/loading terminal state) before asserting the dependent Retry UI. Keep the base question and optional-content state as separate assertions.
+- **Evidence:** V3.2 Batch 42.56; `failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry`.
+
+### 5. Static source verifiers can become stale after a valid interaction refactor
+
+- **Observed:** A verifier continued searching for the old `Check labels` text after the Compose test correctly moved to a stable Button tag. Other historical verifier failures also rejected valid scroll-then-click chains or valid declaration visibility.
+- **Prevention:** When source is intentionally refactored, inspect whether the verifier is checking behavior or merely a former spelling. Update the existing verifier to accept the valid contract; retain meaningful checks and do not bypass the verifier.
+- **Evidence:** V3.2 Batches 42.14–42.16, 42.19–42.21 and 42.54; relevant `tools/verify_*.py` history.
+
+### 6. Passing static checks must not be described as passing Android runtime tests
+
+- **Observed:** Multiple batches passed source verifiers while Android compilation/emulator execution remained pending. A previous batch's connected-test result does not certify a later ZIP.
+- **Prevention:** Tie every result to the exact ZIP checksum/commit and workflow run. Report each gate separately and state explicitly when a test has not run. Require the exact current batch's CI run before claiming its connected tests pass.
+- **Evidence:** V3.2 Batch 42.56 and `docs/reference/CI_VERIFICATION_ARCHITECTURE.md`.
+
+## New confirmed bug entries
+
+Add entries below using this format:
+
+```text
+### YYYY-MM-DD — Short bug title
+- **Symptom:** What failed, with exact test/task or user-visible behavior.
+- **Root cause:** Confirmed cause only; write “not yet established” if unknown.
+- **Fix:** What changed and where.
+- **Prevention:** The rule future changes must follow.
+- **Evidence:** Exact batch, workflow run, test/verifier and result.
+```
+
+Do not delete older confirmed entries merely because a later batch fixes them. Mark a pattern as superseded only when its prevention rule genuinely changes.

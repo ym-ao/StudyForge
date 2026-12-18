@@ -21,6 +21,10 @@ delivery = (ROOT / "VERSION_3_DELIVERY_PLAN.md").read_text()
 log = (ROOT / "DEVELOPMENT_LOG.md").read_text()
 
 check("handoff names current cumulative ZIP", f"Current source ZIP:** {BATCH}" in handoff)
+common_bugs_path = ROOT / "COMMON_BUGS.md"
+common_bugs = common_bugs_path.read_text() if common_bugs_path.is_file() else ""
+check("COMMON_BUGS.md exists and is referenced as mandatory in handoff", common_bugs_path.is_file() and "Read `COMMON_BUGS.md` before every new batch" in handoff)
+check("COMMON_BUGS.md preserves core Compose, fixture, async, verifier and evidence prevention rules", all(term in common_bugs for term in ("stable semantics/test tags", "active mode, queue/filter parameters", "explicit success/failure state", "brittle spelling", "Static source checks", "exact ZIP checksum/commit")))
 app_gradle = (ROOT / "app/build.gradle.kts").read_text()
 check("instrumentation APK receives pinned Kotlin stdlib through a dedicated file dependency", 'val androidTestKotlinStdlib by configurations.creating' in app_gradle and 'add(androidTestKotlinStdlib.name, "org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' in app_gradle and 'androidTestImplementation(files(androidTestKotlinStdlib))' in app_gradle and 'id("org.jetbrains.kotlin.android") version "2.2.10"' in (ROOT / "build.gradle.kts").read_text())
 workflow_text = (ROOT / ".github/workflows/android-apk.yml").read_text()
@@ -121,11 +125,12 @@ EXPECTED_ROOT_MARKDOWN = {
     "HANDOFF_FOR_NEW_CHAT.md", "IMPLEMENTATION_STATUS.md", "PROJECT_PLAN.md",
     "README.md", "ROADMAP.md", "SIGNING_SETUP.md", "TESTING_STRATEGY.md",
     "THIRD_PARTY_NOTICES.md", "TOOLING.md", "VERSION_3_DELIVERY_PLAN.md",
+    "COMMON_BUGS.md",
 }
 actual_root_markdown = {path.name for path in ROOT.glob("*.md")}
 unexpected_root_markdown = sorted(actual_root_markdown - EXPECTED_ROOT_MARKDOWN)
 missing_root_markdown = sorted(EXPECTED_ROOT_MARKDOWN - actual_root_markdown)
-check("active root Markdown inventory matches the 13 maintained documents", actual_root_markdown == EXPECTED_ROOT_MARKDOWN)
+check("active root Markdown inventory matches the 14 maintained documents", actual_root_markdown == EXPECTED_ROOT_MARKDOWN)
 if unexpected_root_markdown:
     print("Unexpected root Markdown files: " + ", ".join(unexpected_root_markdown))
 if missing_root_markdown:

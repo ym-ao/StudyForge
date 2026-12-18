@@ -25,6 +25,8 @@
 
 **Current source ZIP:** V3.2 Batch 42.56 (2026-12-19) — `StudyForge-V3.2-Batch-42.56-Compose-Test-Retry-Fix.zip`.
 
+**Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
+
 ## V3.2 Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair (2026-12-18)
 
 - Inspected the exact `logs_133432344044.zip`. GitHub Actions successfully completed the Android-test Kotlin compilation, lint, JVM unit-test task, clean target/instrumentation APK assembly and instrumentation DEX gate (`Intrinsics` is present in both APKs). The Android 15 emulator executed **114 connected tests: 113 passed and 1 failed**. The sole failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`.

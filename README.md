@@ -4,11 +4,11 @@ StudyForge is an offline-first Android question library and learning app built w
 
 ## Current source baseline
 
-- Development baseline: **V3.2 Batch 42.53** (2026-12-18).
+- Development baseline: **V3.2 Batch 42.56** (2026-12-19).
 
 - App identity: **2.1.24**, version code **28**.
 - Room schema: **17**; JSON backup schema: **15**.
-- Current development line: **V3.2, Batch 42.53**. This batch corrects the Image Occlusion Practice-mode test fixture and submit-button interaction after the previous Android 15 run reported 113/114 connected tests passing. The new batch is static-verified only; GitHub Actions must confirm Android compilation, APK DEX verification and all 114 connected tests. V3 remains incomplete and unreleased; V3.5/V3.9 Android checkpoints and V3.10 physical-device acceptance remain mandatory.
+- Current development line: **V3.2, Batch 42.56**. The latest supplied Actions run for Batch 42.55 reported 112/114 connected tests passing. Batch 42.56 adds Compose test synchronization/diagnostics for the Practice menu and optional-content retry; it is static-verified only, and GitHub Actions must confirm Android compilation, APK DEX verification and all 114 connected tests. V3 remains incomplete and unreleased; V3.5/V3.9 Android checkpoints and V3.10 physical-device acceptance remain mandatory.
 - V3 is **not accepted or released**. Android compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions confirmation, and final device acceptance remain required.
 - Heavy Android verification checkpoints remain V3.5 and V3.9; consolidated phone acceptance remains V3.10.
 - V4 is planning-only.
@@ -18,10 +18,11 @@ The original `StudyForge_Plan.txt` is preserved unchanged. Its SHA-256 is `8d5be
 ## Start here
 
 1. `HANDOFF_FOR_NEW_CHAT.md` — current continuation instructions and constraints.
-2. `PROJECT_PLAN.md` and `VERSION_3_DELIVERY_PLAN.md` — product scope, release sequence, and acceptance requirements.
-3. `ROADMAP.md` and `IMPLEMENTATION_STATUS.md` — current work and implementation boundaries.
-4. `BUILD_STATUS.md` and `DEVELOPMENT_LOG.md` — actual checks performed, results, decisions, and known blockers.
-5. `TESTING_STRATEGY.md` and `TOOLING.md` — verification cadence and reproducible build environment.
+2. `COMMON_BUGS.md` — mandatory regression-prevention rules and confirmed recurring bug patterns.
+3. `PROJECT_PLAN.md` and `VERSION_3_DELIVERY_PLAN.md` — product scope, release sequence, and acceptance requirements.
+4. `ROADMAP.md` and `IMPLEMENTATION_STATUS.md` — current work and implementation boundaries.
+5. `BUILD_STATUS.md` and `DEVELOPMENT_LOG.md` — actual checks performed, results, decisions, and known blockers.
+6. `TESTING_STRATEGY.md` and `TOOLING.md` — verification cadence and reproducible build environment.
 
 `CHANGELOG.md` is the release history. `SIGNING_SETUP.md` documents signing setup. `THIRD_PARTY_NOTICES.md` contains required notices.
 
