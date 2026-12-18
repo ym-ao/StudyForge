@@ -1,3 +1,11 @@
+## V3.2 Batch 42.55 — stabilize Practice-mode menu selection in Image Occlusion UI test (2026-12-18)
+
+- Inspected the complete `StudyForge-full-log.txt` from GitHub Actions run `50325668803`, which checked out commit `af12f693d5a7b2cb6449b1ca792db5938ecb9ee3`. The static verifier inventory, migration/backup/source-contract checks, Kotlin compilation, lint, JVM unit tests, target and instrumentation APK assembly, and the instrumentation DEX gate all passed. The Android 15 emulator booted and executed all **114 connected tests: 113 passed, 1 failed**. The only failure remained `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`.
+- The failing action was the test's attempt to find the literal text `Practice` in the overflow menu. The UI source conditionally prefixes the selected menu item with `✓  `. The log does not include a semantics snapshot at this earlier failure point, so it cannot establish whether the menu item was hidden/not opened or merely had the decorated label. In either case, the exact-text selector was brittle and failed before answer entry or grading; this is not evidence of a grading defect.
+- Added a stable `study-mode-option-$item` semantics tag to the existing Study mode menu items. The Image Occlusion test now waits for and clicks `study-mode-option-Practice` in the unmerged semantics tree rather than relying on the visible label. The test still verifies the Practice-mode notice, both answer fields, enabled submit action, strict 1-of-2 grading result, per-region labels, and retained input. No queue, grading, FSRS or scheduling behavior changed.
+- Extended the existing CI-wired format-rendering verifier and handoff-consistency checks; no new CI command was added. A fresh GitHub Actions run is required to confirm the new selector and all 114 connected tests. The supplied run did **not** pass the connected suite; its exact result is 113/114.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 ## V3.2 Batch 42.54 — repair stale format-rendering source verifier (2026-12-18)
 
 - Inspected the exact `logs_135984096805.zip`. The CI run did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests. It stopped in the static general architecture/feature source-contract step: `verify_study_format_rendering.py` reported **47/48**. Its only failure was a stale literal check for the child text `Check labels`; Batch 42.53 had correctly changed the Compose interaction to target the stable clickable Button tag `image-occlusion-check-labels`. The runtime test was not executed in this run, and the missing connected-test artifact is expected because the emulator step was never reached.
@@ -5,7 +13,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.54 (2026-12-18) — `StudyForge-V3.2-Batch-42.54-Format-Rendering-Verifier-Alignment.zip`.
+**Current source ZIP:** V3.2 Batch 42.55 (2026-12-18) — `StudyForge-V3.2-Batch-42.55-Practice-Menu-Selector-Fix.zip`.
 
 ## V3.2 Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair (2026-12-18)
 

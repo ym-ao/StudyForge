@@ -62,6 +62,8 @@ checks = {
     "Compose JUnit4 and direct UI-test APIs are installed": 'androidTestImplementation("androidx.compose.ui:ui-test-junit4")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8") and 'androidTestImplementation("androidx.compose.ui:ui-test")' in (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8"),
     "Compose test helpers use rule and collection members without invalid imports": "import androidx.compose.ui.test.waitUntil" not in ui_test and "import androidx.compose.ui.test.fetchSemanticsNodes" not in ui_test,
 }
+checks["Practice mode selection uses a stable tagged menu item"] = 'study-mode-option-$item' in study and 'study-mode-option-Practice' in ui_test
+
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)
 failed = [name for name, passed in checks.items() if not passed]

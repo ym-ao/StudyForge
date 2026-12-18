@@ -610,7 +610,11 @@ class StudyQuestionFormatRenderingTest {
         // This is explicitly a Practice-mode interaction test. The shared renderer starts in
         // Due mode by default, so select Practice through the same overflow menu used in-app.
         composeRule.onNodeWithContentDescription("Open study options").performClick()
-        composeRule.onNodeWithText("Practice", useUnmergedTree = true).performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("study-mode-option-Practice", useUnmergedTree = true)
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true).performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText(
                 "Practice mode never changes your FSRS schedule or review history.",

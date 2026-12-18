@@ -643,7 +643,7 @@ fun StudyScreen(
                     HorizontalDivider()
                     DropdownMenuItem(text = { Text("Study mode", fontWeight = FontWeight.SemiBold) }, enabled = false, onClick = {})
                     listOf("Due", "All", "Practice", "Random", "Ordered", "Topic", "Weakest", "Forgotten", "Step-by-step", "Exam").forEach { item ->
-                        DropdownMenuItem(text = { Text(if (mode == item) "✓  $item" else item) }, onClick = {
+                        DropdownMenuItem(modifier = Modifier.testTag("study-mode-option-$item"), text = { Text(if (mode == item) "✓  $item" else item) }, onClick = {
                             activeSessionPresetId = null
                             mode = item
                             if (item == "Topic" && selectedTopic.isBlank()) selectedTopic = topics.firstOrNull().orEmpty()

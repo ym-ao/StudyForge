@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.54"
+BATCH = "V3.2 Batch 42.55"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -76,14 +76,15 @@ check("current batch Image Occlusion test verifies enabled submission and emits 
 check("Batch 42.51 captures editable text and state descriptions recursively", 'SemanticsProperties.EditableText' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'SemanticsProperties.StateDescription' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'node.children.flatMap(::collectRenderedSemantics)' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.52 queries feedback tag in unmerged tree and preserves strict assertions", 'onAllNodesWithTag("image-occlusion-feedback-count", useUnmergedTree = true)' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'val feedbackWait = runCatching' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onAllNodesWithTag("image-occlusion-check-labels").fetchSemanticsNodes().isEmpty()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("1 of 2 diagram labels correct").assertExists()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Correct label: Nucleus").assertExists()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 ui_test_source = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
-check("Batch 42.53 Image Occlusion test explicitly switches to Practice mode", 'onNodeWithContentDescription("Open study options").performClick()' in ui_test_source and 'onNodeWithText("Practice", useUnmergedTree = true).performClick()' in ui_test_source and 'Practice mode never changes your FSRS schedule or review history.' in ui_test_source)
+check("Batch 42.55 Practice selection uses stable tagged menu item", 'onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true).performClick()' in ui_test_source and 'study-mode-option-$item' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text() and 'Practice mode never changes your FSRS schedule or review history.' in ui_test_source)
 check("Batch 42.53 queue fixture returns the question for Practice's All query", 'query.mode in setOf("DueNew", "All") && includeInInitialQueue' in ui_test_source)
 check("Batch 42.54 format-rendering verifier follows the tagged Image Occlusion submit Button", '"image-occlusion-check-labels"' in (ROOT / "tools/verify_study_format_rendering.py").read_text() and '"Check labels"' not in (ROOT / "tools/verify_study_format_rendering.py").read_text())
+check("Batch 42.55 handoff records the 113/114 connected-test result", "113 passed, 1 failed" in handoff and "study-mode-option-Practice" in handoff)
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)
 check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.performClick()' in ui_test_source)
 
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.54 (2026-12-18)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.55 (2026-12-18)")
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())

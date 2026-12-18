@@ -1,3 +1,13 @@
+# Build and verification status — V3.2 Batch 42.55 (2026-12-18)
+
+## Batch 42.55 verification status
+
+- Supplied CI log: `StudyForge-full-log.txt`, GitHub Actions run `50325668803`, commit `af12f693d5a7b2cb6449b1ca792db5938ecb9ee3`.
+- Static CI source/migration/backup checks passed. Kotlin compilation, lint, JVM unit tests, target/instrumentation APK assembly and the instrumentation DEX `Intrinsics` gate passed. Android 15 emulator connected tests executed **114 tests: 113 passed, 1 failed**.
+- Sole failure: `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, before the test reached answer entry/submission. The exact text lookup for `Practice` found no node. The UI source conditionally decorates the selected item as `✓  Practice`, but this log has no semantics snapshot at that earlier point and cannot distinguish a hidden/unopened menu from a decorated label. Batch 42.55 adds stable `study-mode-option-$item` semantics tags and makes the test wait for/click `study-mode-option-Practice` in the unmerged tree.
+- No grading, queue, FSRS/scheduling, database/schema, backup, signing or app-version behavior changed. The 113/114 run is not a connected-test pass; fresh GitHub Actions execution is required.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, and original plan SHA-256 remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Build and verification status — V3.2 Batch 42.54 (2026-12-18)
 
 ## Batch 42.54 verification status
