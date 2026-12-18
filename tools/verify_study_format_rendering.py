@@ -30,7 +30,7 @@ checks = {
     "Derivation review UI tested": "derivationRendersInteractiveSteps" in ui_test,
     "Numerical Practice UI tested": "numericalPracticeRendersVerifiedTemplateAndGeneratedValues" in ui_test,
     "Image Occlusion review UI tested": "imageOcclusionRendersDiagramAndRegionAnswerFields" in ui_test,
-    "Image Occlusion learner can submit labels and inspect per-region feedback": all(token in ui_test for token in ["imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback", "Answer for diagram region 1, R1", "Check labels", "1 of 2 diagram labels correct", "Correct label: Nucleus"]),
+    "Image Occlusion learner can submit labels and inspect per-region feedback": all(token in ui_test for token in ["imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback", "Answer for diagram region 1, R1", "image-occlusion-check-labels", "1 of 2 diagram labels correct", "Correct label: Nucleus"]),
     "Numerical Practice learner receives grading feedback and correct answer after submission": all(token in ui_test for token in ["numericalPracticeFiltersByChapterAndRegeneratesValuesAfterAnswer", "Not quite. Review the correct answer and working below.", "Correct answer:"]),
     "Exam history preserves Image Occlusion region labels and Multipart part outcomes": all(token in ui_test for token in ["examHistoryRendersSavedImageOcclusionAndMultipartPartOutcomes", "Correct label: Nucleus", "Your label: Wrong label", "Part A: Calculate speed", "Your answer: km/h • Expected: m/s"]),
     "all registry types are covered in UI tests": all(f'Definition("{name}"' in registry and token in ui_test for name, token in [

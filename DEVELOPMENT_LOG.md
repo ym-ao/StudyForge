@@ -1,3 +1,13 @@
+# Development log — V3.2 Batch 42.54 (2026-12-18)
+
+## V3.2 Batch 42.54 — repair stale format-rendering source verifier (2026-12-18)
+
+- Inspected the exact `logs_135984096805.zip`. The CI run did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests. It stopped in the static general architecture/feature source-contract step: `verify_study_format_rendering.py` reported **47/48**. Its only failure was a stale literal check for the child text `Check labels`; Batch 42.53 had correctly changed the Compose interaction to target the stable clickable Button tag `image-occlusion-check-labels`. The runtime test was not executed in this run, and the missing connected-test artifact is expected because the emulator step was never reached.
+- Updated only the existing CI-wired `tools/verify_study_format_rendering.py` acceptance contract to look for the stable `image-occlusion-check-labels` test tag instead of the obsolete `Check labels` text-click token. The runtime test's explicit Practice-mode selection, `All` queue fixture, tagged Button click, strict 1-of-2 grading result, per-region labels, and input-retention assertions are unchanged. Added a handoff-consistency guard for the corrected verifier contract; no new CI command was added. No production Kotlin, grading, FSRS/scheduling, Room/backup schema, app version/code, signing identity, offline-first behavior, or original plan changed.
+- Focused local checks passed: format-rendering source **48/48**, Image Occlusion feedback **21/21**, Image Occlusion source **31/31**. These are source/static checks only.
+- The supplied CI run did not reach Gradle compilation, lint/JVM/Room/Compose tests, APK assembly, instrumentation DEX verification or connected Android tests. The absence of connected-test XML is expected because the workflow stopped earlier; no runtime pass/failure count is inferred.
+- Protected app/schema/backup/FSRS/scheduling/signing/offline-first/original-plan invariants remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Development log — V3.2 Batch 42.53 (2026-12-18)
 
 ## V3.2 Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair (2026-12-18)

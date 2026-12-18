@@ -1,3 +1,14 @@
+# Build and verification status — V3.2 Batch 42.54 (2026-12-18)
+
+## Batch 42.54 verification status
+
+- Supplied CI archive: `logs_135984096805.zip`.
+- CI stopped in the static general architecture/feature source-contract step. `verify_study_format_rendering.py` reported **47/48** because its Image Occlusion acceptance check still expected the old `"Check labels"` text token, while the current test correctly targets the stable `"image-occlusion-check-labels"` Button tag.
+- The connected-test report upload step found no files because connected tests were never reached. This is not a runtime test failure and does not provide a connected-test count.
+- Corrected the stale verifier token and added a handoff-consistency assertion. Focused local checks: format rendering **48/48**, Image Occlusion feedback **21/21**, Image Occlusion source **31/31**.
+- No Kotlin/Gradle compilation, Android lint/JVM/Room/Compose tests, APK assembly, instrumentation DEX check, or emulator tests were run for Batch 42.54 locally. The supplied CI run did not reach these stages either. A new GitHub Actions run on the exact Batch 42.54 ZIP is required.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 # Build and verification status — V3.2 Batch 42.53 (2026-12-18)
 
 ## Batch 42.53 verification status

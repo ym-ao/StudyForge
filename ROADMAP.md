@@ -1,3 +1,9 @@
+# Roadmap — current focus: V3.2 Batch 42.54
+
+## Batch 42.54 — repair stale format-rendering source verifier
+
+The supplied CI run stopped at 47/48 static format-rendering checks because the verifier still expected the old `Check labels` child-text token after Batch 42.53 changed the test to target the stable tagged Button. No Gradle/Android build or connected tests ran. Batch 42.54 aligns the existing verifier. Next: run this exact ZIP through GitHub Actions and inspect each stage separately; do not infer connected-test results from the prior static-check failure. Physical-device acceptance remains V3.10.
+
 # Roadmap — current focus: V3.2 Batch 42.53
 
 ## Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair

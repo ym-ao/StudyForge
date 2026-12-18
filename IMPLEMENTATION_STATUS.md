@@ -1,3 +1,9 @@
+# Implementation status — V3.2 Batch 42.54 (2026-12-18)
+
+## V3.2 Batch 42.54 — static verifier alignment
+
+The supplied `logs_135984096805.zip` stopped before Gradle tasks or connected tests. The only reported failure was a stale source-verifier expectation: it searched for the child text `Check labels`, but the Batch 42.53 test now clicks the stable `image-occlusion-check-labels` Button tag. Updated the existing format-rendering verifier; its local result is 48/48, with Image Occlusion feedback 21/21 and source 31/31. This is a static-verifier repair, not an Android runtime fix or pass. Fresh GitHub Actions execution is required.
+
 # Implementation status — V3.2 Batch 42.53 (2026-12-18)
 
 ## V3.2 Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair

@@ -1,3 +1,7 @@
+## V3.2 Batch 42.54 — format-rendering verifier alignment (2026-12-18)
+
+Updated the existing CI-wired format-rendering source verifier to recognize the stable Image Occlusion submit Button tag introduced in Batch 42.53, rather than the obsolete child-text click token. Local format-rendering checks pass 48/48. The supplied CI run stopped before Gradle/Android execution; runtime acceptance remains pending. No production behavior changed.
+
 ## V3.2 Batch 42.53 — Image Occlusion Practice-mode test repair (2026-12-18)
 
 Corrected the Image Occlusion Compose regression fixture to serve Practice mode's `All` queue, explicitly select Practice through the Study options menu, and click the tagged submit Button rather than its child Text. Strict feedback assertions remain. Android CI rerun pending; no production behavior changed.
