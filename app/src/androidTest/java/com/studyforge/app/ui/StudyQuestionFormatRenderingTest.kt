@@ -375,8 +375,16 @@ class StudyQuestionFormatRenderingTest {
             }
         )
         composeRule.onNodeWithText("Show answer").assertExists()
+        // Optional content is loaded asynchronously after the base question becomes ready.
+        // Wait for the failure notice before asserting its retry affordance; otherwise this
+        // test races the optional-content coroutine on a fast/slow emulator.
+        composeRule.waitUntil(timeoutMillis = 10_000L) {
+            composeRule.onAllNodesWithText(
+                "Some additional question content could not be loaded.",
+                substring = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
         composeRule.onNodeWithTag("study-question-content-retry").assertExists()
-        composeRule.onNodeWithText("Some additional question content could not be loaded.", substring = true).assertExists()
         composeRule.onNodeWithText("Retry additional content").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000L) {
             composeRule.onAllNodesWithText("Additional definition details loaded after retry.", substring = true)
@@ -610,11 +618,18 @@ class StudyQuestionFormatRenderingTest {
         // This is explicitly a Practice-mode interaction test. The shared renderer starts in
         // Due mode by default, so select Practice through the same overflow menu used in-app.
         composeRule.onNodeWithContentDescription("Open study options").performClick()
+        // First prove the popup itself opened, then select the clickable menu item in the
+        // merged tree. This separates popup-opening failures from item-tag/semantics failures.
         composeRule.waitUntil(timeoutMillis = 5_000L) {
-            composeRule.onAllNodesWithTag("study-mode-option-Practice", useUnmergedTree = true)
+            composeRule.onAllNodesWithText("Study mode", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true).performClick()
+        composeRule.onNodeWithText("Study mode", substring = true).assertExists()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithTag("study-mode-option-Practice")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithTag("study-mode-option-Practice").performClick()
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithText(
                 "Practice mode never changes your FSRS schedule or review history.",
