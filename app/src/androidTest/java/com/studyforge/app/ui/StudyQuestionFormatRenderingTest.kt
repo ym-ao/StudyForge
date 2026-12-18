@@ -85,7 +85,7 @@ class StudyQuestionFormatRenderingTest {
                     studySection = "Review",
                     onStudySectionChange = {},
                     createStudyQueueIds = { query: StudyQueueQuery, _ ->
-                        if (query.mode == "DueNew" && includeInInitialQueue) listOf(question.id) else emptyList()
+                        if (query.mode in setOf("DueNew", "All") && includeInInitialQueue) listOf(question.id) else emptyList()
                     },
                     loadStudyQueueCards = loadStudyQueueCardsOverride ?: { ids -> listOf(question).filter { it.id in ids } },
                     newReviewedToday = 0,
@@ -607,6 +607,16 @@ class StudyQuestionFormatRenderingTest {
             altText = "Sample cell diagram"
         )
         renderReviewQuestion(question, "Label each numbered region", blocks = listOf(image))
+        // This is explicitly a Practice-mode interaction test. The shared renderer starts in
+        // Due mode by default, so select Practice through the same overflow menu used in-app.
+        composeRule.onNodeWithContentDescription("Open study options").performClick()
+        composeRule.onNodeWithText("Practice", useUnmergedTree = true).performClick()
+        composeRule.waitUntil(timeoutMillis = 5_000L) {
+            composeRule.onAllNodesWithText(
+                "Practice mode never changes your FSRS schedule or review history.",
+                substring = true
+            ).fetchSemanticsNodes().isNotEmpty()
+        }
         val firstAnswerField = composeRule.onNodeWithContentDescription("Answer for diagram region 1, R1")
         val secondAnswerField = composeRule.onNodeWithContentDescription("Answer for diagram region 2, R2")
         firstAnswerField.performTextInput("Wrong label")
@@ -616,7 +626,8 @@ class StudyQuestionFormatRenderingTest {
         composeRule.waitForIdle()
         firstAnswerField.assertTextContains("Wrong label", substring = true)
         secondAnswerField.assertTextContains("Cell membrane", substring = true)
-        val checkLabelsButton = composeRule.onNodeWithText("Check labels")
+        // Target the actual clickable Button node, not its child Text semantics node.
+        val checkLabelsButton = composeRule.onNodeWithTag("image-occlusion-check-labels")
         checkLabelsButton.assertIsEnabled()
         checkLabelsButton.performClick()
         composeRule.onRoot().printToLog("IMAGE_OCCLUSION_IMMEDIATELY_AFTER_SUBMIT")

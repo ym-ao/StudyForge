@@ -1,3 +1,9 @@
+# Roadmap — current focus: V3.2 Batch 42.53
+
+## Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair
+
+The latest Actions log confirms the APK/DEX gate passed and 113/114 connected tests passed. Source review found the remaining test's mode/fixture mismatch and that it clicked the child Text instead of the tagged Button. Batch 42.53 corrects the Practice queue fixture, selects Practice through the real menu, and targets the tagged submit button. Run GitHub Actions on this exact ZIP and require all 114 connected tests to pass; Android runtime acceptance is not yet claimed. Physical-device acceptance remains V3.10.
+
 # Roadmap — current focus: V3.2 Batch 42.52
 
 ## Batch 42.52 — Image Occlusion unmerged-tag wait and failure evidence

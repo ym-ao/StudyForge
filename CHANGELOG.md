@@ -1,3 +1,7 @@
+## V3.2 Batch 42.53 — Image Occlusion Practice-mode test repair (2026-12-18)
+
+Corrected the Image Occlusion Compose regression fixture to serve Practice mode's `All` queue, explicitly select Practice through the Study options menu, and click the tagged submit Button rather than its child Text. Strict feedback assertions remain. Android CI rerun pending; no production behavior changed.
+
 ## V3.2 Batch 42.49 — connected-test diagnostics (2026-12-13)
 
 Added rendered Compose text semantics to the Image Occlusion connected-test failure message so GitHub Actions logs expose the actual post-submit feedback. No production behavior changed.

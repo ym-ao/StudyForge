@@ -1,3 +1,13 @@
+# Build and verification status — V3.2 Batch 42.53 (2026-12-18)
+
+## Batch 42.53 verification status
+
+- Inspected `logs_133432344044.zip`: Android-test Kotlin compilation, lint, JVM unit-test task, target/instrumentation APK assembly and the instrumentation APK `Intrinsics` DEX gate succeeded. The Android 15 emulator executed **114 connected tests: 113 passed, 1 failed**. The sole failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`.
+- The failure semantics snapshot still contained `Check labels` after the test called `onNodeWithText("Check labels").performClick()`. Source review found two test-contract mismatches: the test title claimed Practice while the shared renderer remained in default Due mode, and the helper queue callback only returned the fixture for `DueNew` instead of Practice's `All` query. The test also clicked the child Text node rather than the button's stable tag.
+- Batch 42.53 makes the fixture serve both `DueNew` and `All`, explicitly selects Practice via the actual Study overflow menu and waits for the Practice-mode notice, then performs the submit action on `image-occlusion-check-labels`. Existing grading and per-region feedback assertions remain strict.
+- Local checks are source/static only; Gradle, Android SDK and ADB are unavailable here. The Batch 42.53 Android build and connected suite have **not** been run. Do not claim 114/114 until the matching GitHub Actions reports prove it.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Device acceptance remains V3.10.
+
 # Build and verification status — V3.2 Batch 42.52 (2026-12-14)
 
 ## Batch 42.52 verification status

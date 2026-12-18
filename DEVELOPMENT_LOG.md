@@ -1,3 +1,9 @@
+# Development log — V3.2 Batch 42.53 (2026-12-18)
+
+## V3.2 Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair (2026-12-18)
+
+Inspected `logs_133432344044.zip`: Android-test Kotlin compilation, lint, JVM unit-test task, target/instrumentation APK assembly and instrumentation DEX verification succeeded; 114 Android 15 connected tests ran with 113 passed and one Image Occlusion Practice feedback test failed. Its semantics snapshot retained the `Check labels` action after the test clicked the child text node. Re-inspection found the shared test helper left the screen in Due mode despite the Practice test name, and its queue fixture did not supply a question for the `All` query used by Practice. Corrected the fixture to support `DueNew` and `All`, selected Practice via the real overflow menu and waited for its mode indicator, and targeted the stable tagged submit Button. Existing strict count, per-region feedback and retained-input assertions remain. No production behavior, schema, scheduler, signing or plan change. Local static verification only; Android CI must run on the exact ZIP.
+
 # Development log — V3.2 Batch 42.52 (2026-12-14)
 
 ## V3.2 Batch 42.51 — Image Occlusion submit-state diagnostics (2026-12-14)

@@ -1,3 +1,9 @@
+# Implementation status — V3.2 Batch 42.53 (2026-12-18)
+
+## V3.2 Batch 42.53 — Image Occlusion Practice-mode and submit-target regression repair
+
+The Batch 42.52 GitHub Actions log shows the instrumentation DEX gate passed and 113/114 connected tests passed. The sole failure's semantics still showed the submit action after a text-node click. The test had not selected Practice mode, and its helper did not return the question for Practice's `All` query. Batch 42.53 corrects the fixture, selects Practice through the actual overflow menu, waits for the Practice indicator, and clicks the stable tagged Button node. Strict grading/per-region assertions remain. No production grading or scheduler code changed. Static verification only; fresh GitHub Actions execution is required.
+
 # Implementation status — V3.2 Batch 42.52 (2026-12-14)
 
 ## V3.2 Batch 42.52 — Image Occlusion unmerged-tag wait and failure evidence
