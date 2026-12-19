@@ -14,6 +14,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.onAllNodes
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
@@ -635,24 +637,24 @@ class StudyQuestionFormatRenderingTest {
         fun waitForImageOcclusionStage(stage: String, condition: () -> Boolean) {
             val wait = runCatching { composeRule.waitUntil(timeoutMillis = 5_000L, condition = condition) }
             if (wait.isFailure) {
+                // DropdownMenu is hosted in a separate popup semantics root. Capture every
+                // root so a timeout can distinguish a missing popup from a selector mismatch.
                 val snapshot = runCatching {
-                    collectStageSemantics(composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode())
+                    composeRule.onAllNodes(isRoot(), useUnmergedTree = true)
+                        .fetchSemanticsNodes()
+                        .flatMap(::collectStageSemantics)
                         .distinct().joinToString(" | ")
-                }.getOrDefault("<semantics snapshot unavailable>")
+                }.getOrDefault("<all-root semantics snapshot unavailable>")
                 throw AssertionError("Timed out waiting for Image Occlusion stage '$stage'; semantics: $snapshot")
             }
         }
         // This is explicitly a Practice-mode interaction test. The shared renderer starts in
         // Due mode by default, so select Practice through the same overflow menu used in-app.
         composeRule.onNodeWithContentDescription("Open study options").performClick()
-        // First prove the popup itself opened, then select the clickable menu item in the
-        // merged tree. Each boundary now reports its own stage if it times out.
-        waitForImageOcclusionStage("Study mode popup heading") {
-            composeRule.onAllNodesWithText("Study mode", substring = true)
-                .fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("Study mode", substring = true).assertExists()
-        waitForImageOcclusionStage("tagged Practice menu item") {
+        // The disabled "Study mode" heading is presentation, not an actionable menu item,
+        // and its text semantics are not a reliable popup-open checkpoint. Wait for the actual
+        // tagged Practice action. DropdownMenu has its own semantics root, included in failures.
+        waitForImageOcclusionStage("tagged Practice menu item in study-options popup") {
             composeRule.onAllNodesWithTag("study-mode-option-Practice")
                 .fetchSemanticsNodes().isNotEmpty()
         }

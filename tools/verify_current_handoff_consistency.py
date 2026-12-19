@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.58"
+BATCH = "V3.2 Batch 42.59"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -84,14 +84,14 @@ check("Batch 42.55 Practice selection uses stable tagged menu item", 'onNodeWith
 check("Batch 42.53 queue fixture returns the question for Practice's All query", 'query.mode in setOf("DueNew", "All") && includeInInitialQueue' in ui_test_source)
 check("Batch 42.54 format-rendering verifier follows the tagged Image Occlusion submit Button", '"image-occlusion-check-labels"' in (ROOT / "tools/verify_study_format_rendering.py").read_text() and '"Check labels"' not in (ROOT / "tools/verify_study_format_rendering.py").read_text())
 check("Batch 42.55 handoff records the 113/114 connected-test result", "113 passed, 1 failed" in handoff and "study-mode-option-Practice" in handoff)
-check("Batch 42.56 distinguishes the Study-mode popup from item semantics before selection", 'onNodeWithText("Study mode", substring = true).assertExists()' in ui_test_source and 'onNodeWithTag("study-mode-option-Practice").performClick()' in ui_test_source and 'onAllNodesWithTag("study-mode-option-Practice")' in ui_test_source)
+check("Batch 42.56 popup-heading checkpoint is documented historically and Batch 42.59 waits for the actionable item", 'Study mode popup heading' in handoff and 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")' in ui_test_source and 'onNodeWithTag("study-mode-option-Practice").performClick()' in ui_test_source and 'onAllNodes(isRoot(), useUnmergedTree = true)' in ui_test_source)
 check("Batch 42.56 optional-content retry test waits for the asynchronous failure notice", 'waitUntil(timeoutMillis = 10_000L)' in ui_test_source and 'Some additional question content could not be loaded.' in ui_test_source and 'onNodeWithTag("study-question-content-retry").assertExists()' in ui_test_source)
 
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)
 check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.performClick()' in ui_test_source)
 
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.58 (2026-12-19)")
+check("development log heading identifies current batch", log.splitlines()[0] == "# Development log — V3.2 Batch 42.59 (2026-12-19)")
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())

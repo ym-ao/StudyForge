@@ -4,11 +4,11 @@ StudyForge is an offline-first Android question library and learning app built w
 
 ## Current source baseline
 
-- Development baseline: **V3.2 Batch 42.58** (2026-12-19).
+- Development baseline: **V3.2 Batch 42.59** (2026-12-19).
 
 - App identity: **2.1.24**, version code **28**.
 - Room schema: **17**; JSON backup schema: **15**.
-- Current development line: **V3.2, Batch 42.58**. The latest supplied Actions run executed 114 connected tests: 113 passed and 1 Image Occlusion Practice test timed out. Batch 42.58 adds stage-specific timeout diagnostics and semantics snapshots to identify the exact failing UI transition; GitHub Actions must validate this change. V3 remains incomplete and unreleased; V3.5/V3.9 Android checkpoints and V3.10 physical-device acceptance remain mandatory.
+- Current development line: **V3.2, Batch 42.59**. The latest supplied Actions run executed 114 connected tests: 113 passed and 1 Image Occlusion Practice test timed out. Batch 42.59 replaces the disabled popup-heading checkpoint with the actionable tagged Practice menu item and captures all Compose semantics roots on timeout; GitHub Actions must validate this change. V3 remains incomplete and unreleased; V3.5/V3.9 Android checkpoints and V3.10 physical-device acceptance remain mandatory.
 - V3 is **not accepted or released**. Android compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions confirmation, and final device acceptance remain required.
 - Heavy Android verification checkpoints remain V3.5 and V3.9; consolidated phone acceptance remains V3.10.
 - V4 is planning-only.

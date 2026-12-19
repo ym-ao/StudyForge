@@ -1,11 +1,10 @@
-## Current focus — V3.2 Batch 42.58
+## Current focus — V3.2 Batch 42.59
 
-- Inspected the supplied `logs_136155975396.zip` (`0_build.txt`, 967 KB; no connected-test XML/HTML report was included). The Android 15 emulator executed all **114 connected tests: 113 passed, 1 failed**. The only failure was `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, with `ComposeTimeoutException: Condition still not satisfied after 5000 ms`. The optional-content retry test passed in this run.
-- The available log does not identify which `waitUntil` in the Image Occlusion test timed out and contains no semantic snapshot for the pre-submission waits. The current test has separate waits for the Study mode popup heading, tagged Practice item and Practice-mode notice; therefore the exact failed stage and underlying UI/runtime cause remain **unconfirmed**. This is not evidence of a production grading defect.
-- Added a named wait helper for those three stages. On timeout it now reports the exact stage and a recursively collected unmerged Compose semantics snapshot. The post-submit feedback wait and strict 1-of-2/per-region grading assertions remain unchanged. No production Kotlin or app behavior changed.
-- Updated the existing CI-wired format-rendering verifier to require the named diagnostic stages and snapshot path. Added the confirmed diagnostics gap to `COMMON_BUGS.md`; future multi-stage Compose waits must report which stage failed and relevant semantics.
-- This environment cannot run the Android Gradle/emulator toolchain, so this batch has source-level checks only. Run GitHub Actions on the exact Batch 42.58 ZIP. If it fails, the new stage label and semantics snapshot should identify whether the popup, menu item, Practice notice or later feedback transition is missing.
-- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling and original plan checksum remain unchanged. Physical-device acceptance remains deferred until V3.10.
+- Inspected the supplied `StudyForge-android-connected-test-reports.zip` from Batch 42.58. Android 15 executed **114 connected tests: 113 passed, 1 failed**. The sole failure was `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, which timed out at the disabled `Study mode` popup-heading text checkpoint.
+- The prior diagnostic snapshot inspected only the main Compose root. Because `DropdownMenu` content is hosted in a separate popup semantics root, the snapshot could not establish whether the popup opened. No production popup or grading defect is confirmed.
+- Batch 42.59 removes the brittle heading checkpoint, waits directly for the actionable `study-mode-option-Practice` tag, and captures all Compose semantics roots on timeout. Strict Practice-mode and per-region grading assertions remain unchanged. No production behavior changed.
+- Source checks: format rendering **50/50**, Image Occlusion feedback **21/21**, handoff consistency **163/163**, CI Python inventory **4/4 (201 unique commands)**, CI verification architecture **9/9**, and Python `compileall` passed. A broad sweep of all CI Python verifiers exceeded the local execution time limit and is not claimed as passed.
+- This environment cannot run the Android Gradle/emulator toolchain. Run GitHub Actions on the exact Batch 42.59 ZIP; Android runtime success is not yet claimed. Physical-device acceptance remains deferred until V3.10.
 
 ## Current focus — V3.2 Batch 42.56
 

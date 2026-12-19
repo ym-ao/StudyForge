@@ -1,4 +1,8 @@
-# Changelog — current source V3.2 Batch 42.58
+# Changelog — current source V3.2 Batch 42.59
+
+## V3.2 Batch 42.59 — use actionable popup semantics and capture all Compose roots (2026-12-19)
+
+Replaced the disabled `Study mode` heading checkpoint with a wait for the actual tagged Practice menu action. Expanded timeout snapshots to include all Compose semantics roots, including the separate `DropdownMenu` popup root. Preserved the strict Image Occlusion Practice feedback assertions. Added the confirmed lesson to `COMMON_BUGS.md`. No production behavior changed; Android CI validation is pending.
 
 ## V3.2 Batch 42.58 — add stage-specific Image Occlusion Compose timeout diagnostics (2026-12-19)
 

@@ -78,3 +78,11 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Fix:** Batch 42.58 wraps the popup-heading, tagged Practice-item and Practice-notice waits in a named stage helper that reports a recursively collected unmerged semantics snapshot on timeout. The existing post-submit feedback diagnostics and strict grading assertions remain.
 - **Prevention:** Every multi-stage Compose UI test must name asynchronous wait stages and include relevant semantics in timeout failures. Do not change production behavior or relax assertions until the stage and actual UI state are known.
 - **Evidence:** `logs_136155975396.zip`, `0_build.txt`, `:app:connectedDebugAndroidTest`; `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`; V3.2 Batch 42.58.
+
+
+### 2026-12-19 — Disabled popup heading is an unreliable Compose test checkpoint
+- **Symptom:** Batch 42.58 failed `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` at the `Study mode popup heading` wait. The captured main-root semantics contained the `Open study options` trigger but did not show popup content.
+- **Root cause:** The test used the disabled, presentation-only `Study mode` heading as its popup-open checkpoint. The evidence confirms that this selector did not resolve; it does **not** establish whether the popup itself failed to open, because the old diagnostic snapshot inspected only the main semantics root and omitted the separate `DropdownMenu` popup root.
+- **Fix:** Batch 42.59 removes the heading-text checkpoint and waits directly for the actionable, stable `study-mode-option-Practice` tag. Timeout diagnostics now collect every Compose semantics root, including popup roots.
+- **Prevention:** For Compose popups, synchronize on the actionable tagged item rather than a disabled heading or decorative label. When diagnosing popup failures, capture all semantics roots, not only `onRoot()`. Preserve the subsequent Practice notice and strict grading assertions.
+- **Evidence:** Batch 42.58 connected-test report `TEST-emulator-5554 - 15-_app-.xml` and `logcat-com.studyforge.app.ui.StudyQuestionFormatRenderingTest-imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback.txt`; Batch 42.59 source change. The underlying production popup behavior remains unconfirmed until a fresh emulator run.
