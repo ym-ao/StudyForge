@@ -615,22 +615,49 @@ class StudyQuestionFormatRenderingTest {
             altText = "Sample cell diagram"
         )
         renderReviewQuestion(question, "Label each numbered region", blocks = listOf(image))
+        // Give every asynchronous UI boundary a named failure and a semantic snapshot. A bare
+        // ComposeTimeoutException does not identify which of several waits failed in CI output.
+        fun collectStageSemantics(node: SemanticsNode): List<String> {
+            val values = buildList {
+                runCatching { node.config[SemanticsProperties.Text].map { it.text } }
+                    .getOrDefault(emptyList()).forEach { add("Text=$it") }
+                runCatching { node.config[SemanticsProperties.EditableText].text }
+                    .getOrNull()?.let { add("EditableText=$it") }
+                runCatching { node.config[SemanticsProperties.ContentDescription].joinToString() }
+                    .getOrNull()?.takeIf { it.isNotBlank() }?.let { add("ContentDescription=$it") }
+                runCatching { node.config[SemanticsProperties.StateDescription] }
+                    .getOrNull()?.let { add("StateDescription=$it") }
+                runCatching { node.config[SemanticsProperties.TestTag] }
+                    .getOrNull()?.let { add("TestTag=$it") }
+            }
+            return values + node.children.flatMap(::collectStageSemantics)
+        }
+        fun waitForImageOcclusionStage(stage: String, condition: () -> Boolean) {
+            val wait = runCatching { composeRule.waitUntil(timeoutMillis = 5_000L, condition = condition) }
+            if (wait.isFailure) {
+                val snapshot = runCatching {
+                    collectStageSemantics(composeRule.onRoot(useUnmergedTree = true).fetchSemanticsNode())
+                        .distinct().joinToString(" | ")
+                }.getOrDefault("<semantics snapshot unavailable>")
+                throw AssertionError("Timed out waiting for Image Occlusion stage '$stage'; semantics: $snapshot")
+            }
+        }
         // This is explicitly a Practice-mode interaction test. The shared renderer starts in
         // Due mode by default, so select Practice through the same overflow menu used in-app.
         composeRule.onNodeWithContentDescription("Open study options").performClick()
         // First prove the popup itself opened, then select the clickable menu item in the
-        // merged tree. This separates popup-opening failures from item-tag/semantics failures.
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
+        // merged tree. Each boundary now reports its own stage if it times out.
+        waitForImageOcclusionStage("Study mode popup heading") {
             composeRule.onAllNodesWithText("Study mode", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithText("Study mode", substring = true).assertExists()
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
+        waitForImageOcclusionStage("tagged Practice menu item") {
             composeRule.onAllNodesWithTag("study-mode-option-Practice")
                 .fetchSemanticsNodes().isNotEmpty()
         }
         composeRule.onNodeWithTag("study-mode-option-Practice").performClick()
-        composeRule.waitUntil(timeoutMillis = 5_000L) {
+        waitForImageOcclusionStage("Practice-mode explanatory notice") {
             composeRule.onAllNodesWithText(
                 "Practice mode never changes your FSRS schedule or review history.",
                 substring = true

@@ -1,4 +1,9 @@
-# Changelog — current source V3.2 Batch 42.55
+# Changelog — current source V3.2 Batch 42.58
+
+## V3.2 Batch 42.58 — add stage-specific Image Occlusion Compose timeout diagnostics (2026-12-19)
+
+Added stage-specific timeout messages and unmerged semantics snapshots to the three pre-submission Image Occlusion Practice UI waits. This identifies which transition is missing without weakening the existing feedback/grading assertions or changing production behavior. Added the confirmed diagnostics gap to `COMMON_BUGS.md` and extended the existing CI source verifier. Android CI validation is pending.
+
 
 ## V3.2 Batch 42.55 — stabilize Practice-mode menu selection in Image Occlusion UI test (2026-12-18)
 

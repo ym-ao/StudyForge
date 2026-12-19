@@ -63,6 +63,7 @@ checks = {
     "Compose test helpers use rule and collection members without invalid imports": "import androidx.compose.ui.test.waitUntil" not in ui_test and "import androidx.compose.ui.test.fetchSemanticsNodes" not in ui_test,
 }
 checks["Practice mode selection uses a stable tagged menu item"] = 'study-mode-option-$item' in study and 'study-mode-option-Practice' in ui_test
+checks["Image Occlusion Practice waits identify the exact timed-out UI stage and include semantics"] = all(token in ui_test for token in ["waitForImageOcclusionStage(\"Study mode popup heading\")", "waitForImageOcclusionStage(\"tagged Practice menu item\")", "waitForImageOcclusionStage(\"Practice-mode explanatory notice\")", "Timed out waiting for Image Occlusion stage", "collectStageSemantics"])
 
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)

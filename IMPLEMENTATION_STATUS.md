@@ -1,4 +1,4 @@
-## Latest update — V3.2 Batch 42.56 (2026-12-19)
+## Latest update — V3.2 Batch 42.58 (2026-12-19)
 
 ## V3.2 Batch 42.56 — stabilize Study-mode selection and optional-content retry UI tests (2026-12-19)
 
@@ -447,3 +447,8 @@ The saved-session collection rollback test already compares the reopened Room ro
 - Focused verification passed: backup cross-record 15/15, optional recovery 66/66, preset reconciliation 13/13, handoff consistency 18/18, current V2 source integrity, schema-12 compatibility, bulk collection and bulk selection checks. Kotlin helper compile and JVM smoke 3/3; Python compileall passed.
 - Broad CI static verifier sweep timed out at 300 seconds. Android compilation, JUnit, Room instrumentation, lint, APK assembly, CI, emulator and device acceptance remain unverified. V3.5/V3.9/V3.10 gates remain in force.
 - App version 2.1.24/code 28, Room schema 17, backup schema 15, migrations, FSRS/scheduling, signing, offline-first behavior and original plan checksum remain unchanged.
+
+
+## V3.2 Batch 42.58 update (2026-12-19)
+
+The latest supplied Android 15 CI run executed 114 connected tests: 113 passed and one Image Occlusion Practice test timed out after five seconds. The log does not identify which of the test's multiple Compose waits failed, and the optional-content retry test passed. Batch 42.58 adds named wait-stage diagnostics and a recursive unmerged semantics snapshot to the popup-heading, Practice-item and Practice-notice waits. The existing strict post-submit grading assertions are preserved. Focused source verification passed 50/50, handoff consistency passed 163/163, Python tool compilation passed, and the original plan checksum is unchanged. Android/Kotlin compilation and emulator tests have not been run locally; exact Batch 42.58 GitHub Actions validation is required.

@@ -71,3 +71,10 @@ Add entries below using this format:
 ```
 
 Do not delete older confirmed entries merely because a later batch fixes them. Mark a pattern as superseded only when its prevention rule genuinely changes.
+
+### 2026-12-19 — Compose timeout did not identify which UI wait failed
+- **Symptom:** GitHub Actions reported `ComposeTimeoutException: Condition still not satisfied after 5000 ms` for `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, but the build log did not identify which of several sequential `waitUntil` calls timed out. The run completed 114 connected tests with 113 passed and 1 failed.
+- **Root cause:** The test used multiple raw five-second Compose waits without stage-specific failure messages or a semantics snapshot on the pre-submission waits. The underlying UI/runtime cause of the timeout is **not yet established**; this is a confirmed test-diagnostics gap, not proof of a production defect.
+- **Fix:** Batch 42.58 wraps the popup-heading, tagged Practice-item and Practice-notice waits in a named stage helper that reports a recursively collected unmerged semantics snapshot on timeout. The existing post-submit feedback diagnostics and strict grading assertions remain.
+- **Prevention:** Every multi-stage Compose UI test must name asynchronous wait stages and include relevant semantics in timeout failures. Do not change production behavior or relax assertions until the stage and actual UI state are known.
+- **Evidence:** `logs_136155975396.zip`, `0_build.txt`, `:app:connectedDebugAndroidTest`; `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`; V3.2 Batch 42.58.
