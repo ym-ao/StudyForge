@@ -64,6 +64,7 @@ checks = {
 }
 checks["Practice mode selection uses a stable tagged menu item"] = 'study-mode-option-$item' in study and 'study-mode-option-Practice' in ui_test
 checks["Image Occlusion Practice waits target the actionable menu item and include popup-root diagnostics"] = all(token in ui_test for token in ["waitForImageOcclusionStage(\"tagged Practice menu item in study-options popup\")", "waitForImageOcclusionStage(\"Practice-mode explanatory notice\")", "Timed out waiting for Image Occlusion stage", "collectStageSemantics", "onAllNodes(isRoot(), useUnmergedTree = true)", "DropdownMenu is hosted in a separate popup semantics root"])
+checks["Compose onAllNodes is called through the test rule and is not imported as a top-level symbol"] = "import androidx.compose.ui.test.onAllNodes\n" not in ui_test and "composeRule.onAllNodes(isRoot(), useUnmergedTree = true)" in ui_test
 
 for name, passed in checks.items():
     print(("PASS" if passed else "FAIL") + ": " + name)

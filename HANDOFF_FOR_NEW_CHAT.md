@@ -1,3 +1,12 @@
+## V3.2 Batch 42.60 — remove invalid Compose test API import (2026-12-20)
+
+- Inspected `logs_136515669687.zip` from the Batch 42.59 workflow. The run failed before emulator execution at `:app:compileDebugAndroidTestKotlin`; Kotlin reported `Unresolved reference 'onAllNodes'` at line 17 of `StudyQuestionFormatRenderingTest.kt`. No connected-test results were produced by this run.
+- Confirmed the source already invokes the API through the rule as `composeRule.onAllNodes(isRoot(), useUnmergedTree = true)`. The separate `import androidx.compose.ui.test.onAllNodes` line is invalid because this API is exposed as a test-rule member, not a top-level symbol in the project's Compose UI-test API.
+- Removed only the invalid import. Preserved the all-popup-roots semantics snapshot and all Image Occlusion interaction/grading assertions. Extended the existing `verify_study_format_rendering.py` guard to prevent reintroducing the invalid import while requiring the rule-member call.
+- Added the compiler/import lesson to `COMMON_BUGS.md`. Updated the handoff, project baseline, implementation/build status, roadmap, development log, changelog and README. No production Kotlin, grading, queue, FSRS/scheduling, Room/backup schema, app version, package/signing identity or original plan changed.
+- This environment cannot run the Android Gradle/emulator toolchain. Static verifiers can establish source-contract consistency only; the exact Batch 42.60 GitHub Actions run must confirm Android-test Kotlin compilation, APK assembly and all 114 connected tests. Android runtime success is **not claimed**.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 ## V3.2 Batch 42.59 — use actionable popup semantics and capture all Compose roots (2026-12-19)
 
 - Inspected the supplied `StudyForge-android-connected-test-reports.zip` from the Batch 42.58 GitHub Actions run. Android 15 executed **114 connected tests: 113 passed, 1 failed**. The only failure was `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, which timed out at `Study mode popup heading`. The failure snapshot showed the `Open study options` trigger and the underlying question, but not the popup heading.
@@ -41,7 +50,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.59 (2026-12-19) — `StudyForge-V3.2-Batch-42.59-Image-Occlusion-Popup-Selector-Fix.zip`.
+**Current source ZIP:** V3.2 Batch 42.60 (2026-12-20) — `StudyForge-V3.2-Batch-42.60-Compose-Test-Import-Fix.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

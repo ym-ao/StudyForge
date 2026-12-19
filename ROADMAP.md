@@ -1,3 +1,9 @@
+## Current focus — V3.2 Batch 42.60
+
+- Batch 42.60 removes the invalid top-level `onAllNodes` import while preserving `composeRule.onAllNodes(...)` popup-root diagnostics. The existing source verifier now guards against reintroducing the import.
+- The Batch 42.59 workflow failed during Android-test Kotlin compilation before emulator execution. Run GitHub Actions on the exact Batch 42.60 ZIP; do not claim connected-test success until the Android 15 run completes.
+- Physical-device acceptance remains deferred until V3.10.
+
 ## Current focus — V3.2 Batch 42.59
 
 - Inspected the supplied `StudyForge-android-connected-test-reports.zip` from Batch 42.58. Android 15 executed **114 connected tests: 113 passed, 1 failed**. The sole failure was `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, which timed out at the disabled `Study mode` popup-heading text checkpoint.

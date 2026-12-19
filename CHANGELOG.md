@@ -1,4 +1,9 @@
-# Changelog — current source V3.2 Batch 42.59
+# Changelog — current source V3.2 Batch 42.60
+
+## V3.2 Batch 42.60 — remove invalid Compose test API import (2026-12-20)
+
+Removed the invalid top-level `onAllNodes` import while retaining the `composeRule.onAllNodes(...)` member call used for popup-root diagnostics. Added an existing-verifier guard and documented the compiler/import lesson in `COMMON_BUGS.md`. No production behavior changed. Android CI validation is pending.
+
 
 ## V3.2 Batch 42.59 — use actionable popup semantics and capture all Compose roots (2026-12-19)
 
