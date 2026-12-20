@@ -1,4 +1,8 @@
-# Changelog — current source V3.2 Batch 42.60
+# Changelog — current source V3.2 Batch 42.61
+
+## V3.2 Batch 42.61 — instrument the Study options trigger and popup boundary (2026-12-20)
+
+Added stable, non-visual tags to the Study options IconButton and DropdownMenu container. The Image Occlusion Practice test now asserts click semantics on the actual trigger and waits separately for popup visibility and the tagged Practice item. Existing grading assertions remain unchanged. The latest Batch 42.60 run had 113/114 connected tests passing; the underlying popup activation cause is not yet established. Android CI validation for Batch 42.61 is pending.
 
 ## V3.2 Batch 42.60 — remove invalid Compose test API import (2026-12-20)
 

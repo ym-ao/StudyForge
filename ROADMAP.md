@@ -1,4 +1,10 @@
-## Current focus — V3.2 Batch 42.60
+## Current focus — V3.2 Batch 42.61
+
+- Batch 42.60 compiled and assembled both APKs, then Android 15 executed 114 connected tests: 113 passed and 1 failed. The remaining failure is the Image Occlusion Practice test, which did not find the tagged Practice menu item after tapping the Study options trigger. The snapshot showed the trigger but no popup item; the exact cause is not established.
+- Batch 42.61 adds stable test tags to the clickable IconButton and DropdownMenu container. The test asserts click semantics and waits separately for trigger/popup/menu-item stages. Run GitHub Actions on this exact ZIP; do not claim runtime success until all 114 tests pass.
+- Physical-device acceptance remains deferred until V3.10.
+
+## Previous focus — V3.2 Batch 42.60
 
 - Batch 42.60 removes the invalid top-level `onAllNodes` import while preserving `composeRule.onAllNodes(...)` popup-root diagnostics. The existing source verifier now guards against reintroducing the import.
 - The Batch 42.59 workflow failed during Android-test Kotlin compilation before emulator execution. Run GitHub Actions on the exact Batch 42.60 ZIP; do not claim connected-test success until the Android 15 run completes.

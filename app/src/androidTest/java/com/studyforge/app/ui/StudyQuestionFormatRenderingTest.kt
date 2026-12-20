@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -649,10 +650,18 @@ class StudyQuestionFormatRenderingTest {
         }
         // This is explicitly a Practice-mode interaction test. The shared renderer starts in
         // Due mode by default, so select Practice through the same overflow menu used in-app.
-        composeRule.onNodeWithContentDescription("Open study options").performClick()
-        // The disabled "Study mode" heading is presentation, not an actionable menu item,
-        // and its text semantics are not a reliable popup-open checkpoint. Wait for the actual
-        // tagged Practice action. DropdownMenu has its own semantics root, included in failures.
+        // Target the IconButton itself, not its nested icon's content description. Requiring
+        // click semantics makes a bad selector fail immediately instead of silently waiting.
+        val studyOptionsTrigger = composeRule.onNodeWithTag("study-options-overflow-trigger")
+        studyOptionsTrigger.assertHasClickAction()
+        studyOptionsTrigger.performClick()
+        composeRule.waitForIdle()
+        // Separate popup visibility from menu-item lookup. If this fails, the trigger did not
+        // expose the DropdownMenu container; if the next stage fails, inspect item semantics.
+        waitForImageOcclusionStage("study-options popup container") {
+            composeRule.onAllNodesWithTag("study-options-overflow-menu")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
         waitForImageOcclusionStage("tagged Practice menu item in study-options popup") {
             composeRule.onAllNodesWithTag("study-mode-option-Practice")
                 .fetchSemanticsNodes().isNotEmpty()

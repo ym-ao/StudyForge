@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.60"
+BATCH = "V3.2 Batch 42.61"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -86,13 +86,14 @@ check("Batch 42.54 format-rendering verifier follows the tagged Image Occlusion 
 check("Batch 42.55 handoff records the 113/114 connected-test result", "113 passed, 1 failed" in handoff and "study-mode-option-Practice" in handoff)
 check("Batch 42.56 popup-heading checkpoint is documented historically and Batch 42.60 preserves Batch 42.59 actionable-item wait", 'Study mode popup heading' in handoff and 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")' in ui_test_source and 'onNodeWithTag("study-mode-option-Practice").performClick()' in ui_test_source and 'onAllNodes(isRoot(), useUnmergedTree = true)' in ui_test_source)
 check("Batch 42.60 records the invalid onAllNodes import compile failure and guards the rule-member fix", "Unresolved reference 'onAllNodes'" in handoff and "import androidx.compose.ui.test.onAllNodes\n" not in ui_test_source and "composeRule.onAllNodes(isRoot(), useUnmergedTree = true)" in ui_test_source and "Compose onAllNodes is called through the test rule" in (ROOT / "tools/verify_study_format_rendering.py").read_text())
+check("Batch 42.61 targets the clickable Study options trigger and separately waits for popup container and Practice item", all(term in ui_test_source for term in ("studyOptionsTrigger.assertHasClickAction()", "studyOptionsTrigger.performClick()", 'waitForImageOcclusionStage("study-options popup container")', 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")')) and all(term in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text() for term in ('testTag("study-options-overflow-trigger")', 'testTag("study-options-overflow-menu")')) and "Batch 42.61" in handoff)
 check("Batch 42.56 optional-content retry test waits for the asynchronous failure notice", 'waitUntil(timeoutMillis = 10_000L)' in ui_test_source and 'Some additional question content could not be loaded.' in ui_test_source and 'onNodeWithTag("study-question-content-retry").assertExists()' in ui_test_source)
 
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)
 check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.performClick()' in ui_test_source)
 
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0] == "## V3.2 Batch 42.60 — remove invalid Compose test API import (2026-12-20)")
+check("development log heading identifies current batch", log.splitlines()[0] == "## V3.2 Batch 42.61 — instrument the Study options trigger and popup boundary (2026-12-20)")
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())

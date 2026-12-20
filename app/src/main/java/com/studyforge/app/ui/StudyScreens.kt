@@ -623,10 +623,14 @@ fun StudyScreen(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box {
-            IconButton(onClick = { studyOverflowExpanded = true }) {
+            IconButton(
+                modifier = Modifier.testTag("study-options-overflow-trigger"),
+                onClick = { studyOverflowExpanded = true }
+            ) {
                 Icon(Icons.Default.MoreVert, contentDescription = "Open study options")
             }
             DropdownMenu(
+                modifier = Modifier.testTag("study-options-overflow-menu"),
                 expanded = studyOverflowExpanded,
                 onDismissRequest = { studyOverflowExpanded = false }
             ) {
