@@ -1,7 +1,8 @@
-## Current focus — V3.2 Batch 42.68
+## Current focus — V3.2 Batch 42.69
 
 - Batch 42.66 CI built and packaged both APKs and ran 114 Android 15 connected tests: 113 passed, 1 failed at the Image Occlusion Study options trigger Expanded-state checkpoint. The Ordered-mode Room test passed.
-- Batch 42.68 uses a pointer tap on the tagged Study options trigger, retaining the Expanded-state, popup, Practice-item and grading assertions. Root cause remains unknown; this is a targeted interaction diagnostic.
+- Batch 42.68's CI log isolated one instrumentation-test compilation error: the `click()` extension used inside `performTouchInput` was not imported. Batch 42.69 adds only the missing `androidx.compose.ui.test.click` import; the pointer-tap diagnostic and all assertions remain unchanged.
+- This is a test-source compile repair, not evidence of a production regression or a confirmed root cause for the original interaction behaviour. Re-run the exact workflow before changing production code.
 - Run GitHub Actions on the exact Batch 42.68 ZIP and inspect all 114 connected-test XML/logcat results. Do not change production menu behavior without evidence.
 - Preserve V3.10 physical-device acceptance deferral and all protected version/schema/signing/FSRS invariants.
 
