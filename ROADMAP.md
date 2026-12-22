@@ -1,3 +1,10 @@
+## V3.2 Batch 42.64 checkpoint (2026-12-23)
+
+- [x] Repair the stale Study options popup source-verifier token so valid named arguments are accepted.
+- [x] Add explicit static coverage for unmerged popup and Practice-item semantics interactions.
+- [ ] Run the exact Batch 42.64 source through full GitHub Actions, including all 114 connected tests.
+- [ ] Reassess the Room Ordered-mode and Image Occlusion popup runtime failures from actual test reports; no production fix is authorized without evidence.
+
 ## Current focus — V3.2 Batch 42.63
 
 - Run the exact Batch 42.63 ZIP through GitHub Actions.

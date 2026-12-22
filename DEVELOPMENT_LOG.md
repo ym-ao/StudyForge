@@ -1,3 +1,7 @@
+## V3.2 Batch 42.64 — repair popup verifier argument-tolerant matching (2026-12-23)
+
+The supplied Batch 42.63 log failed one static check (52/53) because the verifier expected `onAllNodesWithTag("study-options-overflow-menu")` with no additional arguments. The actual valid Compose call passes `useUnmergedTree = true`, so the exact-string check rejected the source it was intended to validate. Updated the existing check to accept the call with named arguments and added a separate guard requiring the popup container, Practice item lookup and click to use the unmerged semantics tree. `verify_study_format_rendering.py` now passes 54/54 locally. No production code changed. Android runtime gates remain pending the exact Batch 42.64 GitHub Actions run.
+
 ## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
 
 - Revisited both Batch 42.62 failures against the exact Batch 42.62 source. The previous timestamp-default explanation for Ordered mode is disproved: both rows already specify `createdAt = 100L`, but CI still returned the reverse order.

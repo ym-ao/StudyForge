@@ -1,3 +1,7 @@
+## V3.2 Batch 42.64 update (2026-12-23)
+
+The Study options popup source verifier now accepts the valid `onAllNodesWithTag(..., useUnmergedTree = true)` call and separately guards the unmerged popup/item lookup and click. The affected verifier passes 54/54 locally. This is a verifier alignment fix only; it does not establish a Compose popup runtime fix or Room queue ordering fix. Full Android CI validation is pending.
+
 ## V3.2 Batch 42.63 — failure-boundary isolation (2026-12-23)
 
 - Ordered queue: Room read-back assertions now verify the persisted timestamps and shared subject values before repository ordering is tested. The actual cause of the reversed result remains unknown until the next CI run.

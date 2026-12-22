@@ -1,3 +1,26 @@
+## V3.2 Batch 42.64 — repair popup verifier argument-tolerant matching (2026-12-23)
+
+### Exact current source
+- `StudyForge-V3.2-Batch-42.64-Study-Options-Verifier-Fix.zip`
+- Based cumulatively on Batch 42.63. Read this section and `COMMON_BUGS.md` before continuing.
+
+### What changed
+- Fixed the existing `verify_study_format_rendering.py` check for Study options trigger/popup tags. The verifier previously required the popup query to end immediately after the tag string, but the valid Compose call passes `useUnmergedTree = true` as a named argument. It now checks the call prefix without rejecting valid arguments.
+- Added a separate source-contract check that requires the popup container, Practice item lookup and Practice item click to use the unmerged semantics tree.
+- No production UI, Room query, repository, queue ordering, grading, FSRS, scheduling or persistence behavior changed.
+
+### Verification
+- `tools/verify_study_format_rendering.py`: **54/54 passed** locally.
+- Original plan checksum remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Android Gradle, Kotlin compilation, JVM tests, Room/Compose instrumentation, lint, APK assembly and physical-device acceptance were not run here. The supplied Batch 42.63 CI log stopped at this verifier (52/53); this fix only addresses that static verifier mismatch. Queue ordering and popup runtime outcomes remain unverified until CI runs the exact Batch 42.64 ZIP.
+
+### Next actions
+1. Run the full GitHub Actions workflow on Batch 42.64.
+2. Inspect connected-test XML/HTML reports, not only the workflow summary.
+3. If either previously failing runtime test remains, follow its precise failure stage; do not change production code without runtime evidence.
+
+---
+
 ## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
 
 ### Exact current source

@@ -1,3 +1,9 @@
+## [Unreleased] — V3.2 Batch 42.64
+
+- Fixed a false-negative in the Study options Compose source verifier: popup-tag queries with `useUnmergedTree = true` are now accepted.
+- Added a source guard preserving unmerged popup and Practice-item semantics queries.
+- No production behavior changed; Android runtime validation remains pending.
+
 ## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
 
 Added Room read-back assertions to distinguish fixture persistence from Ordered-mode SQL/repository behavior. Updated the Image Occlusion popup test to query tagged popup nodes in the unmerged semantics tree. Corrected the earlier unsupported timestamp root-cause claim in COMMON_BUGS.md. No production SQL, FSRS/scheduling, schema, signing or user-facing menu behavior changed. Batch 42.62 Android 15 CI remains 112/114; Batch 42.63 runtime verification is pending.

@@ -126,3 +126,12 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Popup status:** The Expanded-state checkpoint passes, but the popup container remains absent in the reported semantics. Root cause remains unknown. Batch 42.63 queries popup container and Practice item tags in the unmerged semantics tree to rule out merged-tree selector hiding; this is a test-observation adjustment, not a claimed production fix.
 - **Prevention:** Do not record a root cause from a plausible explanation alone. Separate entity persistence, SQL ordering, repository path and Compose popup rendering into independently observable boundaries. Keep both failures open until runtime evidence demonstrates the failing boundary.
 - **Evidence:** Batch 42.62 Android 15 connected-test report, `logs_136842204728.zip`, 112/114 passed; Batch 42.63 adds focused read-back and unmerged-tree assertions. No Batch 42.63 Android runtime result is available yet.
+
+### 7. Static source verifier can reject a valid call because of optional named arguments
+
+- **Observed:** The Study options popup verifier required the literal token `onAllNodesWithTag("study-options-overflow-menu")`. The valid Compose test call includes `useUnmergedTree = true`, so the check failed despite the tag and call being present.
+- **Root cause:** The verifier encoded an exact call spelling rather than validating the intended call contract and its named argument.
+- **Fix:** Match the call prefix in the existing tag check, then separately require the intended unmerged-tree arguments for popup and Practice-item lookup/click.
+- **Prevention:** For source contracts, distinguish required identifiers from optional/named arguments. Keep a dedicated assertion for any argument that is behaviorally important; do not weaken the contract to a bare substring.
+- **Evidence:** V3.2 Batch 42.64; `tools/verify_study_format_rendering.py` (54/54 local checks).
+

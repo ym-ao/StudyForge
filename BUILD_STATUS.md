@@ -1,3 +1,11 @@
+## V3.2 Batch 42.64 — repair popup verifier argument-tolerant matching (2026-12-23)
+
+- The supplied Batch 42.63 CI log stopped before Gradle/Android tests at `verify_study_format_rendering.py`: 52/53 checks passed. The only failure was `Study options trigger and popup expose stable Compose test tags`.
+- Confirmed the source had both tags. The verifier's popup-query token incorrectly required a closing parenthesis immediately after the tag string, while the valid test call supplies `useUnmergedTree = true`. This was a stale source-verifier contract, not evidence of a production popup defect.
+- Updated the existing verifier to accept the named argument and added an explicit check that popup and Practice-item queries/click use the unmerged semantics tree.
+- Local result: **54/54** checks in `verify_study_format_rendering.py` passed.
+- No Android Gradle, Kotlin compilation, JVM, Room/Compose instrumentation, lint, APK or physical-device test was run in this environment. Batch 42.63's earlier Room queue and popup runtime outcomes remain unverified for this source. Run full CI on the exact Batch 42.64 ZIP; do not claim runtime success.
+
 ## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
 
 - Latest completed Android runtime evidence remains Batch 42.62: 112/114 Android 15 connected tests passed; the Ordered queue test and Image Occlusion Practice popup test failed.
