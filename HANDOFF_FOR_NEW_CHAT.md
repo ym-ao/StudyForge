@@ -1,3 +1,14 @@
+## V3.2 Batch 42.62 — distinguish Study options state from Popup rendering; stabilize Ordered-mode fixture (2026-12-21)
+
+- Inspected `logs_136842204728.zip` (`0_build.txt`, `build/system.txt`) for the Batch 42.61 GitHub Actions run. Kotlin/test compilation, lint and APK assembly succeeded. Android 15 executed all **114 connected tests; 112 passed and 2 failed**.
+- Failure 1: `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` timed out at `study-options popup container`. The trigger tag was present and had a click action, but the all-roots semantics snapshot showed no popup container or Practice item. The report does not establish whether the trigger callback updated state or whether the Popup failed to present.
+- Failure 2: `StudyDatabaseRuntimeTest.studyQueueSnapshotAppliesPresetFiltersAndModeOrderingInDatabase` expected `[sq-strong, sq-weak, sq-other]` but received `[sq-weak, sq-strong, sq-other]`. `Ordered` SQL sorts matching subject/chapter/topic rows by `createdAt ASC`, then `id ASC`; the fixture relied on auto-generated timestamps while expecting the ID tie-break. This is a nondeterministic test fixture, not evidence of a production ordering regression.
+- Added a `StateDescription` to the actual Study options trigger that reports `Collapsed`/`Expanded` from `studyOverflowExpanded`. The Compose test now waits for the expanded state before waiting for the Popup container and Practice item. This distinguishes callback/state propagation from Popup presentation without changing the user-facing menu behavior.
+- Made the two Math fixtures in the Ordered-mode Room test use the same explicit `createdAt = 100L`, so the documented ID tie-break deterministically yields `sq-strong` before `sq-weak`. Production SQL and queue ordering are unchanged.
+- Extended the existing CI-wired format-rendering and study-queue verifier contracts. Added both lessons to `COMMON_BUGS.md`. Updated the handoff, build status, implementation status, development log, changelog, roadmap and README. No new CI command was introduced.
+- Source-level verification and ZIP integrity are required for this batch. This environment does not run the Android Gradle/emulator toolchain; Batch 42.62 must be tested by GitHub Actions. Do not claim runtime success until the exact ZIP completes all 114 tests.
+- Protected App 2.1.24/code 28, Room schema 17, backup schema 15, package/signing identity, offline-first behavior, FSRS/scheduling and original `StudyForge_Plan.txt` SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc` remain unchanged. Physical-device acceptance remains deferred until V3.10.
+
 ## V3.2 Batch 42.61 — instrument the Study options trigger and popup boundary (2026-12-20)
 
 - Inspected `logs_136559381791.zip` (`0_build.txt`, `build/system.txt`) from the Batch 42.60 workflow. Android-test Kotlin compilation and target/instrumentation APK assembly succeeded. Android 15 executed **114 connected tests: 113 passed, 1 failed**. The sole failure remains `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timing out while waiting for the tagged Practice item. Its semantics snapshot contains `Open study options` and the underlying question, but no popup item.
@@ -59,7 +70,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.61 (2026-12-20) — `StudyForge-V3.2-Batch-42.61-Study-Options-Popup-Diagnostics.zip`.
+**Current source ZIP:** V3.2 Batch 42.62 (2026-12-21) — `StudyForge-V3.2-Batch-42.62-State-Transition-and-Queue-Fixture-Fix.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

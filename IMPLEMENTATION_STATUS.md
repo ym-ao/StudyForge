@@ -1,3 +1,11 @@
+## V3.2 Batch 42.62 — state-transition diagnostics and deterministic queue test fixture (2026-12-21)
+
+- Batch 42.61 GitHub Actions completed Kotlin/test compilation, lint and APK assembly, then ran 114 Android 15 connected tests: **112 passed, 2 failed**.
+- Image Occlusion Practice still timed out at the Study options Popup container. The trigger exposed a click action, but the captured semantics did not show the Popup. The exact boundary was not yet established.
+- A separate Room test failed because its Ordered-mode fixture relied on generated `createdAt` timestamps while expecting an ID tie-break.
+- Batch 42.62 adds a trigger `StateDescription` checkpoint (`Collapsed`/`Expanded`) before Popup visibility, and sets identical explicit `createdAt = 100L` values for the two Math fixture rows. No production queue SQL or review behavior changes.
+- Static/source checks and ZIP integrity are pending in this handoff. Android runtime verification is pending the exact Batch 42.62 GitHub Actions run. Do not claim 114/114 until CI confirms it.
+
 # Implementation status — V3.2 Batch 42.61 (2026-12-20)
 
 ## V3.2 Batch 42.61 — instrument the Study options trigger and popup boundary (2026-12-20)

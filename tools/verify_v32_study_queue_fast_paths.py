@@ -18,6 +18,7 @@ checks = {
     "runtime_test_covers_due_new_review_and_all": "unfilteredStudyQueueFastPathsPreserveDueAndAllModeSemantics" in tests and all(x in tests for x in ("StudyQueueQuery(mode = \"DueNew\"", "StudyQueueQuery(mode = \"DueReview\"", "StudyQueueQuery(mode = \"All\"")),
     "runtime_test_excludes_numerical_and_future": "fast-numerical" in tests and "fast-future" in tests,
     "runtime_test_covers_stable_ties_and_whitespace_fallback": "fast-due-first-a" in tests and "subject = \" \"" in tests,
+    "ordered_mode_test_uses_explicit_equal_created_at_for_id_tiebreak": 'id = "sq-weak"' in tests and 'id = "sq-strong"' in tests and tests.count("createdAt = 100L, dueAt = 100L") >= 1 and tests.count("createdAt = 100L, dueAt = 200L") >= 1,
 }
 for name, passed in checks.items():
     print(f"{'PASS' if passed else 'FAIL'} {name}")

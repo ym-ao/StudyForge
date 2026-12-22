@@ -624,7 +624,9 @@ fun StudyScreen(
     ) {
         Box {
             IconButton(
-                modifier = Modifier.testTag("study-options-overflow-trigger"),
+                modifier = Modifier.testTag("study-options-overflow-trigger").semantics {
+                    stateDescription = if (studyOverflowExpanded) "Expanded" else "Collapsed"
+                },
                 onClick = { studyOverflowExpanded = true }
             ) {
                 Icon(Icons.Default.MoreVert, contentDescription = "Open study options")

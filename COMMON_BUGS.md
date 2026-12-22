@@ -101,3 +101,21 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Prevention:** For Compose menus, target the actual clickable parent with a stable test tag and assert click semantics. Synchronize separately on popup-container visibility and the required actionable child. Keep diagnostics stage-specific. Do not infer or change production menu behavior until the next runtime report identifies which stage fails.
 - **Evidence:** `logs_136559381791.zip`, `0_build.txt`, `:app:connectedDebugAndroidTest`; 114 tests, 113 passed/1 failed; `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`; V3.2 Batches 42.60–42.61.
 
+
+
+### 2026-12-21 — Ordered-mode Room test relied on generated timestamps for an ID tie-break
+- **Symptom:** Batch 42.61 failed `StudyDatabaseRuntimeTest.studyQueueSnapshotAppliesPresetFiltersAndModeOrderingInDatabase`: expected `[sq-strong, sq-weak, sq-other]`, actual `[sq-weak, sq-strong, sq-other]`.
+- **Root cause:** The production `Ordered` query sorts by subject, chapter, topic, `createdAt ASC`, then `id ASC`. The two fixture rows had the same subject/chapter/topic but used `QuestionEntity.createdAt` defaults (`System.currentTimeMillis()`), so their timestamps were not guaranteed to tie. The test expected the ID tie-break without establishing equal timestamps.
+- **Fix:** Batch 42.62 sets `createdAt = 100L` explicitly on both `sq-weak` and `sq-strong`. The fixture now deliberately reaches the ID tie-break and expects `sq-strong` before `sq-weak`. Production SQL and queue behavior are unchanged.
+- **Prevention:** Any test asserting a secondary or tertiary ordering key must explicitly set all preceding sort keys to equal values. Never rely on wall-clock defaults, insertion timing or same-millisecond execution to create a tie.
+- **Evidence:** `logs_136842204728.zip`, `0_build.txt`, Android 15 `:app:connectedDebugAndroidTest`; failure at `studyQueueSnapshotAppliesPresetFiltersAndModeOrderingInDatabase`; expected `[sq-strong, sq-weak, sq-other]`, actual `[sq-weak, sq-strong, sq-other]`.
+
+
+### 2026-12-21 — Popup trigger click action did not establish that expanded state reached Compose
+- **Symptom:** Batch 42.61 failed `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` while waiting for `study-options popup container`. The trigger was present and had a click action, but the semantics snapshot contained no Popup container or Practice item.
+- **Root cause:** **Not yet established.** `assertHasClickAction()` proves only that the node exposes a click action; it does not prove that `onClick` changed `studyOverflowExpanded` or that the state reached recomposition. The previous test checked Popup visibility without observing the state mutation independently.
+- **Fix:** Batch 42.62 exposes a non-visual `StateDescription` (`Collapsed`/`Expanded`) on the existing trigger based on `studyOverflowExpanded`. The test now waits for `Expanded` before waiting for the Popup container and menu item. No user-facing behavior or menu selection logic was changed.
+- **Prevention:** For state-driven Compose popups, verify the trigger callback's state transition independently from Popup visibility. A click action assertion alone is insufficient. Keep separate waits for trigger state, Popup presentation and actionable menu content; do not change production behavior until the failing boundary is established.
+- **Evidence:** `logs_136842204728.zip`, `0_build.txt`, Android 15 `:app:connectedDebugAndroidTest`; 112/114 passed, 2 failed; `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` timed out at `study-options popup container`.
+
+

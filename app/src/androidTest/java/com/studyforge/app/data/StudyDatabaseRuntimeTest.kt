@@ -670,8 +670,8 @@ class StudyDatabaseRuntimeTest {
         val dao = openDatabase().dao()
         dao.upsertCollection(CollectionEntity("queue-collection", "Queue collection"))
         dao.upsertQuestions(listOf(
-            QuestionEntity(id = "sq-weak", prompt = "Weak", answer = "A", subject = "Math", chapter = "Algebra", topic = "Linear", tagsCsv = "exam,core", difficulty = "Hard", exam = "Board", type = "MCQ", status = "Verified", reviewCount = 3, correctCount = 0, incorrectCount = 3, dueAt = 100L, updatedAt = 100L),
-            QuestionEntity(id = "sq-strong", prompt = "Strong", answer = "B", subject = "Math", chapter = "Algebra", topic = "Linear", tagsCsv = "core", difficulty = "Hard", exam = "Board", type = "MCQ", status = "Verified", reviewCount = 3, correctCount = 3, incorrectCount = 0, dueAt = 200L, updatedAt = 200L),
+            QuestionEntity(id = "sq-weak", prompt = "Weak", answer = "A", subject = "Math", chapter = "Algebra", topic = "Linear", tagsCsv = "exam,core", difficulty = "Hard", exam = "Board", type = "MCQ", status = "Verified", reviewCount = 3, correctCount = 0, incorrectCount = 3, createdAt = 100L, dueAt = 100L, updatedAt = 100L),
+            QuestionEntity(id = "sq-strong", prompt = "Strong", answer = "B", subject = "Math", chapter = "Algebra", topic = "Linear", tagsCsv = "core", difficulty = "Hard", exam = "Board", type = "MCQ", status = "Verified", reviewCount = 3, correctCount = 3, incorrectCount = 0, createdAt = 100L, dueAt = 200L, updatedAt = 200L),
             QuestionEntity(id = "sq-other", prompt = "Other", answer = "C", subject = "Physics", chapter = "Waves", topic = "Sound", tagsCsv = "exam", difficulty = "Easy", exam = "School", type = "Flashcard", status = "Draft", dueAt = 50L, updatedAt = 300L),
             QuestionEntity(id = "sq-numerical", prompt = "Numerical template", answer = "template", type = "Numerical", status = "Verified", dueAt = 25L, updatedAt = 50L)
         ))

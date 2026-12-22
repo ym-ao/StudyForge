@@ -1,3 +1,10 @@
+## Current focus — V3.2 Batch 42.62
+
+- Batch 42.61 Android 15 CI executed 114 tests: 112 passed and 2 failed. One failure is the Image Occlusion Practice menu popup checkpoint; the other is an Ordered-mode Room test whose fixture relied on generated timestamps despite expecting an ID tie-break.
+- Batch 42.62 independently observes the Study options trigger state (`Expanded`/`Collapsed`) before waiting for Popup content, and makes the Ordered-mode fixture deterministic by setting equal explicit `createdAt` timestamps.
+- Run GitHub Actions on the exact Batch 42.62 ZIP. Determine whether the next popup failure occurs at state expansion or Popup presentation. Do not modify production menu or queue behavior without runtime evidence.
+- Target remains 114/114 connected tests passing. Physical-device acceptance remains deferred until V3.10.
+
 ## Current focus — V3.2 Batch 42.61
 
 - Batch 42.60 compiled and assembled both APKs, then Android 15 executed 114 connected tests: 113 passed and 1 failed. The remaining failure is the Image Occlusion Practice test, which did not find the tagged Practice menu item after tapping the Study options trigger. The snapshot showed the trigger but no popup item; the exact cause is not established.

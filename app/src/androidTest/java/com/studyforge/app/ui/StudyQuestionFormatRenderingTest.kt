@@ -656,8 +656,17 @@ class StudyQuestionFormatRenderingTest {
         studyOptionsTrigger.assertHasClickAction()
         studyOptionsTrigger.performClick()
         composeRule.waitForIdle()
-        // Separate popup visibility from menu-item lookup. If this fails, the trigger did not
-        // expose the DropdownMenu container; if the next stage fails, inspect item semantics.
+        // Verify the state mutation independently of Popup semantics. This distinguishes a
+        // trigger callback/recomposition problem from a DropdownMenu window/rendering problem.
+        waitForImageOcclusionStage("study-options trigger expanded state") {
+            composeRule.onAllNodesWithTag("study-options-overflow-trigger", useUnmergedTree = true)
+                .fetchSemanticsNodes().any { node ->
+                    runCatching { node.config[SemanticsProperties.StateDescription] == "Expanded" }
+                        .getOrDefault(false)
+                }
+        }
+        // Separate popup visibility from menu-item lookup. If the state checkpoint passes but
+        // this fails, the trigger changed state and the remaining issue is Popup presentation.
         waitForImageOcclusionStage("study-options popup container") {
             composeRule.onAllNodesWithTag("study-options-overflow-menu")
                 .fetchSemanticsNodes().isNotEmpty()
