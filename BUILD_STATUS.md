@@ -1,3 +1,11 @@
+## V3.2 Batch 42.65 — current verification status (2026-12-23)
+
+# Build and verification status — V3.2 Batch 42.65 (2026-12-23)
+
+- Latest supplied CI evidence is for Batch 42.64 and stopped at the static handoff-consistency verifier: **160/165 checks passed, 5 failed**. It did not reach Gradle compilation, APK assembly or Android connected tests.
+- Batch 42.65 corrects the five stale metadata/source-contract assertions and updates current-source documentation. The local repository-wide handoff-consistency verifier result is recorded after execution; this is not Android runtime evidence.
+- No new CI result exists for the exact Batch 42.65 ZIP yet. Kotlin/Gradle, JVM, Room/Compose connected tests, lint, APK assembly and physical-device acceptance remain unverified for this batch.
+
 ## V3.2 Batch 42.64 — repair popup verifier argument-tolerant matching (2026-12-23)
 
 - The supplied Batch 42.63 CI log stopped before Gradle/Android tests at `verify_study_format_rendering.py`: 52/53 checks passed. The only failure was `Study options trigger and popup expose stable Compose test tags`.
@@ -21,7 +29,7 @@
 - Batch 42.62 adds a trigger `StateDescription` checkpoint (`Collapsed`/`Expanded`) before Popup visibility, and sets identical explicit `createdAt = 100L` values for the two Math fixture rows. No production queue SQL or review behavior changes.
 - Static/source checks and ZIP integrity are pending in this handoff. Android runtime verification is pending the exact Batch 42.62 GitHub Actions run. Do not claim 114/114 until CI confirms it.
 
-# Build and verification status — V3.2 Batch 42.62 (2026-12-21)
+# Build and verification status — V3.2 Batch 42.65 (2026-12-23)
 
 ## V3.2 Batch 42.61 — instrument the Study options trigger and popup boundary (2026-12-20)
 

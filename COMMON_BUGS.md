@@ -59,6 +59,14 @@ This document supplements the authoritative product plan and the detailed histor
 
 ## New confirmed bug entries
 
+### 2026-12-23 — current-source consistency verifier retained stale batch and selector assumptions
+- **Symptom:** Batch 42.64 GitHub Actions stopped in `verify_current_handoff_consistency.py` with 160/165 checks. Five checks rejected the current source: implementation heading date, roadmap current-focus heading, Practice selector semantics, historical popup-heading evidence location/current actionable selector, and development-log heading.
+- **Root cause:** The verifier still hard-coded Batch 42.62 as current and assumed older merged-tree selector syntax. It also searched for a historical popup-heading diagnosis in the handoff after that evidence had been moved to this bug log. These were stale verifier/documentation contracts, not five application defects.
+- **Fix:** Batch 42.65 updates the current-batch and date expectations, validates the current unmerged-tree Practice item query/click, and checks the historical disabled-heading checkpoint in `COMMON_BUGS.md`. The verifier now passes 165/165 locally.
+- **Prevention:** Current-source guards must derive their expected batch/date from the canonical current handoff marker or be updated atomically with every batch. Historical checks must target the document that actually owns the evidence. Selector checks must assert the intended stable tag and semantics-tree mode without requiring obsolete API syntax.
+- **Evidence:** Batch 42.64 `StudyForge-full-log(4).txt`, static verifier result 160/165; Batch 42.65 `tools/verify_current_handoff_consistency.py` 165/165.
+
+
 Add entries below using this format:
 
 ```text

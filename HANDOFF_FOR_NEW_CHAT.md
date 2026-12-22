@@ -1,3 +1,11 @@
+## V3.2 Batch 42.65 — align current-source metadata and historical verifier contracts (2026-12-23)
+
+- The supplied Batch 42.64 CI run failed before Android/Gradle execution: the repository-wide handoff-consistency verifier reported **160/165** checks. Five checks were stale: implementation heading, roadmap current-focus heading, Practice selector contract, historical popup-heading evidence location/current actionable-item selector, and development-log heading.
+- Updated the existing verifier to use Batch 42.65 as the current source, accept the current unmerged-semantics Practice selector/click, and find the historical disabled-heading checkpoint in `COMMON_BUGS.md` where that confirmed diagnostic history is recorded. No meaningful runtime assertion was removed or relaxed.
+- Reconciled current-source markers in the handoff, project plan, implementation status, build status, roadmap and development log. Older batch records remain historical.
+- This is a static-verifier/documentation consistency repair only. It does not fix or claim a fix for the unresolved Room Ordered-mode result or Compose popup runtime behavior.
+- Full Android CI, Kotlin/Gradle, JVM, Room/Compose connected tests, lint, APK assembly and physical-device acceptance were not run locally. The latest supplied Batch 42.64 log stopped at static checks, so Android runtime remains unverified.
+
 ## V3.2 Batch 42.64 — repair popup verifier argument-tolerant matching (2026-12-23)
 
 ### Exact current source
@@ -120,7 +128,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.62 (2026-12-21) — `StudyForge-V3.2-Batch-42.62-State-Transition-and-Queue-Fixture-Fix.zip`.
+**Current source ZIP:** V3.2 Batch 42.65 (2026-12-23) — `StudyForge-V3.2-Batch-42.65-Current-Source-Consistency-Fix.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

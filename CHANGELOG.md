@@ -1,3 +1,8 @@
+## V3.2 Batch 42.65 (2026-12-23)
+- Repaired five stale current-source metadata and historical selector assertions in the CI handoff-consistency verifier.
+- Reconciled current batch headings/source markers across project documentation.
+- No production code or runtime behavior changed.
+
 ## [Unreleased] — V3.2 Batch 42.64
 
 - Fixed a false-negative in the Study options Compose source verifier: popup-tag queries with `useUnmergedTree = true` are now accepted.

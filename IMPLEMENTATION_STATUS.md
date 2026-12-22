@@ -1,4 +1,4 @@
-## V3.2 Batch 42.64 update (2026-12-23)
+## V3.2 Batch 42.65 — align current-source metadata and historical verifier contracts (2026-12-23)
 
 The Study options popup source verifier now accepts the valid `onAllNodesWithTag(..., useUnmergedTree = true)` call and separately guards the unmerged popup/item lookup and click. The affected verifier passes 54/54 locally. This is a verifier alignment fix only; it does not establish a Compose popup runtime fix or Room queue ordering fix. Full Android CI validation is pending.
 
