@@ -1,3 +1,7 @@
+## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
+
+Added Room read-back assertions to distinguish fixture persistence from Ordered-mode SQL/repository behavior. Updated the Image Occlusion popup test to query tagged popup nodes in the unmerged semantics tree. Corrected the earlier unsupported timestamp root-cause claim in COMMON_BUGS.md. No production SQL, FSRS/scheduling, schema, signing or user-facing menu behavior changed. Batch 42.62 Android 15 CI remains 112/114; Batch 42.63 runtime verification is pending.
+
 ## V3.2 Batch 42.62 — state-transition diagnostics and deterministic queue test fixture (2026-12-21)
 
 Added an independent Expanded/Collapsed state checkpoint to distinguish the Study options trigger callback from DropdownMenu presentation. Stabilized the Ordered-mode Room test by explicitly assigning equal `createdAt` values to the two rows that should reach the ID tie-break. Updated `COMMON_BUGS.md` and handoff instructions. No production queue SQL, grading, FSRS/scheduling or user-facing menu behavior changed. Batch 42.61 Android 15 CI had 112/114 tests passing; Batch 42.62 runtime validation is pending.

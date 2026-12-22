@@ -1,3 +1,9 @@
+## V3.2 Batch 42.63 — failure-boundary isolation (2026-12-23)
+
+- Ordered queue: Room read-back assertions now verify the persisted timestamps and shared subject values before repository ordering is tested. The actual cause of the reversed result remains unknown until the next CI run.
+- Image Occlusion popup: popup container and Practice item lookups now use the unmerged semantics tree. The popup presentation failure remains unresolved; no production UI workaround has been introduced without evidence.
+- Batch 42.62 result: 112/114 Android 15 connected tests passed. Batch 42.63 has not yet run on Android CI.
+
 ## V3.2 Batch 42.62 — state-transition diagnostics and deterministic queue test fixture (2026-12-21)
 
 - Batch 42.61 GitHub Actions completed Kotlin/test compilation, lint and APK assembly, then ran 114 Android 15 connected tests: **112 passed, 2 failed**.

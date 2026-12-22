@@ -119,3 +119,10 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Evidence:** `logs_136842204728.zip`, `0_build.txt`, Android 15 `:app:connectedDebugAndroidTest`; 112/114 passed, 2 failed; `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` timed out at `study-options popup container`.
 
 
+
+### 2026-12-23 — Batch 42.62 disproved the prior Ordered-fixture timestamp diagnosis
+- **Correction to the 2026-12-21 entry above:** Batch 42.62 explicitly assigned `createdAt = 100L` to both `sq-weak` and `sq-strong`, yet Android 15 CI still returned `[sq-weak, sq-strong, sq-other]` instead of `[sq-strong, sq-weak, sq-other]`. Therefore the earlier claim that unequal default timestamps were the confirmed root cause is disproved by the latest run and must not be treated as current truth.
+- **Current root cause:** **Unknown.** The source SQL's final `q.id ASC` tie-break predicts `sq-strong` before `sq-weak` if both rows persist the same preceding sort values. Batch 42.63 adds Room read-back assertions for the two persisted `createdAt` and `subject` values before invoking the repository. The next runtime result will determine whether the discrepancy is already present in persisted data or occurs in the query/repository path.
+- **Popup status:** The Expanded-state checkpoint passes, but the popup container remains absent in the reported semantics. Root cause remains unknown. Batch 42.63 queries popup container and Practice item tags in the unmerged semantics tree to rule out merged-tree selector hiding; this is a test-observation adjustment, not a claimed production fix.
+- **Prevention:** Do not record a root cause from a plausible explanation alone. Separate entity persistence, SQL ordering, repository path and Compose popup rendering into independently observable boundaries. Keep both failures open until runtime evidence demonstrates the failing boundary.
+- **Evidence:** Batch 42.62 Android 15 connected-test report, `logs_136842204728.zip`, 112/114 passed; Batch 42.63 adds focused read-back and unmerged-tree assertions. No Batch 42.63 Android runtime result is available yet.

@@ -1,3 +1,11 @@
+## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
+
+- Revisited both Batch 42.62 failures against the exact Batch 42.62 source. The previous timestamp-default explanation for Ordered mode is disproved: both rows already specify `createdAt = 100L`, but CI still returned the reverse order.
+- Added Room read-back assertions for `sq-weak` and `sq-strong` (`createdAt` and `subject`) before the repository snapshot call. This makes persisted fixture state an explicit checkpoint. No production SQL or repository behavior was altered.
+- Changed popup container and Practice item queries to use the unmerged Compose semantics tree. This tests the selector/semantics-tree hypothesis without changing user-facing menu behavior.
+- Updated COMMON_BUGS.md to correct the disproved diagnosis and keep both root causes explicitly unknown.
+- Verification performed here: source diff inspection, required-string checks, archive integrity and SHA-256 manifest refresh. Android runtime/toolchain tests were not run; Batch 42.63 must be validated by GitHub Actions.
+
 ## V3.2 Batch 42.62 — state-transition diagnostics and deterministic queue test fixture (2026-12-21)
 
 - Batch 42.61 GitHub Actions completed Kotlin/test compilation, lint and APK assembly, then ran 114 Android 15 connected tests: **112 passed, 2 failed**.

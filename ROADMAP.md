@@ -1,3 +1,10 @@
+## Current focus — V3.2 Batch 42.63
+
+- Run the exact Batch 42.63 ZIP through GitHub Actions.
+- For Ordered queue failure, inspect whether the new Room read-back assertions pass. If they pass but ordering still reverses, inspect generated SQL/DAO binding and SQLite result order before any production query change. If they fail, investigate entity persistence/mapping first.
+- For popup failure, inspect whether unmerged-tree queries expose the popup and Practice item. If still absent despite Expanded state, add a minimal isolated Popup lifecycle test and inspect popup host/window behavior before changing the production menu.
+- Do not weaken assertions or claim a fix without runtime evidence. Preserve V3.10 physical-device acceptance deferral and all protected invariants.
+
 ## Current focus — V3.2 Batch 42.62
 
 - Batch 42.61 Android 15 CI executed 114 tests: 112 passed and 2 failed. One failure is the Image Occlusion Practice menu popup checkpoint; the other is an Ordered-mode Room test whose fixture relied on generated timestamps despite expecting an ID tie-break.

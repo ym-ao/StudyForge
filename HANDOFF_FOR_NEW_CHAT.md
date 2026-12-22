@@ -1,3 +1,30 @@
+## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
+
+### Exact current source
+- `StudyForge-V3.2-Batch-42.63-Room-Persistence-and-Popup-Semantics.zip`
+- Based cumulatively on Batch 42.62. Read this section and `COMMON_BUGS.md` before continuing.
+
+### What changed
+- `StudyDatabaseRuntimeTest.studyQueueSnapshotAppliesPresetFiltersAndModeOrderingInDatabase` now reads `sq-weak` and `sq-strong` back from Room before invoking the repository, asserting their persisted `createdAt` values are both `100L` and their subjects are both `Math`. This distinguishes fixture persistence from later SQL/repository ordering.
+- `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` now queries the tagged popup container and Practice item using `useUnmergedTree = true`, and clicks the Practice item in that tree. This checks whether merged semantics hid the popup nodes.
+- No production query, repository, popup behavior, grading, FSRS, scheduling or persistence implementation was changed.
+
+### Open failures and next actions
+1. **Ordered queue:** Batch 42.62 still returned `[sq-weak, sq-strong, sq-other]` although both fixture rows explicitly specify `createdAt = 100L`. The earlier unequal-default-timestamp diagnosis is disproved. Root cause is unknown. Run CI. If Room read-back assertions pass but the order still reverses, inspect Room-generated query/bindings and SQLite runtime ordering before changing SQL. If read-back fails, investigate persistence/entity mapping first.
+2. **Image Occlusion popup:** Expanded-state checkpoint passes but popup content is absent. Batch 42.63 tests unmerged semantics. If it still fails, create a minimal isolated Compose Popup/DropdownMenu lifecycle test and inspect popup host/window behavior before changing production UI.
+3. Do not weaken assertions, modify production SQL speculatively, or mark either bug fixed without a passing Android runtime test.
+
+### Verification status
+- Last Android runtime result: Batch 42.62, Android 15, 112/114 passed, 2 failed.
+- Batch 42.63: source-level changes only; Android Gradle, emulator, instrumentation, lint and APK builds were not run in this environment. GitHub Actions must validate the exact ZIP.
+- Expected target remains 114/114, but this is not yet achieved.
+
+### Protected invariants
+- Keep app version/versionCode, Room schema 17, backup schema 15, package/application ID, signing identity, blueprint checksum, offline-first behavior, FSRS formulas/state transitions, review history, and scheduling contracts unchanged.
+- Physical-device acceptance remains deferred to V3.10 unless the user explicitly changes that plan.
+
+---
+
 ## V3.2 Batch 42.62 — distinguish Study options state from Popup rendering; stabilize Ordered-mode fixture (2026-12-21)
 
 - Inspected `logs_136842204728.zip` (`0_build.txt`, `build/system.txt`) for the Batch 42.61 GitHub Actions run. Kotlin/test compilation, lint and APK assembly succeeded. Android 15 executed all **114 connected tests; 112 passed and 2 failed**.

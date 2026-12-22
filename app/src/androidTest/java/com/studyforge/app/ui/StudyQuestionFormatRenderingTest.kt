@@ -668,14 +668,14 @@ class StudyQuestionFormatRenderingTest {
         // Separate popup visibility from menu-item lookup. If the state checkpoint passes but
         // this fails, the trigger changed state and the remaining issue is Popup presentation.
         waitForImageOcclusionStage("study-options popup container") {
-            composeRule.onAllNodesWithTag("study-options-overflow-menu")
+            composeRule.onAllNodesWithTag("study-options-overflow-menu", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
         waitForImageOcclusionStage("tagged Practice menu item in study-options popup") {
-            composeRule.onAllNodesWithTag("study-mode-option-Practice")
+            composeRule.onAllNodesWithTag("study-mode-option-Practice", useUnmergedTree = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("study-mode-option-Practice").performClick()
+        composeRule.onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true).performClick()
         waitForImageOcclusionStage("Practice-mode explanatory notice") {
             composeRule.onAllNodesWithText(
                 "Practice mode never changes your FSRS schedule or review history.",

@@ -676,6 +676,14 @@ class StudyDatabaseRuntimeTest {
             QuestionEntity(id = "sq-numerical", prompt = "Numerical template", answer = "template", type = "Numerical", status = "Verified", dueAt = 25L, updatedAt = 50L)
         ))
         dao.insertLinks(listOf(QuestionCollectionCrossRef("sq-weak", "queue-collection"), QuestionCollectionCrossRef("sq-strong", "queue-collection")))
+        // Read the two ordering keys back from Room before exercising the repository.
+        // This catches persistence/default/column-mapping drift separately from SQL ordering.
+        val persistedOrderingRows = dao.getQuestionsByIds(listOf("sq-weak", "sq-strong")).associateBy { it.id }
+        assertEquals(100L, persistedOrderingRows.getValue("sq-weak").createdAt)
+        assertEquals(100L, persistedOrderingRows.getValue("sq-strong").createdAt)
+        assertEquals("Math", persistedOrderingRows.getValue("sq-weak").subject)
+        assertEquals("Math", persistedOrderingRows.getValue("sq-strong").subject)
+
         val repository = QuestionRepository(dao)
         val weak = repository.createStudyQueueSnapshot(
             StudyQueueQuery(

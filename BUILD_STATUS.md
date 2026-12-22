@@ -1,3 +1,10 @@
+## V3.2 Batch 42.63 — isolate Room persistence and Compose popup semantics (2026-12-23)
+
+- Latest completed Android runtime evidence remains Batch 42.62: 112/114 Android 15 connected tests passed; the Ordered queue test and Image Occlusion Practice popup test failed.
+- Queue test now reads the two fixture rows back from Room before repository execution and asserts persisted `createdAt` and `subject` values. This separates persistence/mapping from downstream ordering; production SQL is unchanged.
+- Popup test now queries the popup container and Practice item with `useUnmergedTree = true`, and clicks the Practice item using that same semantics tree. This checks whether merged semantics hid the tagged popup nodes; it is not a claimed production popup fix.
+- Root causes remain unconfirmed. Android Gradle, emulator, instrumentation, APK, lint and physical-device checks were not run in this environment. Run GitHub Actions on this exact ZIP and report the new test count and full failure stage.
+
 ## V3.2 Batch 42.62 — state-transition diagnostics and deterministic queue test fixture (2026-12-21)
 
 - Batch 42.61 GitHub Actions completed Kotlin/test compilation, lint and APK assembly, then ran 114 Android 15 connected tests: **112 passed, 2 failed**.
