@@ -1,3 +1,17 @@
+### 2026-12-23 — Study options trigger remained Collapsed after unmerged-tree semantics click
+- **Symptom:** Batch 42.67 CI ran 114 Android 15 connected tests; 113 passed and the Image Occlusion Practice test again timed out at the Study options trigger Expanded-state checkpoint. The all-roots snapshot still showed `StateDescription=Collapsed`; popup and Practice-item waits were not reached.
+- **Root cause:** **Not established.** The unmerged-tree selector did not resolve the failure. The report does not establish whether Compose semantics dispatch, pointer hit-testing, callback execution, or state lifecycle is responsible.
+- **Batch 42.68 diagnostic:** Keep the unmerged tagged trigger and click-action assertion, but use `performTouchInput { click() }` to dispatch a pointer tap. Keep the Expanded-state, popup, item and grading assertions. This is a test-interaction diagnostic, not a production fix claim.
+- **Prevention:** Do not treat `assertHasClickAction()` plus `performClick()` as proof that a user-equivalent tap reached the intended control. When the state remains unchanged, preserve all outcome assertions and test pointer input before modifying production behavior.
+- **Evidence:** Uploaded `StudyForge-full-log.txt`, workflow run `51166852321`, commit `706c1395e8932f8c9e4548368e05b18a845bc502`, Android 15 connected tests 113/114; failure at `study-options trigger expanded state`.
+
+### 2026-12-23 — Study options trigger remained Collapsed after unmerged-tree semantics click
+- **Symptom:** Batch 42.67 CI ran 114 Android 15 connected tests; 113 passed and the Image Occlusion Practice test again timed out at the Study options trigger Expanded-state checkpoint. The all-roots snapshot still showed `StateDescription=Collapsed`; popup and Practice-item waits were not reached.
+- **Root cause:** **Not established.** The unmerged-tree selector did not resolve the failure. The report does not establish whether Compose semantics dispatch, pointer hit-testing, callback execution, or state lifecycle is responsible.
+- **Batch 42.68 diagnostic:** Keep the unmerged tagged trigger and click-action assertion, but use `performTouchInput { click() }` to dispatch a pointer tap. Keep the Expanded-state, popup, item and grading assertions. This is a test-interaction diagnostic, not a production fix claim.
+- **Prevention:** Do not treat `assertHasClickAction()` plus `performClick()` as proof that a user-equivalent tap reached the intended control. When the state remains unchanged, preserve all outcome assertions and test pointer input before modifying production behavior.
+- **Evidence:** Uploaded `StudyForge-full-log.txt`, workflow run `51166852321`, commit `706c1395e8932f8c9e4548368e05b18a845bc502`, Android 15 connected tests 113/114; failure at `study-options trigger expanded state`.
+
 ### 2026-12-23 — Study options trigger remained Collapsed after a merged-tree test click
 - **Symptom:** Batch 42.66 Android 15 CI ran 114 connected tests; 113 passed and `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` failed while waiting for the Study options trigger's Expanded state. Its semantics snapshot still reported `StateDescription=Collapsed`; popup and Practice-item waits were not reached.
 - **Root cause:** **Not established.** The report does not prove whether the default merged-tree selector dispatched the click to the intended IconButton, whether a state update was immediately reverted, or whether another Compose lifecycle issue occurred.

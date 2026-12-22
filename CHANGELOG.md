@@ -1,3 +1,9 @@
+## V3.2 Batch 42.68 — Study options pointer-tap diagnostic (2026-12-23)
+
+- Changed the Image Occlusion Practice Compose test to dispatch a pointer tap to the tagged Study options trigger after Batch 42.67 CI showed the unmerged-tree semantics click still left the trigger `Collapsed`.
+- Preserved the trigger click-action assertion, Expanded-state checkpoint, popup and Practice-item waits, and strict answer/grading assertions.
+- No production UI behavior or protected data/scheduling/signing invariants changed. Root cause remains unknown; fresh Android CI is required.
+
 ## [Unreleased] — V3.2 Batch 42.67
 
 - Updated the Image Occlusion Practice test to select the tagged Study options IconButton in the unmerged semantics tree. The click and Expanded-state assertions remain; this is a test-selector experiment, not a confirmed production fix. Batch 42.66 CI was 113/114 connected tests, with the sole failure at the trigger Expanded-state checkpoint.

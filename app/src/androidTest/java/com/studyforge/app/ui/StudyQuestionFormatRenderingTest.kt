@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.isRoot
@@ -654,7 +655,9 @@ class StudyQuestionFormatRenderingTest {
         // click semantics makes a bad selector fail immediately instead of silently waiting.
         val studyOptionsTrigger = composeRule.onNodeWithTag("study-options-overflow-trigger", useUnmergedTree = true)
         studyOptionsTrigger.assertHasClickAction()
-        studyOptionsTrigger.performClick()
+        // Use an actual pointer tap rather than invoking the semantics click action. The latter
+        // reported a successful action but did not move the trigger out of Collapsed in CI.
+        studyOptionsTrigger.performTouchInput { click() }
         composeRule.waitForIdle()
         // Verify the state mutation independently of Popup semantics. This distinguishes a
         // trigger callback/recomposition problem from a DropdownMenu window/rendering problem.

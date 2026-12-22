@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.67"
+BATCH = "V3.2 Batch 42.68"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -86,7 +86,7 @@ check("Batch 42.54 format-rendering verifier follows the tagged Image Occlusion 
 check("Batch 42.55 handoff records the 113/114 connected-test result", "113 passed, 1 failed" in handoff and "study-mode-option-Practice" in handoff)
 check("Batch 42.56 popup-heading checkpoint remains documented historically and current actionable-item wait uses unmerged semantics", 'Study mode popup heading' in common_bugs and 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")' in ui_test_source and 'onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true).performClick()' in ui_test_source and 'onAllNodes(isRoot(), useUnmergedTree = true)' in ui_test_source)
 check("Batch 42.60 records the invalid onAllNodes import compile failure and guards the rule-member fix", "Unresolved reference 'onAllNodes'" in handoff and "import androidx.compose.ui.test.onAllNodes\n" not in ui_test_source and "composeRule.onAllNodes(isRoot(), useUnmergedTree = true)" in ui_test_source and "Compose onAllNodes is called through the test rule" in (ROOT / "tools/verify_study_format_rendering.py").read_text())
-check("Batch 42.61 targets the clickable Study options trigger and separately waits for popup container and Practice item", all(term in ui_test_source for term in ("studyOptionsTrigger.assertHasClickAction()", "studyOptionsTrigger.performClick()", 'waitForImageOcclusionStage("study-options popup container")', 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")')) and all(term in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text() for term in ('testTag("study-options-overflow-trigger")', 'testTag("study-options-overflow-menu")')) and "Batch 42.61" in handoff)
+check("Batch 42.61 historical trigger checkpoint remains documented and current test uses a pointer tap with separate popup/item waits", all(term in ui_test_source for term in ("studyOptionsTrigger.assertHasClickAction()", "studyOptionsTrigger.performTouchInput { click() }", 'waitForImageOcclusionStage("study-options popup container")', 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")')) and all(term in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text() for term in ('testTag("study-options-overflow-trigger")', 'testTag("study-options-overflow-menu")')) and "Batch 42.61" in handoff)
 check("Batch 42.56 optional-content retry test waits for the asynchronous failure notice", 'waitUntil(timeoutMillis = 10_000L)' in ui_test_source and 'Some additional question content could not be loaded.' in ui_test_source and 'onNodeWithTag("study-question-content-retry").assertExists()' in ui_test_source)
 
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)

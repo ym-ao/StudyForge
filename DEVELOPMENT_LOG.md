@@ -1,3 +1,10 @@
+## V3.2 Batch 42.68 — pointer-tap diagnostic for Study options trigger (2026-12-23)
+
+- Reviewed the Batch 42.67 CI run (workflow `51166852321`, commit `706c1395e8932f8c9e4548368e05b18a845bc502`): source verifiers passed, app and instrumentation APKs packaged, and Android 15 ran 114 connected tests with 113 passed and one failure.
+- The Image Occlusion Practice test still failed at the trigger Expanded-state checkpoint; its semantics snapshot reported `Collapsed`. The Batch 42.67 unmerged-tree selector experiment was insufficient.
+- Changed only the Compose test interaction to `performTouchInput { click() }` while retaining the tagged trigger, click-action assertion, state/popup/item waits and strict grading checks. Production UI behavior and protected invariants are unchanged.
+- Root cause remains unknown. This is not a runtime fix claim; exact Batch 42.68 CI is required.
+
 ## V3.2 Batch 42.67 — target the Study options IconButton in the unmerged semantics tree (2026-12-23)
 
 - Inspected the exact Batch 42.66 GitHub Actions run (checkout commit `96a71925d259a79c877fc7b3791c6f03e07bb4d8`). CI passed the Python source-verifier gates and compiled/packaged the Android app and instrumentation APKs. Android 15 executed all **114 connected tests; 113 passed and 1 failed**.

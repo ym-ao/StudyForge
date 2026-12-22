@@ -1,10 +1,9 @@
-## V3.2 Batch 42.67 — target the Study options IconButton in the unmerged semantics tree (2026-12-23)
+## V3.2 Batch 42.68 — pointer-tap diagnostic for Study options trigger (2026-12-23)
 
-- Batch 42.66 exact CI run: checkout commit `96a71925d259a79c877fc7b3791c6f03e07bb4d8`; app and instrumentation APK compilation/packaging completed. Android 15 ran 114 connected tests: **113 passed, 1 failed**.
-- The sole failure timed out waiting for the Image Occlusion Study options trigger to report `Expanded`; the semantics snapshot still showed `Collapsed`. The popup and Practice-item waits were not reached.
-- Batch 42.67 changes the trigger selector to `onNodeWithTag(..., useUnmergedTree = true)`. It retains the click-action assertion and all subsequent state, popup, item and grading assertions. This is a selector experiment; root cause remains unknown.
-- Local verification: feedback **21/21**, format rendering **54/54**, handoff consistency **165/165**, question-version identity **22/22**, and Python `compileall` passed. The attempted full 201-verifier sweep timed out; its active verifier was rerun independently and passed 22/22, so the complete sweep is not claimed.
-- No production Kotlin behavior or protected app/data/scheduling/signing invariants changed. Fresh Android CI is required; no runtime pass is claimed for Batch 42.67.
+- Batch 42.67 CI run `51166852321` (commit `706c1395e8932f8c9e4548368e05b18a845bc502`) passed static source gates, packaged both APKs and ran 114 Android 15 connected tests: 113 passed, 1 failed.
+- The remaining failure was the Image Occlusion Practice test's Study options trigger Expanded-state wait; the all-roots snapshot still reported `Collapsed`. The Batch 42.67 unmerged-tree selector experiment was insufficient.
+- Batch 42.68 changes only the Compose test interaction to `performTouchInput { click() }` while retaining the unmerged tagged trigger, click-action assertion, state/popup/item waits and strict grading assertions. This is a diagnostic, not a confirmed root-cause fix.
+- No production Kotlin behavior or protected app/data/scheduling/signing invariants changed. Focused local checks are recorded in BUILD_STATUS.md; fresh Android CI is required.
 
 ## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
 

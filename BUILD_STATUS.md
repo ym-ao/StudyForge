@@ -1,12 +1,12 @@
-## V3.2 Batch 42.67 — current verification status (2026-12-23)
+## V3.2 Batch 42.68 — current verification status (2026-12-23)
 
-# Build and verification status — V3.2 Batch 42.67 (2026-12-23)
+# Build and verification status — V3.2 Batch 42.68 (2026-12-23)
 
-- Exact Batch 42.66 CI checkout commit: `96a71925d259a79c877fc7b3791c6f03e07bb4d8`. Python verifier gates passed, Android app and instrumentation APKs compiled/packaged, then Android 15 ran 114 connected tests: **113 passed, 1 failed**.
-- Sole failure: `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timeout at the Study options trigger Expanded-state checkpoint; captured state remained `Collapsed`. The Ordered-mode Room test passed in this run.
-- Batch 42.67 changes the test trigger selector to the unmerged semantics tree. It does not establish or claim the underlying root cause.
-- Local verification on the Batch 42.67 source: Image Occlusion feedback **21/21**, Study format rendering **54/54**, handoff consistency **165/165**, question-version identity **22/22**, and Python `compileall` passed. A sequential attempt to execute all 201 CI Python verifiers timed out during the broad sweep; the verifier active at the timeout was rerun independently and passed 22/22. The full 201-command sweep is therefore **not claimed** as complete.
-- Fresh GitHub Actions must run the exact Batch 42.67 ZIP; Android runtime success is not yet established. Physical-device acceptance remains deferred to V3.10.
+- Batch 42.67 exact CI run `51166852321` / commit `706c1395e8932f8c9e4548368e05b18a845bc502`: source-verifier gates passed; app and instrumentation APKs compiled/packaged; Android 15 ran 114 connected tests, 113 passed and 1 failed.
+- Sole failure: `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timeout at the Study options trigger Expanded-state checkpoint; captured state remained `Collapsed`.
+- Batch 42.68 uses a pointer tap (`performTouchInput { click() }`) on the unmerged tagged trigger. The Expanded-state, popup, Practice-item and grading assertions remain. Root cause remains unknown.
+- Focused local verification: Image Occlusion feedback **21/21**, Study format rendering **54/54**, handoff consistency **165/165**, question-version identity **22/22**, and Python `compileall` passed. The full 201-command sweep was not run to completion and is not claimed.
+- Fresh GitHub Actions must run the exact Batch 42.68 ZIP; Android runtime success is not established. Physical-device acceptance remains deferred to V3.10.
 
 ## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
 
