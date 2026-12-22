@@ -1,3 +1,11 @@
+## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
+
+- Inspected the supplied Batch 42.65 CI log. The repository-wide handoff-consistency verifier passed **165/165** checks, but the CI-wired Image Occlusion feedback source verifier stopped at **20/21**. No Gradle or Android connected-test execution followed that failure.
+- The single failure was a stale exact-string assertion requiring `onNodeWithTag("study-mode-option-Practice").performClick()` with no arguments. The actual test correctly uses `useUnmergedTree = true` for the Practice item click, consistent with the popup and menu-item queries.
+- Updated only the existing source verifier to accept either the default merged-tree call or the explicit unmerged-tree argument. The check still requires the Practice tag and an actual `performClick()` call; no runtime assertion was removed.
+- No production Kotlin, UI behavior, Room query, queue ordering, grading, FSRS/scheduling, schema, app version, package/signing identity or original plan changed.
+- Local verification: Image Occlusion feedback **21/21**, format rendering **54/54**, handoff consistency **165/165**, Python compileall passed. Android Gradle/Kotlin compilation, JVM tests, Room/Compose instrumentation, lint and APK assembly remain unverified until CI runs this exact ZIP. The latest supplied run did not execute Android tests.
+
 ## V3.2 Batch 42.65 — align current-source metadata and historical verifier contracts (2026-12-23)
 
 - The supplied Batch 42.64 CI run failed before Android/Gradle execution: the repository-wide handoff-consistency verifier reported **160/165** checks. Five checks were stale: implementation heading, roadmap current-focus heading, Practice selector contract, historical popup-heading evidence location/current actionable-item selector, and development-log heading.
@@ -128,7 +136,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.65 (2026-12-23) — `StudyForge-V3.2-Batch-42.65-Current-Source-Consistency-Fix.zip`.
+**Current source ZIP:** V3.2 Batch 42.66 (2026-12-23) — `StudyForge-V3.2-Batch-42.66-Image-Occlusion-Verifier-Argument-Fix.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

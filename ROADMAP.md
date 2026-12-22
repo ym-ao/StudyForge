@@ -1,8 +1,8 @@
-## Current focus — V3.2 Batch 42.65
+## Current focus — V3.2 Batch 42.66
 
-- Repair the five stale checks in `verify_current_handoff_consistency.py` without weakening runtime requirements.
-- Run the complete static verifier inventory on the exact cumulative Batch 42.65 source.
-- Run GitHub Actions on this exact ZIP and inspect connected-test XML/HTML reports. The supplied Batch 42.64 run stopped before Android tests; the Room Ordered-mode and Image Occlusion popup runtime outcomes remain unresolved.
+- Repair the stale Practice-item click assertion in `verify_v32_image_occlusion_feedback.py` without weakening the required tagged click.
+- Run the complete static verifier inventory on the exact cumulative Batch 42.66 source.
+- Run GitHub Actions on this exact ZIP and inspect connected-test XML/HTML reports. The supplied Batch 42.65 run stopped before Android tests; the Room Ordered-mode and Image Occlusion popup runtime outcomes remain unresolved.
 - Preserve V3.10 physical-device acceptance deferral and all protected version/schema/signing/FSRS invariants.
 
 ## V3.2 Batch 42.64 checkpoint (2026-12-23)

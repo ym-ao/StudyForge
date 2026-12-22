@@ -1,3 +1,8 @@
+## [Unreleased] — V3.2 Batch 42.66
+
+- Corrected the Image Occlusion feedback source verifier to accept the existing unmerged-semantics Practice-item click call with `useUnmergedTree = true`.
+- Preserved the required tagged Practice-item interaction and click assertion. No production behavior changed. Android runtime validation remains pending.
+
 ## V3.2 Batch 42.65 (2026-12-23)
 - Repaired five stale current-source metadata and historical selector assertions in the CI handoff-consistency verifier.
 - Reconciled current batch headings/source markers across project documentation.

@@ -1,3 +1,11 @@
+### 2026-12-23 — Practice-item click verifier rejected valid unmerged-tree argument
+
+- **Symptom:** The CI-wired Image Occlusion feedback source verifier reported 20/21 checks even though the Practice menu item was selected through a tagged `performClick()` call.
+- **Confirmed cause:** The verifier searched for the exact no-argument spelling `onNodeWithTag("study-mode-option-Practice").performClick()`, while the current Compose test correctly supplies `useUnmergedTree = true` to access the popup item.
+- **Fix:** Make the verifier accept the optional named `useUnmergedTree = true` argument while still requiring the exact Practice tag and `performClick()` action.
+- **Prevention:** For Compose test source contracts, match optional named arguments structurally or with a narrowly scoped regex; do not require a call to end immediately after its first argument when supported overloads permit more arguments.
+- **Evidence:** Batch 42.65 CI passed the 165/165 handoff checks, then failed this single source check before Gradle/Android tests.
+
 # StudyForge — Common Bugs and Prevention Rules
 
 **Purpose:** A persistent regression-prevention guide for every future StudyForge change. Read this file together with `HANDOFF_FOR_NEW_CHAT.md` before editing code, tests, CI verifiers, or project documentation. Add a dated entry whenever a new bug is confirmed. Do not record guesses as confirmed bugs.

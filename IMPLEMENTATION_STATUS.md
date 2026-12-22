@@ -1,3 +1,11 @@
+## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
+
+- Inspected the supplied Batch 42.65 CI log. The repository-wide handoff-consistency verifier passed **165/165** checks, but the CI-wired Image Occlusion feedback source verifier stopped at **20/21**. No Gradle or Android connected-test execution followed that failure.
+- The single failure was a stale exact-string assertion requiring `onNodeWithTag("study-mode-option-Practice").performClick()` with no arguments. The actual test correctly uses `useUnmergedTree = true` for the Practice item click, consistent with the popup and menu-item queries.
+- Updated only the existing source verifier to accept either the default merged-tree call or the explicit unmerged-tree argument. The check still requires the Practice tag and an actual `performClick()` call; no runtime assertion was removed.
+- No production Kotlin, UI behavior, Room query, queue ordering, grading, FSRS/scheduling, schema, app version, package/signing identity or original plan changed.
+- Local verification: the targeted feedback verifier and broader static suite are recorded below after execution. Android Gradle/Kotlin compilation, JVM tests, Room/Compose instrumentation, lint and APK assembly remain unverified until CI runs this exact ZIP. The latest supplied run did not execute Android tests.
+
 ## V3.2 Batch 42.65 — align current-source metadata and historical verifier contracts (2026-12-23)
 
 The Study options popup source verifier now accepts the valid `onAllNodesWithTag(..., useUnmergedTree = true)` call and separately guards the unmerged popup/item lookup and click. The affected verifier passes 54/54 locally. This is a verifier alignment fix only; it does not establish a Compose popup runtime fix or Room queue ordering fix. Full Android CI validation is pending.

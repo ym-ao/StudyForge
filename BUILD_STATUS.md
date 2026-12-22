@@ -1,10 +1,18 @@
-## V3.2 Batch 42.65 — current verification status (2026-12-23)
+## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
 
-# Build and verification status — V3.2 Batch 42.65 (2026-12-23)
+- Inspected the supplied Batch 42.65 CI log. The repository-wide handoff-consistency verifier passed **165/165** checks, but the CI-wired Image Occlusion feedback source verifier stopped at **20/21**. No Gradle or Android connected-test execution followed that failure.
+- The single failure was a stale exact-string assertion requiring `onNodeWithTag("study-mode-option-Practice").performClick()` with no arguments. The actual test correctly uses `useUnmergedTree = true` for the Practice item click, consistent with the popup and menu-item queries.
+- Updated only the existing source verifier to accept either the default merged-tree call or the explicit unmerged-tree argument. The check still requires the Practice tag and an actual `performClick()` call; no runtime assertion was removed.
+- No production Kotlin, UI behavior, Room query, queue ordering, grading, FSRS/scheduling, schema, app version, package/signing identity or original plan changed.
+- Local verification: the targeted feedback verifier and broader static suite are recorded below after execution. Android Gradle/Kotlin compilation, JVM tests, Room/Compose instrumentation, lint and APK assembly remain unverified until CI runs this exact ZIP. The latest supplied run did not execute Android tests.
 
-- Latest supplied CI evidence is for Batch 42.64 and stopped at the static handoff-consistency verifier: **160/165 checks passed, 5 failed**. It did not reach Gradle compilation, APK assembly or Android connected tests.
-- Batch 42.65 corrects the five stale metadata/source-contract assertions and updates current-source documentation. The local repository-wide handoff-consistency verifier result is recorded after execution; this is not Android runtime evidence.
-- No new CI result exists for the exact Batch 42.65 ZIP yet. Kotlin/Gradle, JVM, Room/Compose connected tests, lint, APK assembly and physical-device acceptance remain unverified for this batch.
+## V3.2 Batch 42.66 — current verification status (2026-12-23)
+
+# Build and verification status — V3.2 Batch 42.66 (2026-12-23)
+
+- Latest supplied CI evidence is for Batch 42.65: the handoff-consistency verifier passed **165/165**, then the Image Occlusion feedback source verifier stopped at **20/21**. No Gradle compilation, APK assembly or Android connected tests followed.
+- Batch 42.66 corrects the one stale Practice-item click spelling assertion while preserving the requirement for the tagged click. Local targeted checks: feedback **21/21**, format rendering **54/54**, handoff consistency **165/165**; Python compileall passed.
+- No new CI result exists for the exact Batch 42.66 ZIP. Kotlin/Gradle, JVM, Room/Compose connected tests, lint, APK assembly and physical-device acceptance remain unverified.
 
 ## V3.2 Batch 42.64 — repair popup verifier argument-tolerant matching (2026-12-23)
 

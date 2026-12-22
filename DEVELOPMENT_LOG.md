@@ -1,3 +1,11 @@
+## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
+
+- Inspected the supplied Batch 42.65 CI log. The repository-wide handoff-consistency verifier passed **165/165** checks, but the CI-wired Image Occlusion feedback source verifier stopped at **20/21**. No Gradle or Android connected-test execution followed that failure.
+- The single failure was a stale exact-string assertion requiring `onNodeWithTag("study-mode-option-Practice").performClick()` with no arguments. The actual test correctly uses `useUnmergedTree = true` for the Practice item click, consistent with the popup and menu-item queries.
+- Updated only the existing source verifier to accept either the default merged-tree call or the explicit unmerged-tree argument. The check still requires the Practice tag and an actual `performClick()` call; no runtime assertion was removed.
+- No production Kotlin, UI behavior, Room query, queue ordering, grading, FSRS/scheduling, schema, app version, package/signing identity or original plan changed.
+- Local verification: Image Occlusion feedback **21/21**, format rendering **54/54**, handoff consistency **165/165**, Python compileall passed. Android Gradle/Kotlin compilation, JVM tests, Room/Compose instrumentation, lint and APK assembly remain unverified until CI runs this exact ZIP. The latest supplied run did not execute Android tests.
+
 ## V3.2 Batch 42.65 — align current-source metadata and historical verifier contracts (2026-12-23)
 
 - The supplied Batch 42.64 CI run failed before Android/Gradle execution: the repository-wide handoff-consistency verifier reported **160/165** checks. Five checks were stale: implementation heading, roadmap current-focus heading, Practice selector contract, historical popup-heading evidence location/current actionable-item selector, and development-log heading.
