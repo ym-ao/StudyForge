@@ -4,11 +4,11 @@ StudyForge is an offline-first Android question library and learning app built w
 
 ## Current source baseline
 
-- Development baseline: **V3.2 Batch 42.62** (2026-12-21).
+- Development baseline: **V3.2 Batch 42.67** (2026-12-23).
 
 - App identity: **2.1.24**, version code **28**.
 - Room schema: **17**; JSON backup schema: **15**.
-- Current development line: **V3.2, Batch 42.66**. Batch 42.61 compiled and assembled both APKs, then executed 114 Android 15 connected tests: 112 passed and 2 failed. Batch 42.62 adds an independent Expanded/Collapsed state checkpoint for the Study options trigger and makes the Ordered-mode Room test fixture deterministic with equal explicit `createdAt` timestamps. GitHub Actions must validate this exact ZIP and all 114 connected tests. V3 remains incomplete and unreleased; V3.5/V3.9 Android checkpoints and V3.10 physical-device acceptance remain mandatory.
+- Current development line: **V3.2, Batch 42.67**. Batch 42.66 CI built/packaged both APKs and ran 114 Android 15 connected tests: 113 passed, 1 failed at the Image Occlusion Study options trigger Expanded-state checkpoint. Batch 42.67 switches the trigger test selector to the unmerged semantics tree; this is an experiment, not a confirmed root-cause fix. Fresh CI on the exact Batch 42.67 ZIP is required. V3 remains incomplete and unreleased; V3.5/V3.9 Android checkpoints and V3.10 physical-device acceptance remain mandatory.
 - V3 is **not accepted or released**. Android compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions confirmation, and final device acceptance remain required.
 - Heavy Android verification checkpoints remain V3.5 and V3.9; consolidated phone acceptance remains V3.10.
 - V4 is planning-only.

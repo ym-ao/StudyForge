@@ -652,7 +652,7 @@ class StudyQuestionFormatRenderingTest {
         // Due mode by default, so select Practice through the same overflow menu used in-app.
         // Target the IconButton itself, not its nested icon's content description. Requiring
         // click semantics makes a bad selector fail immediately instead of silently waiting.
-        val studyOptionsTrigger = composeRule.onNodeWithTag("study-options-overflow-trigger")
+        val studyOptionsTrigger = composeRule.onNodeWithTag("study-options-overflow-trigger", useUnmergedTree = true)
         studyOptionsTrigger.assertHasClickAction()
         studyOptionsTrigger.performClick()
         composeRule.waitForIdle()

@@ -1,3 +1,12 @@
+## V3.2 Batch 42.67 — target the Study options IconButton in the unmerged semantics tree (2026-12-23)
+
+- Inspected the exact Batch 42.66 GitHub Actions run (checkout commit `96a71925d259a79c877fc7b3791c6f03e07bb4d8`). CI passed the Python source-verifier gates and compiled/packaged the Android app and instrumentation APKs. Android 15 executed all **114 connected tests; 113 passed and 1 failed**.
+- The sole failure was `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timing out at the **trigger expanded-state** checkpoint. The all-roots semantics snapshot still showed the trigger as `Collapsed`; popup and Practice-item stages were therefore not reached. The earlier Batch 42.66 verifier-only fix exposed this runtime failure but did not resolve it.
+- Batch 42.67 changes only the test selector for the Study options IconButton to `useUnmergedTree = true`, matching the explicit unmerged-tree selection already used for popup and Practice-item nodes. The click-action assertion, click, Expanded-state wait, popup wait, actionable-item wait and strict grading assertions remain intact.
+- This is a targeted semantics-selector experiment, **not a confirmed root-cause fix**. No production UI behavior, Room query, queue ordering, grading, FSRS/scheduling, app version, Room/backup schema, package/signing identity or original plan changed.
+- Local verification on the Batch 42.67 source: Image Occlusion feedback **21/21**, Study format rendering **54/54**, handoff consistency **165/165**, question-version identity **22/22**, and Python `compileall` passed. A sequential attempt to execute all 201 CI Python verifiers timed out during the broad sweep; the verifier active at the timeout was rerun independently and passed 22/22. The full 201-command sweep is therefore **not claimed** as complete.
+- Android Gradle/Compose runtime and the 114-test suite require a fresh GitHub Actions run on this exact ZIP. Physical-device acceptance remains deferred to V3.10.
+
 ## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
 
 - Inspected the supplied Batch 42.65 CI log. The repository-wide handoff-consistency verifier passed **165/165** checks, but the CI-wired Image Occlusion feedback source verifier stopped at **20/21**. No Gradle or Android connected-test execution followed that failure.
@@ -136,7 +145,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.66 (2026-12-23) — `StudyForge-V3.2-Batch-42.66-Image-Occlusion-Verifier-Argument-Fix.zip`.
+**Current source ZIP:** V3.2 Batch 42.67 (2026-12-23) — `StudyForge-V3.2-Batch-42.67-Image-Occlusion-Trigger-Unmerged-Selector-Fix.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

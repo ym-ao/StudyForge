@@ -1,8 +1,8 @@
-## Current focus — V3.2 Batch 42.66
+## Current focus — V3.2 Batch 42.67
 
-- Repair the stale Practice-item click assertion in `verify_v32_image_occlusion_feedback.py` without weakening the required tagged click.
-- Run the complete static verifier inventory on the exact cumulative Batch 42.66 source.
-- Run GitHub Actions on this exact ZIP and inspect connected-test XML/HTML reports. The supplied Batch 42.65 run stopped before Android tests; the Room Ordered-mode and Image Occlusion popup runtime outcomes remain unresolved.
+- Batch 42.66 CI built and packaged both APKs and ran 114 Android 15 connected tests: 113 passed, 1 failed at the Image Occlusion Study options trigger Expanded-state checkpoint. The Ordered-mode Room test passed.
+- Batch 42.67 selects the tagged Study options trigger with `useUnmergedTree = true`, retaining click, Expanded-state, popup, Practice-item and grading assertions. Root cause remains unknown; this is a targeted selector experiment.
+- Run GitHub Actions on the exact Batch 42.67 ZIP and inspect all 114 connected-test XML/logcat results. Do not change production menu behavior without evidence.
 - Preserve V3.10 physical-device acceptance deferral and all protected version/schema/signing/FSRS invariants.
 
 ## V3.2 Batch 42.64 checkpoint (2026-12-23)

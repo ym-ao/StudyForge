@@ -1,3 +1,12 @@
+## V3.2 Batch 42.67 — target the Study options IconButton in the unmerged semantics tree (2026-12-23)
+
+- Inspected the exact Batch 42.66 GitHub Actions run (checkout commit `96a71925d259a79c877fc7b3791c6f03e07bb4d8`). CI passed the Python source-verifier gates and compiled/packaged the Android app and instrumentation APKs. Android 15 executed all **114 connected tests; 113 passed and 1 failed**.
+- The sole failure was `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timing out at the **trigger expanded-state** checkpoint. The all-roots semantics snapshot still showed the trigger as `Collapsed`; popup and Practice-item stages were therefore not reached. The earlier Batch 42.66 verifier-only fix exposed this runtime failure but did not resolve it.
+- Batch 42.67 changes only the test selector for the Study options IconButton to `useUnmergedTree = true`, matching the explicit unmerged-tree selection already used for popup and Practice-item nodes. The click-action assertion, click, Expanded-state wait, popup wait, actionable-item wait and strict grading assertions remain intact.
+- This is a targeted semantics-selector experiment, **not a confirmed root-cause fix**. No production UI behavior, Room query, queue ordering, grading, FSRS/scheduling, app version, Room/backup schema, package/signing identity or original plan changed.
+- Local verification: Image Occlusion feedback **21/21**, format rendering **54/54**, handoff consistency **165/165**, question-version identity **22/22**, and Python `compileall` passed. The broad 201-verifier sweep timed out; its active verifier passed when rerun independently, so no full-sweep pass is claimed.
+- Local source-verifier results and ZIP/checksum integrity are recorded below after execution. Android Gradle/Compose runtime and the 114-test suite require a fresh GitHub Actions run on this exact ZIP. Physical-device acceptance remains deferred to V3.10.
+
 ## V3.2 Batch 42.66 — make Image Occlusion Practice verifier argument-tolerant (2026-12-23)
 
 - Inspected the supplied Batch 42.65 CI log. The repository-wide handoff-consistency verifier passed **165/165** checks, but the CI-wired Image Occlusion feedback source verifier stopped at **20/21**. No Gradle or Android connected-test execution followed that failure.

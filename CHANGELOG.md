@@ -1,4 +1,6 @@
-## [Unreleased] — V3.2 Batch 42.66
+## [Unreleased] — V3.2 Batch 42.67
+
+- Updated the Image Occlusion Practice test to select the tagged Study options IconButton in the unmerged semantics tree. The click and Expanded-state assertions remain; this is a test-selector experiment, not a confirmed production fix. Batch 42.66 CI was 113/114 connected tests, with the sole failure at the trigger Expanded-state checkpoint.
 
 - Corrected the Image Occlusion feedback source verifier to accept the existing unmerged-semantics Practice-item click call with `useUnmergedTree = true`.
 - Preserved the required tagged Practice-item interaction and click assertion. No production behavior changed. Android runtime validation remains pending.

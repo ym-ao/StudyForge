@@ -1,3 +1,10 @@
+### 2026-12-23 — Study options trigger remained Collapsed after a merged-tree test click
+- **Symptom:** Batch 42.66 Android 15 CI ran 114 connected tests; 113 passed and `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback` failed while waiting for the Study options trigger's Expanded state. Its semantics snapshot still reported `StateDescription=Collapsed`; popup and Practice-item waits were not reached.
+- **Root cause:** **Not established.** The report does not prove whether the default merged-tree selector dispatched the click to the intended IconButton, whether a state update was immediately reverted, or whether another Compose lifecycle issue occurred.
+- **Batch 42.67 experiment:** Select the tagged IconButton with `useUnmergedTree = true`, matching the unmerged-tree strategy already used for popup and Practice-item nodes. Keep the click-action assertion and all state/popup/item waits. This is a focused test-selector experiment, not a production fix claim.
+- **Prevention:** When a Compose control's tagged clickable parent is being tested alongside unmerged popup descendants, select the trigger explicitly in the unmerged tree and retain a separate state-transition assertion. Do not infer a production callback defect from a failed semantics selector.
+- **Evidence:** Batch 42.66 CI log `StudyForge-full-log(6).txt`, Android 15 `:app:connectedDebugAndroidTest`, 113/114 passed; failure at `study-options trigger expanded state`.
+
 ### 2026-12-23 — Practice-item click verifier rejected valid unmerged-tree argument
 
 - **Symptom:** The CI-wired Image Occlusion feedback source verifier reported 20/21 checks even though the Practice menu item was selected through a tagged `performClick()` call.
