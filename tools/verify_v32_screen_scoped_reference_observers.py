@@ -7,7 +7,8 @@ APP = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_t
 
 checks = {
     "editor visibility state exists before observer setup": APP.index("var editorOpen by rememberSaveable") < APP.index("val collectionsFlow = remember"),
-    "collections observer limited to consuming tabs or open editor": "if (selectedTab in 1..3 || editorOpen) dao.observeCollections() else flowOf(emptyList())" in APP,
+    "collections observer limited to consuming tabs, Image Occlusion, or open editor": "if (selectedTab in 1..3 || selectedTab == 8 || editorOpen) dao.observeCollections() else flowOf(emptyList())" in APP,
+    "Image Occlusion is a standalone destination using tab 8": '"Image Occlusion" to 8' in APP and '8 -> "Image Occlusion"' in APP,
     "collection list still reaches editor": "collections = collections," in APP and "initialCollectionIds = editorCollectionIds" in APP,
     "collection list still reaches Library and Collections": "savedFilterPresets = savedFilterPresets,\n                    collections = collections," in APP and "2 -> CollectionsScreen(\n                    collections = collections" in APP,
     "collection list still reaches Study": "sessionPresets = studySessionPresets,\n                    collections = collections," in APP,

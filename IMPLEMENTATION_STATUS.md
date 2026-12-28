@@ -526,3 +526,7 @@ The saved-session collection rollback test already compares the reopened Room ro
 
 The latest supplied Android 15 CI run executed 114 connected tests: 113 passed and one Image Occlusion Practice test timed out after five seconds. The log does not identify which of the test's multiple Compose waits failed, and the optional-content retry test passed. Batch 42.58 adds named wait-stage diagnostics and a recursive unmerged semantics snapshot to the popup-heading, Practice-item and Practice-notice waits. The existing strict post-submit grading assertions are preserved. Focused source verification passed 50/50, handoff consistency passed 163/163, Python tool compilation passed, and the original plan checksum is unchanged. Android/Kotlin compilation and emulator tests have not been run locally; exact Batch 42.58 GitHub Actions validation is required.
 
+
+## Batch 42.70 — CI observer check aligned
+
+The collections observer's production condition already included Image Occlusion tab 8. Only the CI verifier was stale. Updated its expected condition and added a standalone-tab mapping assertion. Focused source checks passed; broad CI Python sweep timed out locally, and Android build/runtime gates remain unverified.

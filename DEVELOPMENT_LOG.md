@@ -1947,3 +1947,11 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Repaired the Study Log search static verifier to accept valid scroll-then-click Compose interaction chains and to inspect the clear-search test's semantic assertions rather than an exact modifier-chain spelling.
 - Added `docs/reference/CI_VERIFICATION_ARCHITECTURE.md` describing the static/runtime taxonomy, migration and backup test expectations, and failure triage.
 - No production app, Room migration, backup schema, FSRS/scheduling, app identity or signing changes. Local static validation is recorded in `BUILD_STATUS.md`; Android/Gradle/emulator validation remains for GitHub Actions.
+
+
+## V3.2 Batch 42.70 — Image Occlusion observer-verifier alignment (2026-12-29)
+
+- Root cause of the supplied CI failure: the production collections flow already included the standalone Image Occlusion destination (`selectedTab == 8`), but `verify_v32_screen_scoped_reference_observers.py` still asserted the pre-destination condition and therefore rejected the updated source. This was a stale verifier contract, not a missing production observer subscription.
+- Updated the verifier to require the tab-8 observer activation and added an explicit check that tab 8 remains the standalone Image Occlusion destination. The observer remains scoped to Library/Folders/Review, Image Occlusion, or an open editor; unrelated screens still receive the empty flow.
+- Verification: targeted observer verifier and Python tool compilation run in this environment. Android Gradle build, lint, JUnit, instrumentation, APK assembly and device checks are not claimed; GitHub Actions remains the Android verification gate.
+- No production Kotlin behavior, app version/code, Room schema, backup schema, FSRS/scheduling, signing, or original plan changes.

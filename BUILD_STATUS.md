@@ -2041,3 +2041,8 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 - Kotlin compilation/JUnit/Room instrumentation/lint/APK/emulator/physical-device checks were not run. A broad attempt to run every backup verifier was interrupted by the execution time limit; no all-suite pass is claimed.
 - Protected `StudyForge_Plan.txt` SHA-256 remains `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
 
+
+
+## Batch 42.70 — CI verifier correction
+
+The screen-scoped collections observer already includes Image Occlusion tab 8. The CI source verifier was stale and expected the old condition. Its contract now explicitly checks both observer activation for tab 8 and the standalone destination mapping. This is a verifier-only correction; Android build/runtime status remains pending GitHub Actions.
