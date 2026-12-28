@@ -1,3 +1,18 @@
+## Current handoff — V3.2 Batch 42.69 (2026-12-29)
+
+### Latest source changes
+- Added a separate `Image Occlusion` destination in the app navigation, distinct from Review and Numerical Practice.
+- Added a dedicated workspace with All/Ready/Drafts grouping, prompt/topic/tag search, subject/chapter filters, region counts, bounded question/image-block loading and retry, diagram previews, card-to-editor routing, and create-card routing. `Start Image Occlusion practice` enters the existing Study queue in Practice mode with a type-only filter and a return-to-workspace action.
+- New cards open the existing Question Editor with `Image Occlusion` preselected. Existing cards open the same editor with their stored data and rich content blocks.
+- No new persistence model or review engine: preserve existing Image Occlusion payloads, embedded image blocks, region validation, overlap behavior, grading, exam history, JSON backup, and existing Study/FSRS scheduling.
+- Batch 42.68 instrumentation compile blocker (`Unresolved reference: click` in `StudyQuestionFormatRenderingTest.kt`) addressed by importing `androidx.compose.ui.test.click` for the existing pointer-tap test.
+
+### Local verification summary
+- Image Occlusion core 31/31; per-region feedback 21/21; geometry 11/11; workspace contract 24/24; Study format rendering 54/54; current handoff consistency 168/168; CI inventory 4/4 (202 unique commands); CI architecture 9/9; Python compileall passed. These are static/source checks, not Android build or runtime evidence.
+
+### Required next verification
+Run GitHub Actions on the exact Batch 42.69 ZIP. Report the precise failing stage and test count. Do not claim Android compilation, connected tests, APK assembly or device acceptance until the CI log confirms them. Physical-device acceptance remains deferred to V3.10. Protected app version, version code, Room schema, backup schema, signing identity, original plan checksum and FSRS invariants remain unchanged.
+
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 
 - Inspected the exact Batch 42.67 GitHub Actions run, workflow run `51166852321`, checkout commit `706c1395e8932f8c9e4548368e05b18a845bc502`. The Python verifier gates passed, and both app and instrumentation APKs compiled/packaged. Android 15 ran all **114 connected tests; 113 passed and 1 failed**.
@@ -150,7 +165,7 @@
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.68 (2026-12-23) — `StudyForge-V3.2-Batch-42.68-Image-Occlusion-Trigger-Pointer-Tap-Diagnostic.zip`.
+**Current source ZIP:** V3.2 Batch 42.69 (2026-12-29) — `StudyForge-V3.2-Batch-42.69-Standalone-Image-Occlusion-Workspace.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

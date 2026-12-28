@@ -446,6 +446,15 @@ interface StudyDao {
     @Query("DELETE FROM study_failure_logs WHERE isResolved = 1")
     suspend fun deleteResolvedStudyFailureLogs()
 
+    /** Image Occlusion workspace catalogue, restricted in SQL instead of loading the entire question table. */
+    @Query("""
+        SELECT * FROM questions
+        WHERE trim(lower(type), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'image occlusion'
+        ORDER BY subject COLLATE NOCASE, chapter COLLATE NOCASE, prompt COLLATE NOCASE, id
+        LIMIT :limit
+    """)
+    suspend fun getImageOcclusionQuestions(limit: Int): List<QuestionEntity>
+
     /** All numerical templates, including Drafts that need review, using only fields shown by the practice UI. */
     @Query("""
         SELECT q.id, q.subject, q.chapter, q.topic, q.prompt FROM questions q
@@ -464,6 +473,10 @@ interface StudyDao {
 
     @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) ORDER BY questionId, position")
     suspend fun getContentBlocksForQuestions(questionIds: List<String>): List<QuestionContentBlockEntity>
+
+    /** Image Occlusion workspace previews need only the embedded image block, not every rich-content row. */
+    @Query("SELECT * FROM question_content_blocks WHERE questionId IN (:questionIds) AND trim(lower(kind), char(9) || char(10) || char(11) || char(12) || char(13) || ' ') = 'image' ORDER BY questionId, position")
+    suspend fun getImageBlocksForQuestions(questionIds: List<String>): List<QuestionContentBlockEntity>
 
     /** Small dashboard projection: aggregate values are computed in SQLite, not from a full question list. */
     @Query("""

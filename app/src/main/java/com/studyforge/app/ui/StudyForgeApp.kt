@@ -216,6 +216,7 @@ fun StudyForgeApp(
     val appContext = LocalContext.current
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var editorOpen by rememberSaveable { mutableStateOf(false) }
+    var editorInitialType by rememberSaveable { mutableStateOf("Flashcard") }
     val aggregateClock = System.currentTimeMillis()
     val homeStatsFlow = remember(selectedTab, dao, aggregateClock / 60_000L) {
         if (selectedTab == 0) dao.observeHomeDashboardStats(aggregateClock)
@@ -231,7 +232,7 @@ fun StudyForgeApp(
     }
     val progressStats by progressStatsFlow.collectAsState(initial = ProgressCoreStats(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
     val collectionsFlow = remember(selectedTab, editorOpen, dao) {
-        if (selectedTab in 1..3 || editorOpen) dao.observeCollections() else flowOf(emptyList())
+        if (selectedTab in 1..3 || selectedTab == 8 || editorOpen) dao.observeCollections() else flowOf(emptyList())
     }
     val collections by collectionsFlow.collectAsState(initial = emptyList())
     val localCalendar = remember(aggregateClock / 60_000L) { java.util.Calendar.getInstance().apply {
@@ -300,6 +301,7 @@ fun StudyForgeApp(
     var pendingQuestionPack by remember { mutableStateOf<PendingQuestionPack?>(null) }
     var retryQuestionId by rememberSaveable { mutableStateOf<String?>(null) }
     var studySection by rememberSaveable { mutableStateOf("Review") }
+    var studyQuestionTypeFilter by rememberSaveable { mutableStateOf("All") }
     var appNavigationExpanded by remember { mutableStateOf(false) }
     var editorId by rememberSaveable { mutableStateOf<String?>(null) }
     var editorQuestion by remember { mutableStateOf<QuestionEntity?>(null) }
@@ -325,6 +327,7 @@ fun StudyForgeApp(
         } else key(editorSessionKey) {
         QuestionEditor(
             initial = current,
+            initialType = editorInitialType,
             initialCollectionIds = editorCollectionIds,
             initialContentBlocks = editorContentBlocks,
             initialQuestionParts = editorQuestionParts,
@@ -425,6 +428,7 @@ fun StudyForgeApp(
         "Folders" to 2,
         "Review" to 3,
         "Numerical Practice" to 3,
+        "Image Occlusion" to 8,
         "Backup" to 4,
         "Stats" to 5,
         "Settings" to 6,
@@ -446,6 +450,7 @@ fun StudyForgeApp(
                                 5 -> "Stats"
                                 6 -> "Settings"
                                 7 -> "Log"
+                                8 -> "Image Occlusion"
                                 else -> "StudyForge"
                             },
                             fontWeight = FontWeight.SemiBold
@@ -478,8 +483,10 @@ fun StudyForgeApp(
                                         },
                                         onClick = {
                                             selectedTab = destination
+                                            if (label != "Image Occlusion") studyQuestionTypeFilter = "All"
                                             if (label == "Review") studySection = "Review"
                                             if (label == "Numerical Practice") studySection = "Numerical Practice"
+                                            if (label == "Image Occlusion") studySection = "Review"
                                             appNavigationExpanded = false
                                         }
                                     )
@@ -492,7 +499,7 @@ fun StudyForgeApp(
         },
         floatingActionButton = {
             if (selectedTab == 1) {
-                FloatingActionButton(onClick = { editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true }) {
+                FloatingActionButton(onClick = { editorInitialType = "Flashcard"; editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true }) {
                     Icon(Icons.Default.Add, contentDescription = "Add question")
                 }
             }
@@ -506,7 +513,7 @@ fun StudyForgeApp(
                     collectionCount = homeStats.collectionCount,
                     reviewCount = homeStats.reviewCount,
                     dueCount = homeStats.dueCount,
-                    onAdd = { editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true },
+                    onAdd = { editorInitialType = "Flashcard"; editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true },
                     onLibrary = { selectedTab = 1 },
                     onStudy = { selectedTab = 3 }
                 )
@@ -646,7 +653,7 @@ fun StudyForgeApp(
                         }
                         snackbar.showSnackbar(if (add) "Added $changedCount question(s) to collection" else "Removed $changedCount question(s) from collection")
                     } },
-                    onAddQuestion = { editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true }
+                    onAddQuestion = { editorInitialType = "Flashcard"; editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList(); editorId = null; editorSessionKey += 1; editorOpen = true }
                 )
                 2 -> CollectionsScreen(
                     collections = collections,
@@ -697,7 +704,9 @@ fun StudyForgeApp(
                     },
                     onStudyFailure = { log -> dao.insertStudyFailureLog(log) },
                     retryQuestionId = retryQuestionId,
-                    onRetryQuestionConsumed = { retryQuestionId = null }
+                    onRetryQuestionConsumed = { retryQuestionId = null },
+                    questionTypeFilter = studyQuestionTypeFilter,
+                    onExitQuestionTypeFilter = { studyQuestionTypeFilter = "All"; selectedTab = 8 }
                 )
                 4 -> BackupScreen(
                     onExport = { uri -> scope.launch { exportBackup(appContext, database, uri); snackbar.showSnackbar("Backup exported") } },
@@ -746,6 +755,29 @@ fun StudyForgeApp(
                     onSave = { updated ->
                     scope.launch { dao.upsertSettings(updated); snackbar.showSnackbar("Study settings saved") }
                 })
+                8 -> ImageOcclusionWorkspaceScreen(
+                    loadQuestions = { dao.getImageOcclusionQuestions(1000) },
+                    loadImageBlocks = { ids -> ids.chunked(900).flatMap { dao.getImageBlocksForQuestions(it) } },
+                    onOpenQuestion = { id -> scope.launch {
+                        val question = dao.getQuestion(id)
+                        if (question != null && QuestionFormatRegistry.matches(question.type, "Image Occlusion")) {
+                            editorCollectionIds = dao.getCollectionIds(id)
+                            editorContentBlocks = dao.getContentBlocks(id)
+                            editorQuestionParts = dao.getQuestionParts(id)
+                            editorInitialType = "Image Occlusion"
+                            editorId = id; editorSessionKey += 1; editorOpen = true
+                        } else snackbar.showSnackbar("Image Occlusion question no longer exists")
+                    } },
+                    onCreateQuestion = {
+                        editorCollectionIds = emptyList(); editorContentBlocks = emptyList(); editorQuestionParts = emptyList()
+                        editorInitialType = "Image Occlusion"; editorId = null; editorSessionKey += 1; editorOpen = true
+                    },
+                    onStartPractice = {
+                        studyQuestionTypeFilter = "Image Occlusion"
+                        studySection = "Review"
+                        selectedTab = 3
+                    }
+                )
                 7 -> StudyLogScreen(
                     repository = studyLogRepository,
                     dao = dao,
@@ -785,8 +817,10 @@ fun StudyForgeApp(
                                 },
                                 onClick = {
                                     selectedTab = destination
+                                    if (label != "Image Occlusion") studyQuestionTypeFilter = "All"
                                     if (label == "Review") studySection = "Review"
                                     if (label == "Numerical Practice") studySection = "Numerical Practice"
+                                    if (label == "Image Occlusion") studySection = "Review"
                                     appNavigationExpanded = false
                                 }
                             )
@@ -1052,6 +1086,7 @@ private fun CollectionsScreen(
 @Composable
 private fun QuestionEditor(
     initial: QuestionEntity?,
+    initialType: String = "Flashcard",
     initialCollectionIds: List<String>,
     initialContentBlocks: List<QuestionContentBlockEntity>,
     initialQuestionParts: List<QuestionPartEntity>,
@@ -1067,7 +1102,7 @@ private fun QuestionEditor(
     var subject by remember(initial?.id) { mutableStateOf(initial?.subject ?: "") }
     var chapter by remember(initial?.id) { mutableStateOf(initial?.chapter ?: "") }
     var topic by remember(initial?.id) { mutableStateOf(initial?.topic ?: "") }
-    var type by remember(initial?.id) { mutableStateOf(initial?.let { QuestionFormatRegistry.canonicalType(it.type) ?: it.type } ?: "Flashcard") }
+    var type by remember(initial?.id, initialType) { mutableStateOf(initial?.let { QuestionFormatRegistry.canonicalType(it.type) ?: it.type } ?: initialType) }
     var options by remember(initial?.id) { mutableStateOf(
         when (initial?.let { QuestionFormatRegistry.dispatchType(it.type) }) {
             "Matching" -> {

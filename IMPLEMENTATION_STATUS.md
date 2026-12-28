@@ -1,3 +1,10 @@
+## V3.2 Batch 42.69 — Image Occlusion destination (2026-12-29)
+
+- **Implemented in source:** standalone app destination and workspace screen; search; subject/chapter filters; All/Ready/Drafts grouping; diagram count, region count and state display; bounded question/image-block loading and retry; edit existing cards; create with Image Occlusion preselected; Start Practice opens the existing Study queue in Practice mode filtered to Image Occlusion, with a return action.
+- **Reused paths:** `QuestionEntity`, existing embedded IMAGE content blocks, `ImageOcclusionRules`, existing Question Editor validation/preview, existing review queue, grading, exam history and JSON backup. No schema or backup version change. Practice uses the existing queue and does not create a parallel scheduler; standard Study ratings remain governed by existing scheduling rules.
+- **Added test source:** Compose workspace list plus create/edit callback regression. Batch 42.68's unresolved `click` test symbol is addressed with the corresponding Compose UI test import.
+- **Not yet verified:** Android/Kotlin compilation, test execution, APK assembly, Android 15 connected tests and physical-device behavior. Exact Batch 42.69 CI evidence is required.
+
 ## V3.2 Batch 42.68 — pointer-tap diagnostic for Study options trigger (2026-12-23)
 
 - Batch 42.67 CI run `51166852321` (commit `706c1395e8932f8c9e4548368e05b18a845bc502`) passed static source gates, packaged both APKs and ran 114 Android 15 connected tests: 113 passed, 1 failed.

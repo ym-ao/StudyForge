@@ -1,6 +1,14 @@
-## V3.2 Batch 42.68 — current verification status (2026-12-23)
+# Build and verification status — V3.2 Batch 42.69 (2026-12-29)
 
-# Build and verification status — V3.2 Batch 42.68 (2026-12-23)
+- Added a first-class `Image Occlusion` app destination (separate from Review and Numerical Practice) with a dedicated full-screen workspace.
+- Workspace supports loading the existing Image Occlusion question records, search across prompt/subject/chapter/topic/tags, subject and chapter filters, Draft/Ready grouping, region-count summaries, retry on bounded-load failure, and direct open/edit routing.
+- `Create Image Occlusion card` opens the existing Question Editor with Image Occlusion preselected. Editing reuses the same editor and existing embedded-image, accessibility-description, region-validation and overlap-preview workflow.
+- Existing Image Occlusion question data, grading, exam-history and backup paths are reused. No new table, schema, backup format, scheduler or parallel review engine was introduced. `Start Image Occlusion practice` enters the existing Study queue in Practice mode with an Image Occlusion-only question-type filter; the learner can return to the workspace. Existing Practice-mode no-schedule semantics remain unchanged. The workspace explicitly routes actual reviews through the existing Study queue / FSRS scheduling path.
+- Added Compose instrumentation coverage for workspace listing and create/edit callbacks. Fixed the Batch 42.68 test compile blocker by importing the Compose test `click` touch-injection extension used by `performTouchInput { click() }`.
+- Local source verification: Image Occlusion core **31/31**, per-region feedback **21/21**, geometry **11/11**, Study format rendering **54/54**, new workspace contract **24/24**, current handoff consistency **168/168**, CI Python command inventory **4/4 (202 unique commands)**, CI verification architecture **9/9**, and Python `compileall` passed. `StudyForge_Plan.txt` retains its protected SHA-256. No Gradle wrapper, installed Gradle executable or Android SDK is available in this environment, so Android/Kotlin compilation, instrumentation execution, APK assembly and emulator runtime are not claimed. Run exact Batch 42.69 CI. Physical-device acceptance remains deferred to V3.10.
+
+## V3.2 Batch 42.68 — prior CI evidence (2026-12-23)
+
 
 - Batch 42.67 exact CI run `51166852321` / commit `706c1395e8932f8c9e4548368e05b18a845bc502`: source-verifier gates passed; app and instrumentation APKs compiled/packaged; Android 15 ran 114 connected tests, 113 passed and 1 failed.
 - Sole failure: `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timeout at the Study options trigger Expanded-state checkpoint; captured state remained `Collapsed`.

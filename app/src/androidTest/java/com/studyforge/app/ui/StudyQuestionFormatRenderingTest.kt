@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.isRoot
@@ -79,7 +80,9 @@ class StudyQuestionFormatRenderingTest {
         retryQuestionId: String? = null,
         includeInInitialQueue: Boolean = true,
         loadStudyQueueCardsOverride: (suspend (List<String>) -> List<QuestionEntity>)? = null,
-        onRetryQuestionConsumed: () -> Unit = {}
+        onRetryQuestionConsumed: () -> Unit = {},
+        questionTypeFilter: String = "All",
+        onQueueQuery: (StudyQueueQuery) -> Unit = {}
     ) {
         composeRule.setContent {
             MaterialTheme {
@@ -88,6 +91,7 @@ class StudyQuestionFormatRenderingTest {
                     studySection = "Review",
                     onStudySectionChange = {},
                     createStudyQueueIds = { query: StudyQueueQuery, _ ->
+                        onQueueQuery(query)
                         if (query.mode in setOf("DueNew", "All") && includeInInitialQueue) listOf(question.id) else emptyList()
                     },
                     loadStudyQueueCards = loadStudyQueueCardsOverride ?: { ids -> listOf(question).filter { it.id in ids } },
@@ -106,7 +110,8 @@ class StudyQuestionFormatRenderingTest {
                     onReview = { _, _, _, _, _ -> },
                     onStudyFailure = onStudyFailure,
                     retryQuestionId = retryQuestionId,
-                    onRetryQuestionConsumed = onRetryQuestionConsumed
+                    onRetryQuestionConsumed = onRetryQuestionConsumed,
+                    questionTypeFilter = questionTypeFilter
                 )
             }
         }
@@ -603,6 +608,29 @@ class StudyQuestionFormatRenderingTest {
         composeRule.waitUntil(timeoutMillis = 5_000L) {
             composeRule.onAllNodesWithContentDescription("Sample labelled diagram").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test fun imageOcclusionWorkspacePracticeUsesFilteredPracticeQueue() {
+        val query = AtomicReference<StudyQueueQuery?>(null)
+        val regions = ImageOcclusionRules.encodeRegions(listOf(
+            ImageOcclusionRules.Region("R1", 10.0, 10.0, 20.0, 20.0, "Nucleus")
+        ))
+        val question = QuestionEntity(
+            "ui-occlusion-filtered-practice", "Label the cell diagram.",
+            ImageOcclusionRules.encodeResponse(mapOf("R1" to "Nucleus")),
+            type = "Image Occlusion", optionsJson = regions
+        )
+        val image = QuestionContentBlockEntity(
+            "ui-occlusion-filtered-practice-image", question.id, 0, "IMAGE",
+            mediaBase64 = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4GBgYGJAQoAHxcCAk+Uzr4AAAAASUVORK5CYII=",
+            altText = "Cell diagram"
+        )
+        renderReviewQuestion(
+            question, "Label each numbered region", blocks = listOf(image),
+            questionTypeFilter = "Image Occlusion", onQueueQuery = { query.set(it) }
+        )
+        assertEquals("Image Occlusion", query.get()?.questionType)
+        composeRule.onNodeWithText("Image Occlusion only • Practice mode does not change FSRS").assertExists()
     }
 
     @Test fun imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback() {
@@ -2019,6 +2047,39 @@ class StudyQuestionFormatRenderingTest {
         composeRule.onNodeWithText("Your label: Wrong label").assertExists()
         composeRule.onNodeWithText("Part A: Calculate speed: CORRECT — 2.00/2.00 pts", substring = true).assertExists()
         composeRule.onNodeWithText("Your answer: km/h • Expected: m/s").assertExists()
+    }
+
+    @Test fun imageOcclusionWorkspaceListsCardsAndRoutesCreateAndEditActions() {
+        val opened = AtomicReference<String?>(null)
+        var createRequested = false
+        var practiceRequested = false
+        val question = QuestionEntity(
+            id = "workspace-io-1", prompt = "Label the cell diagram", subject = "Biology",
+            chapter = "Cell structure", topic = "Organelles", type = "Image Occlusion",
+            optionsJson = ImageOcclusionRules.encodeRegions(listOf(
+                ImageOcclusionRules.Region("R1", 10.0, 10.0, 20.0, 20.0, "Nucleus"),
+                ImageOcclusionRules.Region("R2", 40.0, 10.0, 20.0, 20.0, "Mitochondrion")
+            )), status = "Active"
+        )
+        composeRule.setContent {
+            MaterialTheme {
+                ImageOcclusionWorkspaceScreen(
+                    loadQuestions = { listOf(question) },
+                    loadImageBlocks = { emptyList() },
+                    onOpenQuestion = { opened.set(it) },
+                    onCreateQuestion = { createRequested = true },
+                    onStartPractice = { practiceRequested = true }
+                )
+            }
+        }
+        composeRule.onNodeWithText("Image Occlusion").assertExists()
+        composeRule.onNodeWithText("2 occlusion region(s) • Active").assertExists()
+        composeRule.onNodeWithText("Label the cell diagram").performScrollTo().performClick()
+        assertEquals(question.id, opened.get())
+        composeRule.onNodeWithText("Create Image Occlusion card").performScrollTo().performClick()
+        assertTrue(createRequested)
+        composeRule.onNodeWithText("Start Image Occlusion practice").performScrollTo().performClick()
+        assertTrue(practiceRequested)
     }
 
     @Test fun studyLogRetryUsesSavedQuestionIdentityAndPreservesFailureContext() {

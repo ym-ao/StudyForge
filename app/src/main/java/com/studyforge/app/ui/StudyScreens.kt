@@ -151,9 +151,11 @@ fun StudyScreen(
     onReview: (QuestionEntity, String, Boolean?, String?, String) -> Unit,
     onStudyFailure: suspend (com.studyforge.app.data.StudyFailureLogEntity) -> Unit = {},
     retryQuestionId: String? = null,
-    onRetryQuestionConsumed: () -> Unit = {}
+    onRetryQuestionConsumed: () -> Unit = {},
+    questionTypeFilter: String = "All",
+    onExitQuestionTypeFilter: () -> Unit = {}
 ) {
-    var mode by rememberSaveable { mutableStateOf("Due") }
+    var mode by rememberSaveable(questionTypeFilter) { mutableStateOf(if (questionTypeFilter == "All") "Due" else "Practice") }
     val reviewScrollState = rememberScrollState()
     var studyOverflowExpanded by remember { mutableStateOf(false) }
     var sessionsMenuExpanded by remember { mutableStateOf(false) }
@@ -164,8 +166,8 @@ fun StudyScreen(
     var checked by rememberSaveable { mutableStateOf(false) }
     var mistakeCategory by rememberSaveable { mutableStateOf("") }
     var stepByStepStage by rememberSaveable { mutableIntStateOf(0) }
-    var selectedTopic by rememberSaveable { mutableStateOf("") }
-    var activeSessionPresetId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedTopic by rememberSaveable(questionTypeFilter) { mutableStateOf("") }
+    var activeSessionPresetId by rememberSaveable(questionTypeFilter) { mutableStateOf<String?>(null) }
     var editingSessionPresetId by rememberSaveable { mutableStateOf<String?>(null) }
     var showSaveSessionDialog by remember { mutableStateOf(false) }
     var newSessionName by remember { mutableStateOf("") }
@@ -211,7 +213,7 @@ fun StudyScreen(
     val activeReviewOrder = if (mode == "Due") settings.reviewOrder else "Oldest"
     val activeExamRandomize = mode == "Exam" && settings.examRandomize
     val queueFingerprint = listOf(
-        mode, selectedTopic, activeSessionPreset?.toString().orEmpty(), activeQueueLimit,
+        mode, selectedTopic, questionTypeFilter, activeSessionPreset?.toString().orEmpty(), activeQueueLimit,
         activeNewQuota, activeReviewQuota, activeReviewOrder, activeExamRandomize
     ).joinToString("|")
 
@@ -239,7 +241,7 @@ fun StudyScreen(
                     tag = activeSessionPreset?.tag.orEmpty(),
                     difficulty = activeSessionPreset?.difficulty ?: "All",
                     exam = activeSessionPreset?.exam.orEmpty(),
-                    questionType = activeSessionPreset?.questionType ?: "All",
+                    questionType = if (questionTypeFilter != "All") questionTypeFilter else activeSessionPreset?.questionType ?: "All",
                     status = activeSessionPreset?.status ?: "All",
                     collectionId = activeSessionPreset?.collectionId.orEmpty(),
                     performance = activeSessionPreset?.performance ?: "All",
@@ -749,6 +751,15 @@ fun StudyScreen(
     Column(Modifier.fillMaxSize().verticalScroll(reviewScrollState).padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (activeSessionPreset != null) {
             Text("Session: ${activeSessionPreset.name} • filters active", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+        }
+        if (questionTypeFilter != "All") {
+            val filterModeDescription = when (mode) {
+                "Practice" -> "Practice mode does not change FSRS"
+                "Exam" -> "Exam mode uses existing attempt history"
+                else -> "Study ratings use existing FSRS scheduling"
+            }
+            Text("Image Occlusion only • $filterModeDescription", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            OutlinedButton(onClick = onExitQuestionTypeFilter, modifier = Modifier.fillMaxWidth()) { Text("Back to Image Occlusion workspace") }
         }
         when (mode) {
             "Due" -> Text("Due: ${activeQuestions.size} in this session • New remaining today: $remainingNew • Reviews remaining today: $remainingReviews", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

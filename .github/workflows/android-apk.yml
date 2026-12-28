@@ -209,6 +209,7 @@ jobs:
           python3 tools/verify_v32_image_occlusion.py
           python3 tools/verify_v32_image_occlusion_feedback.py
           python3 tools/verify_v32_image_occlusion_geometry.py
+          python3 tools/verify_v32_image_occlusion_workspace.py
           python3 tools/verify_v32_advanced_payload_strictness.py
           python3 tools/verify_v32_advanced_response_state.py
           python3 tools/verify_v32_exam_history_status.py
