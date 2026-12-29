@@ -1,3 +1,10 @@
+## V3.2 Batch 42.82 — V3.9 Android Room report collector fix (2026-12-29)
+
+- Actions run `52539100937`, checkout commit `a57c2cf7ea6848f991f17d137e1166422f4948dc`: Android 15 connected tests passed **117/117**, zero skipped/failed. The collector then failed JSON parsing with `Expecting value: line 1 column 1 (char 0)`.
+- This is post-test report retrieval/validation, not a connected-test failure. The payload at the collector boundary was non-JSON; the underlying reason was not established from the log.
+- Batch 42.82 resolves the app-private sandbox directory via `run-as pwd`, builds an absolute report path, inspects metadata, supports UTF-8 BOM and emits bounded payload diagnostics. Strict dataset/export validation is retained.
+- Local source checks do not prove the Android report is now collected. A fresh exact-source Actions rerun is required. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
 ## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
@@ -12,7 +19,7 @@
 - **No Gradle build results were detected.** The connected-test artifact paths and V3.9 evidence paths contained no files. This run did not execute or verify connected tests, Room benchmarks, lint, JVM tests, debug/release APKs or signing.
 - Local source validation is not Android runtime evidence. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
 
-# Build and verification status — V3.2 Batch 42.81 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.82 (2026-12-29)
 
 ## Batch 42.80 — V3.5 evidence-guard path correction
 

@@ -1,9 +1,9 @@
 # V3.9 Android regression and performance checkpoint
 
-**Current source:** V3.2 Batch 42.81 — legacy V3 acceptance guard collector-wiring fix (2026-12-29)  
-**Status:** OPEN — prior run 52516832348 passed 117/117 connected tests but report collection failed; later run 52534457533 stopped before Gradle on a stale legacy V3 acceptance guard. This is not a V3.9 acceptance declaration.
+**Current source:** V3.2 Batch 42.82 — Android Room report collector path/diagnostics fix (2026-12-29)  
+**Status:** OPEN — run 52539100937 passed 117/117 connected tests but report collection failed on non-JSON payload. Batch 42.82 improves sandbox path resolution and diagnostics; exact-source rerun pending.
 
-**V3.9 status: OPEN — report collection remains unconfirmed; latest run 52534457533 stopped before Gradle because a legacy verifier rejected the collector-based instrumentation wiring.**
+**V3.9 status: OPEN — run 52539100937 completed 117/117 connected tests, then the report collector failed JSON parsing. Batch 42.82 collector fix is awaiting exact-source CI validation.**
 
 ## Purpose
 
@@ -106,3 +106,12 @@ V3.9 is accepted only after exact-source CI evidence is reconciled, all regressi
 ## Latest run review — Actions run 52534457533 (Batch 42.81)
 
 The supplied log checked out commit `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 integration passed 12/12 and V3.9 source guard passed 29/29. The workflow then failed in `tools/verify_v3_final_acceptance.py` because it searched workflow YAML for `:app:connectedDebugAndroidTest`, although the current emulator step invokes `tools/run_v39_connected_tests_and_collect.py`, which runs that Gradle task and retrieves the Room JSON via ADB. This is a stale verifier contract, not a connected-test failure. The run stopped before Gradle; its connected-test artifact was empty and its V3.9 evidence artifact contained only two host benchmark files (2,202 bytes). No fresh Android Room metrics, connected-test results, APK outputs or signing evidence are accepted from this run. Batch 42.81 updates the legacy verifier to validate the complete workflow → collector → Gradle chain and adds a regression assertion. See `evidence/V3_9_stale_legacy_verifier_batch_42_81_review.md`.
+
+
+## Latest run review — Actions run 52539100937 (Batch 42.82 source-fix basis)
+
+The supplied log checked out commit `a57c2cf7ea6848f991f17d137e1166422f4948dc`. Android 15 connected instrumentation completed **117/117 tests with zero skipped and zero failed**, and the connected-test Gradle task reported `BUILD SUCCESSFUL`. The collector then failed with `Expecting value: line 1 column 1 (char 0)`, indicating that the bytes it attempted to parse were not a JSON document. This is a post-test collection/validation failure, not a test assertion failure.
+
+The collector's prior implementation used a relative `files/v39-android-room-performance.json` path and did not inspect the resolved app sandbox directory, target file metadata, or a bounded prefix of the returned payload. Batch 42.82 now resolves the app data directory with `run-as ... pwd`, constructs an absolute report path, checks file metadata, decodes UTF-8 with optional BOM, and includes byte count/prefix in malformed-payload diagnostics. This is a robustness and observability correction. The log does not establish the deeper reason the returned bytes were non-JSON, so no narrower runtime root cause is claimed.
+
+Artifacts uploaded by run `52539100937`: connected-test reports ID `18151934273`, 367,734 bytes, SHA-256 `5d84a4db818c6e42f46e54677677ea0a9274d2f03a91fff95c3186d020d0b428`; V3.9 evidence ID `18152977021`, 24,113,705 bytes, SHA-256 `3e3d5f47a61ea5aa83719850721bb1a9d8a1e91c80eec52372b90a11d7c16a20`. The evidence artifact did not establish a validated Android Room JSON report. A fresh exact-source run is required before accepting Android metrics or V3.9.

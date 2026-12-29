@@ -201,3 +201,11 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Prevention:** For source contracts, distinguish required identifiers from optional/named arguments. Keep a dedicated assertion for any argument that is behaviorally important; do not weaken the contract to a bare substring.
 - **Evidence:** V3.2 Batch 42.64; `tools/verify_study_format_rendering.py` (54/54 local checks).
 
+
+
+### 2026-12-29 — V3.9 Android Room report collector parsed non-JSON output after 117/117 tests passed
+- **Symptom:** Actions run `52539100937` completed all 117 Android 15 connected tests with zero failures, then the collector failed while parsing the app-private Room benchmark report: `Expecting value: line 1 column 1 (char 0)`.
+- **Root cause established:** The collector treated a successful `adb exec-out run-as ... cat files/...` process as sufficient proof that it had read the intended report. It did not resolve or verify the app sandbox working directory, inspect the target file metadata, or include the returned byte prefix in the parse failure. The evidence establishes a non-JSON payload at the collector boundary; it does **not** establish whether the underlying cause was a wrong relative path, unexpected stdout, or report contents.
+- **Correction in Batch 42.82:** Resolve the app-private data directory using `run-as ... pwd`, construct the report path from that returned absolute directory, inspect file metadata before reading, decode UTF-8 with optional BOM support, and include byte count/prefix diagnostics for malformed payloads. Dataset and exact-once export validation remain strict.
+- **Prevention:** Never infer successful file retrieval from exit code alone. Resolve the sandbox path, verify target metadata and non-empty bytes, and preserve bounded raw diagnostics before JSON parsing. Do not relax schema or dataset validation to make a collector pass.
+- **Evidence boundary:** Run `52539100937` proves 117/117 connected tests passed and report collection failed. The Batch 42.82 source fix requires a fresh exact-source Actions rerun; no new Android runtime result is claimed.

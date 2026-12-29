@@ -1,4 +1,4 @@
-## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
+## V3.2 Batch 42.82 — V3.9 report collector path/diagnostics fix (2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
 - Root cause: `verify_v3_final_acceptance.py` still required `:app:connectedDebugAndroidTest` in workflow YAML. The current workflow delegates this task to `run_v39_connected_tests_and_collect.py`; the stale literal-path assertion rejected the valid workflow → collector → Gradle chain.
@@ -596,3 +596,9 @@ The latest supplied Android 15 CI run executed 114 connected tests: 113 passed a
 ## Batch 42.70 — CI observer check aligned
 
 The collections observer's production condition already included Image Occlusion tab 8. Only the CI verifier was stale. Updated its expected condition and added a standalone-tab mapping assertion. Focused source checks passed; broad CI Python sweep timed out locally, and Android build/runtime gates remain unverified.
+
+
+## V3.2 Batch 42.82 — V3.9 report collection follow-up (2026-12-29)
+
+## Batch 42.82 status
+- V3.9 collector source fix implemented and statically verifiable. Android Room report retrieval is not yet runtime-verified; exact-source GitHub Actions rerun remains required.

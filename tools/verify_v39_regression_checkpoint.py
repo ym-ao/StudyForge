@@ -81,13 +81,15 @@ check("fresh local host benchmark JSON records both 10k/50k datasets with explic
 check("CI captures host and Android Room benchmark JSON outputs", all(name in workflow for name in ("studyforge-v39-benchmarks/library-study-queue.json", "studyforge-v39-benchmarks/study-log.json")) and "android-room-performance.json" in collector_text and "v39-android-room-performance.json" in collector_text)
 check("CI uses one Python command for connected tests and report collection", "script: python3 tools/run_v39_connected_tests_and_collect.py" in workflow and "if adb shell" not in workflow)
 check("V3.9 collector retrieves app-private report with adb exec-out/run-as", all(token in collector_text for token in ("adb", "exec-out", "run-as", "v39-android-room-performance.json")))
+check("V3.9 collector resolves the app sandbox first and reads the report by absolute path with file metadata diagnostics", all(token in collector_text for token in ("run-as", "com.studyforge.app", "pwd", "absolute_report", "ls", "prefix=")))
+check("V3.9 collector accepts a UTF-8 BOM while preserving strict JSON and dataset validation", '"utf-8-sig"' in collector_text and "json.loads(raw)" in collector_text)
 check("V3.9 collector validates 10k/50k exact-once exports and p50/p95 before successful completion", all(token in collector_text for token in ("[10_000, 50_000]", "rows_exported", "unique_ids", "median_ms", "p95_ms", "require_complete=(test_status == 0)")))
 check("CI uploads V3.9 benchmark and JVM/lint evidence", "StudyForge-V3.9-regression-evidence" in workflow and "app/build/test-results/testDebugUnitTest" in workflow and "app/build/reports/lint-results-debug.html" in workflow)
 check("CI connected-test XML artifact upload remains present", "StudyForge-android-connected-test-reports" in workflow)
 legacy_acceptance = (ROOT / "tools/verify_v3_final_acceptance.py").read_text()
 check("legacy V3 acceptance guard follows workflow-to-collector-to-Gradle instrumentation wiring", all(token in legacy_acceptance for token in ("run_v39_connected_tests_and_collect.py", ":app:connectedDebugAndroidTest", "CI routes emulator instrumentation through the V3.9 collector to Gradle")))
 check("V3.10 remains the only physical-device acceptance milestone", "V3.10" in checkpoint.read_text() and "physical-device" in checkpoint.read_text().lower())
-check("V3.9 remains open until the report-collection fix is rerun", "V3.9 status: OPEN — report collection remains unconfirmed; latest run 52534457533 stopped before Gradle because a legacy verifier rejected the collector-based instrumentation wiring" in checkpoint.read_text())
+check("V3.9 remains open until the report-collection fix is rerun", "V3.9 status: OPEN — run 52539100937 completed 117/117 connected tests, then the report collector failed JSON parsing. Batch 42.82 collector fix is awaiting exact-source CI validation." in checkpoint.read_text())
 
 for label, passed in checks:
     print(f"{'PASS' if passed else 'FAIL'}: {label}")

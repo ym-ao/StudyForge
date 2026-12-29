@@ -1497,3 +1497,6 @@ All notable StudyForge changes are recorded here. Newest release first.
 - Presets keep links to collections included in the backup or already present on the device. Dangling links are safely cleared (saved filters become unscoped; study sessions use the existing All-collections representation), without changing any other preset field.
 - Added six JVM regression cases and a 13-check CI-wired source verifier. Backup schema 15, Room schema 17, migrations, and merge behavior are unchanged.
 - Focused static checks passed; Android/Kotlin/JUnit/Room runtime checks remain pending GitHub Actions. Phone testing remains deferred until V3.10.
+
+## V3.2 Batch 42.82 — 2026-12-29
+- Hardened V3.9 Android Room benchmark report retrieval: resolve the app sandbox directory, read by absolute path, inspect file metadata, support UTF-8 BOM and emit bounded malformed-payload diagnostics. Dataset and export validation remain strict.

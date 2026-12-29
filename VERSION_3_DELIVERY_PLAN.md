@@ -870,3 +870,8 @@ Once these checks are green or explicitly accepted as deferred, freeze V2 and de
 - Follow-up to the supplied CI failure: `verify_backup_cross_record_consistency.py` searched only for the obsolete private import declaration. Updated it to accept the current internal declaration; audited and fixed the same stale assumption in `verify_backup_optional_row_recovery.py`, which remained unfixed in the previous delivered source.
 - Existing CI command inventory remains unchanged at 201 unique Python commands. Static guards are rerun; a complete Android workflow pass is not claimed until the next Actions run.
 
+
+
+## V3.2 Batch 42.82 — V3.9 report collector follow-up
+- Source-level collector fix: runtime-resolved absolute app sandbox path, metadata inspection, BOM-tolerant UTF-8 decoding and bounded malformed-payload diagnostics.
+- No runtime acceptance claim. Fresh exact-source CI must recover and validate 10k/50k Android Room JSON before V3.9 closure.

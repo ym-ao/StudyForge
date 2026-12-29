@@ -1,4 +1,4 @@
-## Current focus — V3.2 Batch 42.81
+## Current focus — V3.2 Batch 42.82
 
 - Fix the legacy `verify_v3_final_acceptance.py` guard so it validates the workflow → V3.9 collector → Gradle connected-test chain rather than requiring the Gradle task literally in workflow YAML.
 - Latest Actions run 52534457533 passed V3.5 12/12 and V3.9 source guard 29/29, then stopped before Gradle at the stale legacy guard. No fresh Android runtime or APK evidence is available from that run.
@@ -401,3 +401,9 @@ The immediate CI blocker was a stale collection-rollback source verifier; it now
 ## CI verification quality gate (Batch 42.19)
 
 CI checks are categorized and reported separately as static migration guards, static backup/restore guards, Study Log source guards, general static guards, JVM tests, Room/Compose connected tests, lint, and APK builds. Do not interpret a static source-guard failure as a migration/backup runtime failure. See `docs/reference/CI_VERIFICATION_ARCHITECTURE.md`.
+
+
+## Current focus — V3.2 Batch 42.82
+
+### V3.9 — report collection follow-up (Batch 42.82)
+- Collector path resolution and malformed-payload diagnostics hardened. Awaiting fresh exact-source Actions evidence; V3.9 remains open.

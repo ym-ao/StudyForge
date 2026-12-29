@@ -1,4 +1,4 @@
-## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
+## V3.2 Batch 42.82 — V3.9 report collector path/diagnostics fix (2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
 - Root cause: `verify_v3_final_acceptance.py` still required `:app:connectedDebugAndroidTest` in workflow YAML. The current workflow delegates this task to `run_v39_connected_tests_and_collect.py`; the stale literal-path assertion rejected the valid workflow → collector → Gradle chain.
@@ -2029,3 +2029,8 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Local checks cover Python syntax, YAML structure, collector schema validation and source guards only. Exact Batch 42.78 Android CI is required. V3.9 remains open; V3.10 remains physical-device acceptance. No production Kotlin, schema, FSRS/scheduling, app identity or original plan content changed.
 
 
+
+## V3.2 Batch 42.82 — V3.9 report collection follow-up (2026-12-29)
+
+## 2026-12-29 — V3.2 Batch 42.82
+- Reviewed Actions run 52539100937: 117/117 Android 15 connected tests passed; the report collector failed JSON parsing after tests. Corrected the collector's sandbox-path resolution and diagnostics without asserting an unproven deeper cause. V3.9 remains open pending exact-source CI rerun.

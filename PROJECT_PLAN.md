@@ -234,3 +234,11 @@ Multipart questions now participate in timed exams. The exam captures a response
 ## 2.1.10 release progress
 
 Multipart question parts now participate in timed exams. Each part accepts an option selection or short-text answer and earns its configured points on a normalized exact match. The results screen shows per-part feedback and total weighted percentage. No database or backup schema change was needed. Advanced within-part partial credit, numeric tolerance, accepted-answer aliases, manual marking, full custom-session criteria editing and structured derivations remain outstanding. Android Gradle/JUnit, CI, signing, backup round-trip and device acceptance are still pending.
+
+
+Current source development is V3.2 Batch 42.82
+
+## Batch 42.82 — V3.9 report collection reliability (2026-12-29)
+- Improve app-private report retrieval using a runtime-resolved absolute sandbox path and file metadata checks.
+- Preserve strict Android Room 10k/50k and exact-once export validation; do not treat host-only benchmarks as Android evidence.
+- Acceptance remains pending fresh exact-source CI evidence.
