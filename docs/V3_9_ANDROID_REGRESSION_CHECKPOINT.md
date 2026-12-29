@@ -1,9 +1,9 @@
 # V3.9 Android regression and performance checkpoint
 
-**Current source:** V3.2 Batch 42.77 — V3.9 Regression Checkpoint (2026-12-29)  
-**Status:** PREPARED — exact-source CI evidence pending. This is not a V3.9 acceptance declaration.
+**Current source:** V3.2 Batch 42.78 — V3.9 Report Collection Fix (2026-12-29)  
+**Status:** OPEN — 117/117 connected tests passed, but benchmark report collection failed in CI. This is not a V3.9 acceptance declaration.
 
-**V3.9 status: PREPARED — exact-source CI evidence pending.**
+**V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.**
 
 ## Purpose
 
@@ -46,7 +46,7 @@ The host benchmark also completed exact-once export coverage (10,000/10,000 and 
 
 ### V3.9 CI evidence capture added
 
-The workflow now saves machine-readable output for both host benchmarks and uploads a V3.9 evidence artifact containing:
+The workflow is intended to save machine-readable output for both host benchmarks and upload a V3.9 evidence artifact containing:
 
 - `library-study-queue.json` — synthetic 10k/50k library and queue workload;
 - `study-log.json` — synthetic 10k/50k host Study Log workload, query plans and functional checks;
@@ -56,17 +56,25 @@ The workflow now saves machine-readable output for both host benchmarks and uplo
 
 The connected-test XML remains in its dedicated artifact. Artifacts are uploaded with `if: always()` so failures retain diagnostic output.
 
-### Android/Room performance instrumentation added; CI evidence pending
+### Android/Room instrumentation executed; measurement artifact not yet recovered
 
-The Android instrumentation suite now includes `v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads`. It seeds deterministic 10k and 50k Question + Study Log datasets in a real Room database on the Android test target, then records p50/p95 timings after warmups for first/next Study Log pages, filtered search, count, aggregates, incident history, Library count, Study queue snapshot and question hydration. It also records full keyset export row/unique-ID parity, SQLite page count/page size, representative `EXPLAIN QUERY PLAN` details, seed duration, Android process PSS before/after, API level and emulator model. The CI emulator step pulls the JSON report into the V3.9 evidence artifact even when connected tests fail after the file has been written.
+The Android instrumentation suite now includes `v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads`. It seeds deterministic 10k and 50k Question + Study Log datasets in a real Room database on the Android test target, then records p50/p95 timings after warmups for first/next Study Log pages, filtered search, count, aggregates, incident history, Library count, Study queue snapshot and question hydration. It also records full keyset export row/unique-ID parity, SQLite page count/page size, representative `EXPLAIN QUERY PLAN` details, seed duration, Android process PSS before/after, API level and emulator model. The Batch 42.77 run completed the instrumentation test, but its report-collection step failed before the JSON was preserved. Batch 42.78 replaces the multiline shell block with a single Python collector command that validates both datasets and export parity.
 
-This is Android Room/SQLite instrumentation, not a physical-phone benchmark. It does not yet measure Compose frame/jank behavior while scrolling Library, Study queue or Study Log. The new instrumentation method adds one connected test to the previous 116-case suite; absent other inventory changes, the Batch 42.77 run is expected to report **117 connected tests**. The V3.9 CI run must inspect the report and confirm both dataset entries and all functional parity assertions. The UI frame/jank profile remains an explicit follow-up if not supplied by a dedicated Macrobenchmark run.
+This is Android Room/SQLite instrumentation, not a physical-phone benchmark. It does not yet measure Compose frame/jank behavior while scrolling Library, Study queue or Study Log. The new instrumentation method adds one connected test to the previous 116-case suite. Run `52516832348` confirmed **117 connected tests** completed with zero skips and failures. The V3.9 CI run must inspect the report and confirm both dataset entries and all functional parity assertions. The UI frame/jank profile remains an explicit follow-up if not supplied by a dedicated Macrobenchmark run.
 
 No absolute Android latency threshold is retroactively invented from host data. Compare repeated runs only under the same emulator/API/runner configuration and declare any regression threshold before interpreting results. Do not add indexes or rewrite queries speculatively; use measured Android/Room evidence and preserve migration tests for any schema change.
 
+## V3.9 run review — Actions run 52516832348
+
+The supplied log records checkout commit `4d78c88bc3307bfd5a593824973067e26062ff86` on `main`. The V3.9 source guard passed 27/27; the CI inventory recorded 205 unique Python commands; lint succeeded; the JVM unit-test task succeeded but was marked `FROM-CACHE`; instrumentation APK compilation/packaging and Kotlin runtime DEX checks completed; Android 15 connected instrumentation finished **117/117 with zero skips and zero failures**. The connected-test report artifact (ID `18143661008`) and V3.9 evidence artifact (ID `18144225077`) were uploaded.
+
+The workflow then failed in the report collector. The emulator runner executed the multiline `if/then/else/fi` script block as separate shell commands, producing `Syntax error: end of file unexpected (expecting "fi")`. This is a post-test CI collection failure, not a connected-test failure. The actual Android Room JSON was not confirmed in the uploaded evidence artifact, so the 10k/50k p50/p95, PSS, SQLite page and query-plan measurements cannot yet be interpreted. Later standalone debug/release APK and release-signing steps did not run. See `evidence/V3_9_workflow_52516832348_review.md` and the preserved full log.
+
+Batch 42.78 changes only the CI orchestration/evidence collection and documentation: a single Python command runs the connected tests, pulls the app-private JSON with `adb exec-out run-as`, validates both 10k/50k datasets and exact-once exports, and returns a failure when a successful test run lacks complete report evidence.
+
 ## Exact-source GitHub Actions acceptance procedure
 
-1. Run the workflow from the exact Batch 42.77 source and record the ZIP SHA-256, commit SHA, branch, workflow run ID/URL, runner, JDK and Gradle versions.
+1. Run the corrected workflow from the exact Batch 42.78 source and record the ZIP SHA-256, commit SHA, branch, workflow run ID/URL, runner, JDK and Gradle versions.
 2. Confirm the V3.9 source guard, complete unique Python verifier inventory, migration/backup/Study Log/architecture guards and both benchmark scripts pass.
 3. Confirm `:app:lintDebug`, `:app:testDebugUnitTest`, instrumentation APK compilation/DEX verification, and `:app:connectedDebugAndroidTest` complete. Inspect the connected XML from that same run; record unique, passed, failed, error, skipped and duplicate/conflicting test counts.
 4. Confirm `:app:assembleDebug` and, only when signing secrets are configured, `:app:assembleRelease` complete. A missing signing configuration is **skipped**, not passed.
@@ -77,7 +85,7 @@ No absolute Android latency threshold is retroactively invented from host data. 
 
 The supplied Actions log for run `52509671994` checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`. It records lint success, `:app:testDebugUnitTest` success with the task marked `FROM-CACHE`, Android 15 connected tests **116/116 with zero skipped/failed**, debug APK build/upload, release keystore and expected alias validation, and signed release APK build/upload. The signed APK build is established; certificate fingerprint continuity against an earlier distributed release is not. The log also ran the host-only 10k/50k benchmarks.
 
-The workflow log proves the checked-out commit and successful gates for that run, but the exact Batch 42.76 ZIP-to-commit byte identity was not independently established. Therefore this evidence is a prior CI baseline, not a claim that the new Batch 42.77 source has already passed V3.9.
+The workflow log proves the checked-out commit and successful gates for that run, but the exact Batch 42.76 ZIP-to-commit byte identity was not independently established. Therefore this evidence is a prior CI baseline, not a claim that the exact Batch 42.78 ZIP has already passed V3.9.
 
 ## Protected invariants
 
@@ -92,4 +100,4 @@ No production Kotlin, persistence schema, scheduler, or UI behavior is changed i
 
 ## Exit criteria
 
-V3.9 is accepted only after exact-source CI evidence is reconciled, all regression gates pass, any failure is resolved and rerun, the Android/Room 10k/50k report is inspected for both datasets and functional parity, any UI frame/jank follow-up is explicitly tracked, and release signing continuity is checked against a trusted prior fingerprint. Until then, status remains **PREPARED — exact-source CI evidence pending**.
+V3.9 is accepted only after exact-source CI evidence is reconciled, all regression gates pass, any failure is resolved and rerun, the Android/Room 10k/50k report is inspected for both datasets and functional parity, any UI frame/jank follow-up is explicitly tracked, and release signing continuity is checked against a trusted prior fingerprint. Until then, status remains **OPEN — 117/117 connected tests passed; benchmark report collection failed**.

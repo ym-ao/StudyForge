@@ -6,6 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
+runner_helper = (ROOT / "tools/run_v39_connected_tests_and_collect.py").read_text()
 status = (ROOT / "BUILD_STATUS.md").read_text()
 strategy = (ROOT / "TESTING_STRATEGY.md").read_text()
 tooling = (ROOT / "TOOLING.md").read_text()
@@ -20,11 +21,11 @@ def check(label: str, condition: bool) -> None:
 for label, command in [
     ("Android lint", "gradle --no-daemon :app:lintDebug"),
     ("complete JVM unit suite", "gradle --no-daemon :app:testDebugUnitTest"),
-    ("Room/Compose connected instrumentation", "gradle --no-daemon :app:connectedDebugAndroidTest"),
+    ("Room/Compose connected instrumentation", ":app:connectedDebugAndroidTest"),
     ("debug APK assembly", "gradle --no-daemon :app:assembleDebug"),
     ("release APK assembly", "gradle --no-daemon :app:assembleRelease"),
 ]:
-    check(f"CI contains {label} gate", command in workflow)
+    check(f"CI contains {label} gate", command in (runner_helper if label == "Room/Compose connected instrumentation" else workflow))
 
 check("10k and 50k benchmark sizes are defaulted", "default=[10_000, 50_000]" in benchmark)
 check("benchmark explicitly disclaims Android/device certification", "not Android Room/device measurements" in benchmark)

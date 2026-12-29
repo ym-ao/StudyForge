@@ -1,6 +1,6 @@
-# Build and verification status — V3.2 Batch 42.77 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.78 (2026-12-29)
 
-## Batch 42.77 — V3.9 regression checkpoint preparation
+## Batch 42.78 — V3.9 report-collection correction
 
 - Added V3.9 checkpoint specification and CI-wired regression readiness guard. Added one Android Room instrumentation test for deterministic 10k/50k Question + Study Log datasets, p50/p95 query timings, export parity, SQLite page metadata and process PSS (expected connected-test suite total 117).
 - Added CI capture/upload of the library/queue and Study Log 10k/50k host benchmark JSON, JVM XML, lint HTML, APK outputs, and release-certificate SHA-256 fingerprint when signing is configured.
@@ -11,6 +11,15 @@
 - Host SQLite 10k/50k benchmarks are functional/scalability evidence only. A deterministic Android Room 10k/50k instrumentation workload now records p50/p95 queries, export parity, SQLite page metadata and process PSS; its exact-run output remains pending. Compose UI frame/jank profiling remains open.
 - V3.9 for Batch 42.77 has not yet run in GitHub Actions. Local Gradle/Android/ADB is unavailable. Physical-device acceptance remains V3.10.
 - Protected app 2.1.24/code 28, Room schema 17, backup schema 15, package/signing identity, FSRS/scheduling, offline-first behavior and original plan checksum remain unchanged.
+
+
+- Reviewed Actions run `52516832348`, checkout commit `4d78c88bc3307bfd5a593824973067e26062ff86`.
+- V3.9 source guard passed 27/27; CI inventory reported 205 unique Python commands; `:app:lintDebug` succeeded; `:app:testDebugUnitTest` succeeded with `FROM-CACHE`; instrumentation packaging and Kotlin runtime DEX checks completed.
+- Android 15 connected tests finished **117/117, 0 skipped, 0 failed**. The connected-test task reported `BUILD SUCCESSFUL in 2m 30s`.
+- The emulator action then failed in the multiline benchmark-report collection block (`expecting "fi"`). The connected-test result remains valid, but the Android Room JSON was not confirmed in the evidence artifact. Do not treat the benchmark as inspected or passed.
+- Batch 42.78 replaces the multiline block with `tools/run_v39_connected_tests_and_collect.py`, which validates both 10k/50k datasets and exact-once export parity. The helper and YAML were syntax/source checked locally; Android CI must execute this exact batch.
+- The shell failure prevented later standalone debug/release APK and signing steps. No standalone APK or signing continuity is claimed for run 52516832348. Physical-device acceptance remains V3.10.
+- **V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.**
 
 
 ## Batch 42.76 verification

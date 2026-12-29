@@ -57,8 +57,11 @@ check("Android Room 10k/50k performance instrumentation is present", "v39Android
 check("Android Room benchmark records p50/p95, PSS, database pages, query plans and exact-once export", all(token in db for token in ("median_ms", "p95_ms", "pss_delta_kb", "page_count", "rows_exported", "unique_ids", "EXPLAIN QUERY PLAN", "query_plans")))
 check("Android Room benchmark clears stale output and persists a partial report after each dataset", 'deleteFile("v39-android-room-performance.json")' in db and 'openFileOutput("v39-android-room-performance.json"' in db and "report.put(\"datasets\", datasets)" in db)
 check("CI runs V3.9 checkpoint source guard", "python3 tools/verify_v39_regression_checkpoint.py" in workflow)
-for task in (":app:lintDebug", ":app:testDebugUnitTest", ":app:connectedDebugAndroidTest", ":app:assembleDebug", ":app:assembleRelease"):
+collector = ROOT / "tools/run_v39_connected_tests_and_collect.py"
+collector_text = collector.read_text() if collector.is_file() else ""
+for task in (":app:lintDebug", ":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease"):
     check(f"CI retains {task} gate", task in workflow)
+check("CI connected-test gate remains in the V3.9 runner helper", ":app:connectedDebugAndroidTest" in collector_text)
 check("10k/50k synthetic library benchmark remains explicitly host-only", "default=[10_000, 50_000]" in benchmark and "not Android Room/device measurements" in benchmark)
 check("Study Log benchmark remains explicitly host-only", "performance certification" in study_log_benchmark and "host-only evidence" in study_log_benchmark)
 local_benchmarks = ROOT / "evidence/V3_9_host_benchmarks_local.json"
@@ -75,12 +78,14 @@ try:
 except (OSError, ValueError, AttributeError, TypeError):
     local_benchmark_valid = False
 check("fresh local host benchmark JSON records both 10k/50k datasets with explicit scope", local_benchmark_valid)
-check("CI captures host and Android Room benchmark JSON outputs", all(name in workflow for name in ("studyforge-v39-benchmarks/library-study-queue.json", "studyforge-v39-benchmarks/study-log.json", "android-room-performance.json", "v39-android-room-performance.json")))
-check("CI pulls Android Room report from the app sandbox before emulator shutdown", "adb shell run-as com.studyforge.app cat files/v39-android-room-performance.json" in workflow and "android-room-performance.json.tmp" in workflow and "test -s" in workflow)
+check("CI captures host and Android Room benchmark JSON outputs", all(name in workflow for name in ("studyforge-v39-benchmarks/library-study-queue.json", "studyforge-v39-benchmarks/study-log.json")) and "android-room-performance.json" in collector_text and "v39-android-room-performance.json" in collector_text)
+check("CI uses one Python command for connected tests and report collection", "script: python3 tools/run_v39_connected_tests_and_collect.py" in workflow and "if adb shell" not in workflow)
+check("V3.9 collector retrieves app-private report with adb exec-out/run-as", all(token in collector_text for token in ("adb", "exec-out", "run-as", "v39-android-room-performance.json")))
+check("V3.9 collector validates 10k/50k exact-once exports and p50/p95 before successful completion", all(token in collector_text for token in ("[10_000, 50_000]", "rows_exported", "unique_ids", "median_ms", "p95_ms", "require_complete=(test_status == 0)")))
 check("CI uploads V3.9 benchmark and JVM/lint evidence", "StudyForge-V3.9-regression-evidence" in workflow and "app/build/test-results/testDebugUnitTest" in workflow and "app/build/reports/lint-results-debug.html" in workflow)
 check("CI connected-test XML artifact upload remains present", "StudyForge-android-connected-test-reports" in workflow)
 check("V3.10 remains the only physical-device acceptance milestone", "V3.10" in checkpoint.read_text() and "physical-device" in checkpoint.read_text().lower())
-check("V3.9 is not declared accepted before its matching CI run", "V3.9 status: PREPARED — exact-source CI evidence pending" in checkpoint.read_text())
+check("V3.9 remains open until the report-collection fix is rerun", "V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed" in checkpoint.read_text())
 
 for label, passed in checks:
     print(f"{'PASS' if passed else 'FAIL'}: {label}")

@@ -1,11 +1,12 @@
-## V3.2 Batch 42.77 — V3.9 regression checkpoint preparation (2026-12-29)
+## V3.2 Batch 42.78 — V3.9 report-collection correction (2026-12-29)
 
 - Added `docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md` with the full V3.9 regression matrix, performance evidence policy, CI acceptance procedure and protected invariants.
 - Added `tools/verify_v39_regression_checkpoint.py` and wired it into Android CI. It guards critical Room/backup, question-format, Study queue/FSRS, Study Log and CI gates. Added a real Android Room instrumentation workload for deterministic 10k/50k Question + Study Log datasets, query p50/p95, export parity, SQLite page metadata and process PSS; CI pulls its JSON report.
 - CI now preserves machine-readable 10k/50k library/queue and Study Log benchmark JSON, JVM XML, lint HTML, APK outputs and (when configured) the public release-certificate SHA-256 fingerprint in `StudyForge-V3.9-regression-evidence`.
 - Reconciled Batch 42.76 Actions run 52509671994: commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`; lint passed; JVM task passed from cache; Android 15 connected tests 116/116; debug and signed release APK builds/uploads succeeded. The full evidence summary is in `evidence/V3_5_workflow_52509671994_summary.md`.
 - Host-only synthetic 10k/50k performance remains separate from Android/Room/phone profiling. Signing fingerprint continuity and exact Batch 42.76 ZIP-to-commit identity remain unverified.
-- Local Android Gradle/ADB toolchain is unavailable. This batch has not yet run through its own GitHub Actions workflow; V3.9 remains PREPARED, not accepted. Physical-device acceptance remains V3.10.
+- Actions run `52516832348` completed 117/117 Android 15 connected tests, but failed after the tests because the emulator-runner split a multiline shell `if/then/else/fi` report-copy block into separate commands. Lint passed; JVM task passed from cache; standalone debug/release APK and signing steps did not execute.
+- Batch 42.78 replaces the inline shell block with a one-command Python collector that validates the app-private Room JSON, both 10k/50k datasets and exact-once export. V3.9 remains OPEN until the corrected exact-source CI run succeeds and its evidence is inspected. Physical-device acceptance remains V3.10.
 
 ## V3.2 Batch 42.76 — V3.5 integration closeout evidence (2026-12-29)
 

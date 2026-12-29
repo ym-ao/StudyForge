@@ -1,6 +1,15 @@
-## Current handoff — V3.2 Batch 42.77 (2026-12-29)
+## Current handoff — V3.2 Batch 42.78 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.77 — V3.9 Regression Checkpoint (`StudyForge-V3.2-Batch-42.77-V3.9-Regression-Checkpoint.zip`)
+**Current source ZIP:** V3.2 Batch 42.78 — V3.9 Report Collection Fix (`StudyForge-V3.2-Batch-42.78-V3.9-Report-Collection-Fix.zip`)
+
+### Batch 42.78 — fix V3.9 CI report collection
+
+- Inspected the newly supplied full Actions log for run `52516832348`, checkout commit `4d78c88bc3307bfd5a593824973067e26062ff86` (`main`). V3.9 source guard passed 27/27; CI inventory reported 205 unique commands; lint passed; JVM task passed `FROM-CACHE`; instrumentation packaging/DEX checks passed; Android 15 connected tests finished **117/117, zero skipped, zero failed**.
+- The workflow failed after the tests because `reactivecircus/android-emulator-runner` split the multiline report-copy `if/then/else/fi` block into separate shell commands. The resulting `expecting "fi"` error is a CI orchestration failure, not a test failure.
+- Added `tools/run_v39_connected_tests_and_collect.py`. The emulator action now invokes one Python command that runs Gradle connected tests, retrieves the app-private JSON through `adb exec-out run-as`, validates both 10k/50k datasets, p50/p95 fields and exact-once export parity, and preserves valid partial evidence on test failure.
+- Preserved the complete supplied log in `evidence/StudyForge-full-log-52516832348.txt` and added `evidence/V3_9_workflow_52516832348_review.md`. Connected-test report artifact ID `18143661008`; V3.9 evidence artifact ID `18144225077`. The Android Room JSON was not confirmed in that evidence artifact, so do not quote its performance values.
+- The failed emulator step prevented later standalone debug/release APK and release-signing steps from running. The instrumentation APK was built as part of the connected-test task. Certificate continuity and Compose frame/jank profiling remain open.
+- **V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.** Run the corrected Batch 42.78 source through GitHub Actions. V3.10 remains physical-device acceptance.
 
 ### Batch 42.77 — V3.9 regression checkpoint preparation
 
@@ -10,8 +19,8 @@
 - The full supplied Batch 42.76 Actions log was reconciled. Run `52509671994` checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`; lint passed; `:app:testDebugUnitTest` passed with `FROM-CACHE`; Android 15 connected tests completed 116/116 with zero skipped/failed; debug APK and signed release APK builds/uploads succeeded. Details: `evidence/V3_5_workflow_52509671994_summary.md`.
 - CI verifier inventory now contains **205 unique Python commands** (205 unique commands) (the inventory parser counts piped benchmark commands); this is an inventory count, not a local execution sweep.
 - Exact Batch 42.76 ZIP-to-commit byte identity is not proven. No JVM XML was supplied. Signing-key/alias validation and signed APK build succeeded, but fingerprint continuity against a trusted prior release is not evidenced.
-- The host Python/SQLite 10k/50k benchmarks remain host-only. A real Android Room 10k/50k instrumentation workload now records query p50/p95, export parity, SQLite page metadata and process PSS; inspect its JSON from the exact Batch 42.77 CI artifact. Compose frame/jank profiling remains open. The new Android Room workload adds one connected test; expect 117 total cases if no other tests change, and inspect the matching XML rather than assuming the prior 116 count.
-- **V3.9 status: PREPARED — Batch 42.77 exact-source CI evidence pending.** The current Batch 42.77 source has not yet been run through GitHub Actions. No local Gradle/Android SDK/ADB execution is claimed. V3.10 remains physical-device acceptance.
+- The Batch 42.77 V3.9 run `52516832348` completed 117/117 Android 15 connected tests, but the post-test report collector failed on a multiline shell control block. Android Room JSON metrics were not confirmed in the artifact; do not quote performance values. Standalone debug/release APK and release-signing steps did not run.
+- Batch 42.78 replaces the report-copy block with a one-command Python collector and validates 10k/50k datasets, p50/p95 and exact-once export. **V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.** V3.10 remains physical-device acceptance.
 
 ### Protected requirements
 
@@ -23,7 +32,7 @@
 
 ### Immediate next action
 
-Run GitHub Actions on the exact Batch 42.77 ZIP/commit. Inspect the new V3.9 evidence artifact and connected-test XML from that same run. Resolve any failure and rerun. Do not mark V3.9 accepted while Android/Room performance evidence or signing continuity comparison remains open.
+Run GitHub Actions on the exact Batch 42.78 ZIP/commit. Confirm the connected tests, retrieve and inspect `android-room-performance.json` for both 10k/50k datasets, verify artifact uploads, and confirm standalone debug/release APK steps. Resolve any failure and rerun. Do not mark V3.9 accepted while Android/Room performance evidence, signing continuity comparison, or required UI performance follow-up remains open.
 
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 

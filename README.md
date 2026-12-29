@@ -4,11 +4,11 @@ StudyForge is an offline-first Android question library and learning app built w
 
 ## Current source baseline
 
-- Development baseline: **V3.2 Batch 42.77** (2026-12-29).
+- Development baseline: **V3.2 Batch 42.78** (2026-12-29).
 
 - App identity: **2.1.24**, version code **28**.
 - Room schema: **17**; JSON backup schema: **15**.
-- Current development line: **V3.2, Batch 42.77**. V3.5 prior CI run 52509671994 completed 116/116 Android 15 connected tests, lint, the cached JVM test task, debug APK assembly and signed release APK assembly/upload. The checked-out commit is recorded in the handoff; exact ZIP-to-commit identity and trusted signing-certificate continuity remain open. Batch 42.77 prepares the V3.9 regression checkpoint and adds a CI-wired regression guard plus machine-readable host benchmark/evidence capture. Its own exact-source CI run is pending. A new Android Room instrumentation test adds 10k/50k measurements (expected 117 connected tests total); the report and Compose frame/jank follow-up still require CI inspection. V3 remains incomplete and unreleased; V3.10 physical-device acceptance remains mandatory.
+- Current development line: **V3.2, Batch 42.78**. V3.9 Actions run 52516832348 completed 117/117 Android 15 connected tests with zero skips/failures; lint passed and the JVM task passed from cache. The workflow then failed in the post-test Room benchmark JSON collector because a multiline shell control block was split into separate commands. Batch 42.78 replaces it with a single Python collector that validates both 10k/50k datasets and exact-once export. Android Room metrics, standalone debug/release APK steps and signing continuity remain pending a clean exact-source rerun. V3 remains incomplete and unreleased; V3.10 physical-device acceptance remains mandatory.
 - V3 is **not accepted or released**. Android compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions confirmation, and final device acceptance remain required.
 - Heavy Android verification checkpoints remain V3.5 and V3.9; consolidated phone acceptance remains V3.10.
 - V4 is planning-only.

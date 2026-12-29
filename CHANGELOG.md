@@ -1,4 +1,11 @@
-# Changelog — current source V3.2 Batch 42.77
+# Changelog — current source V3.2 Batch 42.78
+
+## V3.2 Batch 42.78 — repair V3.9 CI benchmark report collection (2026-12-29)
+
+- Fixed the emulator-runner report collection orchestration by moving connected-test execution and Android Room JSON retrieval into a single Python command.
+- Added strict report validation for 10k/50k datasets, p50/p95 query timings and exact-once export parity; valid partial reports are retained on connected-test failure.
+- Reconciled Actions run 52516832348: Android 15 connected tests passed 117/117, but the report-copy shell block failed after tests. Standalone debug/release APK and signing steps were not completed in that run.
+- Preserved the full log and run review. V3.9 remains open pending corrected exact-source CI and artifact inspection; V3.10 remains physical-device acceptance.
 
 ## V3.2 Batch 42.77 — V3.9 regression checkpoint preparation (2026-12-29)
 

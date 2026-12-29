@@ -3,13 +3,13 @@
 **Current source version:** 2.1.24
 **Android versionCode:** 28
 
-**Current source development is V3.2 Batch 42.77 (2026-12-29).** This batch prepares the V3.9 regression checkpoint, adds a CI-wired regression coverage/invariant guard, captures both 10k/50k host benchmark outputs as artifacts, and records the full Batch 42.76 Actions evidence. V3.9 is prepared but awaits a fresh exact-source CI run and Android/Room performance evidence.
+**Current source development is V3.2 Batch 42.78 (2026-12-29).** This batch fixes the V3.9 CI report collector after run 52516832348 completed 117/117 Android 15 connected tests but failed in a multiline shell block while copying the Android Room benchmark JSON. V3.9 remains open pending corrected exact-source CI, inspected 10k/50k Room metrics and remaining APK/release evidence.
 
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  
 **Working style:** Develop in staged releases, with each ZIP containing the source and updated project records.
 
-> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.77. Prior Batch 42.76 Actions run 52509671994 checked out commit 0565557dae6d380d53cc9b69c2dad32b8a984c3b and completed 116/116 Android 15 connected tests, lint, cached JVM task, debug APK and signed release APK builds. Exact ZIP-to-commit identity and signing certificate continuity remain unverified. V3.9 exact-source CI is pending; Android/Room 10k/50k profiling remains open; V3.10 is physical-device acceptance.
+> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.78. V3.9 Actions run 52516832348 checked out commit 4d78c88bc3307bfd5a593824973067e26062ff86, passed lint, cached JVM task and 117/117 Android 15 connected tests, but failed while collecting the Room benchmark JSON. Standalone debug/release APK and signing steps did not run. Exact ZIP-to-commit identity, Android Room measurements and trusted signing-certificate continuity remain open; V3.10 is physical-device acceptance.
 
 ## Product vision
 
