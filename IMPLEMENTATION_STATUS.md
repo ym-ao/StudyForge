@@ -1,5 +1,9 @@
-## V3.2 Batch 42.85 — V3.9 Room benchmark report capture correction (2026-12-29)
-Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
+## V3.2 Batch 42.86 — V3.9 instrumentation Context correction (2026-12-30)
+Batch 42.86: removed the instrumentation Context.filesDir setup precondition after Actions checkout 62c898d4d84caea21dfcf227861aab40c18d44bb showed 15 StudyDatabaseRuntimeTest cases aborting in @Before. The benchmark now writes optional report files through the target-app Context and keeps marker-first collection with both-package fallback diagnostics. Exact ZIP-to-commit mapping is unproven; V3.9 remains OPEN.
+
+- Batch 42.86: Removed the Android instrumentation Context `filesDir` precondition that caused 15 Android 15 connected tests to abort in shared setup. Optional report persistence now uses the target-app Context, while marker-first capture remains the primary CI path and fallback diagnostics check both package identities.
+- Exact ZIP-to-commit mapping for the supplied run is unproven. No Batch 42.86 Android runtime pass is claimed; V3.9 remains OPEN pending exact-source CI evidence.
+
 
 - Updated the current handoff consistency guard to validate the concrete current ZIP filename, matching the handoff's Markdown code-formatted value.
 - This is a CI verifier/documentation correction only; no production Kotlin, database schema, backup schema, package/signing identity, FSRS/scheduling or original plan changes.

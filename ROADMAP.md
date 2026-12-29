@@ -1,5 +1,5 @@
-## Current focus — V3.2 Batch 42.85
-Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
+## Current focus — V3.2 Batch 42.86
+Batch 42.86: removed the instrumentation Context.filesDir setup precondition after Actions checkout 62c898d4d84caea21dfcf227861aab40c18d44bb showed 15 StudyDatabaseRuntimeTest cases aborting in @Before. The benchmark now writes optional report files through the target-app Context and keeps marker-first collection with both-package fallback diagnostics. Exact ZIP-to-commit mapping is unproven; V3.9 remains OPEN.
 
 - Fix the handoff consistency verifier's current-ZIP assertion: compare the exact cumulative ZIP filename stored in Markdown code formatting, rather than expecting the batch label in that position.
 - Actions run 52593057104 checked out 21f86b66f2939c57fb34bdd1853322350558eddd and stopped at 178/179 source checks, before Android Gradle stages. The sole failure was the ZIP-name assertion.

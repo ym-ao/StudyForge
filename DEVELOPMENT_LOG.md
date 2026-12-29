@@ -1,5 +1,9 @@
-## V3.2 Batch 42.85 — V3.9 Room benchmark report capture correction (2026-12-29)
-Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
+## V3.2 Batch 42.86 — V3.9 instrumentation Context correction (2026-12-30)
+Batch 42.86: removed the instrumentation Context.filesDir setup precondition after Actions checkout 62c898d4d84caea21dfcf227861aab40c18d44bb showed 15 StudyDatabaseRuntimeTest cases aborting in @Before. The benchmark now writes optional report files through the target-app Context and keeps marker-first collection with both-package fallback diagnostics. Exact ZIP-to-commit mapping is unproven; V3.9 remains OPEN.
+- Inspected the latest supplied Android 15 Actions log (SHA-256 `6ae90297d0af1535282583dde1734185827daabb4a238c2b59921d756370fa08`, checkout commit `62c898d4d84caea21dfcf227861aab40c18d44bb`). Fifteen `StudyDatabaseRuntimeTest` cases failed in the shared `@Before` because the instrumentation Context `filesDir` could not be created. The benchmark test body never ran, so no JSON marker or Android Room metrics were produced. Exact ZIP-to-commit mapping is unproven.
+- Removed the instrumentation Context `filesDir` hard precondition. Optional report files now use the target-app Context from `ApplicationProvider`; compact Logcat/stdout marker capture remains primary. The collector now tries both target and instrumentation package IDs for fallback and reports installed-package diagnostics.
+- This changes test harness/evidence handling only. Protected app/version/schema/signing, FSRS/scheduling, offline-first and original plan invariants remain unchanged. V3.9 remains OPEN; V3.10 remains physical-device acceptance. A fresh exact Batch 42.86 Actions run is required.
+
 
 - Inspected Actions run `52593057104`, checkout `21f86b66f2939c57fb34bdd1853322350558eddd`. The current handoff consistency guard returned 178/179; its sole failure was `handoff names current cumulative ZIP`.
 - Root cause: the guard expected the batch label after the Markdown field prefix, but the handoff correctly contained the concrete ZIP filename inside backticks. Updated the guard to compare the exact filename.

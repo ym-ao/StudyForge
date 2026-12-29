@@ -1,5 +1,5 @@
-# Build and verification status — V3.2 Batch 42.85 (2026-12-29)
-Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
+# Build and verification status — V3.2 Batch 42.86 (2026-12-30)
+Batch 42.86: removed the instrumentation Context.filesDir setup precondition after Actions checkout 62c898d4d84caea21dfcf227861aab40c18d44bb showed 15 StudyDatabaseRuntimeTest cases aborting in @Before. The benchmark now writes optional report files through the target-app Context and keeps marker-first collection with both-package fallback diagnostics. Exact ZIP-to-commit mapping is unproven; V3.9 remains OPEN.
 
 - Actions run `52593057104`, checkout commit `21f86b66f2939c57fb34bdd1853322350558eddd`: CI source checks reached `verify_current_handoff_consistency.py` and failed only one of 179 assertions.
 - Confirmed mismatch: the verifier expected a batch label after `Current source ZIP:**`; the handoff stores a concrete ZIP filename in backticks. Updated the verifier to compare the exact current ZIP filename.

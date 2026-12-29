@@ -5,8 +5,8 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.85"
-CURRENT_ZIP = "StudyForge-V3.2-Batch-42.85-V39-Report-Capture-Fix.zip"
+BATCH = "V3.2 Batch 42.86"
+CURRENT_ZIP = "StudyForge-V3.2-Batch-42.86-V39-Instrumentation-Context-Fix.zip"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -33,8 +33,8 @@ check("CI traces external DEX merge and resolved stdlib artifact before final in
 check("CI clean-build comparison inspects Intrinsics in both target and instrumentation APK DEX files", "assembleDebug :app:assembleDebugAndroidTest" in workflow_text and "APK_COMPARISON target_has_intrinsics=" in workflow_text and "TARGET_APK=" in workflow_text and "TEST_APK=" in workflow_text and "dexBuilderDebug" in workflow_text and "mergeExtDexDebug" in workflow_text)
 check("V2 source-integrity verifier protects the instrumentation stdlib file-dependency route", 'Instrumentation Kotlin stdlib must have a dedicated resolvable configuration' in (ROOT / "tools/verify_v2_source_integrity.py").read_text() and 'Instrumentation APK must receive Kotlin stdlib as an explicit local file dependency' in (ROOT / "tools/verify_v2_source_integrity.py").read_text())
 check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
-check("implementation status heading matches", implementation.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-29)" in implementation.splitlines()[0])
-check("build status heading matches", next((line for line in build.splitlines() if line.startswith("# Build and verification status")), "").endswith(BATCH + " (2026-12-29)"))
+check("implementation status heading matches", implementation.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-30)" in implementation.splitlines()[0])
+check("build status heading matches", next((line for line in build.splitlines() if line.startswith("# Build and verification status")), "").endswith(BATCH + " (2026-12-30)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0] == "## Current focus — " + BATCH)
 check("Batch 42.69 standalone Image Occlusion workspace verifier is registered in Android CI", "python3 tools/verify_v32_image_occlusion_workspace.py" in workflow_text and (ROOT / "tools/verify_v32_image_occlusion_workspace.py").is_file())
 check("Batch 42.69 workspace is an independent destination and uses the scoped Image Occlusion DAO query", '"Image Occlusion" to 8' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text() and "getImageOcclusionQuestions(limit: Int)" in (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text())
@@ -97,7 +97,7 @@ check("Batch 42.54 handoff distinguishes the static-verifier stop from Android r
 check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.assertHasClickAction()' in ui_test_source and 'checkLabelsButton.performTouchInput { click() }' in ui_test_source)
 
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-29)" in log.splitlines()[0])
+check("development log heading identifies current batch", log.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-30)" in log.splitlines()[0])
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())
@@ -280,7 +280,7 @@ check("Batch 42.76 V3.5 closeout preserves ZIP identity and signing-fingerprint 
 
 check("V3.9 checkpoint specification and source guard are present", (ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md").is_file() and (ROOT / "tools/verify_v39_regression_checkpoint.py").is_file())
 check("V3.9 source guard and single-command collector are wired into CI", "python3 tools/verify_v39_regression_checkpoint.py" in workflow_text and "script: python3 tools/run_v39_connected_tests_and_collect.py" in workflow_text)
-check("V3.9 status records the latest connected-test report-capture failure and remains open", "V3.9 status: OPEN — run 52595533531 reached Android 15 instrumentation but one Room benchmark test failed while writing its report; post-test run-as collection also failed after the instrumentation package was unavailable. Batch 42.85 adds explicit report-directory creation and captures the compact JSON marker from Gradle output or retained emulator logcat before APK cleanup. Exact-source runtime validation is still required." in (ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md").read_text())
+check("V3.9 status records the latest instrumentation setup failure and exact-source caveat", "V3.9 status: OPEN — the latest supplied Actions log checked out `62c898d4d84caea21dfcf227861aab40c18d44bb` and reached Android 15 instrumentation, but 15 `StudyDatabaseRuntimeTest` cases failed in shared setup because the instrumentation Context `filesDir` could not be created. The benchmark method did not run, so no marker or Android Room report was produced; the instrumentation package was unavailable to the post-task fallback. Batch 42.86 removes the instrumentation `filesDir` precondition, writes optional report files through the target-app Context, and retains marker-first capture with both-package fallback diagnostics. Exact ZIP-to-commit mapping remains unproven; exact-source runtime validation is required." in (ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md").read_text())
 check("Batch 42.76 full Actions evidence summary is preserved", (ROOT / "evidence/V3_5_workflow_52509671994_summary.md").is_file() and "0565557dae6d380d53cc9b69c2dad32b8a984c3b" in (ROOT / "evidence/V3_5_workflow_52509671994_summary.md").read_text())
 
 for label, ok in checks:

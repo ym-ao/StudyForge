@@ -1,4 +1,23 @@
-## Current handoff — V3.2 Batch 42.85 (2026-12-29)
+## Current handoff — V3.2 Batch 42.86 (2026-12-30)
+
+**Current source ZIP:** `StudyForge-V3.2-Batch-42.86-V39-Instrumentation-Context-Fix.zip`.
+
+### Batch 42.86 — remove the failing instrumentation filesDir precondition
+- Latest supplied Actions log SHA-256: `6ae90297d0af1535282583dde1734185827daabb4a238c2b59921d756370fa08`.
+- Actions checkout commit: `62c898d4d84caea21dfcf227861aab40c18d44bb`. Exact ZIP-to-commit mapping is not established; collector diagnostic wording in the log differs from the Batch 42.85 collector source.
+- Early source guards passed: report inspector 8/8, V3.5 integration guard 12/12, V3.9 guard 35/35, CI inventory 4/4 (205 commands).
+- Android 15 started 117 connected tests. Fifteen `StudyDatabaseRuntimeTest` cases failed in the shared `@Before` setup because `InstrumentationRegistry.getInstrumentation().context.filesDir` could not be created. The benchmark body did not execute, so no JSON marker or Android Room 10k/50k report was produced. The post-task instrumentation package was also unavailable.
+- Root cause: Batch 42.85 made the instrumentation APK's `filesDir` a hard setup precondition. Batch 42.86 removes that dependency, writes the optional report through the target-app Context while the test runs, retains marker-first capture, and tries both target/instrumentation package sandboxes for fallback diagnostics.
+- Exact log preserved at `evidence/StudyForge-full-log-batch-42-86-2026-12-30.txt` (SHA-256 above). Review: `evidence/V3_9_instrumentation_setup_batch_42_86_review.md`.
+- Local static checks only; no Batch 42.86 Android runtime result is claimed. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
+Next: run this exact Batch 42.86 ZIP through GitHub Actions. Confirm the 117-test connected suite is clean, the marker is captured and validates both 10k/50k datasets, inspect matching connected-test XML, then inspect JVM/lint/APK/release/signing evidence. Do not close V3.9 from source guards alone.
+
+---
+
+## Historical handoff — V3.2 Batch 42.85 (2026-12-29)
+
+
 
 **Current source ZIP:** `StudyForge-V3.2-Batch-42.85-V39-Report-Capture-Fix.zip`.
 

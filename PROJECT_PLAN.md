@@ -1,10 +1,10 @@
 # StudyForge — Master Project Plan
-Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
+Batch 42.86: removed the instrumentation Context.filesDir setup precondition after Actions checkout 62c898d4d84caea21dfcf227861aab40c18d44bb showed 15 StudyDatabaseRuntimeTest cases aborting in @Before. The benchmark now writes optional report files through the target-app Context and keeps marker-first collection with both-package fallback diagnostics. Exact ZIP-to-commit mapping is unproven; V3.9 remains OPEN.
 
 **Current source version:** 2.1.24
 **Android versionCode:** 28
 
-**Current source development is V3.2 Batch 42.85 (2026-12-29).** Batch 42.85 corrects V3.9 Room benchmark report persistence and collection after Actions run 52595533531 reached Android 15 instrumentation but the benchmark test failed writing its report and post-task instrumentation-package collection failed. Exact-source runtime validation remains pending; V3.9 is OPEN.
+**Current source development is V3.2 Batch 42.86 (2026-12-29).** Batch 42.85 corrects V3.9 Room benchmark report persistence and collection after Actions run 52595533531 reached Android 15 instrumentation but the benchmark test failed writing its report and post-task instrumentation-package collection failed. Exact-source runtime validation remains pending; V3.9 is OPEN.
 
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  

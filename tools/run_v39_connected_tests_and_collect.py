@@ -100,85 +100,87 @@ def main() -> int:
             print(f"FAIL: instrumentation JSON marker was invalid: {exc}", file=sys.stderr)
 
     print("V3.9: no instrumentation JSON marker found; trying app-private file fallback", flush=True)
-    # The report is deliberately written through InstrumentationRegistry.context,
-    # so it lives in the test APK sandbox rather than the target app sandbox.
-    # AGP/connected-test cleanup can remove the target app after the suite.
-    package = "com.studyforge.app.test"
-    home = subprocess.run(
-        ["adb", "exec-out", "run-as", package, "pwd"],
-        cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-    )
-    report_status = 0
-    if home.returncode != 0:
+    # The report is written through ApplicationProvider's target-app Context.
+    # Prefer the target package, but keep the instrumentation package as a
+    # compatibility fallback for emulator/AGP versions that retain it.
+    packages = ("com.studyforge.app", "com.studyforge.app.test")
+    report_status = 1
+    pulled = None
+    selected_package = None
+    app_data_dir = None
+    diagnostics: list[str] = []
+    for package in packages:
+        home = subprocess.run(
+            ["adb", "exec-out", "run-as", package, "pwd"],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
+        if home.returncode == 0:
+            candidate = home.stdout.decode("utf-8", errors="replace").strip()
+            if candidate.startswith("/"):
+                selected_package = package
+                app_data_dir = candidate
+                break
+        diagnostics.append(
+            f"{package}: " + home.stderr.decode("utf-8", errors="replace")[-1000:]
+        )
+
+    if selected_package is None or app_data_dir is None:
         installed = subprocess.run(
             ["adb", "shell", "pm", "list", "packages", "-3"],
             cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
         )
         print(
-            "FAIL: cannot resolve instrumentation sandbox with run-as for "
-            f"{package!r}: "
-            + home.stderr.decode("utf-8", errors="replace")[-2000:]
+            "FAIL: neither target nor instrumentation sandbox is available for "
+            "the report fallback. Attempts: " + " | ".join(diagnostics)
             + "\nInstalled third-party packages: "
             + installed.stdout.decode("utf-8", errors="replace")[-4000:],
             file=sys.stderr,
         )
         report_status = 1
-        pulled = None
     else:
-        app_data_dir = home.stdout.decode("utf-8", errors="strict").strip()
-        if not app_data_dir.startswith("/"):
+        print(f"V3.9 report fallback selected package: {selected_package}", flush=True)
+        absolute_report = str(Path(app_data_dir) / REPORT_RELATIVE)
+        metadata = subprocess.run(
+            ["adb", "exec-out", "run-as", selected_package, "ls", "-l", absolute_report],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
+        print(
+            "V3.9 report file metadata: "
+            + metadata.stdout.decode("utf-8", errors="replace").strip(),
+            flush=True,
+        )
+        pulled = subprocess.run(
+            ["adb", "exec-out", "run-as", selected_package, "cat", absolute_report],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
+        if metadata.returncode != 0 or pulled.returncode != 0 or not pulled.stdout.strip():
             print(
-                "FAIL: run-as returned an invalid app data directory: "
-                + repr(app_data_dir),
+                "FAIL: Android Room report could not be read "
+                f"(ls={metadata.returncode}, cat={pulled.returncode}, "
+                f"bytes={len(pulled.stdout)}): "
+                + pulled.stderr.decode("utf-8", errors="replace")[-2000:],
                 file=sys.stderr,
             )
             report_status = 1
-            pulled = None
         else:
-            # Use the absolute path reported by run-as rather than assuming its
-            # working directory. This avoids silently reading a different or
-            # empty relative path on emulator-runner shell variants.
-            absolute_report = str(Path(app_data_dir) / REPORT_RELATIVE)
-            metadata = subprocess.run(
-                ["adb", "exec-out", "run-as", package, "ls", "-l", absolute_report],
-                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-            )
-            print(
-                "V3.9 report file metadata: "
-                + metadata.stdout.decode("utf-8", errors="replace").strip(),
-                flush=True,
-            )
-            pulled = subprocess.run(
-                ["adb", "exec-out", "run-as", package, "cat", absolute_report],
-                cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
-            )
-            if metadata.returncode != 0 or pulled.returncode != 0 or not pulled.stdout.strip():
+            try:
+                raw = pulled.stdout.decode("utf-8-sig").strip()
+                payload = json.loads(raw)
+                valid, message = validate_report(payload, require_complete=(test_status == 0))
+                if not valid:
+                    raise ValueError(message)
+                report_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+                print(f"PASS: Android Room benchmark JSON saved to {report_path}")
+                print(f"PASS: {message}")
+                report_status = 0
+            except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+                prefix = pulled.stdout[:160].decode("utf-8", errors="backslashreplace")
                 print(
-                    "FAIL: Android Room report could not be read "
-                    f"(ls={metadata.returncode}, cat={pulled.returncode}, "
-                    f"bytes={len(pulled.stdout)}): "
-                    + pulled.stderr.decode("utf-8", errors="replace")[-2000:],
+                    "FAIL: Android Room benchmark report validation failed: "
+                    f"{exc}; bytes={len(pulled.stdout)}; prefix={prefix!r}",
                     file=sys.stderr,
                 )
                 report_status = 1
-            else:
-                try:
-                    raw = pulled.stdout.decode("utf-8-sig").strip()
-                    payload = json.loads(raw)
-                    valid, message = validate_report(payload, require_complete=(test_status == 0))
-                    if not valid:
-                        raise ValueError(message)
-                    report_path.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
-                    print(f"PASS: Android Room benchmark JSON saved to {report_path}")
-                    print(f"PASS: {message}")
-                except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-                    prefix = pulled.stdout[:160].decode("utf-8", errors="backslashreplace")
-                    print(
-                        "FAIL: Android Room benchmark report validation failed: "
-                        f"{exc}; bytes={len(pulled.stdout)}; prefix={prefix!r}",
-                        file=sys.stderr,
-                    )
-                    report_status = 1
 
     if test_status != 0:
         print(f"FAIL: connected-test Gradle task exited {test_status}; report collection status={report_status}")

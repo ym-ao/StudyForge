@@ -3,7 +3,7 @@
 **Current source:** V3.2 Batch 42.84 — handoff ZIP identity guard correction (2026-12-29)  
 **Status:** OPEN — run 52593057104 stopped before Gradle at the handoff ZIP-name guard (178/179). Batch 42.84 corrects the guard; Android Room report collection and connected-test execution remain unverified in this run.
 
-**V3.9 status: OPEN — run 52595533531 reached Android 15 instrumentation but one Room benchmark test failed while writing its report; post-test run-as collection also failed after the instrumentation package was unavailable. Batch 42.85 adds explicit report-directory creation and captures the compact JSON marker from Gradle output or retained emulator logcat before APK cleanup. Exact-source runtime validation is still required.**
+**V3.9 status: OPEN — the latest supplied Actions log checked out `62c898d4d84caea21dfcf227861aab40c18d44bb` and reached Android 15 instrumentation, but 15 `StudyDatabaseRuntimeTest` cases failed in shared setup because the instrumentation Context `filesDir` could not be created. The benchmark method did not run, so no marker or Android Room report was produced; the instrumentation package was unavailable to the post-task fallback. Batch 42.86 removes the instrumentation `filesDir` precondition, writes optional report files through the target-app Context, and retains marker-first capture with both-package fallback diagnostics. Exact ZIP-to-commit mapping remains unproven; exact-source runtime validation is required.**
 
 ## Purpose
 
@@ -127,3 +127,10 @@ Batch 42.83 explicitly sets `testApplicationId = "com.studyforge.app.test"`, wri
 ## Batch 42.85 report capture correction
 
 The supplied run reached connected instrumentation but the benchmark test failed with a missing report file, and post-task `run-as` could not resolve the instrumentation package. The test now creates its instrumentation files directory and emits compact JSON on one marker line; the collector captures and validates that marker from Gradle output before attempting the legacy sandbox fallback. This correction requires a fresh exact-source CI run.
+
+
+## Batch 42.86 instrumentation Context correction
+
+The latest supplied Android 15 log shows 15 connected tests failing at the same `StudyDatabaseRuntimeTest.setUp()` check: `InstrumentationRegistry.getInstrumentation().context.filesDir` could not be created. The test class therefore aborted before the V3.9 benchmark body ran, explaining the missing JSON marker. Batch 42.86 no longer treats instrumentation `filesDir` creation as a prerequisite. Optional report files use the target-app Context obtained through `ApplicationProvider`; the compact marker remains primary. The collector tries both target and instrumentation package IDs only as a fallback and prints installed-package diagnostics. This is a test-harness/evidence-path correction, not a production Room behavior change.
+
+The supplied log's checkout commit is `62c898d4d84caea21dfcf227861aab40c18d44bb`, but exact ZIP-to-commit identity is not established. V3.9 remains OPEN until a fresh exact Batch 42.86 run passes connected tests and produces validated 10k/50k Android Room JSON plus matching connected-test XML and the remaining JVM/lint/APK/release/signing evidence.

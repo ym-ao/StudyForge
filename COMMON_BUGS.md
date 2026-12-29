@@ -229,3 +229,11 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 ## V3.9 instrumentation report must not depend on post-task APK sandbox
 
 The connected-test runner can remove the instrumentation package before the collector runs, so `run-as com.studyforge.app.test` is not a reliable sole evidence channel. Emit compact benchmark JSON to a unique instrumentation output marker and capture it from the Gradle subprocess before falling back to private-file diagnostics. Ensure the instrumentation files directory exists before any file write.
+
+
+### 2026-12-30 — instrumentation Context filesDir must not be a connected-test setup prerequisite
+- **Symptom:** Android 15 connected tests repeatedly failed in `StudyDatabaseRuntimeTest.setUp()` with `Unable to create instrumentation report directory: /data/user/0/com.studyforge.app.test/files`; 15 tests aborted before their test bodies, and no benchmark marker was emitted.
+- **Root cause:** The test harness assumed `InstrumentationRegistry.getInstrumentation().context.filesDir` could be created on every emulator/AGP combination. The observed Android 15 run disproved that assumption. The missing marker was downstream: the benchmark method never executed.
+- **Correction in Batch 42.86:** Remove the instrumentation-context directory precondition and use the target-app `ApplicationProvider` Context for optional report-file writes while instrumentation is active. Keep compact Logcat/stdout marker capture as the primary CI evidence path. Try target and instrumentation package IDs only for the optional post-task fallback and print installed-package diagnostics if neither exists.
+- **Prevention:** Do not let optional benchmark artifact storage abort unrelated Room regression tests. Prefer an app context already exercised by the test suite; make marker emission independent of private-file persistence. Keep the benchmark method's data validation strict and do not convert setup failures into passes.
+- **Evidence:** `evidence/StudyForge-full-log-batch-42-86-2026-12-30.txt`; `evidence/V3_9_instrumentation_setup_batch_42_86_review.md`. Exact ZIP-to-commit mapping remains unproven; a fresh exact-source Android 15 run is required.
