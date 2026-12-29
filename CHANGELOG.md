@@ -1,4 +1,5 @@
 ## V3.2 Batch 42.84 — 2026-12-29
+Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
 
 - Fixed `verify_current_handoff_consistency.py` to compare the exact current cumulative ZIP filename in `HANDOFF_FOR_NEW_CHAT.md`, including its Markdown code formatting.
 - Preserved the supplied Actions log and documented that the run stopped before Android Gradle stages; no runtime/build results are inferred.

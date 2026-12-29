@@ -1,4 +1,5 @@
-## V3.2 Batch 42.84 — CI handoff ZIP assertion correction (2026-12-29)
+## V3.2 Batch 42.85 — V3.9 Room benchmark report capture correction (2026-12-29)
+Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
 
 - Updated the current handoff consistency guard to validate the concrete current ZIP filename, matching the handoff's Markdown code-formatted value.
 - This is a CI verifier/documentation correction only; no production Kotlin, database schema, backup schema, package/signing identity, FSRS/scheduling or original plan changes.

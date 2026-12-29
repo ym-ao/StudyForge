@@ -1,4 +1,22 @@
-## Current handoff — V3.2 Batch 42.84 (2026-12-29)
+## Current handoff — V3.2 Batch 42.85 (2026-12-29)
+
+**Current source ZIP:** `StudyForge-V3.2-Batch-42.85-V39-Report-Capture-Fix.zip`.
+
+### Batch 42.85 — make V3.9 benchmark evidence survive instrumentation cleanup
+
+- Supplied Actions run `52595533531`, checkout commit `822b9c753eff40f76472c6683685b7d93f2e5369`.
+- Batch 42.84 source guards passed, and the workflow reached Android 15 connected instrumentation.
+- `lintDebug` passed; `testDebugUnitTest` passed from cache.
+- Connected tests: 117 started, one failed. The V3.9 Room benchmark test reported `FileNotFoundException` for `v39-android-room-performance.json`; post-task `run-as com.studyforge.app.test` then reported unknown package.
+- Batch 42.85 creates the instrumentation `filesDir` before writing and captures the compact benchmark JSON marker from Gradle output before the instrumentation APK is removed. The app-private file collector remains a fallback/diagnostic path.
+- Exact log preserved at `evidence/StudyForge-full-log-batch-42-85-2026-12-29.txt` (SHA-256 `d4ff3bbbba94fd936c1c29bbf7b61d67e04a4a22df6285237e4ba2720139852b`). Review: `evidence/V3_9_report_capture_batch_42_85_review.md`.
+- Local source/static checks only; Batch 42.85 has not yet been run in GitHub Actions. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
+Next: run this exact Batch 42.85 ZIP through GitHub Actions. Verify the connected suite passes, the compact marker is captured and validates both 10k/50k datasets, the exact connected-test XML is clean, and JVM/lint/APK/release/signing evidence is inspected. Do not close V3.9 based on source guards alone.
+
+---
+
+## Historical handoff — V3.2 Batch 42.84 (2026-12-29)
 
 **Current source ZIP:** `StudyForge-V3.2-Batch-42.84-Handoff-ZIP-Guard-Fix.zip`.
 

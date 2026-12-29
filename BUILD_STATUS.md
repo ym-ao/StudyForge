@@ -1,4 +1,5 @@
-## V3.2 Batch 42.84 — handoff current-ZIP guard correction (2026-12-29)
+# Build and verification status — V3.2 Batch 42.85 (2026-12-29)
+Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
 
 - Actions run `52593057104`, checkout commit `21f86b66f2939c57fb34bdd1853322350558eddd`: CI source checks reached `verify_current_handoff_consistency.py` and failed only one of 179 assertions.
 - Confirmed mismatch: the verifier expected a batch label after `Current source ZIP:**`; the handoff stores a concrete ZIP filename in backticks. Updated the verifier to compare the exact current ZIP filename.

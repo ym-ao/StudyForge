@@ -56,10 +56,12 @@ check("question-format Study/Practice regression matrix retains core formats", a
 check("Study Log keyset paging and UI interaction regression remain", "productionScreenLoadsFiftyRowsThenContinuesTheKeysetPage" in study_log and "studyLogInvestigationTimelinePreservesChronologyAndResolutionCounts" in formats)
 check("Android Room 10k/50k performance instrumentation is present", "v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads" in db and "measureV39AndroidQuery" in db and "listOf(10_000, 50_000)" in db)
 check("Android Room benchmark records p50/p95, PSS, database pages, query plans and exact-once export", all(token in db for token in ("median_ms", "p95_ms", "pss_delta_kb", "page_count", "rows_exported", "unique_ids", "EXPLAIN QUERY PLAN", "query_plans")))
+check("Android Room benchmark creates its instrumentation files directory before report writes", 'reportContext.filesDir.mkdirs()' in db and 'openFileOutput("v39-android-room-performance.json"' in db)
 check("Android Room benchmark clears stale output and persists a partial report after each dataset", 'deleteFile("v39-android-room-performance.json")' in db and 'openFileOutput("v39-android-room-performance.json"' in db and "report.put(\"datasets\", datasets)" in db)
 check("CI runs V3.9 checkpoint source guard", "python3 tools/verify_v39_regression_checkpoint.py" in workflow)
 collector = ROOT / "tools/run_v39_connected_tests_and_collect.py"
 collector_text = collector.read_text() if collector.is_file() else ""
+check("Android Room benchmark emits compact JSON for CI capture", 'Log.i("StudyForgeV39", reportMarker)' in db and 'println(reportMarker)' in db and 'marker = "V39_ANDROID_ROOM_PERFORMANCE_JSON="' in collector_text)
 for task in (":app:lintDebug", ":app:testDebugUnitTest", ":app:assembleDebug", ":app:assembleRelease"):
     check(f"CI retains {task} gate", task in workflow)
 check("CI connected-test gate remains in the V3.9 runner helper", ":app:connectedDebugAndroidTest" in collector_text)
@@ -81,8 +83,8 @@ except (OSError, ValueError, AttributeError, TypeError):
 check("fresh local host benchmark JSON records both 10k/50k datasets with explicit scope", local_benchmark_valid)
 check("CI captures host and Android Room benchmark JSON outputs", all(name in workflow for name in ("studyforge-v39-benchmarks/library-study-queue.json", "studyforge-v39-benchmarks/study-log.json")) and "android-room-performance.json" in collector_text and "v39-android-room-performance.json" in collector_text)
 check("CI uses one Python command for connected tests and report collection", "script: python3 tools/run_v39_connected_tests_and_collect.py" in workflow and "if adb shell" not in workflow)
-check("V3.9 collector retrieves instrumentation-private report with adb exec-out/run-as", all(token in collector_text for token in ("adb", "exec-out", "run-as", "com.studyforge.app.test", "v39-android-room-performance.json")))
-check("V3.9 collector resolves the instrumentation sandbox and diagnoses missing package installs", all(token in collector_text for token in ("run-as", "com.studyforge.app.test", "pwd", "absolute_report", "ls", "pm", "list", "packages", "prefix=")))
+check("V3.9 collector captures benchmark JSON from instrumentation output before APK cleanup", all(token in collector_text for token in ("stdout=subprocess.PIPE", "stderr=subprocess.STDOUT", "V39_ANDROID_ROOM_PERFORMANCE_JSON=", "adb", "logcat", "StudyForgeV39:I", "json.loads(marker_lines[-1])")))
+check("V3.9 collector retains app-private file fallback diagnostics", all(token in collector_text for token in ("run-as", "com.studyforge.app.test", "pwd", "absolute_report", "ls", "pm", "list", "packages", "prefix=")))
 check("V3.9 collector accepts a UTF-8 BOM while preserving strict JSON and dataset validation", '"utf-8-sig"' in collector_text and "json.loads(raw)" in collector_text)
 check("V3.9 collector validates 10k/50k exact-once exports and p50/p95 before successful completion", all(token in collector_text for token in ("[10_000, 50_000]", "rows_exported", "unique_ids", "median_ms", "p95_ms", "require_complete=(test_status == 0)")))
 check("CI uploads V3.9 benchmark and JVM/lint evidence", "StudyForge-V3.9-regression-evidence" in workflow and "app/build/test-results/testDebugUnitTest" in workflow and "app/build/reports/lint-results-debug.html" in workflow)
@@ -90,7 +92,7 @@ check("CI connected-test XML artifact upload remains present", "StudyForge-andro
 legacy_acceptance = (ROOT / "tools/verify_v3_final_acceptance.py").read_text()
 check("legacy V3 acceptance guard follows workflow-to-collector-to-Gradle instrumentation wiring", all(token in legacy_acceptance for token in ("run_v39_connected_tests_and_collect.py", ":app:connectedDebugAndroidTest", "CI routes emulator instrumentation through the V3.9 collector to Gradle")))
 check("V3.10 remains the only physical-device acceptance milestone", "V3.10" in checkpoint.read_text() and "physical-device" in checkpoint.read_text().lower())
-check("V3.9 remains open until instrumentation-sandbox collection is validated", "V3.9 status: OPEN — run 52593057104 stopped before Android Gradle stages at a single handoff ZIP identity assertion. Batch 42.84 corrects that assertion. The Batch 42.83 instrumentation-sandbox correction still requires exact-source runtime validation." in checkpoint.read_text())
+check("V3.9 remains open until connected tests and report capture pass", "V3.9 status: OPEN — run 52595533531 reached Android 15 instrumentation but one Room benchmark test failed while writing its report; post-test run-as collection also failed after the instrumentation package was unavailable. Batch 42.85 adds explicit report-directory creation and captures the compact JSON marker from Gradle output or retained emulator logcat before APK cleanup. Exact-source runtime validation is still required." in checkpoint.read_text())
 
 for label, passed in checks:
     print(f"{'PASS' if passed else 'FAIL'}: {label}")

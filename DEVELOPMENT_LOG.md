@@ -1,4 +1,5 @@
-## V3.2 Batch 42.84 — current handoff ZIP assertion correction (2026-12-29)
+## V3.2 Batch 42.85 — V3.9 Room benchmark report capture correction (2026-12-29)
+Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
 
 - Inspected Actions run `52593057104`, checkout `21f86b66f2939c57fb34bdd1853322350558eddd`. The current handoff consistency guard returned 178/179; its sole failure was `handoff names current cumulative ZIP`.
 - Root cause: the guard expected the batch label after the Markdown field prefix, but the handoff correctly contained the concrete ZIP filename inside backticks. Updated the guard to compare the exact filename.

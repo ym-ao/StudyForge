@@ -1,4 +1,5 @@
 # StudyForge
+Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
 
 StudyForge is an offline-first Android question library and learning app built with Kotlin, Jetpack Compose, Room, and deterministic study/review logic.
 

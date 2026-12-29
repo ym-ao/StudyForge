@@ -51,16 +51,55 @@ def main() -> int:
     test = subprocess.run(
         ["gradle", "--no-daemon", ":app:connectedDebugAndroidTest"],
         cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        errors="replace",
         check=False,
     )
     test_status = test.returncode
+    gradle_output = test.stdout or ""
+    # Keep the complete Gradle/instrumentation output in the Actions log while
+    # also retaining it for marker-based collection before app uninstall.
+    print(gradle_output, end="", flush=True)
 
     runner_temp = Path(os.environ.get("RUNNER_TEMP", "/tmp"))
     output_dir = runner_temp / "studyforge-v39-benchmarks"
     output_dir.mkdir(parents=True, exist_ok=True)
     report_path = output_dir / "android-room-performance.json"
 
-    print("V3.9: resolving the app-private files directory", flush=True)
+    marker = "V39_ANDROID_ROOM_PERFORMANCE_JSON="
+    marker_lines = [line.split(marker, 1)[1].strip() for line in gradle_output.splitlines() if marker in line]
+    if not marker_lines:
+        # Instrumentation stdout is not consistently forwarded by every AGP/
+        # emulator combination. Logcat survives test-APK uninstall and is the
+        # second collection channel for the same single-line payload.
+        logcat = subprocess.run(
+            ["adb", "logcat", "-d", "-s", "StudyForgeV39:I"],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
+        logcat_text = logcat.stdout.decode("utf-8", errors="replace")
+        marker_lines = [line.split(marker, 1)[1].strip() for line in logcat_text.splitlines() if marker in line]
+        if marker_lines:
+            print("PASS: Android Room benchmark marker recovered from retained emulator logcat")
+    if marker_lines:
+        try:
+            payload = json.loads(marker_lines[-1])
+            valid, message = validate_report(payload, require_complete=(test_status == 0))
+            if not valid:
+                raise ValueError(message)
+            report_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            print(f"PASS: Android Room benchmark JSON captured from instrumentation output at {report_path}")
+            print(f"PASS: {message}")
+            if test_status != 0:
+                print(f"FAIL: connected-test Gradle task exited {test_status}; captured report is diagnostic only")
+                return test_status
+            print("PASS: V3.9 connected tests and Room benchmark evidence collection completed")
+            return 0
+        except (json.JSONDecodeError, ValueError) as exc:
+            print(f"FAIL: instrumentation JSON marker was invalid: {exc}", file=sys.stderr)
+
+    print("V3.9: no instrumentation JSON marker found; trying app-private file fallback", flush=True)
     # The report is deliberately written through InstrumentationRegistry.context,
     # so it lives in the test APK sandbox rather than the target app sandbox.
     # AGP/connected-test cleanup can remove the target app after the suite.

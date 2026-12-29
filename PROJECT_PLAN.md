@@ -1,9 +1,10 @@
 # StudyForge — Master Project Plan
+Batch 42.85: V3.9 report-capture correction prepared after run 52595533531 exposed a missing benchmark report file and post-test instrumentation-package cleanup. Exact-source CI validation is pending; V3.9 remains OPEN.
 
 **Current source version:** 2.1.24
 **Android versionCode:** 28
 
-**Current source development is V3.2 Batch 42.84 (2026-12-29).** Batch 42.84 fixes the current handoff ZIP identity guard. Actions run 52593057104 stopped before Android Gradle stages after 178/179 source checks; the sole failure was a mismatch between the guard’s expected batch label and the concrete ZIP filename recorded in the handoff. V3.9 Android Room metrics, connected-test evidence, APKs and signing continuity remain pending a clean exact-source rerun.
+**Current source development is V3.2 Batch 42.85 (2026-12-29).** Batch 42.85 corrects V3.9 Room benchmark report persistence and collection after Actions run 52595533531 reached Android 15 instrumentation but the benchmark test failed writing its report and post-task instrumentation-package collection failed. Exact-source runtime validation remains pending; V3.9 is OPEN.
 
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  

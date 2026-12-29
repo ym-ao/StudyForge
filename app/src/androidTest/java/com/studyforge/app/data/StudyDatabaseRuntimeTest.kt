@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Debug
 import android.os.SystemClock
+import android.util.Log
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.paging.PagingSource
@@ -42,6 +43,9 @@ class StudyDatabaseRuntimeTest {
         // Keep CI benchmark evidence in the instrumentation APK's sandbox,
         // whose package identity is explicitly configured in Gradle.
         reportContext = InstrumentationRegistry.getInstrumentation().context
+        check(reportContext.filesDir.exists() || reportContext.filesDir.mkdirs()) {
+            "Unable to create instrumentation report directory: ${reportContext.filesDir}"
+        }
         reportContext.deleteFile("v39-android-room-performance.json")
         context.deleteDatabase(databaseName)
     }
@@ -1988,7 +1992,9 @@ class StudyDatabaseRuntimeTest {
         reportContext.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
             it.write(reportText.toByteArray(Charsets.UTF_8))
         }
-        println("V39_ANDROID_ROOM_PERFORMANCE_JSON=$reportText")
+        val reportMarker = "V39_ANDROID_ROOM_PERFORMANCE_JSON=${report.toString()}"
+        Log.i("StudyForgeV39", reportMarker)
+        println(reportMarker)
     }
 
     private fun collectV39QueryPlan(sql: String): org.json.JSONArray {

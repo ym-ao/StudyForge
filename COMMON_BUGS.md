@@ -224,3 +224,8 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Correction in Batch 42.83:** write the benchmark report through `InstrumentationRegistry.getInstrumentation().context`, explicitly configure `testApplicationId = "com.studyforge.app.test"`, and collect from that package with `run-as`. Print `pm list packages -3` output if the package cannot be resolved.
 - **Prevention:** CI artifacts produced by instrumentation should be stored in a sandbox whose lifecycle matches the instrumentation APK, not assumed to remain in the target app sandbox after the connected-test task. Keep the package ID explicit and test the full write-to-collection path in CI.
 - **Evidence boundary:** this is a source-level correction only until an exact Batch 42.83 run proves the test package remains accessible and the 10k/50k JSON validates.
+
+
+## V3.9 instrumentation report must not depend on post-task APK sandbox
+
+The connected-test runner can remove the instrumentation package before the collector runs, so `run-as com.studyforge.app.test` is not a reliable sole evidence channel. Emit compact benchmark JSON to a unique instrumentation output marker and capture it from the Gradle subprocess before falling back to private-file diagnostics. Ensure the instrumentation files directory exists before any file write.

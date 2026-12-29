@@ -3,7 +3,7 @@
 **Current source:** V3.2 Batch 42.84 — handoff ZIP identity guard correction (2026-12-29)  
 **Status:** OPEN — run 52593057104 stopped before Gradle at the handoff ZIP-name guard (178/179). Batch 42.84 corrects the guard; Android Room report collection and connected-test execution remain unverified in this run.
 
-**V3.9 status: OPEN — run 52593057104 stopped before Android Gradle stages at a single handoff ZIP identity assertion. Batch 42.84 corrects that assertion. The Batch 42.83 instrumentation-sandbox correction still requires exact-source runtime validation.**
+**V3.9 status: OPEN — run 52595533531 reached Android 15 instrumentation but one Room benchmark test failed while writing its report; post-test run-as collection also failed after the instrumentation package was unavailable. Batch 42.85 adds explicit report-directory creation and captures the compact JSON marker from Gradle output or retained emulator logcat before APK cleanup. Exact-source runtime validation is still required.**
 
 ## Purpose
 
@@ -122,3 +122,8 @@ Artifacts uploaded by run `52539100937`: connected-test reports ID `18151934273`
 The run checked out `704c8eed464668d69625841c1799bdafec2508d2`. Android 15 connected tests completed **117/117**, with zero skips and failures, and Gradle reported `BUILD SUCCESSFUL` for the connected-test task. The collector then failed at `run-as` with `unknown package: com.studyforge.app`. The merged instrumentation manifest in the log identifies `com.studyforge.app.test` as the instrumentation APK and `com.studyforge.app` as its target. The log does not prove exactly why the target package was unavailable after the suite.
 
 Batch 42.83 explicitly sets `testApplicationId = "com.studyforge.app.test"`, writes the report through `InstrumentationRegistry.getInstrumentation().context`, and reads it from the instrumentation package. It also prints the installed third-party package list if that package cannot be resolved. This is a source-level correction; exact-source CI must confirm the instrumentation sandbox is still available after the connected-test task and validate both 10k/50k datasets. V3.9 remains OPEN.
+
+
+## Batch 42.85 report capture correction
+
+The supplied run reached connected instrumentation but the benchmark test failed with a missing report file, and post-task `run-as` could not resolve the instrumentation package. The test now creates its instrumentation files directory and emits compact JSON on one marker line; the collector captures and validates that marker from Gradle output before attempting the legacy sandbox fallback. This correction requires a fresh exact-source CI run.
