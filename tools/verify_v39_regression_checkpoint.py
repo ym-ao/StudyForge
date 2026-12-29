@@ -90,7 +90,7 @@ check("CI connected-test XML artifact upload remains present", "StudyForge-andro
 legacy_acceptance = (ROOT / "tools/verify_v3_final_acceptance.py").read_text()
 check("legacy V3 acceptance guard follows workflow-to-collector-to-Gradle instrumentation wiring", all(token in legacy_acceptance for token in ("run_v39_connected_tests_and_collect.py", ":app:connectedDebugAndroidTest", "CI routes emulator instrumentation through the V3.9 collector to Gradle")))
 check("V3.10 remains the only physical-device acceptance milestone", "V3.10" in checkpoint.read_text() and "physical-device" in checkpoint.read_text().lower())
-check("V3.9 remains open until instrumentation-sandbox collection is validated", "V3.9 status: OPEN — run 52544040201 completed 117/117 connected tests, then the collector could not resolve `com.studyforge.app` with `run-as`. Batch 42.83 moves report storage to the instrumentation APK sandbox and is awaiting exact-source CI validation." in checkpoint.read_text())
+check("V3.9 remains open until instrumentation-sandbox collection is validated", "V3.9 status: OPEN — run 52593057104 stopped before Android Gradle stages at a single handoff ZIP identity assertion. Batch 42.84 corrects that assertion. The Batch 42.83 instrumentation-sandbox correction still requires exact-source runtime validation." in checkpoint.read_text())
 
 for label, passed in checks:
     print(f"{'PASS' if passed else 'FAIL'}: {label}")

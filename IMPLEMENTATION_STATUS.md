@@ -1,3 +1,9 @@
+## V3.2 Batch 42.84 — CI handoff ZIP assertion correction (2026-12-29)
+
+- Updated the current handoff consistency guard to validate the concrete current ZIP filename, matching the handoff's Markdown code-formatted value.
+- This is a CI verifier/documentation correction only; no production Kotlin, database schema, backup schema, package/signing identity, FSRS/scheduling or original plan changes.
+- Android Gradle/runtime stages were not reached in the supplied run. V3.9 remains OPEN.
+
 ## V3.2 Batch 42.83 — V3.9 instrumentation-sandbox report collection fix (2026-12-29)
 
 - Benchmark output now uses the instrumentation APK's private context; Gradle explicitly fixes its test application ID to `com.studyforge.app.test`; collector reads that package and emits installed-package diagnostics if unavailable.

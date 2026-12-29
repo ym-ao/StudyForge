@@ -1,3 +1,10 @@
+### 2026-12-29 — handoff ZIP guard compared a batch label instead of the filename (Batch 42.84)
+- **Symptom:** Actions run `52593057104`, checkout `21f86b66f2939c57fb34bdd1853322350558eddd`, failed `verify_current_handoff_consistency.py` at `handoff names current cumulative ZIP` (178/179).
+- **Confirmed cause:** the verifier built an expected string using the batch label, while `HANDOFF_FOR_NEW_CHAT.md` correctly stores the actual cumulative ZIP filename in Markdown backticks.
+- **Correction:** compare the exact concrete ZIP filename, including the Markdown formatting, and keep the current batch constant synchronized.
+- **Prevention:** whenever a guard validates a documented filename, compare against the actual filename representation; do not substitute a release/batch label. Add a positive and negative fixture for the field format.
+- **Verification boundary:** the run stopped before Android Gradle stages. No connected-test, Room benchmark, APK or signing result can be inferred.
+
 ### 2026-12-29 — legacy V3 acceptance guard rejected collector-based instrumentation wiring (Batch 42.81)
 - **Symptom:** Actions run `52534457533`, checkout `503f13c59babbeb67508de534e127871a0ccad50`, failed `verify_v3_final_acceptance.py` at “CI includes Android lint, JUnit and emulator instrumentation” (10/11).
 - **Confirmed cause:** the old guard required `:app:connectedDebugAndroidTest` to appear literally in workflow YAML. The current workflow delegates that Gradle task to `tools/run_v39_connected_tests_and_collect.py`; the workflow-to-collector-to-Gradle chain is valid.

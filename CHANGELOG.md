@@ -1,3 +1,8 @@
+## V3.2 Batch 42.84 — 2026-12-29
+
+- Fixed `verify_current_handoff_consistency.py` to compare the exact current cumulative ZIP filename in `HANDOFF_FOR_NEW_CHAT.md`, including its Markdown code formatting.
+- Preserved the supplied Actions log and documented that the run stopped before Android Gradle stages; no runtime/build results are inferred.
+
 ## V3.2 Batch 42.83 — 2026-12-29
 
 - Fixed V3.9 report ownership: the Room benchmark test writes to `InstrumentationRegistry.getInstrumentation().context`; the instrumentation APK ID is explicitly `com.studyforge.app.test`; the collector reads that sandbox and reports installed-package diagnostics if missing.

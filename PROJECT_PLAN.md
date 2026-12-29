@@ -3,15 +3,15 @@
 **Current source version:** 2.1.24
 **Android versionCode:** 28
 
-**Current source development is V3.2 Batch 42.81 (2026-12-29).** Batch 42.81 fixes a stale legacy V3 acceptance verifier that expected the connected-test Gradle task directly in workflow YAML, although the current workflow invokes the V3.9 collector, which runs that task. The supplied run 52534457533 stopped before Gradle; V3.9 Android Room metrics, connected-test evidence, APKs and signing continuity remain pending a clean exact-source rerun.
+**Current source development is V3.2 Batch 42.84 (2026-12-29).** Batch 42.84 fixes the current handoff ZIP identity guard. Actions run 52593057104 stopped before Android Gradle stages after 178/179 source checks; the sole failure was a mismatch between the guard’s expected batch label and the concrete ZIP filename recorded in the handoff. V3.9 Android Room metrics, connected-test evidence, APKs and signing continuity remain pending a clean exact-source rerun.
 
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  
 **Working style:** Develop in staged releases, with each ZIP containing the source and updated project records.
 
-> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.81. Actions run 52534457533 checked out `503f13c59babbeb67508de534e127871a0ccad50`; V3.5 and V3.9 source guards passed, then a stale legacy V3 acceptance verifier stopped the run before Gradle. Batch 42.81 updates the guard to follow workflow → collector → Gradle instrumentation wiring. V3.9 remains open; V3.10 is physical-device acceptance.
+> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.84. Actions run 52593057104 checked out `21f86b66f2939c57fb34bdd1853322350558eddd`; 178/179 source checks passed and the only failure was a handoff ZIP filename assertion. Batch 42.84 corrects the assertion to compare the exact filename recorded in the handoff. The run stopped before Android Gradle stages; V3.9 runtime and performance evidence remain pending. V3.9 remains open; V3.10 is physical-device acceptance.
 
-## Product vision
+## Batch 42.84 — exact current ZIP identity guard (2026-12-29)\n\n- Corrected `verify_current_handoff_consistency.py`: it now compares the exact current ZIP filename, not a batch label where the handoff contains a filename.\n- The supplied run `52593057104` stopped before Gradle at this single guard failure (178/179). No Android runtime, Room benchmark, APK or signing result is claimed.\n- V3.9 remains OPEN; V3.10 remains physical-device acceptance.\n\n## Product vision
 
 StudyForge is a customizable, offline-first Android learning and question-management app inspired by flashcard tools, but intended to support richer question types, mathematical content, dynamic numerical questions, AI-assisted generation, API-based publishing, spaced repetition, learning analytics, backup, and optional synchronization.
 
@@ -236,7 +236,7 @@ Multipart questions now participate in timed exams. The exam captures a response
 Multipart question parts now participate in timed exams. Each part accepts an option selection or short-text answer and earns its configured points on a normalized exact match. The results screen shows per-part feedback and total weighted percentage. No database or backup schema change was needed. Advanced within-part partial credit, numeric tolerance, accepted-answer aliases, manual marking, full custom-session criteria editing and structured derivations remain outstanding. Android Gradle/JUnit, CI, signing, backup round-trip and device acceptance are still pending.
 
 
-Current source development is V3.2 Batch 42.83
+Current source development is V3.2 Batch 42.84
 
 ## Batch 42.83 — V3.9 instrumentation report storage (2026-12-29)
 - Store Android Room benchmark JSON in the instrumentation APK's private files directory, not the target app's sandbox after connected-test cleanup.

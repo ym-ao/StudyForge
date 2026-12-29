@@ -1,3 +1,9 @@
+## V3.2 Batch 42.84 — handoff ZIP identity guard correction (2026-12-29)
+
+- Actions run `52593057104` checked out `21f86b66f2939c57fb34bdd1853322350558eddd`. CI source guards reached the current handoff consistency check and failed 178/179 at the ZIP identity assertion.
+- The guard expected a batch label, while the handoff correctly stored a concrete ZIP filename in backticks. Batch 42.84 updates the assertion to compare the exact filename.
+- The run stopped before Android Gradle execution. No connected-test, Room benchmark, JVM/lint, APK or signing result is claimed. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
 ## V3.2 Batch 42.81 — legacy V3 acceptance verifier follows collector wiring (2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.

@@ -1,8 +1,8 @@
-## Current focus — V3.2 Batch 42.83
+## Current focus — V3.2 Batch 42.84
 
-- Fix the legacy `verify_v3_final_acceptance.py` guard so it validates the workflow → V3.9 collector → Gradle connected-test chain rather than requiring the Gradle task literally in workflow YAML.
-- Latest Actions run 52534457533 passed V3.5 12/12 and V3.9 source guard 29/29, then stopped before Gradle at the stale legacy guard. No fresh Android runtime or APK evidence is available from that run.
-- V3.9 remains OPEN pending exact-source CI, connected-test XML, Android Room 10k/50k metrics, APK/release and signing evidence. V3.10 remains physical-device acceptance.
+- Fix the handoff consistency verifier's current-ZIP assertion: compare the exact cumulative ZIP filename stored in Markdown code formatting, rather than expecting the batch label in that position.
+- Actions run 52593057104 checked out 21f86b66f2939c57fb34bdd1853322350558eddd and stopped at 178/179 source checks, before Android Gradle stages. The sole failure was the ZIP-name assertion.
+- V3.9 remains OPEN pending exact-source connected tests, inspected Android Room 10k/50k metrics, connected-test XML, JVM/lint outputs, APKs and signing evidence. V3.10 remains physical-device acceptance.
 
 ## Current focus — V3.2 Batch 42.74
 

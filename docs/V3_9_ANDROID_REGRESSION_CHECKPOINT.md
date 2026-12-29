@@ -1,9 +1,9 @@
 # V3.9 Android regression and performance checkpoint
 
-**Current source:** V3.2 Batch 42.83 — instrumentation-sandbox report collection fix (2026-12-29)  
-**Status:** OPEN — run 52544040201 passed 117/117 connected tests but `run-as` could not resolve target package `com.studyforge.app`. Batch 42.83 moves report storage into the instrumentation APK sandbox; exact-source rerun pending.
+**Current source:** V3.2 Batch 42.84 — handoff ZIP identity guard correction (2026-12-29)  
+**Status:** OPEN — run 52593057104 stopped before Gradle at the handoff ZIP-name guard (178/179). Batch 42.84 corrects the guard; Android Room report collection and connected-test execution remain unverified in this run.
 
-**V3.9 status: OPEN — run 52544040201 completed 117/117 connected tests, then the collector could not resolve `com.studyforge.app` with `run-as`. Batch 42.83 moves report storage to the instrumentation APK sandbox and is awaiting exact-source CI validation.**
+**V3.9 status: OPEN — run 52593057104 stopped before Android Gradle stages at a single handoff ZIP identity assertion. Batch 42.84 corrects that assertion. The Batch 42.83 instrumentation-sandbox correction still requires exact-source runtime validation.**
 
 ## Purpose
 

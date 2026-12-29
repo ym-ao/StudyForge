@@ -1,3 +1,10 @@
+## V3.2 Batch 42.84 — current handoff ZIP assertion correction (2026-12-29)
+
+- Inspected Actions run `52593057104`, checkout `21f86b66f2939c57fb34bdd1853322350558eddd`. The current handoff consistency guard returned 178/179; its sole failure was `handoff names current cumulative ZIP`.
+- Root cause: the guard expected the batch label after the Markdown field prefix, but the handoff correctly contained the concrete ZIP filename inside backticks. Updated the guard to compare the exact filename.
+- The CI run stopped before Android Gradle stages. Its V3.9 evidence artifact was 1,175 bytes; it does not establish Android connected tests, Room metrics, JVM/lint, APK or signing results.
+- V3.9 remains OPEN; V3.10 remains physical-device acceptance. Full log and review are preserved in the `evidence/` directory.
+
 ## V3.2 Batch 42.83 — V3.9 instrumentation sandbox correction (2026-12-29)
 
 - Inspected Actions run `52544040201` (checkout `704c8eed464668d69625841c1799bdafec2508d2`). Android 15 connected tests passed 117/117 with zero skipped/failed; report collection failed at `run-as` because `com.studyforge.app` was unknown at that point.

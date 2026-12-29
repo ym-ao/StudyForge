@@ -1,3 +1,10 @@
+## V3.2 Batch 42.84 — handoff current-ZIP guard correction (2026-12-29)
+
+- Actions run `52593057104`, checkout commit `21f86b66f2939c57fb34bdd1853322350558eddd`: CI source checks reached `verify_current_handoff_consistency.py` and failed only one of 179 assertions.
+- Confirmed mismatch: the verifier expected a batch label after `Current source ZIP:**`; the handoff stores a concrete ZIP filename in backticks. Updated the verifier to compare the exact current ZIP filename.
+- The run stopped before Android Gradle stages. The V3.9 evidence artifact was 1,175 bytes and did not establish Room JSON, connected-test XML, JVM/lint or APK outputs. No Android test or build result is claimed.
+- V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
 ## V3.2 Batch 42.83 — V3.9 instrumentation-sandbox report collection fix (2026-12-29)
 
 - Actions run `52544040201`, checkout commit `704c8eed464668d69625841c1799bdafec2508d2`: Android 15 connected tests passed **117/117**, zero skipped/failed; Gradle connected-test task reported `BUILD SUCCESSFUL`.
@@ -5,7 +12,7 @@
 - Moved benchmark-report writes to `InstrumentationRegistry.getInstrumentation().context`, explicitly fixed `testApplicationId` to `com.studyforge.app.test`, and changed the collector to read that instrumentation-private file. Added installed-package diagnostics for the missing-package case.
 - Exact supplied log is preserved in `evidence/StudyForge-full-log-batch-42-83-2026-12-29.txt` (SHA-256 `637a870ec53d6cc0b99986b7bc4e71f6168b0548b71383b5f293c9fe200bcb2f`) with review in `evidence/V3_9_run_52544040201_review.md`. Local checks are source/static only; Android Kotlin compilation, instrumentation rerun, report collection, JVM/lint/APK/release/signing stages have not been run for Batch 42.83. **V3.9 remains OPEN** until exact-source CI validates both Android Room datasets and remaining gates. V3.10 remains physical-device acceptance.
 
-# Build and verification status — V3.2 Batch 42.83 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.84 (2026-12-29)
 
 ## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
 

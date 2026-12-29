@@ -4,11 +4,11 @@ StudyForge is an offline-first Android question library and learning app built w
 
 ## Current source baseline
 
-- Development baseline: **V3.2 Batch 42.81** (2026-12-29).
+- Development baseline: **V3.2 Batch 42.84** (2026-12-29).
 
 - App identity: **2.1.24**, version code **28**.
 - Room schema: **17**; JSON backup schema: **15**.
-- Current development line: **V3.2, Batch 42.81**. Batch 42.79 corrected the workflow-to-collector-to-Gradle source-integrity contract. The latest Actions run 52534457533 exposed a stale legacy V3 acceptance guard: it expected the connected-test Gradle task literally in workflow YAML even though the workflow delegates it to the V3.9 collector. Batch 42.81 corrects the guard to validate the workflow → collector → Gradle chain. The run stopped before Gradle execution; Android Room metrics, connected tests, APKs and signing continuity remain pending a clean exact-source rerun. V3 remains incomplete and unreleased; V3.10 physical-device acceptance remains mandatory.
+- Current development line: **V3.2, Batch 42.84**. Batch 42.84 corrects a handoff consistency guard that expected a batch label where the handoff records the exact current ZIP filename. Actions run 52593057104 stopped before Gradle after 178/179 source checks; no Android connected-test, Room benchmark, APK or signing result is claimed from that run. V3.9 remains open pending a clean exact-source run and artifact inspection. V3 remains incomplete and unreleased; V3.10 physical-device acceptance remains mandatory.
 - V3 is **not accepted or released**. Android compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions confirmation, and final device acceptance remain required.
 - Heavy Android verification checkpoints remain V3.5 and V3.9; consolidated phone acceptance remains V3.10.
 - V4 is planning-only.

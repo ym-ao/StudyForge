@@ -1,3 +1,25 @@
+## Current handoff — V3.2 Batch 42.84 (2026-12-29)
+
+**Current source ZIP:** `StudyForge-V3.2-Batch-42.84-Handoff-ZIP-Guard-Fix.zip`.
+
+### Batch 42.84 — correct current ZIP identity assertion in CI
+- Latest supplied Actions log: run `52593057104`, checkout commit `21f86b66f2939c57fb34bdd1853322350558eddd`.
+- CI source/static guards reached the handoff-consistency verifier and reported **178/179 checks passed**. The sole failure was `handoff names current cumulative ZIP`.
+- Confirmed cause: the verifier expected the literal batch label after the `Current source ZIP` field, but the handoff correctly records the concrete ZIP filename in backticks.
+- Correction: compare the exact current cumulative ZIP filename, including Markdown code formatting, and advance the current batch constant to Batch 42.84.
+- The V3.9 evidence artifact for this run was only 1,175 bytes. The workflow stopped at the source verifier before Android Gradle stages; no connected-test execution, Room JSON, JVM/lint outputs, APKs or signing evidence are claimed.
+- Full supplied log is preserved at `evidence/StudyForge-full-log-batch-42-84-2026-12-29.txt` (SHA-256 `d16831068050c0a51221a3d55ba5e6a8318d844a430c787ab2569acdc8474ff1`). Review: `evidence/V3_9_handoff_zip_guard_batch_42_84_review.md`.
+- **V3.9 remains OPEN** pending a clean exact-source CI run with inspected Android Room 10k/50k JSON, connected-test XML, JVM/lint outputs, debug/release APKs and signing evidence. V3.10 remains physical-device acceptance.
+
+### Protected invariants
+- App version 2.1.24 / versionCode 28; Room schema 17; JSON backup schema 15.
+- Package/signing identity, FSRS/scheduling behavior and offline-first behavior unchanged.
+- `StudyForge_Plan.txt` remains byte-for-byte unchanged (SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`).
+- Read `COMMON_BUGS.md` before every batch. Do not claim Android/Gradle/connected tests passed without exact-run evidence.
+
+### Next action
+Run the exact Batch 42.84 source through GitHub Actions. Confirm the source verifier passes, then verify that the workflow reaches `:app:connectedDebugAndroidTest`, collects a non-empty Room report containing both 10k and 50k datasets, and uploads matching connected-test XML. Review JVM/lint outputs, debug/release APKs and signing evidence. Keep V3.9 open until all mandatory evidence is accepted.
+
 ## Current handoff — V3.2 Batch 42.83 (2026-12-29)
 
 **Current source ZIP:** `StudyForge-V3.2-Batch-42.83-V39-Instrumentation-Report-Sandbox-Fix.zip`.
