@@ -1,3 +1,10 @@
+## V3.2 Batch 42.73 — align Compose test host with production layout (2026-12-29)
+
+- Inspected the Batch 42.72 connected-test XML and logcat artifact: 115/116 Android 15 tests passed; the only failure was the Image Occlusion Practice Study options trigger remaining Collapsed after a pointer tap.
+- Compared the exact production host in `StudyForgeApp.kt` with both test mounts. Production places `StudyScreen` inside `Column(Modifier.fillMaxSize())`; the tests mounted it directly at the Compose root. The root-level host did not reproduce production layout for the emitted options-row and full-size content siblings.
+- Wrapped the shared `renderReviewQuestion` helper and direct Numerical Practice test in the production-equivalent parent Column. Preserved pointer interaction, state/popup/menu assertions and full Image Occlusion answer/grading checks. Added a source-verifier guard and documented the layout-testing rule in `COMMON_BUGS.md`.
+- Local Android build/runtime was not available. Exact Batch 42.73 CI must verify instrumentation compilation and all 116 connected tests. No production code or protected version/schema/signing/FSRS/scheduling invariant changed.
+
 ## V3.2 Batch 42.72 — repair current-batch CI metadata (2026-12-29)
 
 - The uploaded Batch 42.71 workflow stopped at `verify_current_handoff_consistency.py`: 162/168 checks passed; six failures were current-batch metadata mismatches. The verifier still set `BATCH` to 42.69, and the handoff did not contain the required exact current source ZIP marker.

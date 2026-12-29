@@ -1,6 +1,9 @@
 package com.studyforge.app.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -86,33 +89,39 @@ class StudyQuestionFormatRenderingTest {
     ) {
         composeRule.setContent {
             MaterialTheme {
-                StudyScreen(
-                    topics = emptyList(),
-                    studySection = "Review",
-                    onStudySectionChange = {},
-                    createStudyQueueIds = { query: StudyQueueQuery, _ ->
-                        onQueueQuery(query)
-                        if (query.mode in setOf("DueNew", "All") && includeInInitialQueue) listOf(question.id) else emptyList()
-                    },
-                    loadStudyQueueCards = loadStudyQueueCardsOverride ?: { ids -> listOf(question).filter { it.id in ids } },
-                    newReviewedToday = 0,
-                    reviewsToday = 0,
-                    loadContentBlocks = contentLoader,
-                    loadQuestionParts = partsLoader,
-                    loadNumericalPracticeItems = { emptyList() },
-                    onOpenNumericalQuestion = {},
-                    sessionPresets = emptyList(),
-                    collections = emptyList(),
-                    settings = StudySettingsEntity(newCardsPerDay = 1, reviewCardsPerDay = 0),
-                    onSaveSessionPreset = {},
-                    onDeleteSessionPreset = {},
-                    onSaveExamAttempt = {},
-                    onReview = { _, _, _, _, _ -> },
-                    onStudyFailure = onStudyFailure,
-                    retryQuestionId = retryQuestionId,
-                    onRetryQuestionConsumed = onRetryQuestionConsumed,
-                    questionTypeFilter = questionTypeFilter
-                )
+                // Match the production host in StudyForgeApp: StudyScreen emits a top
+                // options row followed by its content, both arranged by this parent Column.
+                // Rendering it directly at the Compose root makes those sibling roots
+                // overlap, so the full-size review content can intercept pointer taps.
+                Column(Modifier.fillMaxSize()) {
+                    StudyScreen(
+                        topics = emptyList(),
+                        studySection = "Review",
+                        onStudySectionChange = {},
+                        createStudyQueueIds = { query: StudyQueueQuery, _ ->
+                            onQueueQuery(query)
+                            if (query.mode in setOf("DueNew", "All") && includeInInitialQueue) listOf(question.id) else emptyList()
+                        },
+                        loadStudyQueueCards = loadStudyQueueCardsOverride ?: { ids -> listOf(question).filter { it.id in ids } },
+                        newReviewedToday = 0,
+                        reviewsToday = 0,
+                        loadContentBlocks = contentLoader,
+                        loadQuestionParts = partsLoader,
+                        loadNumericalPracticeItems = { emptyList() },
+                        onOpenNumericalQuestion = {},
+                        sessionPresets = emptyList(),
+                        collections = emptyList(),
+                        settings = StudySettingsEntity(newCardsPerDay = 1, reviewCardsPerDay = 0),
+                        onSaveSessionPreset = {},
+                        onDeleteSessionPreset = {},
+                        onSaveExamAttempt = {},
+                        onReview = { _, _, _, _, _ -> },
+                        onStudyFailure = onStudyFailure,
+                        retryQuestionId = retryQuestionId,
+                        onRetryQuestionConsumed = onRetryQuestionConsumed,
+                        questionTypeFilter = questionTypeFilter
+                    )
+                }
             }
         }
         if (expectedText != null) {
@@ -1917,26 +1926,28 @@ class StudyQuestionFormatRenderingTest {
         val item = NumericalPracticeItem(question, template)
         composeRule.setContent {
             MaterialTheme {
-                StudyScreen(
-                    topics = emptyList(),
-                    studySection = "Numerical Practice",
-                    onStudySectionChange = {},
-                    createStudyQueueIds = { _, _ -> emptyList() },
-                    loadStudyQueueCards = { emptyList() },
-                    newReviewedToday = 0,
-                    reviewsToday = 0,
-                    loadContentBlocks = { emptyList() },
-                    loadQuestionParts = { emptyList() },
-                    loadNumericalPracticeItems = { listOf(item) },
-                    onOpenNumericalQuestion = {},
-                    sessionPresets = emptyList(),
-                    collections = emptyList(),
-                    settings = StudySettingsEntity.DEFAULT,
-                    onSaveSessionPreset = {},
-                    onDeleteSessionPreset = {},
-                    onSaveExamAttempt = {},
-                    onReview = { _, _, _, _, _ -> }
-                )
+                Column(Modifier.fillMaxSize()) {
+                    StudyScreen(
+                        topics = emptyList(),
+                        studySection = "Numerical Practice",
+                        onStudySectionChange = {},
+                        createStudyQueueIds = { _, _ -> emptyList() },
+                        loadStudyQueueCards = { emptyList() },
+                        newReviewedToday = 0,
+                        reviewsToday = 0,
+                        loadContentBlocks = { emptyList() },
+                        loadQuestionParts = { emptyList() },
+                        loadNumericalPracticeItems = { listOf(item) },
+                        onOpenNumericalQuestion = {},
+                        sessionPresets = emptyList(),
+                        collections = emptyList(),
+                        settings = StudySettingsEntity.DEFAULT,
+                        onSaveSessionPreset = {},
+                        onDeleteSessionPreset = {},
+                        onSaveExamAttempt = {},
+                        onReview = { _, _, _, _, _ -> }
+                    )
+                }
             }
         }
         composeRule.waitUntil(timeoutMillis = 10_000L) {

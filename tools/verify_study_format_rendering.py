@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 registry = (ROOT / "app/src/main/java/com/studyforge/app/data/QuestionFormatRegistry.kt").read_text(encoding="utf-8")
 study = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text(encoding="utf-8")
+study_app = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text(encoding="utf-8")
 ui_test = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text(encoding="utf-8")
 bounded_load = (ROOT / "app/src/main/java/com/studyforge/app/data/BoundedLoad.kt").read_text(encoding="utf-8")
 content = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyContent.kt").read_text(encoding="utf-8")
@@ -66,6 +67,9 @@ checks["Practice mode selection uses a stable tagged menu item"] = 'study-mode-o
 checks["Study options trigger and popup expose stable Compose test tags"] = all(token in study for token in ['testTag("study-options-overflow-trigger")', 'testTag("study-options-overflow-menu")']) and all(token in ui_test for token in ['onNodeWithTag("study-options-overflow-trigger", useUnmergedTree = true)', 'onAllNodesWithTag("study-options-overflow-menu"'])
 checks["Study options popup queries preserve unmerged popup semantics"] = all(token in ui_test for token in ['onAllNodesWithTag("study-options-overflow-menu", useUnmergedTree = true)', 'onAllNodesWithTag("study-mode-option-Practice", useUnmergedTree = true)', 'onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true)'])
 checks["Image Occlusion Practice asserts the unmerged clickable trigger and separates popup from item readiness"] = all(token in ui_test for token in ['onNodeWithTag("study-options-overflow-trigger", useUnmergedTree = true)', "studyOptionsTrigger.assertHasClickAction()", "studyOptionsTrigger.performTouchInput { click() }", "waitForImageOcclusionStage(\"study-options popup container\")", "waitForImageOcclusionStage(\"tagged Practice menu item in study-options popup\")", "waitForImageOcclusionStage(\"Practice-mode explanatory notice\")", "Timed out waiting for Image Occlusion stage", "collectStageSemantics", "onAllNodes(isRoot(), useUnmergedTree = true)", "DropdownMenu is hosted in a separate popup semantics root"])
+checks["production app hosts StudyScreen in a full-size parent Column"] = 'Column(Modifier.fillMaxSize()) {' in study_app and '3 -> StudyScreen(' in study_app
+checks["both direct StudyScreen Compose test mounts mirror the production parent Column"] = ui_test.count("Column(Modifier.fillMaxSize()) {") >= 2 and ui_test.count("StudyScreen(") >= 2 and "Match the production host in StudyForgeApp" in ui_test
+checks["Image Occlusion pointer test preserves its real tap and Expanded-state assertion"] = "studyOptionsTrigger.performTouchInput { click() }" in ui_test and 'waitForImageOcclusionStage("study-options trigger expanded state")' in ui_test and 'waitForImageOcclusionStage("study-options popup container")' in ui_test
 checks["Image Occlusion Practice independently verifies trigger state before Popup visibility"] = 'stateDescription = if (studyOverflowExpanded) "Expanded" else "Collapsed"' in study and 'waitForImageOcclusionStage("study-options trigger expanded state")' in ui_test and 'SemanticsProperties.StateDescription] == "Expanded"' in ui_test
 checks["Compose onAllNodes is called through the test rule and is not imported as a top-level symbol"] = "import androidx.compose.ui.test.onAllNodes\n" not in ui_test and "composeRule.onAllNodes(isRoot(), useUnmergedTree = true)" in ui_test
 

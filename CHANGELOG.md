@@ -1,3 +1,12 @@
+# Changelog — current source V3.2 Batch 42.73
+
+## V3.2 Batch 42.73 — StudyScreen Compose test host layout fix (2026-12-29)
+
+- Matched the StudyScreen instrumentation host layout to production by wrapping direct StudyScreen mounts in the same full-size parent Column used by StudyForgeApp.
+- Root cause was a test-host mismatch, not a confirmed production menu callback defect: the test mounted multiple emitted sibling layout nodes directly at the Compose root, unlike the production parent Column. The full-size content sibling could intercept the pointer tap.
+- Preserved the pointer tap, Expanded-state checkpoint, popup and Practice-item checks, answer entry and per-region grading assertions. Added a CI source guard and COMMON_BUGS prevention note.
+- Test-only correction. Batch 42.72 CI compiled and packaged both APKs and ran 116 Android 15 tests (115 passed, 1 failed). Batch 42.73 Android CI/runtime confirmation remains pending.
+
 ## V3.2 Batch 42.68 — Study options pointer-tap diagnostic (2026-12-23)
 
 - Changed the Image Occlusion Practice Compose test to dispatch a pointer tap to the tagged Study options trigger after Batch 42.67 CI showed the unmerged-tree semantics click still left the trigger `Collapsed`.

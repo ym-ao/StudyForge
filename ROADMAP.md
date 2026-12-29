@@ -1,12 +1,8 @@
-## Current focus — V3.2 Batch 42.72
+## Current focus — V3.2 Batch 42.73
 
-- Batch 42.72 repairs the stale current-batch value in `verify_current_handoff_consistency.py` and adds the exact current source ZIP marker to the handoff. All current headings/markers now identify Batch 42.72.
-- Batch 42.71 CI stopped at the static documentation gate (162/168); Gradle compilation, APK assembly and Android 15 connected tests did not run. Next: run exact Batch 42.72 CI and only then evaluate Android test/runtime results.
-
-- A dedicated top-level Image Occlusion destination now sits beside Numerical Practice in app navigation.
-- The workspace provides a searchable/filterable index, Draft/Ready grouping, subject/chapter filtering, region counts, diagram previews, retryable loading, and direct edit/create entry points. `Start Image Occlusion practice` opens the existing Study queue in Practice mode with an Image Occlusion-only filter and a route back to the workspace.
-- Creation starts the existing editor with Image Occlusion preselected; existing card data and all review/backup/grading behavior remain on their existing paths.
-- Next acceptance: run exact Batch 42.71 GitHub Actions and resolve any compiler, verifier or Android 15 instrumentation failures from the actual log. Do not claim runtime acceptance until CI confirms it. Physical-device acceptance remains V3.10.
+- Batch 42.72 CI passed source gates, Kotlin compilation, lint, JVM tests and both debug APK assemblies; Android 15 connected tests were 115/116.
+- The sole failure was the Image Occlusion Practice menu interaction. Source comparison found the Compose test helper omitted the production `Column(Modifier.fillMaxSize())` host, so the test's root layout differed from the actual app and could allow full-size content to intercept the options-row pointer tap.
+- Batch 42.73 applies the production-equivalent parent layout to both direct StudyScreen instrumentation mounts, adds a source guard, and retains all interaction/grading assertions. Next: run exact Batch 42.73 CI and inspect the connected-test XML. Physical-device acceptance remains V3.10.
 
 ## Current focus — V3.2 Batch 42.68
 

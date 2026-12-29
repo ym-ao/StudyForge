@@ -1,3 +1,10 @@
+## V3.2 Batch 42.73 — StudyScreen Compose test host layout fix (2026-12-29)
+
+- Batch 42.72 CI passed source gates, lint, JVM unit tests, Kotlin compilation and debug app/instrumentation APK assembly. Android 15 ran 116 connected tests: 115 passed and one Image Occlusion Practice interaction test failed at the Study options trigger Expanded-state checkpoint.
+- Compared the test host with production: `StudyForgeApp` hosts `StudyScreen` inside a full-size `Column`, while the shared Compose test helper mounted it directly at the root. Because `StudyScreen` emits a top options row followed by a full-size content column, the root-level test did not reproduce production sibling layout and could allow content to intercept pointer input.
+- Wrapped the shared review test helper and direct Numerical Practice StudyScreen test in the production-equivalent `Column(Modifier.fillMaxSize())`. Kept the pointer tap, Expanded-state, popup, Practice item, Practice notice, answer submission and strict per-region feedback assertions. Added a source guard for the host contract.
+- Test-harness only; no production UI behavior, app version, Room/backup schema, database, signing, FSRS or scheduling logic changed. Fresh exact Batch 42.73 Android CI is required to confirm runtime closure.
+
 ## V3.2 Batch 42.72 — CI current-batch metadata consistency (2026-12-29)
 
 - Fixed the instrumentation fixture's missing required `QuestionEntity.answer` value using the encoded labels for both occlusion regions.
