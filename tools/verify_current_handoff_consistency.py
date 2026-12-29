@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.82"
+BATCH = "V3.2 Batch 42.83"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -279,7 +279,7 @@ check("Batch 42.76 V3.5 closeout preserves ZIP identity and signing-fingerprint 
 
 check("V3.9 checkpoint specification and source guard are present", (ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md").is_file() and (ROOT / "tools/verify_v39_regression_checkpoint.py").is_file())
 check("V3.9 source guard and single-command collector are wired into CI", "python3 tools/verify_v39_regression_checkpoint.py" in workflow_text and "script: python3 tools/run_v39_connected_tests_and_collect.py" in workflow_text)
-check("V3.9 status records passed 117-test suite and open report-collection defect", "V3.9 status: OPEN — run 52539100937 completed 117/117 connected tests, then the report collector failed JSON parsing." in (ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md").read_text())
+check("V3.9 status records passed 117-test suite and open report-collection defect", "V3.9 status: OPEN — run 52544040201 completed 117/117 connected tests, then the collector could not resolve `com.studyforge.app` with `run-as`. Batch 42.83 moves report storage to the instrumentation APK sandbox and is awaiting exact-source CI validation." in (ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md").read_text())
 check("Batch 42.76 full Actions evidence summary is preserved", (ROOT / "evidence/V3_5_workflow_52509671994_summary.md").is_file() and "0565557dae6d380d53cc9b69c2dad32b8a984c3b" in (ROOT / "evidence/V3_5_workflow_52509671994_summary.md").read_text())
 
 for label, ok in checks:

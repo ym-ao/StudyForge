@@ -25,6 +25,9 @@ android {
 
     defaultConfig {
         applicationId = "com.studyforge.app"
+        // Keep the instrumentation APK identity explicit: the V3.9 collector
+        // reads its private report from this debuggable test package.
+        testApplicationId = "com.studyforge.app.test"
         minSdk = 26
         targetSdk = 35
         versionCode = 28

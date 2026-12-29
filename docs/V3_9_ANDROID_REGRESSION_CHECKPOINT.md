@@ -1,9 +1,9 @@
 # V3.9 Android regression and performance checkpoint
 
-**Current source:** V3.2 Batch 42.82 — Android Room report collector path/diagnostics fix (2026-12-29)  
-**Status:** OPEN — run 52539100937 passed 117/117 connected tests but report collection failed on non-JSON payload. Batch 42.82 improves sandbox path resolution and diagnostics; exact-source rerun pending.
+**Current source:** V3.2 Batch 42.83 — instrumentation-sandbox report collection fix (2026-12-29)  
+**Status:** OPEN — run 52544040201 passed 117/117 connected tests but `run-as` could not resolve target package `com.studyforge.app`. Batch 42.83 moves report storage into the instrumentation APK sandbox; exact-source rerun pending.
 
-**V3.9 status: OPEN — run 52539100937 completed 117/117 connected tests, then the report collector failed JSON parsing. Batch 42.82 collector fix is awaiting exact-source CI validation.**
+**V3.9 status: OPEN — run 52544040201 completed 117/117 connected tests, then the collector could not resolve `com.studyforge.app` with `run-as`. Batch 42.83 moves report storage to the instrumentation APK sandbox and is awaiting exact-source CI validation.**
 
 ## Purpose
 
@@ -115,3 +115,10 @@ The supplied log checked out commit `a57c2cf7ea6848f991f17d137e1166422f4948dc`. 
 The collector's prior implementation used a relative `files/v39-android-room-performance.json` path and did not inspect the resolved app sandbox directory, target file metadata, or a bounded prefix of the returned payload. Batch 42.82 now resolves the app data directory with `run-as ... pwd`, constructs an absolute report path, checks file metadata, decodes UTF-8 with optional BOM, and includes byte count/prefix in malformed-payload diagnostics. This is a robustness and observability correction. The log does not establish the deeper reason the returned bytes were non-JSON, so no narrower runtime root cause is claimed.
 
 Artifacts uploaded by run `52539100937`: connected-test reports ID `18151934273`, 367,734 bytes, SHA-256 `5d84a4db818c6e42f46e54677677ea0a9274d2f03a91fff95c3186d020d0b428`; V3.9 evidence ID `18152977021`, 24,113,705 bytes, SHA-256 `3e3d5f47a61ea5aa83719850721bb1a9d8a1e91c80eec52372b90a11d7c16a20`. The evidence artifact did not establish a validated Android Room JSON report. A fresh exact-source run is required before accepting Android metrics or V3.9.
+
+
+## Latest run review — Actions run 52544040201 (Batch 42.83 source-fix basis)
+
+The run checked out `704c8eed464668d69625841c1799bdafec2508d2`. Android 15 connected tests completed **117/117**, with zero skips and failures, and Gradle reported `BUILD SUCCESSFUL` for the connected-test task. The collector then failed at `run-as` with `unknown package: com.studyforge.app`. The merged instrumentation manifest in the log identifies `com.studyforge.app.test` as the instrumentation APK and `com.studyforge.app` as its target. The log does not prove exactly why the target package was unavailable after the suite.
+
+Batch 42.83 explicitly sets `testApplicationId = "com.studyforge.app.test"`, writes the report through `InstrumentationRegistry.getInstrumentation().context`, and reads it from the instrumentation package. It also prints the installed third-party package list if that package cannot be resolved. This is a source-level correction; exact-source CI must confirm the instrumentation sandbox is still available after the connected-test task and validate both 10k/50k datasets. V3.9 remains OPEN.

@@ -1,4 +1,9 @@
-## V3.2 Batch 42.82 — V3.9 report collector path/diagnostics fix (2026-12-29)
+## V3.2 Batch 42.83 — V3.9 instrumentation-sandbox report collection fix (2026-12-29)
+
+- Benchmark output now uses the instrumentation APK's private context; Gradle explicitly fixes its test application ID to `com.studyforge.app.test`; collector reads that package and emits installed-package diagnostics if unavailable.
+- Production app identity and behavior are unchanged. Static validation is pending final execution in this batch; Android runtime and V3.9 evidence remain open until exact-source CI.
+
+## V3.2 Batch 42.82 — V3.9 report collector path/diagnostics fix (historical, 2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
 - Root cause: `verify_v3_final_acceptance.py` still required `:app:connectedDebugAndroidTest` in workflow YAML. The current workflow delegates this task to `run_v39_connected_tests_and_collect.py`; the stale literal-path assertion rejected the valid workflow → collector → Gradle chain.

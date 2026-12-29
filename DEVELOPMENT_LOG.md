@@ -1,3 +1,10 @@
+## V3.2 Batch 42.83 — V3.9 instrumentation sandbox correction (2026-12-29)
+
+- Inspected Actions run `52544040201` (checkout `704c8eed464668d69625841c1799bdafec2508d2`). Android 15 connected tests passed 117/117 with zero skipped/failed; report collection failed at `run-as` because `com.studyforge.app` was unknown at that point.
+- The merged test manifest identifies `com.studyforge.app.test` as the instrumentation package. Moved report writes to `InstrumentationRegistry.getInstrumentation().context`, made the test application ID explicit in Gradle, and updated the collector to read the instrumentation package.
+- Added installed-package diagnostics for future failures and source-guard coverage for the report-storage/package contract.
+- The log does not prove the precise runner cleanup behavior; the source correction avoids depending on the target app sandbox after test execution. Android compilation and exact-source runtime validation remain pending.
+
 ## V3.2 Batch 42.82 — V3.9 report collector path/diagnostics fix (2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.

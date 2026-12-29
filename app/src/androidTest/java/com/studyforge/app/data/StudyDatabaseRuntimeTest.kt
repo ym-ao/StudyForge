@@ -10,6 +10,7 @@ import androidx.room.withTransaction
 import androidx.paging.PagingSource
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.studyforge.app.ui.exportBackup
 import com.studyforge.app.ui.importBackup
 import kotlinx.coroutines.runBlocking
@@ -30,12 +31,18 @@ import org.json.JSONObject
 @RunWith(AndroidJUnit4::class)
 class StudyDatabaseRuntimeTest {
     private lateinit var context: Context
+    private lateinit var reportContext: Context
     private var database: StudyDatabase? = null
     private val databaseName = "studyforge-runtime-smoke.db"
 
     @Before
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
+        // The connected-test task may remove the target app after execution.
+        // Keep CI benchmark evidence in the instrumentation APK's sandbox,
+        // whose package identity is explicitly configured in Gradle.
+        reportContext = InstrumentationRegistry.getInstrumentation().context
+        reportContext.deleteFile("v39-android-room-performance.json")
         context.deleteDatabase(databaseName)
     }
 
@@ -1781,7 +1788,7 @@ class StudyDatabaseRuntimeTest {
 
     @Test
     fun v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads() = runBlocking {
-        context.deleteFile("v39-android-room-performance.json")
+        reportContext.deleteFile("v39-android-room-performance.json")
         val report = JSONObject()
             .put("benchmark", "StudyForge V3.9 Android Room synthetic workload")
             .put("device_model", Build.MODEL)
@@ -1968,7 +1975,7 @@ class StudyDatabaseRuntimeTest {
                     .put("pss_after_kb", pssAfter)
                     .put("pss_delta_kb", pssAfter - pssBefore)))
             report.put("datasets", datasets)
-            context.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
+            reportContext.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
                 it.write(report.toString(2).toByteArray(Charsets.UTF_8))
             }
 
@@ -1978,7 +1985,7 @@ class StudyDatabaseRuntimeTest {
         }
         report.put("datasets", datasets)
         val reportText = report.toString(2)
-        context.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
+        reportContext.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
             it.write(reportText.toByteArray(Charsets.UTF_8))
         }
         println("V39_ANDROID_ROOM_PERFORMANCE_JSON=$reportText")

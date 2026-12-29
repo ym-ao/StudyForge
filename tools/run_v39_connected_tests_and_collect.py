@@ -61,16 +61,26 @@ def main() -> int:
     report_path = output_dir / "android-room-performance.json"
 
     print("V3.9: resolving the app-private files directory", flush=True)
-    package = "com.studyforge.app"
+    # The report is deliberately written through InstrumentationRegistry.context,
+    # so it lives in the test APK sandbox rather than the target app sandbox.
+    # AGP/connected-test cleanup can remove the target app after the suite.
+    package = "com.studyforge.app.test"
     home = subprocess.run(
         ["adb", "exec-out", "run-as", package, "pwd"],
         cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
     )
     report_status = 0
     if home.returncode != 0:
+        installed = subprocess.run(
+            ["adb", "shell", "pm", "list", "packages", "-3"],
+            cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False,
+        )
         print(
-            "FAIL: cannot resolve app sandbox with run-as: "
-            + home.stderr.decode("utf-8", errors="replace")[-2000:],
+            "FAIL: cannot resolve instrumentation sandbox with run-as for "
+            f"{package!r}: "
+            + home.stderr.decode("utf-8", errors="replace")[-2000:]
+            + "\nInstalled third-party packages: "
+            + installed.stdout.decode("utf-8", errors="replace")[-4000:],
             file=sys.stderr,
         )
         report_status = 1

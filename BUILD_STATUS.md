@@ -1,9 +1,11 @@
-## V3.2 Batch 42.82 — V3.9 Android Room report collector fix (2026-12-29)
+## V3.2 Batch 42.83 — V3.9 instrumentation-sandbox report collection fix (2026-12-29)
 
-- Actions run `52539100937`, checkout commit `a57c2cf7ea6848f991f17d137e1166422f4948dc`: Android 15 connected tests passed **117/117**, zero skipped/failed. The collector then failed JSON parsing with `Expecting value: line 1 column 1 (char 0)`.
-- This is post-test report retrieval/validation, not a connected-test failure. The payload at the collector boundary was non-JSON; the underlying reason was not established from the log.
-- Batch 42.82 resolves the app-private sandbox directory via `run-as pwd`, builds an absolute report path, inspects metadata, supports UTF-8 BOM and emits bounded payload diagnostics. Strict dataset/export validation is retained.
-- Local source checks do not prove the Android report is now collected. A fresh exact-source Actions rerun is required. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+- Actions run `52544040201`, checkout commit `704c8eed464668d69625841c1799bdafec2508d2`: Android 15 connected tests passed **117/117**, zero skipped/failed; Gradle connected-test task reported `BUILD SUCCESSFUL`.
+- Batch 42.82's collector failed at sandbox resolution with `run-as: unknown package: com.studyforge.app`. The run's merged instrumentation manifest identifies `com.studyforge.app.test` as the test APK package and `com.studyforge.app` as its target.
+- Moved benchmark-report writes to `InstrumentationRegistry.getInstrumentation().context`, explicitly fixed `testApplicationId` to `com.studyforge.app.test`, and changed the collector to read that instrumentation-private file. Added installed-package diagnostics for the missing-package case.
+- Exact supplied log is preserved in `evidence/StudyForge-full-log-batch-42-83-2026-12-29.txt` (SHA-256 `637a870ec53d6cc0b99986b7bc4e71f6168b0548b71383b5f293c9fe200bcb2f`) with review in `evidence/V3_9_run_52544040201_review.md`. Local checks are source/static only; Android Kotlin compilation, instrumentation rerun, report collection, JVM/lint/APK/release/signing stages have not been run for Batch 42.83. **V3.9 remains OPEN** until exact-source CI validates both Android Room datasets and remaining gates. V3.10 remains physical-device acceptance.
+
+# Build and verification status — V3.2 Batch 42.83 (2026-12-29)
 
 ## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
 

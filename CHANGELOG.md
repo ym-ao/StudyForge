@@ -1,3 +1,9 @@
+## V3.2 Batch 42.83 — 2026-12-29
+
+- Fixed V3.9 report ownership: the Room benchmark test writes to `InstrumentationRegistry.getInstrumentation().context`; the instrumentation APK ID is explicitly `com.studyforge.app.test`; the collector reads that sandbox and reports installed-package diagnostics if missing.
+- Production package remains `com.studyforge.app`. No production behavior or protected schema/version/scheduling invariant changed.
+- Exact-source Android CI rerun is still required; no runtime collection success is claimed.
+
 ## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
 
 - Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.

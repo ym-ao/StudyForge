@@ -209,3 +209,11 @@ Do not delete older confirmed entries merely because a later batch fixes them. M
 - **Correction in Batch 42.82:** Resolve the app-private data directory using `run-as ... pwd`, construct the report path from that returned absolute directory, inspect file metadata before reading, decode UTF-8 with optional BOM support, and include byte count/prefix diagnostics for malformed payloads. Dataset and exact-once export validation remain strict.
 - **Prevention:** Never infer successful file retrieval from exit code alone. Resolve the sandbox path, verify target metadata and non-empty bytes, and preserve bounded raw diagnostics before JSON parsing. Do not relax schema or dataset validation to make a collector pass.
 - **Evidence boundary:** Run `52539100937` proves 117/117 connected tests passed and report collection failed. The Batch 42.82 source fix requires a fresh exact-source Actions rerun; no new Android runtime result is claimed.
+
+
+## V3.9 CI report collector: target app package unavailable after connected tests
+- **Symptom:** `run-as: unknown package: com.studyforge.app` after `:app:connectedDebugAndroidTest` completed successfully.
+- **Evidence:** Actions run `52544040201` completed 117/117 Android 15 tests, then failed while resolving the target app sandbox. The merged instrumentation manifest identifies `com.studyforge.app.test` as the test APK package. The log does not identify the exact cleanup action that made the target package unavailable.
+- **Correction in Batch 42.83:** write the benchmark report through `InstrumentationRegistry.getInstrumentation().context`, explicitly configure `testApplicationId = "com.studyforge.app.test"`, and collect from that package with `run-as`. Print `pm list packages -3` output if the package cannot be resolved.
+- **Prevention:** CI artifacts produced by instrumentation should be stored in a sandbox whose lifecycle matches the instrumentation APK, not assumed to remain in the target app sandbox after the connected-test task. Keep the package ID explicit and test the full write-to-collection path in CI.
+- **Evidence boundary:** this is a source-level correction only until an exact Batch 42.83 run proves the test package remains accessible and the 10k/50k JSON validates.

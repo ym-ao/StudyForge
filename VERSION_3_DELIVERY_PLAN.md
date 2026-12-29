@@ -875,3 +875,10 @@ Once these checks are green or explicitly accepted as deferred, freeze V2 and de
 ## V3.2 Batch 42.82 — V3.9 report collector follow-up
 - Source-level collector fix: runtime-resolved absolute app sandbox path, metadata inspection, BOM-tolerant UTF-8 decoding and bounded malformed-payload diagnostics.
 - No runtime acceptance claim. Fresh exact-source CI must recover and validate 10k/50k Android Room JSON before V3.9 closure.
+
+
+## V3.2 Batch 42.83 — V3.9 instrumentation report storage (2026-12-29)
+
+- Run `52544040201` completed 117/117 Android 15 connected tests, then failed because `run-as` could not resolve target package `com.studyforge.app`. The merged test manifest records instrumentation package `com.studyforge.app.test`.
+- Moved the benchmark JSON into the instrumentation package sandbox, explicitly configured its application ID, and changed the collector to read that package. Added installed-package diagnostics.
+- No Android runtime result is claimed for this source correction. V3.9 remains open pending exact-source CI report validation and APK/release/signing evidence.

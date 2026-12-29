@@ -1,18 +1,18 @@
-## Current handoff — V3.2 Batch 42.82 (2026-12-29)
+## Current handoff — V3.2 Batch 42.83 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.82 — V3.9 Android Room report-path diagnostics and collector fix.
+**Current source ZIP:** `StudyForge-V3.2-Batch-42.83-V39-Instrumentation-Report-Sandbox-Fix.zip`.
 
-### Batch 42.82 — make Android Room report retrieval deterministic and diagnosable
-- Latest supplied Actions log: run `52539100937`, checkout commit `a57c2cf7ea6848f991f17d137e1166422f4948dc`.
-- Android 15 connected instrumentation completed **117/117 tests, zero skipped and zero failed**; Gradle reported `BUILD SUCCESSFUL` for the connected-test task.
-- The post-test collector failed parsing the report with `Expecting value: line 1 column 1 (char 0)`. This is a collector/report-boundary failure, not a connected-test assertion failure.
-- **Evidence-supported root cause:** the collector trusted a successful `adb exec-out run-as ... cat` exit code without resolving the app sandbox directory, checking the exact file metadata, or retaining bounded payload diagnostics. The log does not prove whether the underlying non-JSON payload came from a wrong relative path, unexpected stdout, or file contents; do not claim that deeper cause is known.
-- **Correction:** collector now resolves the app data directory with `run-as ... pwd`, reads the report through an absolute path derived from that result, inspects file metadata, supports an optional UTF-8 BOM, and reports byte count/prefix on malformed JSON. Strict 10k/50k, p50/p95 and exact-once export validation remains.
-- No Kotlin production behavior, schema, scheduling, UI, version, package/signing identity or original plan changed.
-- **V3.9 remains OPEN** until a fresh exact-source Actions run confirms report retrieval and both datasets. V3.10 remains physical-device acceptance.
-- Latest run artifacts: connected-test report artifact `18151934273` (367,734 bytes); V3.9 evidence artifact `18152977021` (24,113,705 bytes). The latter did not establish a validated Android Room JSON report.
-- Historical V3.5 baseline from Batch 42.76 remains preserved in the delivery plan and evidence review; its exact ZIP-to-commit identity and trusted signing-certificate continuity remain caveats.
-- Historical blockers remain documented: run `52516832348` exposed the multiline-shell collector issue; run `52526328845` stopped before Gradle on the stale V2 verifier. The CI inventory contains 205 unique Python commands; inventory presence does not mean all were locally executed. Batch 42.78 introduced the one-command V3.9 collector; Batch 42.79 repaired the workflow-to-collector source-integrity verifier.
+### Batch 42.83 — move Android Room evidence into instrumentation APK storage
+- Latest supplied Actions log: run `52544040201`, checkout commit `704c8eed464668d69625841c1799bdafec2508d2`.
+- Android 15 connected instrumentation completed **117/117 tests, zero skipped and zero failed**; Gradle reported `BUILD SUCCESSFUL` for `:app:connectedDebugAndroidTest`.
+- The Batch 42.82 collector then failed before reading JSON: `run-as: unknown package: com.studyforge.app`. The merged test manifest confirms the instrumentation package is `com.studyforge.app.test` and its target is `com.studyforge.app`; the Gradle configuration had not explicitly fixed the test package ID.
+- **Evidence-supported diagnosis:** the collector attempted to access the target application sandbox after the connected-test task, but that target package was not available to `run-as` at collection time. The log does not prove exactly which Gradle/runner cleanup action made it unavailable.
+- **Correction:** explicitly set `testApplicationId = "com.studyforge.app.test"`; write the benchmark report using `InstrumentationRegistry.getInstrumentation().context` into the instrumentation APK's private files directory; collect it using `run-as com.studyforge.app.test`. If the test package is unavailable, the collector now prints the installed third-party package list to make the next failure diagnosable.
+- Production app package remains `com.studyforge.app`; no production runtime behavior, Room/backup schema, app version, signing identity, FSRS/scheduling or original plan changed.
+- Local source/static checks do not prove that the test APK remains installed after the suite or that the report is successfully collected. A fresh exact-source Actions rerun is required. **V3.9 remains OPEN**; V3.10 remains physical-device acceptance.
+- Historical V3.5 baseline from Batch 42.76 remains preserved in `VERSION_3_DELIVERY_PLAN.md` and `evidence/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`; its exact ZIP-to-commit identity and trusted signing-certificate continuity remain caveats.
+- Batch 42.82 remains historical: its path/BOM diagnostics did not address the missing target package. The latest connected-test artifact for run `52544040201` is artifact `18155042116` (368,557 bytes; SHA-256 `c814e1a00f531aae8b20779f8fb78070bde23d33e32d3418fa0bea19a657920d`). Full log and review are preserved in `evidence/StudyForge-full-log-batch-42-83-2026-12-29.txt` (SHA-256 `637a870ec53d6cc0b99986b7bc4e71f6168b0548b71383b5f293c9fe200bcb2f`) and `evidence/V3_9_run_52544040201_review.md`.
+- Historical blockers remain documented: run `52516832348` exposed the multiline-shell collector issue; run `52526328845` stopped before Gradle on the stale V2 verifier. The CI inventory contains 205 unique Python commands; this is an inventory result, not a claim that all were locally executed. Batch 42.78 introduced the one-command V3.9 collector; Batch 42.79 repaired the workflow-to-collector source-integrity verifier.
 
 ### Protected invariants
 - App version 2.1.24 / versionCode 28; Room schema 17; JSON backup schema 15.
@@ -21,7 +21,7 @@
 - Read `COMMON_BUGS.md` before every batch. Do not claim Android/Gradle/connected tests passed without exact-run evidence.
 
 ### Next action
-Run the exact Batch 42.82 source through GitHub Actions. Confirm the collector reads the exact non-empty report file, inspect both Android Room dataset entries and connected-test XML, then review JVM/lint outputs, debug/release APKs and signing evidence. Keep V3.9 open until all mandatory evidence is accepted.
+Run the exact Batch 42.83 source through GitHub Actions. Confirm the collector reads the exact non-empty report file, inspect both Android Room dataset entries and connected-test XML, then review JVM/lint outputs, debug/release APKs and signing evidence. Keep V3.9 open until all mandatory evidence is accepted.
 
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 
