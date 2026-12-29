@@ -1,10 +1,9 @@
-## V3.2 Batch 42.78 — repair V3.9 Android Room report collection (2026-12-29)
+## V3.2 Batch 42.79 — V3.9 CI verifier compatibility fix (2026-12-29)
 
-- Inspected the supplied full log for Actions run `52516832348` (checkout commit `4d78c88bc3307bfd5a593824973067e26062ff86`). The V3.9 source guard passed 27/27, lint passed, the JVM unit-test task passed from cache, instrumentation packaging/DEX checks completed, and Android 15 connected tests finished **117/117 with zero skips/failures**.
-- Root cause: the emulator-runner executes script lines independently; its multiline `if/then/else/fi` report collection block was split and failed with `Syntax error: end of file unexpected (expecting "fi")` after tests had passed.
-- Replaced the inline shell block with a single Python command. The helper runs Gradle connected tests, pulls the app-private report using `adb exec-out run-as`, validates the JSON and both 10k/50k datasets, and requires exact-once export parity. It preserves a valid partial report when the test task fails.
-- Preserved the full supplied log and a run review in `evidence/`. The run uploaded connected-test artifact ID `18143661008` and V3.9 evidence artifact ID `18144225077`; Android Room metrics were not confirmed in that evidence. Standalone debug/release APK and release-signing steps did not execute after the collector failure.
-- Local checks cover Python syntax, YAML structure, collector schema validation and source guards only. Exact Batch 42.78 Android CI is required. V3.9 remains open; V3.10 remains physical-device acceptance. No production Kotlin, schema, FSRS/scheduling, app identity or original plan content changed.
+- Inspected the Batch 42.78 Actions run `52526328845`. The workflow stopped in `tools/verify_v2_source_integrity.py:134`: an outdated assertion expected `connectedDebugAndroidTest` in workflow YAML even though the task had moved into `tools/run_v39_connected_tests_and_collect.py`.
+- Updated the legacy verifier to validate both required wiring edges: the emulator workflow must invoke the Python collector as a single command, and the collector must invoke Gradle `:app:connectedDebugAndroidTest` and retrieve `v39-android-room-performance.json` through ADB.
+- The corrected verifier passes locally. The fix does not claim that Android tests, Room benchmarks, lint, JVM tests or APK/release tasks ran; the previous workflow stopped before Gradle execution.
+- Protected app version/code, Room/backup schemas, package/signing identity, offline-first behavior, FSRS/scheduling and the original `StudyForge_Plan.txt` remain unchanged. V3.9 remains open pending exact-source CI and evidence inspection; V3.10 remains physical-device acceptance.
 
 ## V3.2 Batch 42.77 — V3.9 regression checkpoint preparation (2026-12-29)
 
@@ -2006,3 +2005,12 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Updated the verifier to require the tab-8 observer activation and added an explicit check that tab 8 remains the standalone Image Occlusion destination. The observer remains scoped to Library/Folders/Review, Image Occlusion, or an open editor; unrelated screens still receive the empty flow.
 - Verification: targeted observer verifier and Python tool compilation run in this environment. Android Gradle build, lint, JUnit, instrumentation, APK assembly and device checks are not claimed; GitHub Actions remains the Android verification gate.
 - No production Kotlin behavior, app version/code, Room schema, backup schema, FSRS/scheduling, signing, or original plan changes.
+## V3.2 Batch 42.78 — repair V3.9 Android Room report collection (2026-12-29)
+
+- Inspected the supplied full log for Actions run `52516832348` (checkout commit `4d78c88bc3307bfd5a593824973067e26062ff86`). The V3.9 source guard passed 27/27, lint passed, the JVM unit-test task passed from cache, instrumentation packaging/DEX checks completed, and Android 15 connected tests finished **117/117 with zero skips/failures**.
+- Root cause: the emulator-runner executes script lines independently; its multiline `if/then/else/fi` report collection block was split and failed with `Syntax error: end of file unexpected (expecting "fi")` after tests had passed.
+- Replaced the inline shell block with a single Python command. The helper runs Gradle connected tests, pulls the app-private report using `adb exec-out run-as`, validates the JSON and both 10k/50k datasets, and requires exact-once export parity. It preserves a valid partial report when the test task fails.
+- Preserved the full supplied log and a run review in `evidence/`. The run uploaded connected-test artifact ID `18143661008` and V3.9 evidence artifact ID `18144225077`; Android Room metrics were not confirmed in that evidence. Standalone debug/release APK and release-signing steps did not execute after the collector failure.
+- Local checks cover Python syntax, YAML structure, collector schema validation and source guards only. Exact Batch 42.78 Android CI is required. V3.9 remains open; V3.10 remains physical-device acceptance. No production Kotlin, schema, FSRS/scheduling, app identity or original plan content changed.
+
+

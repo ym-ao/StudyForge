@@ -1,10 +1,17 @@
-## V3.2 Batch 42.78 — repair V3.9 CI benchmark report collection (2026-12-29)
+## V3.2 Batch 42.79 — repair V3.9 CI verifier compatibility (2026-12-29)
 
 - Inspected Actions run `52516832348`, checkout commit `4d78c88bc3307bfd5a593824973067e26062ff86`. V3.9 source guard passed 27/27; lint passed; JVM task passed `FROM-CACHE`; instrumentation packaging/DEX checks passed; Android 15 connected tests completed 117/117 with zero skips/failures.
 - Root cause of workflow failure: `reactivecircus/android-emulator-runner` executes multiline script lines as separate shell commands, so the report-copy `if/then/else/fi` block failed with `expecting "fi"` after tests completed.
 - Added `tools/run_v39_connected_tests_and_collect.py`; workflow now invokes it as one command. It runs connected tests, pulls the private report with `adb exec-out run-as`, validates JSON, both dataset sizes and exact-once export parity, and preserves partial report evidence when tests fail.
 - Preserved the complete log and review summary under `evidence/`. Connected-test artifact ID `18143661008`; V3.9 evidence artifact ID `18144225077`. Android Room metrics were not confirmed in the uploaded evidence. Standalone debug/release APK and release-signing steps did not run after the shell failure.
 - **V3.9 remains OPEN** pending corrected exact-source CI, inspection of Android Room performance JSON, standalone APK/release gates and trusted signing-fingerprint continuity. V3.10 remains physical-device acceptance.
+
+## V3.2 Batch 42.79 — V3.9 CI verifier compatibility fix (2026-12-29)
+
+- Inspected the Batch 42.78 Actions run `52526328845`. The workflow stopped in `tools/verify_v2_source_integrity.py:134`: an outdated assertion expected `connectedDebugAndroidTest` in workflow YAML even though the task had moved into `tools/run_v39_connected_tests_and_collect.py`.
+- Updated the legacy verifier to validate both required wiring edges: the emulator workflow must invoke the Python collector as a single command, and the collector must invoke Gradle `:app:connectedDebugAndroidTest` and retrieve `v39-android-room-performance.json` through ADB.
+- The corrected verifier passes locally. The fix does not claim that Android tests, Room benchmarks, lint, JVM tests or APK/release tasks ran; the previous workflow stopped before Gradle execution.
+- Protected app version/code, Room/backup schemas, package/signing identity, offline-first behavior, FSRS/scheduling and the original `StudyForge_Plan.txt` remain unchanged. V3.9 remains open pending exact-source CI and evidence inspection; V3.10 remains physical-device acceptance.
 
 ## V3.2 Batch 42.76 — V3.5 integration closeout evidence (2026-12-29)
 

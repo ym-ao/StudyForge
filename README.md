@@ -4,11 +4,11 @@ StudyForge is an offline-first Android question library and learning app built w
 
 ## Current source baseline
 
-- Development baseline: **V3.2 Batch 42.78** (2026-12-29).
+- Development baseline: **V3.2 Batch 42.79** (2026-12-29).
 
 - App identity: **2.1.24**, version code **28**.
 - Room schema: **17**; JSON backup schema: **15**.
-- Current development line: **V3.2, Batch 42.78**. V3.9 Actions run 52516832348 completed 117/117 Android 15 connected tests with zero skips/failures; lint passed and the JVM task passed from cache. The workflow then failed in the post-test Room benchmark JSON collector because a multiline shell control block was split into separate commands. Batch 42.78 replaces it with a single Python collector that validates both 10k/50k datasets and exact-once export. Android Room metrics, standalone debug/release APK steps and signing continuity remain pending a clean exact-source rerun. V3 remains incomplete and unreleased; V3.10 physical-device acceptance remains mandatory.
+- Current development line: **V3.2, Batch 42.78**. V3.9 Actions run 52516832348 completed 117/117 Android 15 connected tests with zero skips/failures; lint passed and the JVM task passed from cache. The workflow then failed in the post-test Room benchmark JSON collector because a multiline shell control block was split into separate commands. Batch 42.78 added a single Python collector; Batch 42.79 fixes the legacy source-integrity verifier to validate that collector chain that validates both 10k/50k datasets and exact-once export. Android Room metrics, standalone debug/release APK steps and signing continuity remain pending a clean exact-source rerun. V3 remains incomplete and unreleased; V3.10 physical-device acceptance remains mandatory.
 - V3 is **not accepted or released**. Android compilation, JUnit, Room instrumentation, lint, APK assembly, GitHub Actions confirmation, and final device acceptance remain required.
 - Heavy Android verification checkpoints remain V3.5 and V3.9; consolidated phone acceptance remains V3.10.
 - V4 is planning-only.

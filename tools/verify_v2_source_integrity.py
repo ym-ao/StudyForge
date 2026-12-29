@@ -23,6 +23,7 @@ paged_ui = read("app/src/main/java/com/studyforge/app/ui/PagedLibraryScreen.kt")
 workflow = read(".github/workflows/android-apk.yml")
 cloze_verifier = read("tools/verify_cloze_reimplementation.py")
 room_runtime_test = read("app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt")
+v39_runner = read("tools/run_v39_connected_tests_and_collect.py")
 authoring_rules = read("app/src/main/java/com/studyforge/app/data/QuestionAuthoringRules.kt")
 content_parser_tests = read("app/src/test/java/com/studyforge/app/data/ContentBlockParsingTest.kt")
 interchange = read("app/src/main/java/com/studyforge/app/data/QuestionInterchange.kt")
@@ -131,7 +132,20 @@ assert "androidTestImplementation(files(androidTestKotlinStdlib))" in app_gradle
 assert 'androidTestRuntimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' not in app_gradle, "Do not reintroduce the module dependency that AGP omitted from the instrumentation DEX merge"
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
 assert "kotlin/jvm/internal/Intrinsics.class" in workflow and ":app:clean --no-build-cache" in workflow and ":app:assembleDebugAndroidTest --no-build-cache --rerun-tasks" in workflow, "Instrumentation DEX diagnostic must inspect the resolved JAR and force an uncached rebuild"
-assert "connectedDebugAndroidTest" in workflow, "CI must execute Room runtime instrumentation tests"
+# The emulator-runner executes one script command. The connected-test Gradle
+# task intentionally lives in the Python collector, not in the workflow YAML.
+# Validate both edges so either a missing workflow invocation or a missing task
+# fails this source-integrity gate.
+assert re.search(
+    r"script:\s*python3\s+tools/run_v39_connected_tests_and_collect\.py\s*$",
+    workflow,
+    re.MULTILINE,
+), "CI must invoke the V3.9 connected-test/report collector as one emulator-runner command"
+assert re.search(
+    r'\["gradle",\s*"--no-daemon",\s*":app:connectedDebugAndroidTest"\]',
+    v39_runner,
+), "V3.9 collector must execute Room runtime instrumentation tests"
+assert "adb" in v39_runner and "v39-android-room-performance.json" in v39_runner, "V3.9 collector must retrieve the Android Room report"
 assert "currentSchemaPersistsAndReadsEveryCoreStudyRecord" in room_runtime_test
 assert "structuredBlockKindsAndOfflineImagePayloadPersistAcrossReopen" in room_runtime_test
 for rich_kind in ("TEXT", "HINT", "IMAGE", "TABLE", "GRAPH"):
@@ -186,7 +200,7 @@ print("PASS: maintained PROJECT_PLAN technical baseline matches current source")
 print("PASS: Room schema 17 and registered additive migrations 1->2 through 16->17")
 print("PASS: JSON backup schema 15 export and import compatibility 1..15")
 print("PASS: current CI verifier, migration checks, artifacts, and signing contract")
-print("PASS: Room Android instrumentation tests and emulator CI execution are wired")
+print("PASS: Room Android instrumentation tests are wired through the V3.9 Python collector and emulator workflow")
 print("PASS: CI runs Android lint before unit and emulator tests")
 print("PASS: CSV/TSV parser rejects malformed quote placement and has regression coverage")
 assert "bounded Cloze parser" in cloze_verifier and "clozeQuestionCanBeVersionedAndAddedToCollection" in cloze_verifier

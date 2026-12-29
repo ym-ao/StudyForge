@@ -1,6 +1,14 @@
-## Current handoff — V3.2 Batch 42.78 (2026-12-29)
+## Current handoff — V3.2 Batch 42.79 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.78 — V3.9 Report Collection Fix (`StudyForge-V3.2-Batch-42.78-V3.9-Report-Collection-Fix.zip`)
+**Current source ZIP:** V3.2 Batch 42.79 — V3.9 CI Verifier Compatibility Fix (`StudyForge-V3.2-Batch-42.79-V3.9-CI-Verifier-Fix.zip`)
+
+
+### Batch 42.79 — fix legacy CI source-integrity assertion
+
+- Latest inspected run `52526328845` stopped before Gradle execution because `verify_v2_source_integrity.py` still searched the workflow YAML for `connectedDebugAndroidTest`; the command is intentionally in `run_v39_connected_tests_and_collect.py`.
+- The verifier now checks the complete chain: workflow invokes the collector as a one-line emulator script, and the collector invokes `:app:connectedDebugAndroidTest` plus ADB report retrieval.
+- Local verifier passes. No Android runtime, benchmark, APK, or release-signing result is claimed for Batch 42.79 yet. Run this exact ZIP through GitHub Actions and inspect the generated report/artifacts.
+- Run review: `evidence/V3_9_workflow_52526328845_review.md`. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
 
 ### Batch 42.78 — fix V3.9 CI report collection
 
@@ -9,7 +17,7 @@
 - Added `tools/run_v39_connected_tests_and_collect.py`. The emulator action now invokes one Python command that runs Gradle connected tests, retrieves the app-private JSON through `adb exec-out run-as`, validates both 10k/50k datasets, p50/p95 fields and exact-once export parity, and preserves valid partial evidence on test failure.
 - Preserved the complete supplied log in `evidence/StudyForge-full-log-52516832348.txt` and added `evidence/V3_9_workflow_52516832348_review.md`. Connected-test report artifact ID `18143661008`; V3.9 evidence artifact ID `18144225077`. The Android Room JSON was not confirmed in that evidence artifact, so do not quote its performance values.
 - The failed emulator step prevented later standalone debug/release APK and release-signing steps from running. The instrumentation APK was built as part of the connected-test task. Certificate continuity and Compose frame/jank profiling remain open.
-- **V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.** Run the corrected Batch 42.78 source through GitHub Actions. V3.10 remains physical-device acceptance.
+- **V3.9 status: OPEN — earlier run 52516832348 passed 117/117 connected tests but failed report collection; latest run 52526328845 stopped before Gradle execution on a stale source-verifier assertion.** Run the corrected Batch 42.78 source through GitHub Actions. V3.10 remains physical-device acceptance.
 
 ### Batch 42.77 — V3.9 regression checkpoint preparation
 
@@ -20,7 +28,7 @@
 - CI verifier inventory now contains **205 unique Python commands** (205 unique commands) (the inventory parser counts piped benchmark commands); this is an inventory count, not a local execution sweep.
 - Exact Batch 42.76 ZIP-to-commit byte identity is not proven. No JVM XML was supplied. Signing-key/alias validation and signed APK build succeeded, but fingerprint continuity against a trusted prior release is not evidenced.
 - The Batch 42.77 V3.9 run `52516832348` completed 117/117 Android 15 connected tests, but the post-test report collector failed on a multiline shell control block. Android Room JSON metrics were not confirmed in the artifact; do not quote performance values. Standalone debug/release APK and release-signing steps did not run.
-- Batch 42.78 replaces the report-copy block with a one-command Python collector and validates 10k/50k datasets, p50/p95 and exact-once export. **V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.** V3.10 remains physical-device acceptance.
+- Batch 42.78 replaces the report-copy block with a one-command Python collector and validates 10k/50k datasets, p50/p95 and exact-once export. **V3.9 status: OPEN — earlier run 52516832348 passed 117/117 connected tests but failed report collection; latest run 52526328845 stopped before Gradle execution on a stale source-verifier assertion.** V3.10 remains physical-device acceptance.
 
 ### Protected requirements
 

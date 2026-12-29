@@ -1,4 +1,4 @@
-## V3.2 Batch 42.78 — V3.9 report-collection correction (2026-12-29)
+## V3.2 Batch 42.79 — V3.9 report-collection correction (2026-12-29)
 
 - Added `docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md` with the full V3.9 regression matrix, performance evidence policy, CI acceptance procedure and protected invariants.
 - Added `tools/verify_v39_regression_checkpoint.py` and wired it into Android CI. It guards critical Room/backup, question-format, Study queue/FSRS, Study Log and CI gates. Added a real Android Room instrumentation workload for deterministic 10k/50k Question + Study Log datasets, query p50/p95, export parity, SQLite page metadata and process PSS; CI pulls its JSON report.

@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.78"
+BATCH = "V3.2 Batch 42.79"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -271,7 +271,7 @@ check("Batch 42.75 report inspector accepts CI ZIPs and extracted directories", 
 check("Batch 42.75 report inspector guard is wired into CI", "python3 tools/verify_v35_report_inspector.py" in workflow_text)
 check("Batch 42.75 handoff requires exact-run XML inspection", "inspect_v35_android_test_reports.py StudyForge-android-connected-test-reports.zip" in handoff)
 check("Batch 42.75 evidence checklist documents deduplicated retry conflicts", "mixed retry outcomes" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
-check("Batch 42.78 preserves 205-command CI inventory and records V3.9 run failure", "205 unique Python commands" in handoff and "205 unique commands" in build and "52516832348" in handoff and "report collection failed" in build)
+check("Batch 42.78/42.79 preserve 205-command inventory and document both sequential CI blockers", "205 unique Python commands" in handoff and "205 unique commands" in build and "52516832348" in handoff and "52526328845" in handoff and "stopped before Gradle" in handoff)
 
 check("Batch 42.76 records 116/116 connected-test evidence", "Deduplicated unique cases" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text() and "116 passed" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
 check("Batch 42.76 V3.5 closeout preserves ZIP identity and signing-fingerprint caveats", "Exact Batch 42.76 ZIP-to-commit identity" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text() and "fingerprint continuity" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
