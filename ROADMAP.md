@@ -1,3 +1,9 @@
+## Current focus — V3.2 Batch 42.75
+
+- V3.5 integration preparation adds a deduplicating JUnit XML inspector and CI source guard so the exact Android connected-test artifact can be audited without counting duplicate retries as separate tests or silently treating mixed outcomes as passes.
+- Run GitHub Actions on the exact Batch 42.75 ZIP. Collect source ZIP SHA-256, commit SHA, workflow run ID, static/JVM/lint results, Room/Compose XML counts, APK artifacts and benchmark output in `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`.
+- No Android/phone acceptance is claimed locally. V3.9 remains the later Android regression checkpoint; physical-device acceptance remains V3.10.
+
 ## Current focus — V3.2 Batch 42.74
 
 - Batch 42.73 CI passed source gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly; Android 15 connected tests were 115/116.

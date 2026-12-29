@@ -1,4 +1,13 @@
-# Build and verification status — V3.2 Batch 42.74 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.75 (2026-12-29)
+
+## Batch 42.75 verification
+
+- V3.5 report-inspector source guard: **8/8 passed**.
+- Synthetic report tests passed: repeated XML test cases deduplicate without losing failures; mixed pass/fail retry records are surfaced as conflicts, not passes.
+- Selected integration guards passed: V3.5 checkpoint readiness **22/22**; backup-file round-trip acceptance **35/35**; backup snapshot scalability **13/13**; bounded ID queries **15/15**; remaining full-scan budget **24/24**; Exam history parity **33/33**; version snapshot semantic completeness **15/15**; release/source integrity passed; Python `compileall` passed.
+- CI verifier inventory is now **203 unique Python commands** (202 prior commands plus the new report-inspector guard). The full 203-command local sweep is not claimed: earlier broad local sweeps exceeded the execution limit. The V3.0 host SQLite scalability benchmark also completed at both 10k and 50k questions with all 18 checks passing at each size; measurements are host-only and are not Android Room/device performance evidence.
+- Android Gradle/Kotlin/KSP, lint, JVM suite, Room/Compose connected instrumentation, APK assembly and emulator tests were not run locally because Gradle, Android SDK and ADB are unavailable. Exact Batch 42.75 GitHub Actions evidence is pending. No physical-device testing was performed.
+- Protected app 2.1.24/code 28, Room 17, backup schema 15, signing/package identity, FSRS/scheduling, offline-first behavior and original plan checksum remain unchanged.
 
 ## Batch 42.74 source and CI status
 

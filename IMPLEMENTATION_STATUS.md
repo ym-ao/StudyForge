@@ -1,3 +1,9 @@
+## V3.2 Batch 42.75 — V3.5 integration preparation (2026-12-29)
+
+- Added a reusable connected-test JUnit XML inspector for CI artifact ZIPs, extracted directories and individual XML files. It deduplicates `(classname, test name)` identities, surfaces mixed outcomes as conflicts, and prints all failures/errors.
+- Added an 8/8 source guard to the Android workflow and documented the exact report-inspection procedure in the V3.5 evidence checklist.
+- This batch strengthens validation/evidence handling; no production app behavior or data model changed. Android runtime gates remain pending exact-source GitHub Actions.
+
 ## V3.2 Batch 42.74 — make Image Occlusion submission test user-visible (2026-12-29)
 
 - Batch 42.73 exact CI completed static gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly; Android 15 ran 116 connected tests: 115 passed, 1 failed.

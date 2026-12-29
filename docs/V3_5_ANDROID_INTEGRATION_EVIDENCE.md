@@ -28,6 +28,14 @@ Do not associate an Actions screenshot or artifact with this batch unless the ru
 
 Static source guards and JVM tests are separate evidence classes. Do not combine their counts.
 
+Before manually counting XML, run the repository's deduplicating report inspector against the exact artifact ZIP:
+
+```bash
+python3 tools/inspect_v35_android_test_reports.py StudyForge-android-connected-test-reports.zip
+```
+
+It also accepts an extracted report directory. It reports unique `(classname, test name)` cases, duplicate records, mixed retry outcomes, XML parse errors and every failure/error. A mixed pass/fail duplicate is a conflict, never silently counted as a pass. Keep the original XML artifact as the authoritative evidence and record the inspector output alongside it.
+
 ## 3. Android emulator / Room / Compose gates
 
 - [ ] Confirm `:app:compileDebugAndroidTestKotlin` completed.

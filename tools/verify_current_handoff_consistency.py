@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.74"
+BATCH = "V3.2 Batch 42.75"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -266,6 +266,12 @@ check("Batch 42.19 Study Log source guards are not in migration/backup stage", "
 check("Batch 42.19 documents static versus runtime verification", (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").is_file() and "static" in (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").read_text().lower())
 check("Batch 42.19 search verifier accepts scroll modifiers", "performScrollTo().performClick()" in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and "scroll modifiers allowed" in (ROOT / "tools/verify_v32_study_log_search.py").read_text())
 check("Batch 42.19 handoff records 201 unique Python CI commands", "201 unique commands" in handoff and "201 Python CI verifier commands" in build)
+
+check("Batch 42.75 report inspector accepts CI ZIPs and extracted directories", "zipfile.is_zipfile(path)" in (ROOT / "tools/inspect_v35_android_test_reports.py").read_text() and "path.is_dir()" in (ROOT / "tools/inspect_v35_android_test_reports.py").read_text())
+check("Batch 42.75 report inspector guard is wired into CI", "python3 tools/verify_v35_report_inspector.py" in workflow_text)
+check("Batch 42.75 handoff requires exact-run XML inspection", "inspect_v35_android_test_reports.py StudyForge-android-connected-test-reports.zip" in handoff)
+check("Batch 42.75 evidence checklist documents deduplicated retry conflicts", "mixed retry outcomes" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
+check("Batch 42.75 CI inventory is 203 unique commands", "203 unique commands" in handoff and "203 unique Python commands" in build)
 
 for label, ok in checks:
     print(f"{'PASS' if ok else 'FAIL'}: {label}")

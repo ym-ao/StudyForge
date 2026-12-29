@@ -1,6 +1,17 @@
-## Current handoff — V3.2 Batch 42.74 (2026-12-29)
+## Current handoff — V3.2 Batch 42.75 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.74 — Image Occlusion Submit Pointer-Tap Fix (`StudyForge-V3.2-Batch-42.74-Image-Occlusion-Submit-Pointer-Tap-Fix.zip`)
+**Current source ZIP:** V3.2 Batch 42.75 — V3.5 Integration Preparation (`StudyForge-V3.2-Batch-42.75-V3.5-Integration-Preparation.zip`)
+
+
+### Batch 42.75 — V3.5 integration preparation
+- CI verifier inventory is **203 unique commands** (202 prior commands plus the new report-inspector guard). The V3.0 host SQLite benchmark completed at 10k and 50k questions with all checks passing at both sizes; it is not Android Room/device certification.
+- Added `tools/inspect_v35_android_test_reports.py`, a local JUnit XML report inspector that accepts the exact connected-test artifact ZIP, an extracted report directory, or a single XML file. It deduplicates test cases by `(classname, name)`, reports mixed retry outcomes as conflicts (never passes), lists failures/errors and rejects malformed/no-test reports.
+- Added `tools/verify_v35_report_inspector.py` and wired it as an early CI source guard. It protects ZIP/directory parsing, deduplication, conflict handling, failure reporting and evidence-checklist usage.
+- Expanded `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md` with the exact report-inspection command and explicit retry/duplicate interpretation rules.
+- Audited the current V3.5 workflow: static source gates, lint, JVM unit tests, instrumentation Kotlin/DEX packaging diagnostics, Android 15 Room/Compose connected tests, connected XML artifact upload, debug APK and conditional signed-release APK are present. The 10k/50k benchmark is host SQLite evidence only.
+- Local verification: report-inspector source guard **8/8**; synthetic ZIP duplicate/failure and mixed-outcome conflict checks passed; selected V3.5/readiness, backup, history, Image Occlusion, source-integrity guards and Python `compileall` passed. Full workflow Python sweep remains incomplete due local command time limits.
+- Android Gradle/Kotlin/JUnit/Room/Compose/lint/APK/emulator gates cannot run in this container: Gradle, Android SDK and ADB are unavailable. No CI run is claimed. The exact Batch 42.75 ZIP must be pushed and validated by GitHub Actions; physical-device acceptance remains V3.10.
+- Protected app 2.1.24/code 28, Room 17, backup 15, migrations, FSRS/scheduling, package/signing identity, offline-first behavior and original plan checksum remain unchanged.
 
 ### Batch 42.73 CI result and Batch 42.74 correction
 - The exact Batch 42.73 workflow completed static source gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly, then ran 116 Android 15 connected tests: **115 passed, 1 failed**. The current workflow log's failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`: the test populated both region fields, attempted submission with `performClick()`, but the post-submit semantics still showed editable fields and the `Check labels` button instead of feedback.
@@ -899,7 +910,7 @@ Preserve app version `2.1.24`, version code `28`, Room schema `17`, backup schem
 
 ## Next work
 
-Run GitHub Actions on the exact Batch 42.59 ZIP. Confirm the static gates, Kotlin/lint/JVM tasks, APK/DEX verification and all 114 Android 15 connected tests. If the Image Occlusion Practice test still fails, inspect the tagged Practice-item wait and all-root semantics snapshot to determine whether the popup content is absent or the selector still mismatches. Do not change production queue, grading or content-loading behavior unless runtime evidence demonstrates a production defect. Physical-device acceptance remains deferred until V3.10.
+Run GitHub Actions on the exact Batch 42.75 ZIP. Confirm the 203-command CI Python inventory, all static source-contract stages, Kotlin/KSP compilation, lint, full JVM suite, instrumentation Kotlin stdlib/DEX packaging gate, Android 15 connected Room/Compose suite, debug APK and conditional signed-release gate. Download the connected-test report artifact from that same workflow run and inspect it with `python3 tools/inspect_v35_android_test_reports.py StudyForge-android-connected-test-reports.zip`; then manually inspect every failure and compare XML test identities with the handoff baseline. Record exact ZIP SHA-256, commit SHA, workflow run ID, artifact IDs and separate JVM/connected test totals in `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`. Do not claim V3.5 acceptance while any required gate or evidence is missing. Physical-device acceptance remains deferred until V3.10.
 
 ## Documentation rules — keep the ZIP clean
 

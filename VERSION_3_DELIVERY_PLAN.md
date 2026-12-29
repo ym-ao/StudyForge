@@ -1,3 +1,7 @@
+## V3.2 Batch 42.75 — V3.5 integration preparation (2026-12-29)
+
+Added a reusable JUnit XML report inspector for the exact connected-test artifact ZIP, extracted report directories and individual XML files. The inspector deduplicates by `(classname, test name)`, preserves failures, exposes mixed retry outcomes as conflicts, and reports malformed/no-test inputs. Added an 8/8 CI-wired source guard and expanded the V3.5 evidence checklist with the invocation and interpretation rules. No production behavior, persistence, scheduling or protected release identity changed. Exact-source GitHub Actions Android gates remain pending.
+
 ## V3.2 Batch 42.56 — stabilize Study-mode selection and optional-content retry UI tests (2026-12-19)
 
 - Inspected the supplied `logs_136021270462.zip` from GitHub Actions run `50330942664`. Static verifier inventory, migration/backup/source-contract checks, Kotlin compilation, lint, JVM unit tests, target/instrumentation APK assembly and the instrumentation DEX gate passed. The freshly assembled target and instrumentation APKs both contained `kotlin.jvm.internal.Intrinsics`. Android 15 executed all **114 connected tests: 112 passed, 2 failed**.
