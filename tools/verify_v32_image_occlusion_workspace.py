@@ -33,6 +33,7 @@ check("workspace displays region counts from existing ImageOcclusionRules", 'Ima
 check("workspace loading is bounded and retryable", 'BoundedLoad.run(' in screen and 'timeoutMillis = 15_000L' in screen and 'reloadToken++' in screen)
 check("workspace empty state explains required image and accessible description", 'embedded diagram image' in screen and 'accessible description' in screen)
 check("Compose test covers workspace listing and region count", 'imageOcclusionWorkspaceListsCardsAndRoutesCreateAndEditActions' in test and '2 occlusion region(s)' in test)
+check("workspace fixture supplies encoded answers for every occlusion region", 'answer = ImageOcclusionRules.encodeResponse(mapOf(' in test and '\"R1\" to \"Nucleus\", \"R2\" to \"Mitochondrion\"' in test)
 check("Compose test proves practice queue query carries Image Occlusion type filter", 'imageOcclusionWorkspacePracticeUsesFilteredPracticeQueue' in test and 'assertEquals("Image Occlusion", query.get()?.questionType)' in test)
 check("Compose test covers edit, create and practice callbacks", 'assertEquals(question.id, opened.get())' in test and 'assertTrue(createRequested)' in test and 'assertTrue(practiceRequested)' in test)
 check("workspace does not introduce a second scheduler or persistence entity", 'recordGradedReview' not in screen and 'RoomDatabase' not in screen and '@Entity' not in screen)

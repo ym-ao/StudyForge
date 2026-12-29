@@ -2054,8 +2054,12 @@ class StudyQuestionFormatRenderingTest {
         var createRequested = false
         var practiceRequested = false
         val question = QuestionEntity(
-            id = "workspace-io-1", prompt = "Label the cell diagram", subject = "Biology",
-            chapter = "Cell structure", topic = "Organelles", type = "Image Occlusion",
+            id = "workspace-io-1", prompt = "Label the cell diagram",
+            answer = ImageOcclusionRules.encodeResponse(mapOf(
+                "R1" to "Nucleus", "R2" to "Mitochondrion"
+            )),
+            subject = "Biology", chapter = "Cell structure", topic = "Organelles",
+            type = "Image Occlusion",
             optionsJson = ImageOcclusionRules.encodeRegions(listOf(
                 ImageOcclusionRules.Region("R1", 10.0, 10.0, 20.0, 20.0, "Nucleus"),
                 ImageOcclusionRules.Region("R2", 40.0, 10.0, 20.0, 20.0, "Mitochondrion")

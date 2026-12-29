@@ -1,11 +1,18 @@
-# Build and verification status — V3.2 Batch 42.69 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.71 (2026-12-29)
 
 - Added a first-class `Image Occlusion` app destination (separate from Review and Numerical Practice) with a dedicated full-screen workspace.
 - Workspace supports loading the existing Image Occlusion question records, search across prompt/subject/chapter/topic/tags, subject and chapter filters, Draft/Ready grouping, region-count summaries, retry on bounded-load failure, and direct open/edit routing.
 - `Create Image Occlusion card` opens the existing Question Editor with Image Occlusion preselected. Editing reuses the same editor and existing embedded-image, accessibility-description, region-validation and overlap-preview workflow.
 - Existing Image Occlusion question data, grading, exam-history and backup paths are reused. No new table, schema, backup format, scheduler or parallel review engine was introduced. `Start Image Occlusion practice` enters the existing Study queue in Practice mode with an Image Occlusion-only question-type filter; the learner can return to the workspace. Existing Practice-mode no-schedule semantics remain unchanged. The workspace explicitly routes actual reviews through the existing Study queue / FSRS scheduling path.
 - Added Compose instrumentation coverage for workspace listing and create/edit callbacks. Fixed the Batch 42.68 test compile blocker by importing the Compose test `click` touch-injection extension used by `performTouchInput { click() }`.
-- Local source verification: Image Occlusion core **31/31**, per-region feedback **21/21**, geometry **11/11**, Study format rendering **54/54**, new workspace contract **24/24**, current handoff consistency **168/168**, CI Python command inventory **4/4 (202 unique commands)**, CI verification architecture **9/9**, and Python `compileall` passed. `StudyForge_Plan.txt` retains its protected SHA-256. No Gradle wrapper, installed Gradle executable or Android SDK is available in this environment, so Android/Kotlin compilation, instrumentation execution, APK assembly and emulator runtime are not claimed. Run exact Batch 42.69 CI. Physical-device acceptance remains deferred to V3.10.
+- Local source verification: Image Occlusion core **31/31**, per-region feedback **21/21**, geometry **11/11**, Study format rendering **54/54**, new workspace contract **24/24**, current handoff consistency **168/168**, CI Python command inventory **4/4 (202 unique commands)**, CI verification architecture **9/9**, and Python `compileall` passed. `StudyForge_Plan.txt` retains its protected SHA-256. No Gradle wrapper, installed Gradle executable or Android SDK is available in this environment, so Android/Kotlin compilation, instrumentation execution, APK assembly and emulator runtime are not claimed. Run exact Batch 42.71 CI. Physical-device acceptance remains deferred to V3.10.
+
+## V3.2 Batch 42.71 — repair Image Occlusion workspace test fixture (2026-12-29)
+
+- Inspected the exact uploaded Batch 42.70 CI log. All preceding Python/source-verifier gates passed and the main debug app assembly completed, but `:app:compileDebugAndroidTestKotlin` failed at `StudyQuestionFormatRenderingTest.kt:2062:17` because the workspace test's `QuestionEntity` constructor omitted its required `answer` argument.
+- Fixed the test fixture by supplying `ImageOcclusionRules.encodeResponse` with the matching R1/R2 region labels. This aligns it with the production entity contract and existing Image Occlusion test fixtures; no production behavior or schema changed.
+- Strengthened `verify_v32_image_occlusion_workspace.py` to require the encoded answer payload in the workspace fixture.
+- Android/Kotlin compilation, instrumentation execution, APK assembly for this exact source, emulator runtime and physical-device acceptance remain unverified until fresh CI. Physical-device acceptance remains deferred to V3.10.
 
 ## V3.2 Batch 42.68 — prior CI evidence (2026-12-23)
 

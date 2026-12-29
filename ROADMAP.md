@@ -1,9 +1,11 @@
-## Current focus — V3.2 Batch 42.69
+## Current focus — V3.2 Batch 42.71
+
+- Batch 42.71 fixes the missing encoded answer in the workspace instrumentation fixture identified by the Batch 42.70 CI log; rerun exact-source CI to verify test compilation and connected tests.
 
 - A dedicated top-level Image Occlusion destination now sits beside Numerical Practice in app navigation.
 - The workspace provides a searchable/filterable index, Draft/Ready grouping, subject/chapter filtering, region counts, diagram previews, retryable loading, and direct edit/create entry points. `Start Image Occlusion practice` opens the existing Study queue in Practice mode with an Image Occlusion-only filter and a route back to the workspace.
 - Creation starts the existing editor with Image Occlusion preselected; existing card data and all review/backup/grading behavior remain on their existing paths.
-- Next acceptance: run exact Batch 42.69 GitHub Actions and resolve any compiler, verifier or Android 15 instrumentation failures from the actual log. Do not claim runtime acceptance until CI confirms it. Physical-device acceptance remains V3.10.
+- Next acceptance: run exact Batch 42.71 GitHub Actions and resolve any compiler, verifier or Android 15 instrumentation failures from the actual log. Do not claim runtime acceptance until CI confirms it. Physical-device acceptance remains V3.10.
 
 ## Current focus — V3.2 Batch 42.68
 
