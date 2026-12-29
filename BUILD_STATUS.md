@@ -1,13 +1,20 @@
-# Build and verification status — V3.2 Batch 42.79 (2026-12-29)
+## Batch 42.80 — V3.5 evidence-guard path correction
 
-## Batch 42.79 — V3.9 CI wiring verifier compatibility fix
+- Inspected the supplied Actions log; checkout commit `43e2491cd51e278435353b69b57d0241cdb8da95`. V3.5 report-inspector guard passed 8/8. V3.5 integration guard failed 11/12 because it looked for historical Batch 42.78 in `PROJECT_PLAN.md`, while the authoritative historical entry is in `VERSION_3_DELIVERY_PLAN.md`.
+- Corrected `tools/verify_v35_integration_completion.py` to check the delivery-plan history and preserve the Batch 42.76 handoff/evidence requirements. Added a regression-prevention note to `COMMON_BUGS.md`.
+- **No Gradle build results were detected.** The connected-test artifact paths and V3.9 evidence paths contained no files. This run did not execute or verify connected tests, Room benchmarks, lint, JVM tests, debug/release APKs or signing.
+- Local source validation is not Android runtime evidence. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
+# Build and verification status — V3.2 Batch 42.80 (2026-12-29)
+
+## Batch 42.80 — V3.5 evidence-guard path correction
 
 - Fixed `tools/verify_v2_source_integrity.py`: it now verifies that the emulator workflow invokes `tools/run_v39_connected_tests_and_collect.py` as one script command, and that the helper invokes Gradle `:app:connectedDebugAndroidTest` and retrieves the app-private Room JSON.
 - Root cause in run `52526328845`: the old verifier required the Gradle task name to appear literally in `.github/workflows/android-apk.yml`, although Batch 42.78 deliberately moved it into the Python collector. The stale assertion stopped CI before Gradle tests or APK tasks ran.
 - Local source-integrity verifier now passes. This is static source validation only; it does not establish Android runtime success.
 - **V3.9 remains OPEN** pending a fresh exact-source GitHub Actions run, inspection of the 10k/50k Android Room JSON, connected-test reports, standalone APK/release evidence and trusted signing-fingerprint continuity. V3.10 remains physical-device acceptance.
 
-## Batch 42.79 — V3.9 CI wiring verifier compatibility fix
+## Batch 42.80 — V3.5 evidence-guard path correction
 
 - Added V3.9 checkpoint specification and CI-wired regression readiness guard. Added one Android Room instrumentation test for deterministic 10k/50k Question + Study Log datasets, p50/p95 query timings, export parity, SQLite page metadata and process PSS (expected connected-test suite total 117).
 - Added CI capture/upload of the library/queue and Study Log 10k/50k host benchmark JSON, JVM XML, lint HTML, APK outputs, and release-certificate SHA-256 fingerprint when signing is configured.

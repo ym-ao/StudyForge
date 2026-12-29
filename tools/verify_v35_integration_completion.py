@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 evidence = (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text()
 handoff = (ROOT / "HANDOFF_FOR_NEW_CHAT.md").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
-plan = (ROOT / "PROJECT_PLAN.md").read_text()
+delivery = (ROOT / "VERSION_3_DELIVERY_PLAN.md").read_text()
 checks = []
 
 def check(label, condition):
@@ -20,7 +20,7 @@ check("signed APK build is separated from certificate continuity", "signed relea
 check("V3.9 and V3.10 remain separate checkpoints", "V3.9" in evidence and "V3.10" in evidence)
 check("protected app, Room and backup versions are explicit", "2.1.24 / versionCode 28" in evidence and "Room schema **17**" in evidence and "JSON backup schema **15**" in evidence)
 check("CI runs this V3.5 completion source guard", "python3 tools/verify_v35_integration_completion.py" in workflow)
-check("handoff preserves Batch 42.76 as prior V3.5 evidence", "Batch 42.76" in handoff and "Batch 42.76" in evidence and "V3.2 Batch 42.78" in plan)
+check("handoff preserves Batch 42.76 as prior V3.5 evidence and delivery history", "Batch 42.76" in handoff and "Batch 42.76" in evidence and "Batch 42.78" in handoff and "## V3.2 Batch 42.79" in delivery)
 check("V3.5 evidence retains exact-source and signing-continuity caveats", "Overall V3.5 acceptance remains conditional" in evidence)
 
 for label, passed in checks:

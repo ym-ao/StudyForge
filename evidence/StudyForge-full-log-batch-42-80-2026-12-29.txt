@@ -1,0 +1,550 @@
+﻿2026-12-29T13:35:59.4601751Z Current runner version: '2.338.2'
+2026-12-29T13:35:59.4628346Z ##[group]Runner Image Provisioner
+2026-12-29T13:35:59.4629266Z Hosted Compute Agent
+2026-12-29T13:35:59.4630055Z Version: 20261207.648
+2026-12-29T13:35:59.4631010Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-29T13:35:59.4631995Z Build Date: 2026-12-07T12:11:09Z
+2026-12-29T13:35:59.4632740Z Worker ID: {37bc2739-ed3c-4576-b0ce-d8917d49c41c}
+2026-12-29T13:35:59.4633629Z Region: eastus
+2026-12-29T13:35:59.4634231Z Cloud: Azure
+2026-12-29T13:35:59.4634848Z ##[endgroup]
+2026-12-29T13:35:59.4636474Z ##[group]Operating System
+2026-12-29T13:35:59.4637370Z Ubuntu
+2026-12-29T13:35:59.4638074Z 26.04.1
+2026-12-29T13:35:59.4638719Z LTS
+2026-12-29T13:35:59.4639371Z ##[endgroup]
+2026-12-29T13:35:59.4639989Z ##[group]Runner Image
+2026-12-29T13:35:59.4641098Z Image: ubuntu-26.04
+2026-12-29T13:35:59.4641760Z Version: 20261214.36.1
+2026-12-29T13:35:59.4643179Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-29T13:35:59.4644760Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+2026-12-29T13:35:59.4645866Z ##[endgroup]
+2026-12-29T13:35:59.4647037Z ##[group]GITHUB_TOKEN Permissions
+2026-12-29T13:35:59.4649095Z Contents: read
+2026-12-29T13:35:59.4649752Z Metadata: read
+2026-12-29T13:35:59.4650538Z ##[endgroup]
+2026-12-29T13:35:59.4652990Z Secret source: Actions
+2026-12-29T13:35:59.4654131Z Cache mode: write
+2026-12-29T13:35:59.4654864Z Prepare workflow directory
+2026-12-29T13:35:59.5007720Z Prepare all required actions
+2026-12-29T13:35:59.5079037Z Getting action download info
+2026-12-29T13:35:59.8069990Z Download action repository 'actions/checkout@v6' (SHA:d23441a48e516b6c34aea4fa41551a30e30af803)
+2026-12-29T13:35:59.9186412Z Download action repository 'actions/setup-java@v5' (SHA:b6effb05e454b25005698d916606bdc6ffcbf961)
+2026-12-29T13:36:00.1003488Z Download action repository 'gradle/actions@v6' (SHA:e8fca55a592a1b6a1217db26eec54c8faaf5aceb)
+2026-12-29T13:36:00.6057635Z Download action repository 'reactivecircus/android-emulator-runner@v2' (SHA:a421e43855164a8197daf9d8d40fe71c6996bb0d)
+2026-12-29T13:36:00.7666551Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-29T13:36:01.0045296Z Complete job name: build
+2026-12-29T13:36:01.0976289Z ##[group]Run actions/checkout@v6
+2026-12-29T13:36:01.0976988Z with:
+2026-12-29T13:36:01.0977287Z   repository: ym-ao/StudyForge
+2026-12-29T13:36:01.0980029Z   token: ***
+2026-12-29T13:36:01.0980315Z   ssh-strict: true
+2026-12-29T13:36:01.0980748Z   ssh-user: git
+2026-12-29T13:36:01.0981079Z   persist-credentials: true
+2026-12-29T13:36:01.0981404Z   clean: true
+2026-12-29T13:36:01.0981682Z   sparse-checkout-cone-mode: true
+2026-12-29T13:36:01.0982006Z   fetch-depth: 1
+2026-12-29T13:36:01.0982276Z   fetch-tags: false
+2026-12-29T13:36:01.0982559Z   show-progress: true
+2026-12-29T13:36:01.0982845Z   lfs: false
+2026-12-29T13:36:01.0983100Z   submodules: false
+2026-12-29T13:36:01.0983416Z   set-safe-directory: true
+2026-12-29T13:36:01.0983731Z   allow-unsafe-pr-checkout: false
+2026-12-29T13:36:01.0984326Z ##[endgroup]
+2026-12-29T13:36:01.2011271Z Syncing repository: ym-ao/StudyForge
+2026-12-29T13:36:01.2013454Z ##[group]Getting Git version info
+2026-12-29T13:36:01.2014400Z Working directory is '/home/runner/work/StudyForge/StudyForge'
+2026-12-29T13:36:01.2015629Z [command]/usr/bin/git version
+2026-12-29T13:36:01.2025854Z git version 2.56.1
+2026-12-29T13:36:01.2062076Z ##[endgroup]
+2026-12-29T13:36:01.2075462Z Temporarily overriding HOME='/home/runner/work/_temp/b517c48a-0b6f-4c42-8191-5142321dd14f' before making global git config changes
+2026-12-29T13:36:01.2077146Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T13:36:01.2082186Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/StudyForge/StudyForge
+2026-12-29T13:36:01.2158994Z Deleting the contents of '/home/runner/work/StudyForge/StudyForge'
+2026-12-29T13:36:01.2182164Z ##[group]Determining repository object format
+2026-12-29T13:36:01.2182878Z ##[endgroup]
+2026-12-29T13:36:01.2183363Z ##[group]Initializing the repository
+2026-12-29T13:36:01.2183867Z [command]/usr/bin/git init /home/runner/work/StudyForge/StudyForge
+2026-12-29T13:36:01.2313320Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-29T13:36:01.2315052Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-29T13:36:01.2316144Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-29T13:36:01.2316827Z hint: call:
+2026-12-29T13:36:01.2317110Z hint:
+2026-12-29T13:36:01.2317639Z hint: 	git config --global init.defaultBranch <name>
+2026-12-29T13:36:01.2318062Z hint:
+2026-12-29T13:36:01.2318450Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-29T13:36:01.2319062Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-29T13:36:01.2319563Z hint:
+2026-12-29T13:36:01.2319833Z hint: 	git branch -m <name>
+2026-12-29T13:36:01.2320145Z hint:
+2026-12-29T13:36:01.2320555Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-29T13:36:01.2331925Z Initialized empty Git repository in /home/runner/work/StudyForge/StudyForge/.git/
+2026-12-29T13:36:01.2346454Z [command]/usr/bin/git remote add origin https://github.com/ym-ao/StudyForge
+2026-12-29T13:36:01.2417967Z ##[endgroup]
+2026-12-29T13:36:01.2419223Z ##[group]Disabling automatic garbage collection
+2026-12-29T13:36:01.2423837Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-29T13:36:01.2466096Z ##[endgroup]
+2026-12-29T13:36:01.2467456Z ##[group]Setting up auth
+2026-12-29T13:36:01.2468219Z Removing SSH command configuration
+2026-12-29T13:36:01.2474552Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T13:36:01.2518721Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T13:36:01.3016383Z Removing HTTP extra header
+2026-12-29T13:36:01.3023498Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T13:36:01.3066802Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T13:36:01.3335477Z Removing includeIf entries pointing to credentials config files
+2026-12-29T13:36:01.3343644Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T13:36:01.3380010Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T13:36:01.3662113Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-29T13:36:01.3705607Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/StudyForge/StudyForge/.git.path /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:01.3740537Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/StudyForge/StudyForge/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:01.3779554Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:01.3814244Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:01.3852756Z ##[endgroup]
+2026-12-29T13:36:01.3853681Z ##[group]Fetching the repository
+2026-12-29T13:36:01.3862486Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +43e2491cd51e278435353b69b57d0241cdb8da95:refs/remotes/origin/main
+2026-12-29T13:36:01.8615786Z From https://github.com/ym-ao/StudyForge
+2026-12-29T13:36:01.8616862Z  * [new ref]         43e2491cd51e278435353b69b57d0241cdb8da95 -> origin/main
+2026-12-29T13:36:01.8630896Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-29T13:36:01.8658816Z   origin/main
+2026-12-29T13:36:01.8667820Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-29T13:36:01.8691481Z 43e2491cd51e278435353b69b57d0241cdb8da95
+2026-12-29T13:36:01.8697170Z ##[endgroup]
+2026-12-29T13:36:01.8698160Z ##[group]Determining the checkout info
+2026-12-29T13:36:01.8699271Z ##[endgroup]
+2026-12-29T13:36:01.8703848Z [command]/usr/bin/git sparse-checkout disable
+2026-12-29T13:36:01.8758877Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-29T13:36:01.8788147Z ##[group]Checking out the ref
+2026-12-29T13:36:01.8792238Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-29T13:36:01.9536430Z Switched to a new branch 'main'
+2026-12-29T13:36:01.9541723Z branch 'main' set up to track 'origin/main'.
+2026-12-29T13:36:01.9552021Z ##[endgroup]
+2026-12-29T13:36:01.9604777Z [command]/usr/bin/git log -1 --format=%H
+2026-12-29T13:36:01.9631542Z 43e2491cd51e278435353b69b57d0241cdb8da95
+2026-12-29T13:36:01.9988979Z ##[group]Run actions/setup-java@v5
+2026-12-29T13:36:01.9989386Z with:
+2026-12-29T13:36:01.9989646Z   distribution: temurin
+2026-12-29T13:36:01.9989930Z   java-version: 17
+2026-12-29T13:36:01.9990208Z   java-package: jdk
+2026-12-29T13:36:01.9990496Z   check-latest: false
+2026-12-29T13:36:01.9991095Z   set-default: true
+2026-12-29T13:36:01.9991383Z   verify-signature: false
+2026-12-29T13:36:01.9991686Z   server-id: github
+2026-12-29T13:36:01.9991966Z   server-username: GITHUB_ACTOR
+2026-12-29T13:36:01.9992284Z   server-password: GITHUB_TOKEN
+2026-12-29T13:36:01.9992628Z   overwrite-settings: true
+2026-12-29T13:36:01.9992928Z   job-status: success
+2026-12-29T13:36:01.9995579Z   token: ***
+2026-12-29T13:36:01.9995871Z   show-download-progress: false
+2026-12-29T13:36:01.9996192Z ##[endgroup]
+2026-12-29T13:36:02.1573863Z ##[group]Installed distributions
+2026-12-29T13:36:02.1704917Z Resolved Java 17.0.21+2 from tool-cache
+2026-12-29T13:36:02.1705699Z Setting Java 17.0.21+2 as the default
+2026-12-29T13:36:02.1716579Z Creating toolchains.xml for JDK version 17 from temurin
+2026-12-29T13:36:02.1793619Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-29T13:36:02.1794297Z 
+2026-12-29T13:36:02.1794549Z Java configuration:
+2026-12-29T13:36:02.1795094Z   Distribution: temurin
+2026-12-29T13:36:02.1795591Z   Version: 17.0.21+2
+2026-12-29T13:36:02.1796251Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:02.1796816Z 
+2026-12-29T13:36:02.1797383Z ##[endgroup]
+2026-12-29T13:36:02.1826755Z Creating settings.xml with server-id: github
+2026-12-29T13:36:02.1827432Z Writing to /home/runner/.m2/settings.xml
+2026-12-29T13:36:02.1828878Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+2026-12-29T13:36:02.2251422Z ##[group]Run gradle/actions/setup-gradle@v6
+2026-12-29T13:36:02.2251911Z with:
+2026-12-29T13:36:02.2252238Z   gradle-version: 8.13
+2026-12-29T13:36:02.2252570Z   cache-provider: enhanced
+2026-12-29T13:36:02.2253068Z   cache-disabled: false
+2026-12-29T13:36:02.2253395Z   cache-read-only: false
+2026-12-29T13:36:02.2253777Z   cache-write-only: false
+2026-12-29T13:36:02.2254283Z   cache-overwrite-existing: false
+2026-12-29T13:36:02.2254839Z   cache-cleanup: on-success
+2026-12-29T13:36:02.2255464Z   gradle-home-cache-includes: caches
+notifications
+
+2026-12-29T13:36:02.2256127Z   add-job-summary: always
+2026-12-29T13:36:02.2256665Z   add-job-summary-as-pr-comment: never
+2026-12-29T13:36:02.2257255Z   dependency-graph: disabled
+2026-12-29T13:36:02.2258178Z   dependency-graph-report-dir: dependency-graph-reports
+2026-12-29T13:36:02.2258914Z   dependency-graph-continue-on-failure: true
+2026-12-29T13:36:02.2259534Z   build-scan-publish: false
+2026-12-29T13:36:02.2260110Z   validate-wrappers: true
+2026-12-29T13:36:02.2260824Z   allow-snapshot-wrappers: false
+2026-12-29T13:36:02.2261402Z   gradle-home-cache-strict-match: false
+2026-12-29T13:36:02.2261987Z   workflow-job-context: null
+2026-12-29T13:36:02.2266210Z   github-token: ***
+2026-12-29T13:36:02.2266632Z env:
+2026-12-29T13:36:02.2267043Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:02.2267655Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:02.2268177Z   MAVEN_ARGS: -ntp
+2026-12-29T13:36:02.2268674Z ##[endgroup]
+2026-12-29T13:36:04.0224055Z Merged default JDK locations into /home/runner/.m2/toolchains.xml
+2026-12-29T13:36:04.0230029Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-29T13:36:04.1124224Z ##[group]Restore Gradle state from cache
+2026-12-29T13:36:04.1878206Z Cache hit for restore-key: gradle-home-v2|Linux-X64|build[10284071bb995aca8c3a0dc4a65d9632]-280efa0a284be2dfd5e00fcfa932a059b6e13ee4
+2026-12-29T13:36:04.3493665Z Received 1147206 of 1147206 (100.0%), 9.8 MBs/sec
+2026-12-29T13:36:04.3494571Z Cache Size: ~1 MB (1147206 B)
+2026-12-29T13:36:04.3524709Z [command]/usr/bin/tar -xf /home/runner/work/_temp/79d037d1-afb2-4266-8434-72571e6c7b66/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:04.4670298Z Cache restored successfully
+2026-12-29T13:36:04.4675731Z Restored cache entry with key gradle-home-v2|Linux-X64|build[10284071bb995aca8c3a0dc4a65d9632]-43e2491cd51e278435353b69b57d0241cdb8da95 in 354ms
+2026-12-29T13:36:04.5601929Z Cache hit for: gradle-instrumented-jars-v2-948d513400576223fa5298a52e59b80f
+2026-12-29T13:36:04.5605289Z Cache hit for: gradle-transforms-v2-e4e0a87a95b84000e6605ae585e54f54
+2026-12-29T13:36:04.5639238Z Cache hit for: gradle-dependencies-v2-f143bdaead977946a13a4c0eba3ed0d3
+2026-12-29T13:36:04.5644243Z Cache hit for: gradle-generated-gradle-jars-v2-697f81ec8d80712ce7da03f513960371
+2026-12-29T13:36:04.5647591Z Cache hit for: gradle-groovy-dsl-v2-c215b4253c999b0e556effcc8c77f99a
+2026-12-29T13:36:04.5656233Z Cache hit for: gradle-build-cache-v2-2e6ebfb58afe018fc8e2cb767e5b578f
+2026-12-29T13:36:04.5706905Z Cache hit for: gradle-kotlin-dsl-v2-c77ee86248329b9cd3be87e4bd6de33b
+2026-12-29T13:36:04.6727833Z Received 142647 of 142647 (100.0%), 1.5 MBs/sec
+2026-12-29T13:36:04.6728425Z Cache Size: ~0 MB (142647 B)
+2026-12-29T13:36:04.6907731Z Received 91529 of 91529 (100.0%), 0.9 MBs/sec
+2026-12-29T13:36:04.6908583Z Cache Size: ~0 MB (91529 B)
+2026-12-29T13:36:04.8720462Z Received 120994 of 120994 (100.0%), 0.6 MBs/sec
+2026-12-29T13:36:04.8721350Z Cache Size: ~0 MB (120994 B)
+2026-12-29T13:36:05.1112360Z [command]/usr/bin/tar -xf /home/runner/work/_temp/ade7945f-f351-4366-b312-d3b35b3ef74e/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:05.2134692Z Cache restored successfully
+2026-12-29T13:36:05.2544363Z Restored cache entry with key gradle-groovy-dsl-v2-c215b4253c999b0e556effcc8c77f99a in 784ms
+2026-12-29T13:36:05.3261190Z [command]/usr/bin/tar -xf /home/runner/work/_temp/921526a1-adc2-4fcd-91ae-bb16e1cf709b/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:05.3909900Z Cache restored successfully
+2026-12-29T13:36:05.4175176Z Restored cache entry with key gradle-instrumented-jars-v2-948d513400576223fa5298a52e59b80f in 948ms
+2026-12-29T13:36:05.5085421Z [command]/usr/bin/tar -xf /home/runner/work/_temp/1041e4e8-3136-4031-8fe2-b7488d01d146/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:05.5566662Z Received 24429622 of 24429622 (100.0%), 25.5 MBs/sec
+2026-12-29T13:36:05.5571676Z Cache Size: ~23 MB (24429622 B)
+2026-12-29T13:36:05.5924142Z Received 96468992 of 470003471 (20.5%), 91.5 MBs/sec
+2026-12-29T13:36:05.6187777Z Cache restored successfully
+2026-12-29T13:36:05.6416715Z Received 36674477 of 40868781 (89.7%), 34.6 MBs/sec
+2026-12-29T13:36:05.6417858Z Restored cache entry with key gradle-kotlin-dsl-v2-c77ee86248329b9cd3be87e4bd6de33b in 1172ms
+2026-12-29T13:36:05.6605848Z Received 67108864 of 220297783 (30.5%), 63.2 MBs/sec
+2026-12-29T13:36:05.7851770Z [command]/usr/bin/tar -xf /home/runner/work/_temp/edae31a6-1f8b-4246-924d-cbf99a2889a9/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:05.9128194Z Cache restored successfully
+2026-12-29T13:36:05.9207884Z Restored cache entry with key gradle-build-cache-v2-2e6ebfb58afe018fc8e2cb767e5b578f in 1451ms
+2026-12-29T13:36:05.9634670Z Received 40868781 of 40868781 (100.0%), 29.3 MBs/sec
+2026-12-29T13:36:05.9635645Z Cache Size: ~39 MB (40868781 B)
+2026-12-29T13:36:06.2081457Z [command]/usr/bin/tar -xf /home/runner/work/_temp/80437086-9b8d-45cf-8eef-eb54f2932a7e/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:06.6427439Z Received 239075328 of 470003471 (50.9%), 110.9 MBs/sec
+2026-12-29T13:36:06.6692072Z Received 167772160 of 220297783 (76.2%), 79.2 MBs/sec
+2026-12-29T13:36:06.7378063Z Cache restored successfully
+2026-12-29T13:36:06.7493012Z Restored cache entry with key gradle-generated-gradle-jars-v2-697f81ec8d80712ce7da03f513960371 in 2278ms
+2026-12-29T13:36:07.0913203Z Received 220297783 of 220297783 (100.0%), 86.0 MBs/sec
+2026-12-29T13:36:07.0915286Z Cache Size: ~210 MB (220297783 B)
+2026-12-29T13:36:07.2004408Z [command]/usr/bin/tar -xf /home/runner/work/_temp/2dad04b5-708c-43e0-8d6e-5ecec8907300/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:07.6447606Z Received 436207616 of 470003471 (92.8%), 136.1 MBs/sec
+2026-12-29T13:36:07.7741980Z Received 470003471 of 470003471 (100.0%), 140.7 MBs/sec
+2026-12-29T13:36:07.7744490Z Cache Size: ~448 MB (470003471 B)
+2026-12-29T13:36:07.7913028Z [command]/usr/bin/tar -xf /home/runner/work/_temp/c411697a-99cf-44e1-9cd5-211e46c6ece6/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:09.0409872Z Cache restored successfully
+2026-12-29T13:36:09.1504389Z Restored cache entry with key gradle-dependencies-v2-f143bdaead977946a13a4c0eba3ed0d3 in 4682ms
+2026-12-29T13:36:09.6076566Z Cache restored successfully
+2026-12-29T13:36:09.6496634Z Restored cache entry with key gradle-transforms-v2-e4e0a87a95b84000e6605ae585e54f54 in 5178ms
+2026-12-29T13:36:09.6504210Z ##[endgroup]
+2026-12-29T13:36:09.6700443Z ##[group]All Gradle Wrapper jars are valid
+2026-12-29T13:36:09.6703976Z 
+2026-12-29T13:36:09.6704549Z ##[endgroup]
+2026-12-29T13:36:09.7042105Z ##[group]Provision Gradle 8.13
+2026-12-29T13:36:13.9332383Z Cache hit for: gradle-8.13
+2026-12-29T13:36:14.7475189Z Received 136904052 of 136904052 (100.0%), 170.9 MBs/sec
+2026-12-29T13:36:14.7476261Z Cache Size: ~131 MB (136904052 B)
+2026-12-29T13:36:14.7511095Z [command]/usr/bin/tar -xf /home/runner/work/_temp/822ff6c8-1871-40db-9144-35fcdef0ab8d/cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --use-compress-program unzstd
+2026-12-29T13:36:14.9667672Z Cache restored successfully
+2026-12-29T13:36:15.1992617Z Restored Gradle distribution gradle-8.13 from cache to /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-8.13-bin.zip
+2026-12-29T13:36:15.2046140Z [command]/usr/bin/unzip -o -q /home/runner/work/_temp/.gradle-actions/gradle-installations/downloads/gradle-8.13-bin.zip
+2026-12-29T13:36:16.1911560Z Extracted Gradle 8.13 to /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.13
+2026-12-29T13:36:16.1913347Z Provisioned Gradle executable /home/runner/work/_temp/.gradle-actions/gradle-installations/installs/gradle-8.13/bin/gradle
+2026-12-29T13:36:16.1920903Z ##[endgroup]
+2026-12-29T13:36:16.2190065Z ##[group]Run python3 tools/verify_v35_report_inspector.py
+2026-12-29T13:36:16.2190861Z [36;1mpython3 tools/verify_v35_report_inspector.py[0m
+2026-12-29T13:36:16.2232821Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:16.2233150Z env:
+2026-12-29T13:36:16.2233527Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.2234129Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.2234632Z   MAVEN_ARGS: -ntp
+2026-12-29T13:36:16.2234943Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-29T13:36:16.2235317Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-29T13:36:16.2235668Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-29T13:36:16.2236189Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-29T13:36:16.2236733Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-29T13:36:16.2237152Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-29T13:36:16.2237514Z ##[endgroup]
+2026-12-29T13:36:16.2526755Z PASS: report inspector accepts CI ZIP artifacts
+2026-12-29T13:36:16.2527712Z PASS: report inspector accepts extracted report directories
+2026-12-29T13:36:16.2528617Z PASS: report inspector parses JUnit testcase records
+2026-12-29T13:36:16.2529549Z PASS: report inspector deduplicates stable classname/name identities
+2026-12-29T13:36:16.2530510Z PASS: conflicting retry outcomes are not counted as passes
+2026-12-29T13:36:16.2531693Z PASS: failures and errors are printed with test identity
+2026-12-29T13:36:16.2532534Z PASS: CI executes the report-inspector source guard
+2026-12-29T13:36:16.2533700Z PASS: evidence checklist documents report-inspector invocation
+2026-12-29T13:36:16.2534702Z RESULT: 8/8 checks passed
+2026-12-29T13:36:16.2615329Z ##[group]Run python3 tools/verify_v35_integration_completion.py
+2026-12-29T13:36:16.2615985Z [36;1mpython3 tools/verify_v35_integration_completion.py[0m
+2026-12-29T13:36:16.2664242Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:16.2664733Z env:
+2026-12-29T13:36:16.2665302Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.2666213Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.2666952Z   MAVEN_ARGS: -ntp
+2026-12-29T13:36:16.2667484Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-29T13:36:16.2668133Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-29T13:36:16.2668730Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-29T13:36:16.2669634Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-29T13:36:16.2670769Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-29T13:36:16.2671461Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-29T13:36:16.2672064Z ##[endgroup]
+2026-12-29T13:36:16.2958931Z PASS: V3.5 evidence records the supplied Android 15 connected-test report
+2026-12-29T13:36:16.2960058Z PASS: connected-test evidence records 116 unique passing cases
+2026-12-29T13:36:16.2961459Z PASS: connected-test evidence records zero failures, errors, skips and conflicts
+2026-12-29T13:36:16.2962469Z PASS: Room runtime and backup round-trip coverage is recorded
+2026-12-29T13:36:16.2963428Z PASS: Image Occlusion submission and per-region feedback are recorded
+2026-12-29T13:36:16.2964358Z PASS: full Batch 42.76 Actions log and run ID are recorded
+2026-12-29T13:36:16.2965280Z PASS: signed APK build is separated from certificate continuity
+2026-12-29T13:36:16.2966157Z PASS: V3.9 and V3.10 remain separate checkpoints
+2026-12-29T13:36:16.2966963Z PASS: protected app, Room and backup versions are explicit
+2026-12-29T13:36:16.2967761Z PASS: CI runs this V3.5 completion source guard
+2026-12-29T13:36:16.2968517Z FAIL: handoff preserves Batch 42.76 as prior V3.5 evidence
+2026-12-29T13:36:16.2969424Z PASS: V3.5 evidence retains exact-source and signing-continuity caveats
+2026-12-29T13:36:16.2970181Z RESULT: 11/12 checks passed
+2026-12-29T13:36:16.3015813Z ##[error]Process completed with exit code 1.
+2026-12-29T13:36:16.3494963Z ##[group]Run actions/upload-artifact@v7
+2026-12-29T13:36:16.3495438Z with:
+2026-12-29T13:36:16.3495827Z   name: StudyForge-android-connected-test-reports
+2026-12-29T13:36:16.3497085Z   path: app/build/outputs/androidTest-results/connected/debug/**
+app/build/reports/androidTests/connected/debug/**
+app/build/outputs/connected_android_test_additional_output/debugAndroidTest/**
+
+2026-12-29T13:36:16.3498296Z   if-no-files-found: warn
+2026-12-29T13:36:16.3498674Z   retention-days: 14
+2026-12-29T13:36:16.3499036Z   compression-level: 6
+2026-12-29T13:36:16.3499366Z   overwrite: false
+2026-12-29T13:36:16.3499664Z   include-hidden-files: false
+2026-12-29T13:36:16.3499973Z   archive: true
+2026-12-29T13:36:16.3500235Z env:
+2026-12-29T13:36:16.3500805Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.3501440Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.3501928Z   MAVEN_ARGS: -ntp
+2026-12-29T13:36:16.3502397Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-29T13:36:16.3502806Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-29T13:36:16.3503168Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-29T13:36:16.3503699Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-29T13:36:16.3504271Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-29T13:36:16.3504668Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-29T13:36:16.3505001Z ##[endgroup]
+2026-12-29T13:36:16.5024532Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-29T13:36:16.5030507Z The least common ancestor is /home/runner/work/StudyForge/StudyForge/app/build. This will be the root directory of the artifact
+2026-12-29T13:36:16.5051973Z ##[warning]No files were found with the provided path: app/build/outputs/androidTest-results/connected/debug/**
+app/build/reports/androidTests/connected/debug/**
+app/build/outputs/connected_android_test_additional_output/debugAndroidTest/**. No artifacts will be uploaded.
+2026-12-29T13:36:16.5586484Z ##[group]Run actions/upload-artifact@v7
+2026-12-29T13:36:16.5587116Z with:
+2026-12-29T13:36:16.5587574Z   name: StudyForge-V3.9-regression-evidence
+2026-12-29T13:36:16.5589477Z   path: /home/runner/work/_temp/studyforge-v39-benchmarks/**
+app/build/test-results/testDebugUnitTest/**
+app/build/reports/lint-results-debug.html
+app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/release/app-release.apk
+
+2026-12-29T13:36:16.5591358Z   if-no-files-found: warn
+2026-12-29T13:36:16.5591862Z   retention-days: 30
+2026-12-29T13:36:16.5592329Z   compression-level: 6
+2026-12-29T13:36:16.5592803Z   overwrite: false
+2026-12-29T13:36:16.5593297Z   include-hidden-files: false
+2026-12-29T13:36:16.5593807Z   archive: true
+2026-12-29T13:36:16.5594215Z env:
+2026-12-29T13:36:16.5594804Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.5595790Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.5596600Z   MAVEN_ARGS: -ntp
+2026-12-29T13:36:16.5597101Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-29T13:36:16.5597732Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-29T13:36:16.5598321Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-29T13:36:16.5599203Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-29T13:36:16.5600144Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-29T13:36:16.5600929Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-29T13:36:16.5601499Z ##[endgroup]
+2026-12-29T13:36:16.7127862Z Multiple search paths detected. Calculating the least common ancestor of all paths
+2026-12-29T13:36:16.7147712Z The least common ancestor is /home/runner/work. This will be the root directory of the artifact
+2026-12-29T13:36:16.7153299Z ##[warning]No files were found with the provided path: /home/runner/work/_temp/studyforge-v39-benchmarks/**
+app/build/test-results/testDebugUnitTest/**
+app/build/reports/lint-results-debug.html
+app/build/outputs/apk/debug/app-debug.apk
+app/build/outputs/apk/release/app-release.apk. No artifacts will be uploaded.
+2026-12-29T13:36:16.8998978Z ##[group]Run rm -f app/release-key.jks
+2026-12-29T13:36:16.8999766Z [36;1mrm -f app/release-key.jks[0m
+2026-12-29T13:36:16.9044827Z shell: /usr/bin/bash -e {0}
+2026-12-29T13:36:16.9045240Z env:
+2026-12-29T13:36:16.9045622Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.9046236Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-29T13:36:16.9046692Z   MAVEN_ARGS: -ntp
+2026-12-29T13:36:16.9047008Z   GRADLE_ACTION_ID: gradle/actions/setup-gradle
+2026-12-29T13:36:16.9047386Z   GRADLE_USER_HOME: /home/runner/.gradle
+2026-12-29T13:36:16.9047741Z   GRADLE_BUILD_ACTION_SETUP_COMPLETED: true
+2026-12-29T13:36:16.9048262Z   DEVELOCITY_INJECTION_INIT_SCRIPT_NAME: gradle-actions.inject-develocity.init.gradle
+2026-12-29T13:36:16.9048831Z   DEVELOCITY_INJECTION_CUSTOM_VALUE: gradle-actions
+2026-12-29T13:36:16.9049224Z   GITHUB_DEPENDENCY_GRAPH_ENABLED: false
+2026-12-29T13:36:16.9049553Z ##[endgroup]
+2026-12-29T13:36:16.9986860Z Post job cleanup.
+2026-12-29T13:36:17.3052483Z In post-action step
+2026-12-29T13:36:17.3059161Z Enhanced Caching: This build is using the proprietary 'gradle-actions-caching' provider for optimized caching support. See https://github.com/gradle/actions/blob/main/DISTRIBUTION.md for terms of use and opt-out instructions.
+2026-12-29T13:36:17.3877567Z ##[group]Stopping Gradle daemons
+2026-12-29T13:36:17.3879162Z ##[endgroup]
+2026-12-29T13:36:17.3880299Z ##[group]Performing cache cleanup
+2026-12-29T13:36:19.7992399Z Skipping cleanup: no file metadata found
+2026-12-29T13:36:19.7993487Z ##[endgroup]
+2026-12-29T13:36:19.7994281Z ##[group]Caching Gradle state
+2026-12-29T13:36:21.7504308Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/StudyForge/StudyForge --files-from manifest.txt --use-compress-program zstdmt
+2026-12-29T13:36:22.0651707Z Sent 1150052 of 1150052 (100.0%), 7.5 MBs/sec
+2026-12-29T13:36:22.1818144Z Saved cache entry with key gradle-home-v2|Linux-X64|build[10284071bb995aca8c3a0dc4a65d9632]-43e2491cd51e278435353b69b57d0241cdb8da95 from /home/runner/.gradle/caches,/home/runner/.gradle/notifications,/home/runner/.gradle/.setup-gradle in 451ms
+2026-12-29T13:36:22.1821472Z ##[endgroup]
+2026-12-29T13:36:22.1824904Z ##[group]Generating Job Summary
+2026-12-29T13:36:22.1831226Z 
+2026-12-29T13:36:22.1831629Z <b>No Gradle build results detected.</b>
+2026-12-29T13:36:22.1832088Z 
+2026-12-29T13:36:22.1832483Z ============================
+2026-12-29T13:36:22.1833575Z <h4>Gradle State Caching - ⚡ Enhanced</h4>
+2026-12-29T13:36:22.1834291Z 
+2026-12-29T13:36:22.1836640Z **[Enhanced Caching](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#enhanced-caching)** uses the proprietary `gradle-actions-caching` provider. See [DISTRIBUTION.md](https://github.com/gradle/actions/blob/main/DISTRIBUTION.md) for terms of use and opt-out instructions.
+2026-12-29T13:36:22.1838834Z 
+2026-12-29T13:36:22.1839070Z <details>
+2026-12-29T13:36:22.1839894Z <summary>Entries: 8 restored (722Mb), 1 saved (1Mb) - Expand for more details</summary>
+2026-12-29T13:36:22.1840812Z 
+2026-12-29T13:36:22.1842479Z [Cache was enabled](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#caching-build-state-between-jobs) — Gradle User Home was restored from the cache and saved for use by subsequent jobs.
+2026-12-29T13:36:22.1844031Z 
+2026-12-29T13:36:22.1845146Z [Cache cleanup](https://github.com/gradle/actions/blob/main/docs/setup-gradle.md#configuring-cache-cleanup) purged stale files from Gradle User Home before saving.
+2026-12-29T13:36:22.1846441Z 
+2026-12-29T13:36:22.1846658Z <table>
+2026-12-29T13:36:22.1847359Z     <tr><td></td><th>Count</th><th>Total Size (Mb)</th><th>Total Time (ms)</th></tr>
+2026-12-29T13:36:22.1848231Z     <tr><td>Entries Restored</td>
+2026-12-29T13:36:22.1849119Z         <td>8</td>
+2026-12-29T13:36:22.1849412Z         <td>722</td>
+2026-12-29T13:36:22.1849694Z         <td>16847</td>
+2026-12-29T13:36:22.1849970Z     </tr>
+2026-12-29T13:36:22.1850250Z     <tr><td>Entries Saved</td>
+2026-12-29T13:36:22.1850566Z         <td>1</td>
+2026-12-29T13:36:22.1851233Z         <td>1</td>
+2026-12-29T13:36:22.1851681Z         <td>451</td>
+2026-12-29T13:36:22.1852119Z     </tr>
+2026-12-29T13:36:22.1852515Z </table>
+2026-12-29T13:36:22.1852661Z 
+2026-12-29T13:36:22.1852769Z <pre>
+2026-12-29T13:36:22.1853034Z Entry: Gradle User Home
+2026-12-29T13:36:22.1853635Z     Requested Key : gradle-home-v2|Linux-X64|build[10284071bb995aca8c3a0dc4a65d9632]-43e2491cd51e278435353b69b57d0241cdb8da95
+2026-12-29T13:36:22.1854572Z     Restored  Key : gradle-home-v2|Linux-X64|build[10284071bb995aca8c3a0dc4a65d9632]-280efa0a284be2dfd5e00fcfa932a059b6e13ee4
+2026-12-29T13:36:22.1855208Z               Size: 1 MB (1147206 B)
+2026-12-29T13:36:22.1855570Z               Time: 354 ms
+2026-12-29T13:36:22.1855926Z               (Entry restored: partial match found)
+2026-12-29T13:36:22.1856804Z     Saved     Key : gradle-home-v2|Linux-X64|build[10284071bb995aca8c3a0dc4a65d9632]-43e2491cd51e278435353b69b57d0241cdb8da95
+2026-12-29T13:36:22.1857433Z               Size: 1 MB (1150052 B)
+2026-12-29T13:36:22.1857755Z               Time: 451 ms
+2026-12-29T13:36:22.1858048Z               (Entry saved)
+2026-12-29T13:36:22.1858331Z ---
+2026-12-29T13:36:22.1858665Z Entry: caches/8.13/generated-gradle-jars/gradle-api-8.13.jar
+2026-12-29T13:36:22.1859254Z     Requested Key : gradle-generated-gradle-jars-v2-697f81ec8d80712ce7da03f513960371
+2026-12-29T13:36:22.1859930Z     Restored  Key : gradle-generated-gradle-jars-v2-697f81ec8d80712ce7da03f513960371
+2026-12-29T13:36:22.1860436Z               Size: 39 MB (40868781 B)
+2026-12-29T13:36:22.1861122Z               Time: 2278 ms
+2026-12-29T13:36:22.1861461Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1861955Z     Saved     Key : 
+2026-12-29T13:36:22.1862241Z               Size: 
+2026-12-29T13:36:22.1862548Z               Time: 
+2026-12-29T13:36:22.1862944Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1863294Z ---
+2026-12-29T13:36:22.1863675Z Entry: dependencies
+2026-12-29T13:36:22.1864095Z     Requested Key : gradle-dependencies-v2-f143bdaead977946a13a4c0eba3ed0d3
+2026-12-29T13:36:22.1864831Z     Restored  Key : gradle-dependencies-v2-f143bdaead977946a13a4c0eba3ed0d3
+2026-12-29T13:36:22.1865425Z               Size: 448 MB (470003471 B)
+2026-12-29T13:36:22.1865763Z               Time: 4682 ms
+2026-12-29T13:36:22.1866217Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1866570Z     Saved     Key : 
+2026-12-29T13:36:22.1866961Z               Size: 
+2026-12-29T13:36:22.1867226Z               Time: 
+2026-12-29T13:36:22.1867598Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1868004Z ---
+2026-12-29T13:36:22.1868253Z Entry: instrumented-jars
+2026-12-29T13:36:22.1868847Z     Requested Key : gradle-instrumented-jars-v2-948d513400576223fa5298a52e59b80f
+2026-12-29T13:36:22.1869602Z     Restored  Key : gradle-instrumented-jars-v2-948d513400576223fa5298a52e59b80f
+2026-12-29T13:36:22.1870202Z               Size: 0 MB (91529 B)
+2026-12-29T13:36:22.1870533Z               Time: 948 ms
+2026-12-29T13:36:22.1871107Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1871468Z     Saved     Key : 
+2026-12-29T13:36:22.1871871Z               Size: 
+2026-12-29T13:36:22.1872134Z               Time: 
+2026-12-29T13:36:22.1872550Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1872912Z ---
+2026-12-29T13:36:22.1873153Z Entry: build-cache
+2026-12-29T13:36:22.1873705Z     Requested Key : gradle-build-cache-v2-2e6ebfb58afe018fc8e2cb767e5b578f
+2026-12-29T13:36:22.1874689Z     Restored  Key : gradle-build-cache-v2-2e6ebfb58afe018fc8e2cb767e5b578f
+2026-12-29T13:36:22.1875498Z               Size: 23 MB (24429622 B)
+2026-12-29T13:36:22.1875886Z               Time: 1451 ms
+2026-12-29T13:36:22.1877850Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1878244Z     Saved     Key : 
+2026-12-29T13:36:22.1878543Z               Size: 
+2026-12-29T13:36:22.1878882Z               Time: 
+2026-12-29T13:36:22.1879238Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1879620Z ---
+2026-12-29T13:36:22.1879867Z Entry: kotlin-dsl
+2026-12-29T13:36:22.1880300Z     Requested Key : gradle-kotlin-dsl-v2-c77ee86248329b9cd3be87e4bd6de33b
+2026-12-29T13:36:22.1881089Z     Restored  Key : gradle-kotlin-dsl-v2-c77ee86248329b9cd3be87e4bd6de33b
+2026-12-29T13:36:22.1881541Z               Size: 0 MB (120994 B)
+2026-12-29T13:36:22.1881865Z               Time: 1172 ms
+2026-12-29T13:36:22.1882197Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1882546Z     Saved     Key : 
+2026-12-29T13:36:22.1882812Z               Size: 
+2026-12-29T13:36:22.1883073Z               Time: 
+2026-12-29T13:36:22.1883368Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1883728Z ---
+2026-12-29T13:36:22.1883974Z Entry: groovy-dsl
+2026-12-29T13:36:22.1884373Z     Requested Key : gradle-groovy-dsl-v2-c215b4253c999b0e556effcc8c77f99a
+2026-12-29T13:36:22.1885116Z     Restored  Key : gradle-groovy-dsl-v2-c215b4253c999b0e556effcc8c77f99a
+2026-12-29T13:36:22.1885582Z               Size: 0 MB (142647 B)
+2026-12-29T13:36:22.1885903Z               Time: 784 ms
+2026-12-29T13:36:22.1886222Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1886570Z     Saved     Key : 
+2026-12-29T13:36:22.1886842Z               Size: 
+2026-12-29T13:36:22.1887095Z               Time: 
+2026-12-29T13:36:22.1887389Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1887732Z ---
+2026-12-29T13:36:22.1887965Z Entry: transforms
+2026-12-29T13:36:22.1888356Z     Requested Key : gradle-transforms-v2-e4e0a87a95b84000e6605ae585e54f54
+2026-12-29T13:36:22.1888917Z     Restored  Key : gradle-transforms-v2-e4e0a87a95b84000e6605ae585e54f54
+2026-12-29T13:36:22.1889374Z               Size: 210 MB (220297783 B)
+2026-12-29T13:36:22.1889696Z               Time: 5178 ms
+2026-12-29T13:36:22.1890017Z               (Entry restored: exact match found)
+2026-12-29T13:36:22.1890373Z     Saved     Key : 
+2026-12-29T13:36:22.1890849Z               Size: 
+2026-12-29T13:36:22.1891121Z               Time: 
+2026-12-29T13:36:22.1891415Z               (Entry not saved: contents unchanged)
+2026-12-29T13:36:22.1891764Z </pre>
+2026-12-29T13:36:22.1892011Z </details>
+2026-12-29T13:36:22.1892146Z 
+2026-12-29T13:36:22.1892572Z ##[endgroup]
+2026-12-29T13:36:22.1892847Z Completed post-action step
+2026-12-29T13:36:22.2129448Z Post job cleanup.
+2026-12-29T13:36:22.3625804Z Post job cleanup.
+2026-12-29T13:36:22.4661700Z [command]/usr/bin/git version
+2026-12-29T13:36:22.4702399Z git version 2.56.1
+2026-12-29T13:36:22.4748088Z Temporarily overriding HOME='/home/runner/work/_temp/ab14f28b-2f4e-497d-b885-6d43e509b3fb' before making global git config changes
+2026-12-29T13:36:22.4750157Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-29T13:36:22.4755213Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/StudyForge/StudyForge
+2026-12-29T13:36:22.4794667Z Removing SSH command configuration
+2026-12-29T13:36:22.4803186Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-29T13:36:22.4845574Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-29T13:36:22.5187870Z Removing HTTP extra header
+2026-12-29T13:36:22.5194903Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-29T13:36:22.5279783Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-29T13:36:22.5659600Z Removing includeIf entries pointing to credentials config files
+2026-12-29T13:36:22.5669351Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-29T13:36:22.5707308Z includeif.gitdir:/home/runner/work/StudyForge/StudyForge/.git.path
+2026-12-29T13:36:22.5711650Z includeif.gitdir:/home/runner/work/StudyForge/StudyForge/.git/worktrees/*.path
+2026-12-29T13:36:22.5712626Z includeif.gitdir:/github/workspace/.git.path
+2026-12-29T13:36:22.5713588Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-29T13:36:22.5721398Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/StudyForge/StudyForge/.git.path
+2026-12-29T13:36:22.5760115Z /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.5770101Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/StudyForge/StudyForge/.git.path /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.5815120Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/StudyForge/StudyForge/.git/worktrees/*.path
+2026-12-29T13:36:22.5851751Z /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.5863408Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/StudyForge/StudyForge/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.5899706Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-29T13:36:22.5924754Z /github/runner_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.5934833Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.5971578Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-29T13:36:22.5995695Z /github/runner_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.6004394Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config
+2026-12-29T13:36:22.6040353Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-29T13:36:22.6331121Z Removing credentials config '/home/runner/work/_temp/git-credentials-0c759c24-373e-4872-a5fa-e075269de5f0.config'
+2026-12-29T13:36:22.6482255Z Cleaning up orphan processes

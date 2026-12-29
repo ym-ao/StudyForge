@@ -1,3 +1,9 @@
+## V3.2 Batch 42.80 — V3.5 evidence-guard path correction (2026-12-29)
+
+- Corrected `verify_v35_integration_completion.py` to check Batch 42.78 in the handoff and the historical Batch 42.79 heading in this chronological delivery plan, not `PROJECT_PLAN.md`.
+- Inspected the supplied Actions log: report-inspector 8/8 passed; V3.5 integration guard failed 11/12 before Gradle because of the stale history-file reference. No connected tests, Room JSON, lint/JVM results or APK outputs were produced.
+- V3.9 remains OPEN pending a clean exact-source CI run and artifact inspection; V3.10 remains physical-device acceptance.
+
 ## V3.2 Batch 42.79 — V3.9 report-collection correction (2026-12-29)
 
 - Added `docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md` with the full V3.9 regression matrix, performance evidence policy, CI acceptance procedure and protected invariants.

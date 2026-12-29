@@ -1,6 +1,15 @@
-## Current handoff — V3.2 Batch 42.79 (2026-12-29)
+## Current handoff — V3.2 Batch 42.80 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.79 — V3.9 CI Verifier Compatibility Fix (`StudyForge-V3.2-Batch-42.79-V3.9-CI-Verifier-Fix.zip`)
+**Current source ZIP:** V3.2 Batch 42.80 — V3.5 Evidence-Guard Path Fix (`StudyForge-V3.2-Batch-42.80-V3.5-Evidence-Guard-Fix.zip`)
+
+
+### Batch 42.80 — fix V3.5 evidence-guard history lookup
+
+- Inspected the newly uploaded Actions log. Checkout commit: `43e2491cd51e278435353b69b57d0241cdb8da95`. The V3.5 report-inspector guard passed 8/8; the V3.5 integration guard failed 11/12.
+- Root cause: `verify_v35_integration_completion.py` searched `PROJECT_PLAN.md` for the historical `V3.2 Batch 42.78` heading. The correct historical source is `VERSION_3_DELIVERY_PLAN.md`. Batch 42.80 corrects the source and requires Batch 42.78 in the handoff and Batch 42.79 in the delivery-plan history while retaining Batch 42.76 evidence checks.
+- The failure happened before Gradle. No connected-test XML, Android Room benchmark JSON, JVM/lint outputs or APKs were produced in this run; Actions reported no Gradle build results. Do not claim Android tests or builds passed.
+- `COMMON_BUGS.md` now records the confirmed cause and prevention rule. Read it before future changes.
+- V3.9 remains OPEN; V3.10 remains physical-device acceptance.
 
 
 ### Batch 42.79 — fix legacy CI source-integrity assertion
@@ -17,7 +26,7 @@
 - Added `tools/run_v39_connected_tests_and_collect.py`. The emulator action now invokes one Python command that runs Gradle connected tests, retrieves the app-private JSON through `adb exec-out run-as`, validates both 10k/50k datasets, p50/p95 fields and exact-once export parity, and preserves valid partial evidence on test failure.
 - Preserved the complete supplied log in `evidence/StudyForge-full-log-52516832348.txt` and added `evidence/V3_9_workflow_52516832348_review.md`. Connected-test report artifact ID `18143661008`; V3.9 evidence artifact ID `18144225077`. The Android Room JSON was not confirmed in that evidence artifact, so do not quote its performance values.
 - The failed emulator step prevented later standalone debug/release APK and release-signing steps from running. The instrumentation APK was built as part of the connected-test task. Certificate continuity and Compose frame/jank profiling remain open.
-- **V3.9 status: OPEN — earlier run 52516832348 passed 117/117 connected tests but failed report collection; latest run 52526328845 stopped before Gradle execution on a stale source-verifier assertion.** Run the corrected Batch 42.78 source through GitHub Actions. V3.10 remains physical-device acceptance.
+- **V3.9 status: OPEN — run 52516832348 passed 117/117 connected tests but failed report collection; runs 52526328845 and the supplied follow-up log stopped in static source guards before Gradle. Batch 42.80 corrects the latest V3.5 evidence-guard mismatch. Run the exact Batch 42.80 source through GitHub Actions. V3.10 remains physical-device acceptance.
 
 ### Batch 42.77 — V3.9 regression checkpoint preparation
 
@@ -40,7 +49,7 @@
 
 ### Immediate next action
 
-Run GitHub Actions on the exact Batch 42.78 ZIP/commit. Confirm the connected tests, retrieve and inspect `android-room-performance.json` for both 10k/50k datasets, verify artifact uploads, and confirm standalone debug/release APK steps. Resolve any failure and rerun. Do not mark V3.9 accepted while Android/Room performance evidence, signing continuity comparison, or required UI performance follow-up remains open.
+Run GitHub Actions on the exact Batch 42.80 ZIP/commit. Confirm the connected tests, retrieve and inspect `android-room-performance.json` for both 10k/50k datasets, verify artifact uploads, and confirm standalone debug/release APK steps. Resolve any failure and rerun. Do not mark V3.9 accepted while Android/Room performance evidence, signing continuity comparison, or required UI performance follow-up remains open.
 
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 

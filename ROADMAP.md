@@ -1,10 +1,10 @@
-## Current focus — V3.2 Batch 42.79
+## Current focus — V3.2 Batch 42.80
 
 - V3.9 run 52516832348 checked out commit `4d78c88bc3307bfd5a593824973067e26062ff86`; source guards passed 27/27, lint passed, JVM task passed from cache, and Android 15 connected tests completed 117/117 with zero skips/failures.
 - The run failed after instrumentation because the emulator runner split a multiline shell `if/then/else/fi` report-collection block into separate commands. The Room JSON was not confirmed in the uploaded evidence artifact; no Android performance values are accepted from this run.
-- Batch 42.78 moved connected-test execution into a single Python collector; Batch 42.79 updates the legacy source-integrity gate to validate the workflow-to-collector-to-Gradle chain that validates both 10k/50k Room datasets and exact-once export. Later standalone debug/release APK and signing steps remain pending a clean rerun.
+- Batch 42.78 moved connected-test execution into a single Python collector; Batch 42.79 repaired the legacy source-integrity gate. The supplied follow-up Actions run then exposed a stale V3.5 evidence-guard path: Batch 42.80 makes the guard read historical batch headings from VERSION_3_DELIVERY_PLAN.md. The run stopped before Gradle execution.
 - Host Python/SQLite results do not certify Android performance. Compose frame/jank profiling and trusted signing-fingerprint continuity remain separate open gates. V3.10 remains physical-device acceptance.
-- **V3.9 status: OPEN — connected tests passed, evidence collection failed.** Run the exact Batch 42.79 source through GitHub Actions.
+- **V3.9 status: OPEN — run 52516832348 passed 117/117 connected tests but failed report collection; subsequent runs stopped in static source guards before Gradle. Run the exact Batch 42.80 source through GitHub Actions.
 
 
 - Inspected the supplied Android 15 connected-test XML with the repository report inspector: **116 unique cases, 116 passed, 0 failed/errors/skipped/conflicts**, 0 duplicate records and 0 XML parse errors.

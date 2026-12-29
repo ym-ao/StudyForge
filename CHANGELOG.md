@@ -1,4 +1,12 @@
-# Changelog — current source V3.2 Batch 42.79
+## V3.2 Batch 42.80 — V3.5 evidence-guard path correction (2026-12-29)
+
+- Inspected the newly supplied `StudyForge-full-log.txt`. Actions checked out commit `43e2491cd51e278435353b69b57d0241cdb8da95`. `verify_v35_report_inspector.py` passed 8/8; `verify_v35_integration_completion.py` failed 11/12 because its historical Batch 42.78 assertion read `PROJECT_PLAN.md` instead of `VERSION_3_DELIVERY_PLAN.md`.
+- Corrected the guard to read the authoritative chronological delivery plan and require both Batch 42.78 and 42.79 history entries, while preserving the Batch 42.76 handoff/evidence checks. Added a confirmed regression-prevention entry to `COMMON_BUGS.md`.
+- The failure occurred before Gradle execution. The connected-test report upload found no files; the V3.9 evidence upload also found no benchmark, JVM, lint or APK files; the Gradle summary reported no Gradle build results. No Android tests, Room metrics, APK builds or signing results are claimed for this run.
+- Batch 42.79's workflow-to-collector-to-Gradle source-integrity correction remains in place. V3.9 remains OPEN pending exact-source CI and inspection of Android Room JSON, connected-test reports, APK outputs and signing continuity. V3.10 remains physical-device acceptance.
+- No production Kotlin, app version, Room/backup schema, package/signing identity, offline-first behavior, FSRS/scheduling or original plan content changed.
+
+# Changelog — current source V3.2 Batch 42.80
 
 ## V3.2 Batch 42.79 — V3.9 CI verifier compatibility fix (2026-12-29)
 
