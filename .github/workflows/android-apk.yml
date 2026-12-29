@@ -38,6 +38,10 @@ jobs:
         run: |
           python3 tools/verify_v35_integration_completion.py
 
+      - name: Validate V3.9 regression checkpoint
+        run: |
+          python3 tools/verify_v39_regression_checkpoint.py
+
       - name: Validate CI verifier inventory
         run: |
           python3 tools/verify_ci_python_command_inventory.py
@@ -127,7 +131,9 @@ jobs:
           python3 tools/verify_v32_study_log_trends.py
           python3 tools/verify_v32_study_log_category_trends.py
           python3 tools/verify_v32_study_log_recurring_patterns.py
-          python3 tools/benchmark_v32_study_log.py
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/studyforge-v39-benchmarks"
+          python3 tools/benchmark_v32_study_log.py | tee "$RUNNER_TEMP/studyforge-v39-benchmarks/study-log.json"
           python3 tools/verify_v32_study_log_retry_read_state.py
           python3 tools/verify_v32_study_log_paged_ui.py
           python3 tools/verify_v32_study_log_runtime_regressions.py
@@ -192,7 +198,9 @@ jobs:
           python3 tools/verify_v3_batch6_readiness.py
           python3 tools/verify_v3_batch7_readiness.py
           python3 tools/verify_v3_batch8_readiness.py
-          python3 tools/benchmark_v3_scalability.py
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/studyforge-v39-benchmarks"
+          python3 tools/benchmark_v3_scalability.py | tee "$RUNNER_TEMP/studyforge-v39-benchmarks/library-study-queue.json"
           python3 tools/verify_v3_final_acceptance.py
           python3 tools/verify_v31_numerical_engine.py
           python3 tools/verify_v31_expression_precedence.py
@@ -387,7 +395,18 @@ jobs:
           emulator-boot-timeout: 900
           disable-linux-hw-accel: false
           disable-animations: true
-          script: gradle --no-daemon :app:connectedDebugAndroidTest
+          script: |
+            set +e
+            gradle --no-daemon :app:connectedDebugAndroidTest
+            test_status=$?
+            mkdir -p "$RUNNER_TEMP/studyforge-v39-benchmarks"
+            if adb shell run-as com.studyforge.app cat files/v39-android-room-performance.json > "$RUNNER_TEMP/studyforge-v39-benchmarks/android-room-performance.json.tmp" 2>/dev/null && test -s "$RUNNER_TEMP/studyforge-v39-benchmarks/android-room-performance.json.tmp"; then
+              mv "$RUNNER_TEMP/studyforge-v39-benchmarks/android-room-performance.json.tmp" "$RUNNER_TEMP/studyforge-v39-benchmarks/android-room-performance.json"
+            else
+              rm -f "$RUNNER_TEMP/studyforge-v39-benchmarks/android-room-performance.json.tmp"
+              echo "Android Room performance JSON was not produced; inspect the connected-test log for the failing benchmark stage."
+            fi
+            exit "$test_status"
 
       # Keep the exact XML and HTML reports even when connected tests fail. This
       # makes Compose waitUntil failures diagnosable without rerunning locally.
@@ -446,6 +465,10 @@ jobs:
 
           echo "configured=true" >> "$GITHUB_OUTPUT"
           echo "Release keystore and expected alias validated."
+          mkdir -p "$RUNNER_TEMP/studyforge-v39-benchmarks"
+          keytool -list -v -keystore app/release-key.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" | sed -n '/SHA256:/p' > "$RUNNER_TEMP/studyforge-v39-benchmarks/release-signing-certificate.txt"
+          test -s "$RUNNER_TEMP/studyforge-v39-benchmarks/release-signing-certificate.txt"
+          echo "Public SHA-256 certificate fingerprint captured for later continuity comparison."
 
       - name: Build signed release APK
         if: steps.signing.outputs.configured == 'true'
@@ -463,6 +486,20 @@ jobs:
           name: StudyForge-V3.1-dev-signed-apk
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload V3.9 regression evidence bundle
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: StudyForge-V3.9-regression-evidence
+          path: |
+            ${{ runner.temp }}/studyforge-v39-benchmarks/**
+            app/build/test-results/testDebugUnitTest/**
+            app/build/reports/lint-results-debug.html
+            app/build/outputs/apk/debug/app-debug.apk
+            app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: warn
           retention-days: 30
 
       - name: Remove temporary signing key

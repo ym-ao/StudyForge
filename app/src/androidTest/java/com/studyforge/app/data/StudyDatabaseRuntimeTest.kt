@@ -2,6 +2,9 @@ package com.studyforge.app.data
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.Debug
+import android.os.SystemClock
 import androidx.room.Room
 import androidx.room.withTransaction
 import androidx.paging.PagingSource
@@ -1774,6 +1777,240 @@ class StudyDatabaseRuntimeTest {
         assertEquals(listOf(review), restored.getAllReviewLogs())
         assertEquals(listOf(exam), restored.getAllExamAttempts())
         assertEquals(listOf(session), restored.getAllStudySessionPresets())
+    }
+
+    @Test
+    fun v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads() = runBlocking {
+        context.deleteFile("v39-android-room-performance.json")
+        val report = JSONObject()
+            .put("benchmark", "StudyForge V3.9 Android Room synthetic workload")
+            .put("device_model", Build.MODEL)
+            .put("manufacturer", Build.MANUFACTURER)
+            .put("android_api", Build.VERSION.SDK_INT)
+            .put("dataset_seed", 39)
+            .put("timing_unit", "milliseconds")
+            .put("sample_policy", "2 warmups followed by 7 measured samples; median and p95")
+            .put("scope", "Android emulator Room/SQLite instrumentation; not physical-device or UI frame certification")
+        val datasets = org.json.JSONArray()
+        for (size in listOf(10_000, 50_000)) {
+            database?.close()
+            database = null
+            context.deleteDatabase(databaseName)
+            val dao = openDatabase().dao()
+            val now = 1_800_000_000_000L
+            val categories = listOf("wrong-answer", "timeout", "hint-used", "skipped")
+
+            val seedStarted = SystemClock.elapsedRealtimeNanos()
+            var questionStart = 0
+            while (questionStart < size) {
+                val end = minOf(questionStart + 500, size)
+                val questions = (questionStart until end).map { index ->
+                    QuestionEntity(
+                        id = "v39-question-$index",
+                        prompt = "Synthetic question prompt $index",
+                        answer = "Synthetic answer $index",
+                        subject = "Subject ${index % 12}",
+                        chapter = "Chapter ${index % 80}",
+                        type = "Flashcard",
+                        updatedAt = now - index,
+                        dueAt = if (index % 3 == 0) null else now - 1_000L,
+                        learningState = if (index % 3 == 0) "New" else "Review"
+                    )
+                }
+                dao.upsertQuestions(questions)
+                questionStart = end
+            }
+
+            val writable = database!!.openHelper.writableDatabase
+            writable.beginTransaction()
+            try {
+                val statement = writable.compileStatement(
+                    "INSERT INTO study_failure_logs (id, questionId, questionPrompt, questionType, subject, chapter, failureCategory, message, durationMillis, occurredAt, isRead, isResolved) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                )
+                try {
+                    for (index in 0 until size) {
+                        statement.clearBindings()
+                        statement.bindString(1, "v39-log-${index.toString().padStart(8, '0')}")
+                        statement.bindString(2, "v39-question-${index % maxOf(1, size / 250)}")
+                        statement.bindString(3, "Synthetic question prompt ${index % 1000}")
+                        statement.bindString(4, if (index % 2 == 0) "MCQ" else "Numerical")
+                        statement.bindString(5, "Subject ${index % 12}")
+                        statement.bindString(6, "Chapter ${index % 80}")
+                        statement.bindString(7, categories[index % categories.size])
+                        statement.bindString(8, "Synthetic diagnostic message $index")
+                        statement.bindLong(9, (index % 120_000).toLong())
+                        statement.bindLong(10, now - (index / 3) * 1_000L)
+                        statement.bindLong(11, if (index % 5 == 0) 1L else 0L)
+                        statement.bindLong(12, if (index % 7 == 0) 1L else 0L)
+                        statement.executeInsert()
+                    }
+                } finally {
+                    statement.close()
+                }
+                writable.setTransactionSuccessful()
+            } finally {
+                writable.endTransaction()
+            }
+            val seedDurationMs = (SystemClock.elapsedRealtimeNanos() - seedStarted) / 1_000_000.0
+
+            assertEquals(size, dao.countLibraryRows(
+                "", "All", "All", "All", "", "", "", "", "", "", "",
+                "", "", "", "", "", "All"
+            ))
+            assertEquals(size, dao.countStudyFailureLogs(StudyLogQuerySql.count(StudyLogQuery())))
+
+            val highWater = dao.getStudyFailureLogHighWaterMark()
+            assertNotNull(highWater)
+            val upperBound = highWater!!
+            val firstPage = dao.loadStudyFailureLogPage(StudyLogQuerySql.page(StudyLogQuery(), null, 50, upperBound))
+            assertEquals(50, firstPage.size)
+            val nextCursor = StudyLogCursor(firstPage.last().occurredAt, firstPage.last().id)
+            assertEquals(50, firstPage.map { it.id }.toSet().size)
+            val nextPage = dao.loadStudyFailureLogPage(StudyLogQuerySql.page(StudyLogQuery(), nextCursor, 50, upperBound))
+            assertEquals(50, nextPage.size)
+            assertTrue(firstPage.map { it.id }.toSet().intersect(nextPage.map { it.id }.toSet()).isEmpty())
+            val pssBefore = Debug.getPss()
+
+            val measurements = JSONObject()
+            measurements.put("study_log_first_page", measureV39AndroidQuery {
+                assertEquals(50, dao.loadStudyFailureLogPage(StudyLogQuerySql.page(StudyLogQuery(), null, 50, upperBound)).size)
+            })
+            measurements.put("study_log_next_page", measureV39AndroidQuery {
+                assertEquals(50, dao.loadStudyFailureLogPage(StudyLogQuerySql.page(StudyLogQuery(), nextCursor, 50, upperBound)).size)
+            })
+            measurements.put("study_log_filtered_search", measureV39AndroidQuery {
+                val rows = dao.loadStudyFailureLogPage(StudyLogQuerySql.page(StudyLogQuery(search = "Synthetic diagnostic message 1"), null, 50, upperBound))
+                assertTrue(rows.isNotEmpty())
+                assertTrue(rows.all { it.message.contains("Synthetic diagnostic message 1", ignoreCase = true) })
+            })
+            measurements.put("study_log_count", measureV39AndroidQuery {
+                assertEquals(size, dao.countStudyFailureLogs(StudyLogQuerySql.count(StudyLogQuery())))
+            })
+            measurements.put("study_log_aggregate", measureV39AndroidQuery {
+                assertEquals(size, dao.observeStudyFailureLogAggregate().first().total)
+            })
+            measurements.put("study_log_category_aggregate", measureV39AndroidQuery {
+                assertEquals(4, dao.observeStudyFailureLogCategoryCounts().first().size)
+            })
+            measurements.put("study_log_incident_history", measureV39AndroidQuery {
+                val rows = dao.getStudyFailureIncidentHistory("v39-question-17", "timeout")
+                assertTrue(rows.isNotEmpty())
+                assertTrue(rows.zipWithNext().all { (first, second) ->
+                    first.occurredAt < second.occurredAt || (first.occurredAt == second.occurredAt && first.id <= second.id)
+                })
+            })
+            measurements.put("library_count", measureV39AndroidQuery {
+                assertEquals(size, dao.countLibraryRows(
+                    "", "All", "All", "All", "", "", "", "", "", "", "",
+                    "", "", "", "", "", "All"
+                ))
+            })
+            measurements.put("study_queue_snapshot_500", measureV39AndroidQuery {
+                val ids = dao.snapshotStudyQueueIds("All", now, 500)
+                assertEquals(500, ids.size)
+                assertEquals(500, ids.toSet().size)
+            })
+            measurements.put("study_queue_hydration_50", measureV39AndroidQuery {
+                val ids = dao.snapshotStudyQueueIds("All", now, 50)
+                assertEquals(50, dao.getQuestionsByIds(ids).size)
+            })
+
+            val exportStarted = SystemClock.elapsedRealtimeNanos()
+            val exportedIds = HashSet<String>(size)
+            var cursor: StudyLogCursor? = null
+            var exportRows = 0
+            while (true) {
+                val page = dao.loadStudyFailureLogPage(StudyLogQuerySql.page(StudyLogQuery(), cursor, 500, upperBound))
+                if (page.isEmpty()) break
+                for (row in page) exportedIds.add(row.id)
+                exportRows += page.size
+                val last = page.last()
+                cursor = StudyLogCursor(last.occurredAt, last.id)
+                if (page.size < 500) break
+            }
+            val exportDurationMs = (SystemClock.elapsedRealtimeNanos() - exportStarted) / 1_000_000.0
+            assertEquals(size, exportRows)
+            assertEquals(size, exportedIds.size)
+
+            var pageCount = -1
+            var pageSize = -1
+            writable.query("PRAGMA page_count").use { cursorResult ->
+                if (cursorResult.moveToFirst()) pageCount = cursorResult.getInt(0)
+            }
+            writable.query("PRAGMA page_size").use { cursorResult ->
+                if (cursorResult.moveToFirst()) pageSize = cursorResult.getInt(0)
+            }
+            val pssAfter = Debug.getPss()
+            val queryPlans = JSONObject()
+                .put("study_log_first_page", collectV39QueryPlan("SELECT * FROM study_failure_logs ORDER BY occurredAt DESC, id DESC LIMIT 50"))
+                .put("study_queue_snapshot", collectV39QueryPlan("SELECT id FROM questions WHERE (dueAt IS NULL OR dueAt <= $now) ORDER BY dueAt ASC, id ASC LIMIT 500"))
+            assertTrue(queryPlans.getJSONArray("study_log_first_page").length() > 0)
+            assertTrue(queryPlans.getJSONArray("study_queue_snapshot").length() > 0)
+            datasets.put(JSONObject()
+                .put("rows", size)
+                .put("question_rows", dao.countLibraryRows(
+                    "", "All", "All", "All", "", "", "", "", "", "", "",
+                    "", "", "", "", "", "All"
+                ))
+                .put("study_log_rows", dao.countStudyFailureLogs(StudyLogQuerySql.count(StudyLogQuery())))
+                .put("seed_duration_ms", seedDurationMs)
+                .put("page_size", 50)
+                .put("measurements", measurements)
+                .put("query_plans", queryPlans)
+                .put("export", JSONObject()
+                    .put("rows_exported", exportRows)
+                    .put("unique_ids", exportedIds.size)
+                    .put("page_size", 500)
+                    .put("elapsed_ms", exportDurationMs))
+                .put("database", JSONObject().put("page_count", pageCount).put("page_size_bytes", pageSize))
+                .put("process_memory", JSONObject()
+                    .put("pss_before_kb", pssBefore)
+                    .put("pss_after_kb", pssAfter)
+                    .put("pss_delta_kb", pssAfter - pssBefore)))
+            report.put("datasets", datasets)
+            context.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
+                it.write(report.toString(2).toByteArray(Charsets.UTF_8))
+            }
+
+            database?.close()
+            database = null
+            context.deleteDatabase(databaseName)
+        }
+        report.put("datasets", datasets)
+        val reportText = report.toString(2)
+        context.openFileOutput("v39-android-room-performance.json", Context.MODE_PRIVATE).use {
+            it.write(reportText.toByteArray(Charsets.UTF_8))
+        }
+        println("V39_ANDROID_ROOM_PERFORMANCE_JSON=$reportText")
+    }
+
+    private fun collectV39QueryPlan(sql: String): org.json.JSONArray {
+        val details = org.json.JSONArray()
+        database!!.openHelper.readableDatabase.query("EXPLAIN QUERY PLAN $sql").use { cursorResult ->
+            val detailColumn = cursorResult.getColumnIndexOrThrow("detail")
+            while (cursorResult.moveToNext()) details.put(cursorResult.getString(detailColumn))
+        }
+        return details
+    }
+
+    private suspend fun measureV39AndroidQuery(
+        block: suspend () -> Unit
+    ): JSONObject {
+        repeat(2) { block() }
+        val samples = mutableListOf<Long>()
+        repeat(7) {
+            val started = SystemClock.elapsedRealtimeNanos()
+            block()
+            samples += SystemClock.elapsedRealtimeNanos() - started
+        }
+        val sortedSamples = samples.sorted()
+        val medianMs = sortedSamples[sortedSamples.size / 2] / 1_000_000.0
+        val p95Ms = sortedSamples[((sortedSamples.size * 95 + 99) / 100 - 1).coerceIn(sortedSamples.indices)] / 1_000_000.0
+        return JSONObject()
+            .put("samples", sortedSamples.size)
+            .put("warmups", 2)
+            .put("median_ms", medianMs)
+            .put("p95_ms", p95Ms)
     }
 
     private fun openDatabase(): StudyDatabase {

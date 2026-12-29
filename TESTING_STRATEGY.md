@@ -33,7 +33,7 @@ For a bug, start with the narrowest reproducer and targeted test. Escalate to fu
 | Checkpoint | Purpose | Expected verification |
 |---|---|---|
 | **V3.5** | First broad integration checkpoint | Full debug build, lint, unit tests, relevant Room instrumentation/migration tests, regression suite, and emulator smoke tests if supported |
-| **V3.9** | Second broad integration checkpoint | Repeat full suite; emphasize cross-feature regressions, data integrity, performance/query plans, migration and backup/restore |
+| **V3.9** | Second broad integration checkpoint | Repeat full suite; emphasize cross-feature regressions, data integrity, migration/backup integrity, host 10k/50k workloads, Android Room 10k/50k instrumentation, query p50/p95, export parity and process PSS; keep UI frame/jank evidence separate |
 | **V3.10** | Final V3 acceptance/release candidate | Full acceptance runbook, clean build, lint, unit + instrumentation tests, CI evidence, emulator checks, signed/update continuity checks where credentials are available, and user physical-device acceptance |
 
 These are planned checkpoints, not permission to defer a known serious defect. If a critical bug appears before a checkpoint, investigate and test it immediately.
@@ -62,7 +62,7 @@ Do not run the entire heavyweight suite after every tiny subtask. Equally, do no
 | Full unit-test suite + lint | At V3.5, V3.9, V3.10 and after major core feature groups |
 | Room instrumentation / migration tests | After database-related feature groups, schema changes, and milestone checkpoints |
 | Android emulator | Milestones, UI/runtime integration, crash reproduction, and device-specific bug investigation |
-| 10k/50k performance benchmarks | After meaningful query/data-path optimization and at performance checkpoints, not after unrelated UI edits |
+| 10k/50k performance benchmarks | Run host functional/scalability benchmarks and the Android Room instrumentation workload at V3.9; never treat host timings as Android measurements. Capture UI frame/jank separately when a Macrobenchmark harness is available. |
 | Physical phone testing | User acceptance at major milestones and final release; emulator success is not a substitute |
 
 If the environment has limited disk, RAM, CPU, or ephemeral storage, prioritize JDK + Gradle Wrapper + required SDK/build-tools first. Add emulator images only after checking virtualization and available resources.

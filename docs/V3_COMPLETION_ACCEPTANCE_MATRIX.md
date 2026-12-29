@@ -40,7 +40,7 @@ Therefore the fresh run is **workflow-success evidence**, while exact connected-
 | Backup / restore | `QuestionInterchange.kt`, `Backup*Rules.kt`, backup tests | Schema-15 populated round-trip, IDs/relationships/media/history/versions, malformed input rejection, transaction rollback and idempotency | Static/source coverage present; populated Android runtime acceptance pending |
 | Room migrations | `StudyDatabase.kt`, `StudyDatabaseRuntimeTest.kt` | Supported historical schemas to Room 17 with populated fixtures and no loss | Android runtime report required |
 | Study Log | `StudyLogQuery.kt`, `StudyLogRepository.kt`, `StudyLogPagedScreen.kt`, `StudyLogPagedScreenTest.kt`, `StudyDatabaseRuntimeTest.kt` | Keyset paging, stable cursors, filters, bulk scopes, incident navigation, full-history parity, retry/read state and cleanup | Latest source fixes present; fresh connected XML pending |
-| Performance | `tools/benchmark_v32_study_log.py`, Study Log Room implementation | Android/Room 10k and 50k measurements: page/search/aggregate/incident/export latency, memory and UI frame behavior | Host SQLite evidence exists; Android measurement pending at V3.5/V3.9 |
+| Performance | `tools/benchmark_v32_study_log.py`, `StudyDatabaseRuntimeTest.v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads`, Study Log Room implementation | Host functional/scalability benchmarks plus Android Room 10k/50k page/search/aggregate/incident/export p50/p95, exact-once export, SQLite page metadata, representative query plans and process PSS; UI frame/jank separately | Host evidence exists; Android instrumentation is source-added and awaits exact V3.9 CI report; UI frame/jank remains separate |
 | Accessibility / responsive UI | Compose UI tests and production screens | Semantics, keyboard, scrolling, dialogs, narrow-screen layouts and process restoration | Coverage review and Android evidence pending |
 
 ## Mandatory CI report review for Batch 42.23
@@ -71,7 +71,8 @@ Therefore the fresh run is **workflow-success evidence**, while exact connected-
 - Full verifier inventory, JVM, Room, Compose, lint and APK checks pass.
 - All format lifecycle rows have evidence and no unexplained gaps.
 - Backup/restore, migration, Exam/review history and Study Log parity pass.
-- Android/Room 10k and 50k performance report is recorded with device/emulator, dataset seed, repetitions, median/tail latency, memory and UI behavior.
+- Android Room 10k/50k instrumentation report is inspected for both datasets, API/device, seed, repetitions, p50/p95, exact-once export, SQLite page metadata and process PSS.
+- UI frame/jank measurements are captured separately or remain explicitly open; process PSS is not UI frame evidence.
 - Any performance threshold is declared before results are interpreted; host SQLite timings are not substituted for Android measurements.
 
 ### V3.10 — physical-device acceptance

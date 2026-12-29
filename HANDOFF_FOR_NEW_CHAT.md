@@ -1,50 +1,29 @@
-## Current handoff — V3.2 Batch 42.76 (2026-12-29)
+## Current handoff — V3.2 Batch 42.77 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.76 — V3.5 Integration Closeout Evidence (`StudyForge-V3.2-Batch-42.76-V3.5-Integration-Completion.zip`)
+**Current source ZIP:** V3.2 Batch 42.77 — V3.9 Regression Checkpoint (`StudyForge-V3.2-Batch-42.77-V3.9-Regression-Checkpoint.zip`)
 
-### Batch 42.76 — V3.5 integration closeout evidence
+### Batch 42.77 — V3.9 regression checkpoint preparation
 
-- Inspected the supplied `StudyForge-android-connected-test-reports.zip` with `tools/inspect_v35_android_test_reports.py`.
-- Android 15 XML timestamp: `2026-12-29T10:08:46`; 116 XML testcase records; 116 unique cases; 116 passed; 0 failed, errors, skipped, conflicts, duplicates or parse errors.
-- Category totals: Room/database 44/44; Compose question formats/Study 71/71; Study Log/navigation 1/1.
-- The report includes `realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase`, advanced payload Room reopen, editor/version reopen, Exam-history snapshot round-trip, and `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`. All four Image Occlusion workspace/practice/render/submit tests passed.
-- Connected-test artifact SHA-256: `9e4a1ffcea987e718fd3fcb21ddc7c9bd16c4c8bde930fad19ab66818b1d8954`.
-- The exact report ZIP is retained in `evidence/StudyForge-android-connected-test-reports.zip` inside this cumulative batch archive.
-- Added the evidence record and explicit limitations to `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`; added `tools/verify_v35_integration_completion.py` and wired it into CI.
-- **Evidence boundary:** the XML does not establish exact commit/archive identity or prove full workflow gates. The full Actions log/run ID/commit SHA, JVM XML, lint report, APK artifacts, benchmark output and signing-certificate continuity were not supplied with this report and are not independently verified. Do not infer them from 116/116 connected tests.
-- CI inventory: **204 unique Python commands** after adding the Batch 42.76 closeout guard; this confirms command inventory only, not that all 204 commands ran locally.
-- V3.5 connected-test gate is satisfied; overall V3.5 acceptance remains conditional until remaining full-workflow evidence is recorded. V3.9 remains the later Android regression checkpoint; V3.10 remains physical-device acceptance.
+- Added `docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md`, a source-anchored V3.9 coverage matrix, performance policy, exact-source CI acceptance procedure and exit criteria.
+- Added `tools/verify_v39_regression_checkpoint.py` and registered it in `.github/workflows/android-apk.yml`. It protects app/package identity, original plan checksum, critical Room/backup, Study/FSRS, format, Study Log and Android CI task coverage. Added one Room instrumentation test for deterministic 10k/50k datasets, p50/p95 query timing, export parity, SQLite page metadata and Android process PSS.
+- Updated CI to preserve `library-study-queue.json` and `study-log.json` benchmark output, JVM XML, lint HTML, APK outputs and a public signing-certificate SHA-256 fingerprint (only when release signing is configured) in `StudyForge-V3.9-regression-evidence`.
+- The full supplied Batch 42.76 Actions log was reconciled. Run `52509671994` checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`; lint passed; `:app:testDebugUnitTest` passed with `FROM-CACHE`; Android 15 connected tests completed 116/116 with zero skipped/failed; debug APK and signed release APK builds/uploads succeeded. Details: `evidence/V3_5_workflow_52509671994_summary.md`.
+- CI verifier inventory now contains **205 unique Python commands** (205 unique commands) (the inventory parser counts piped benchmark commands); this is an inventory count, not a local execution sweep.
+- Exact Batch 42.76 ZIP-to-commit byte identity is not proven. No JVM XML was supplied. Signing-key/alias validation and signed APK build succeeded, but fingerprint continuity against a trusted prior release is not evidenced.
+- The host Python/SQLite 10k/50k benchmarks remain host-only. A real Android Room 10k/50k instrumentation workload now records query p50/p95, export parity, SQLite page metadata and process PSS; inspect its JSON from the exact Batch 42.77 CI artifact. Compose frame/jank profiling remains open. The new Android Room workload adds one connected test; expect 117 total cases if no other tests change, and inspect the matching XML rather than assuming the prior 116 count.
+- **V3.9 status: PREPARED — Batch 42.77 exact-source CI evidence pending.** The current Batch 42.77 source has not yet been run through GitHub Actions. No local Gradle/Android SDK/ADB execution is claimed. V3.10 remains physical-device acceptance.
 
 ### Protected requirements
 
-- App version 2.1.24 / versionCode 28.
-- Room schema 17; JSON backup schema 15.
-- Preserve FSRS/scheduling, package/signing identity, offline-first behavior and migration/backup compatibility.
-- Preserve the original `StudyForge_Plan.txt` byte-for-byte and its approved SHA-256.
-- Do not claim physical-device acceptance before V3.10.
+- App 2.1.24 / versionCode 28; package `com.studyforge.app`; Room schema 17; JSON backup schema 15.
+- Preserve FSRS formulas/state transitions, scheduling, review history, queue semantics, offline-first behavior, migration/backup compatibility and release signing identity.
+- Preserve `StudyForge_Plan.txt` byte-for-byte; SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+- Read `COMMON_BUGS.md` before every new batch. Keep source/static checks, JVM tests, Room/Compose emulator tests and physical-device acceptance as separate evidence categories.
+- Do not request phone testing before V3.10.
 
-### Batch 42.73 CI result and Batch 42.74 correction
-- The exact Batch 42.73 workflow completed static source gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly, then ran 116 Android 15 connected tests: **115 passed, 1 failed**. The current workflow log's failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`: the test populated both region fields, attempted submission with `performClick()`, but the post-submit semantics still showed editable fields and the `Check labels` button instead of feedback.
-- The supplied `StudyForge-android-connected-test-reports.zip` does **not** match this workflow log: its XML timestamp is 08:43:03Z and its logcat is around 08:42Z, while the workflow in `StudyForge-full-log.txt` began at 08:55:19Z and connected tests ran around 09:00Z. Its earlier failure at the Study Options trigger is stale evidence for a previous run; use the current workflow log as the Batch 42.73 result.
-- Batch 42.73's production-equivalent parent Column change did move the test beyond the earlier Study Options checkpoint in the current workflow log. The earlier diagnosis that root-level sibling overlap explained the full failure was incomplete and is not treated as a confirmed production defect.
-- Batch 42.74 updates the Image Occlusion test to scroll the actual Check labels Button into the visible review viewport, assert its click action and enabled state, then dispatch a real pointer tap. It preserves strict feedback-count, per-region answer and button-removal assertions. The CI source verifier now guards this scroll-then-pointer interaction.
-- This is a test interaction/visibility correction; no production grading, answer persistence, queue, Room, backup, FSRS/scheduling, app version, package/signing or original plan content is changed.
+### Immediate next action
 
-### Latest source changes
-- Added a separate `Image Occlusion` destination in the app navigation, distinct from Review and Numerical Practice.
-- Added a dedicated workspace with All/Ready/Drafts grouping, prompt/topic/tag search, subject/chapter filters, region counts, bounded question/image-block loading and retry, diagram previews, card-to-editor routing, and create-card routing. `Start Image Occlusion practice` enters the existing Study queue in Practice mode with a type-only filter and a return-to-workspace action.
-- New cards open the existing Question Editor with `Image Occlusion` preselected. Existing cards open the same editor with their stored data and rich content blocks.
-- No new persistence model or review engine: preserve existing Image Occlusion payloads, embedded image blocks, region validation, overlap behavior, grading, exam history, JSON backup, and existing Study/FSRS scheduling.
-- Batch 42.68 instrumentation compile blocker (`Unresolved reference: click` in `StudyQuestionFormatRenderingTest.kt`) remains repaired by importing `androidx.compose.ui.test.click`.
-- Batch 42.73 aligns both direct StudyScreen instrumentation mounts with the production full-size parent Column. The current Batch 42.73 workflow log progressed beyond the Study Options interaction, populated both Image Occlusion answer fields, and exposed the remaining submit interaction failure.
-
-### Batch 42.74 local verification summary
-- Study format rendering: **58/58**; Image Occlusion core: **31/31**; per-region feedback: **21/21**; geometry: **11/11**; workspace: **25/25**; canonical routing: **9/9**; backup compatibility: **30/30**; handoff consistency: **168/168**; CI Python command inventory: **4/4 (202 unique commands)**; CI architecture: **9/9**; Python `compileall`: passed.
-- These are source/static checks only. No local Gradle/Kotlin compilation, APK assembly, JVM/Room execution, emulator or physical-device verification is claimed. The exact Batch 42.74 GitHub Actions run must validate the pointer-tap interaction and all connected tests.
-- The full 202-command local verifier sweep is not claimed; the earlier attempt exceeded the environment time limit. CI inventory and architecture checks pass, and the previous exact Batch 42.73 CI passed the static gates.
-
-### Required next verification
-Run GitHub Actions on the exact Batch 42.74 ZIP. Confirm Android test Kotlin compilation, APK assembly and all 116 connected tests, especially `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`. Inspect the connected-test XML artifact from that same workflow run; do not reuse the stale Batch 42.73 report ZIP. Physical-device acceptance remains deferred to V3.10. Protected app version 2.1.24/versionCode 28, Room schema 17, backup schema 15, signing identity, original plan checksum and FSRS/scheduling invariants remain unchanged.
+Run GitHub Actions on the exact Batch 42.77 ZIP/commit. Inspect the new V3.9 evidence artifact and connected-test XML from that same run. Resolve any failure and rerun. Do not mark V3.9 accepted while Android/Room performance evidence or signing continuity comparison remains open.
 
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 

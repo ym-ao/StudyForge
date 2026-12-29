@@ -33,11 +33,11 @@ The report includes the required `realJsonBackupFileRoundTripRestoresAdvancedPay
 
 ### Evidence boundary and remaining gates
 
-This establishes a clean Android 15 connected-test report. The report archive alone does not identify the Git commit or prove that its source was byte-identical to the Batch 42.75 ZIP. The full GitHub Actions workflow log, workflow run URL/ID, exact commit SHA, JVM unit-test XML, lint report, APK artifacts, benchmark output, and release-signing evidence were not included with this report and are **not independently verified** here. Do not infer those gates from the connected-test pass.
+The later supplied full Actions log is summarized in `evidence/V3_5_workflow_52509671994_summary.md`. Workflow run `52509671994` checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b` and completed successfully. It confirms the full static verifier stages and 204-command inventory; `:app:lintDebug` succeeded; `:app:testDebugUnitTest` succeeded with `FROM-CACHE`; Kotlin `Intrinsics` was present in target and instrumentation DEX; Android 15 completed 116/116 connected tests with zero skipped/failed; debug APK build/upload succeeded; the expected release keystore and `studyforge-release` alias validated; and signed release APK build/upload succeeded. The connected-test report remains the separate XML artifact with its recorded checksum.
 
-The connected-test report also does not prove release signing continuity or physical-device acceptance. Signing continuity is **not evidenced** by this artifact. The conditional release-signing gate must be recorded as passed only with certificate evidence, or skipped if signing secrets were absent. V3.9 remains the later Android regression checkpoint; V3.10 remains physical-device acceptance.
+Evidence boundaries remain important: the Actions log identifies the checked-out commit. Exact Batch 42.76 ZIP-to-commit identity (byte-for-byte source equivalence) is not independently established. The JVM task was a cache hit and no JVM XML was included. Release signing-key/alias validation and signed APK build succeeded, but certificate fingerprint continuity against a trusted prior distributed APK is **not evidenced**. Host Python/SQLite benchmark outputs are not Android Room/device performance evidence. Physical-device acceptance remains V3.10.
 
-**Decision:** V3.5 connected-test gate is satisfied by this report. Overall V3.5 acceptance remains conditional until the exact source commit and the remaining full-workflow gates are evidenced. No failed or missing gate is silently promoted to passed.
+**Decision:** V3.5 CI integration gates evidenced by the supplied workflow log and connected-test XML are green for the checked-out commit. Overall V3.5 acceptance remains conditional on exact ZIP-to-commit identity and trusted signing-fingerprint continuity; no Android device performance or physical-device acceptance is inferred.
 
 
 

@@ -15,13 +15,13 @@ check("connected-test evidence records 116 unique passing cases", "Deduplicated 
 check("connected-test evidence records zero failures, errors, skips and conflicts", "failed=0" in evidence and "error=0" in evidence and "skipped=0" in evidence and "conflict=0" in evidence)
 check("Room runtime and backup round-trip coverage is recorded", "realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase" in evidence)
 check("Image Occlusion submission and per-region feedback are recorded", "imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback" in evidence)
-check("missing full-run evidence is explicitly marked pending", "full GitHub Actions workflow log" in evidence and "not independently verified" in evidence)
-check("signed-release and signing continuity are not inferred from connected tests", "signing continuity" in evidence and "not evidenced" in evidence)
+check("full Batch 42.76 Actions log and run ID are recorded", "52509671994" in evidence and "evidence/V3_5_workflow_52509671994_summary.md" in evidence)
+check("signed APK build is separated from certificate continuity", "signed release APK build/upload succeeded" in evidence and "fingerprint continuity" in evidence)
 check("V3.9 and V3.10 remain separate checkpoints", "V3.9" in evidence and "V3.10" in evidence)
 check("protected app, Room and backup versions are explicit", "2.1.24 / versionCode 28" in evidence and "Room schema **17**" in evidence and "JSON backup schema **15**" in evidence)
 check("CI runs this V3.5 completion source guard", "python3 tools/verify_v35_integration_completion.py" in workflow)
-check("handoff identifies Batch 42.76 as the current source", "V3.2 Batch 42.76" in handoff and "Batch 42.76" in plan)
-check("V3.5 is not falsely marked accepted while gates are pending", "V3.5 acceptance remains conditional" in evidence)
+check("handoff preserves Batch 42.76 as prior V3.5 evidence", "Batch 42.76" in handoff and "Batch 42.76" in evidence and "V3.2 Batch 42.77" in plan)
+check("V3.5 evidence retains exact-source and signing-continuity caveats", "Overall V3.5 acceptance remains conditional" in evidence)
 
 for label, passed in checks:
     print(("PASS" if passed else "FAIL") + ": " + label)

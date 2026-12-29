@@ -1,0 +1,95 @@
+# V3.9 Android regression and performance checkpoint
+
+**Current source:** V3.2 Batch 42.77 — V3.9 Regression Checkpoint (2026-12-29)  
+**Status:** PREPARED — exact-source CI evidence pending. This is not a V3.9 acceptance declaration.
+
+**V3.9 status: PREPARED — exact-source CI evidence pending.**
+
+## Purpose
+
+V3.9 is the second broad Android checkpoint after V3.5 integration. It re-runs the accumulated regression suite against one exact cumulative source revision, preserves run-specific reports, and records what the available performance evidence actually measures. It is not a feature freeze or a substitute for V3.10 physical-device acceptance.
+
+## Regression coverage carried into this checkpoint
+
+| Area | Existing regression evidence to retain | Required result in the V3.9 run |
+|---|---|---|
+| Room migrations and populated database | `StudyDatabaseRuntimeTest.kt`; migration verifiers 7→17 | All migration/source guards and Android Room runtime tests pass; populated records survive supported migrations. |
+| Backup / restore | schema-15 compatibility verifiers; `realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase` | Legacy compatibility, payload identity, relationships, media, history, versions, idempotency, rollback and real file round-trip tests pass. |
+| Question authoring and formats | `StudyQuestionFormatRenderingTest.kt`; format rules and lifecycle verifiers | MCQ, True/False, Multi-select, Matching, Ordering, Cloze, Flashcard, Multipart, Numerical, Derivation and Image Occlusion paths remain green where covered. |
+| Study queue / scheduler | `StudyDatabaseRuntimeTest.kt`, `StudyQueueQueryTest.kt`, `ReviewSchedulerTest.kt`, `Fsrs6ReferenceInvariantTest.kt` | Stable IDs/order, preset filters, new/due/review caps, session restore, Forgotten recovery, explicit ratings and FSRS reference vectors pass. |
+| Exam and history | Room runtime and question-format rendering tests | Saved response snapshots, scoring/evaluation parity, version stability, reopen and backup history paths pass. |
+| Study Log | `StudyLogPagedScreenTest.kt`, `StudyQuestionFormatRenderingTest.kt`, Study Log source guards | Keyset paging, stable cursors, filters, bulk action scopes, retry context, incident navigation, trends, export and cleanup regressions pass. |
+| Accessibility / UI | existing Compose accessibility and responsive-layout guards | Semantics, touch targets, keyboard/scroll interactions, dialogs and narrow-screen layout guards pass. |
+| Packaging / release | Android CI workflow | Kotlin instrumentation runtime packaging, lint, JVM task, Android 15 connected tests, debug APK and conditional signed release APK complete. |
+
+A source guard verifies that these critical test files and named regression cases remain present. It does not replace executing the tests.
+
+## Performance evidence policy
+
+### Host-only evidence already available
+
+The supplied workflow run `52509671994` executed the host Python/SQLite benchmarks with synthetic datasets of 10,000 and 50,000 rows. The V3.2 Study Log benchmark reported:
+
+| Study Log operation | 10k rows median | 50k rows median |
+|---|---:|---:|
+| First page (50 rows) | 0.061 ms | 0.062 ms |
+| Next page (50 rows) | 0.064 ms | 0.065 ms |
+| Filtered search page | 1.234 ms | 7.627 ms |
+| Global aggregate | 0.800 ms | 5.121 ms |
+| Category aggregate | 1.103 ms | 7.171 ms |
+| Incident history | 1.009 ms | 6.014 ms |
+| Incident summary lookup | 0.340 ms | 2.407 ms |
+
+The host benchmark also completed exact-once export coverage (10,000/10,000 and 50,000/50,000 IDs), bounded 50-row pages, filter/order/aggregate checks and scoped bulk-update checks. Its reported Python page-materialization peak is Python allocation telemetry, not Android heap usage. The general library/queue benchmark likewise reported its functional/index/boundedness checks passing at both sizes. A fresh local rerun of both host scripts on the Batch 42.77 source is preserved as `evidence/V3_9_host_benchmarks_local.json` with its explicit host-only evidence label.
+
+**These numbers are not Android Room measurements, emulator measurements, phone measurements, frame-time measurements, or a certification of user-perceived performance.** Host SQLite and Android Room have different runtime, storage, scheduling and UI costs. Do not compare these timings to Android budgets.
+
+### V3.9 CI evidence capture added
+
+The workflow now saves machine-readable output for both host benchmarks and uploads a V3.9 evidence artifact containing:
+
+- `library-study-queue.json` — synthetic 10k/50k library and queue workload;
+- `study-log.json` — synthetic 10k/50k host Study Log workload, query plans and functional checks;
+- `android-room-performance.json` — real Android Room 10k/50k workload, p50/p95 query measurements, export parity, SQLite page metadata, Android process PSS and representative SQLite query plans;
+- `release-signing-certificate.txt` — public SHA-256 certificate fingerprint when release signing is configured;
+- JVM test XML, lint HTML and the produced APKs when present.
+
+The connected-test XML remains in its dedicated artifact. Artifacts are uploaded with `if: always()` so failures retain diagnostic output.
+
+### Android/Room performance instrumentation added; CI evidence pending
+
+The Android instrumentation suite now includes `v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads`. It seeds deterministic 10k and 50k Question + Study Log datasets in a real Room database on the Android test target, then records p50/p95 timings after warmups for first/next Study Log pages, filtered search, count, aggregates, incident history, Library count, Study queue snapshot and question hydration. It also records full keyset export row/unique-ID parity, SQLite page count/page size, representative `EXPLAIN QUERY PLAN` details, seed duration, Android process PSS before/after, API level and emulator model. The CI emulator step pulls the JSON report into the V3.9 evidence artifact even when connected tests fail after the file has been written.
+
+This is Android Room/SQLite instrumentation, not a physical-phone benchmark. It does not yet measure Compose frame/jank behavior while scrolling Library, Study queue or Study Log. The new instrumentation method adds one connected test to the previous 116-case suite; absent other inventory changes, the Batch 42.77 run is expected to report **117 connected tests**. The V3.9 CI run must inspect the report and confirm both dataset entries and all functional parity assertions. The UI frame/jank profile remains an explicit follow-up if not supplied by a dedicated Macrobenchmark run.
+
+No absolute Android latency threshold is retroactively invented from host data. Compare repeated runs only under the same emulator/API/runner configuration and declare any regression threshold before interpreting results. Do not add indexes or rewrite queries speculatively; use measured Android/Room evidence and preserve migration tests for any schema change.
+
+## Exact-source GitHub Actions acceptance procedure
+
+1. Run the workflow from the exact Batch 42.77 source and record the ZIP SHA-256, commit SHA, branch, workflow run ID/URL, runner, JDK and Gradle versions.
+2. Confirm the V3.9 source guard, complete unique Python verifier inventory, migration/backup/Study Log/architecture guards and both benchmark scripts pass.
+3. Confirm `:app:lintDebug`, `:app:testDebugUnitTest`, instrumentation APK compilation/DEX verification, and `:app:connectedDebugAndroidTest` complete. Inspect the connected XML from that same run; record unique, passed, failed, error, skipped and duplicate/conflicting test counts.
+4. Confirm `:app:assembleDebug` and, only when signing secrets are configured, `:app:assembleRelease` complete. A missing signing configuration is **skipped**, not passed.
+5. Download and inspect `StudyForge-V3.9-regression-evidence`; compare the public certificate fingerprint with a trusted fingerprint from a previously distributed release. A captured fingerprint alone does not prove continuity.
+6. Record any failed, skipped or unavailable gate as open. Do not infer Android performance from host benchmarks or accept V3.9 until all mandatory evidence has been reviewed.
+
+## Prior workflow evidence — Batch 42.76 baseline
+
+The supplied Actions log for run `52509671994` checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`. It records lint success, `:app:testDebugUnitTest` success with the task marked `FROM-CACHE`, Android 15 connected tests **116/116 with zero skipped/failed**, debug APK build/upload, release keystore and expected alias validation, and signed release APK build/upload. The signed APK build is established; certificate fingerprint continuity against an earlier distributed release is not. The log also ran the host-only 10k/50k benchmarks.
+
+The workflow log proves the checked-out commit and successful gates for that run, but the exact Batch 42.76 ZIP-to-commit byte identity was not independently established. Therefore this evidence is a prior CI baseline, not a claim that the new Batch 42.77 source has already passed V3.9.
+
+## Protected invariants
+
+- App version `2.1.24`, versionCode `28`.
+- Package/application ID `com.studyforge.app`.
+- Room schema `17`; JSON backup schema `15`; existing migrations and legacy compatibility.
+- FSRS formulas, scheduling state transitions, review history and queue semantics.
+- Offline-first behavior and release signing identity.
+- Original `StudyForge_Plan.txt` remains byte-for-byte unchanged; SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`.
+
+No production Kotlin, persistence schema, scheduler, or UI behavior is changed in this checkpoint-preparation batch. V3.10 remains the physical-device acceptance milestone; do not request intermediate phone testing.
+
+## Exit criteria
+
+V3.9 is accepted only after exact-source CI evidence is reconciled, all regression gates pass, any failure is resolved and rerun, the Android/Room 10k/50k report is inspected for both datasets and functional parity, any UI frame/jank follow-up is explicitly tracked, and release signing continuity is checked against a trusted prior fingerprint. Until then, status remains **PREPARED — exact-source CI evidence pending**.

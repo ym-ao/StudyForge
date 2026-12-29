@@ -1,4 +1,17 @@
-# Build and verification status — V3.2 Batch 42.76 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.77 (2026-12-29)
+
+## Batch 42.77 — V3.9 regression checkpoint preparation
+
+- Added V3.9 checkpoint specification and CI-wired regression readiness guard. Added one Android Room instrumentation test for deterministic 10k/50k Question + Study Log datasets, p50/p95 query timings, export parity, SQLite page metadata and process PSS (expected connected-test suite total 117).
+- Added CI capture/upload of the library/queue and Study Log 10k/50k host benchmark JSON, JVM XML, lint HTML, APK outputs, and release-certificate SHA-256 fingerprint when signing is configured.
+- Prior Batch 42.76 workflow run `52509671994` checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`; full evidence is recorded in `evidence/V3_5_workflow_52509671994_summary.md`. Lint passed; `:app:testDebugUnitTest` passed with `FROM-CACHE`; Android 15 connected tests passed 116/116; debug APK and signed release APK built and uploaded.
+- Fresh local host benchmark outputs are preserved in `evidence/V3_9_host_benchmarks_local.json` (SHA-256 `892ed367cf29b0018d88f596c78ca9c9838d9e6df8dc39970a0f631a2a65b07a`); they are not Android measurements.
+- CI verifier inventory now contains **205 unique commands**; this is an inventory result, not a claim that all commands were executed locally.
+- The log does not establish byte-identical ZIP-to-commit identity or release certificate continuity against a trusted prior release. No JVM XML was included.
+- Host SQLite 10k/50k benchmarks are functional/scalability evidence only. A deterministic Android Room 10k/50k instrumentation workload now records p50/p95 queries, export parity, SQLite page metadata and process PSS; its exact-run output remains pending. Compose UI frame/jank profiling remains open.
+- V3.9 for Batch 42.77 has not yet run in GitHub Actions. Local Gradle/Android/ADB is unavailable. Physical-device acceptance remains V3.10.
+- Protected app 2.1.24/code 28, Room schema 17, backup schema 15, package/signing identity, FSRS/scheduling, offline-first behavior and original plan checksum remain unchanged.
+
 
 ## Batch 42.76 verification
 

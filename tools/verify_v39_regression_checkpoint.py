@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""Guard V3.9 regression scope, protected invariants, and CI evidence capture."""
+from pathlib import Path
+import hashlib
+import json
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+checks: list[tuple[str, bool]] = []
+
+def check(label: str, condition: bool) -> None:
+    checks.append((label, bool(condition)))
+
+workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
+plan = (ROOT / "StudyForge_Plan.txt").read_bytes()
+gradle = (ROOT / "app/build.gradle.kts").read_text()
+db = (ROOT / "app/src/androidTest/java/com/studyforge/app/data/StudyDatabaseRuntimeTest.kt").read_text()
+formats = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text()
+study_log = (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyLogPagedScreenTest.kt").read_text()
+fsrs = (ROOT / "app/src/test/java/com/studyforge/app/data/Fsrs6ReferenceInvariantTest.kt").read_text()
+scheduler = (ROOT / "app/src/test/java/com/studyforge/app/data/ReviewSchedulerTest.kt").read_text()
+benchmark = (ROOT / "tools/benchmark_v3_scalability.py").read_text()
+study_log_benchmark = (ROOT / "tools/benchmark_v32_study_log.py").read_text()
+checkpoint = ROOT / "docs/V3_9_ANDROID_REGRESSION_CHECKPOINT.md"
+
+check("V3.9 checkpoint specification exists", checkpoint.is_file())
+check("app identity remains 2.1.24 / code 28", 'versionCode = 28' in gradle and 'versionName = "2.1.24"' in gradle)
+check("application package identity remains stable", 'applicationId = "com.studyforge.app"' in gradle)
+check("original plan checksum is unchanged", hashlib.sha256(plan).hexdigest() == "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc")
+check("Room reopen, editor/version, Exam history and real backup-file round-trip tests remain", all(name in db for name in (
+    "advancedQuestionPayloadsAndVersionSnapshotsPersistAcrossRoomReopen",
+    "editorUpdatePersistsNewPayloadAndPreviousVersionAcrossRoomReopen",
+    "examHistoryItemsJsonRoundTripsAdvancedResponseSnapshots",
+    "realJsonBackupFileRoundTripRestoresAdvancedPayloadsAndHistoryIntoCleanDatabase",
+)))
+check("Study queue ordering, snapshot, preset and Forgotten recovery regressions remain", all(name in db for name in (
+    "studyQueueSnapshotHasStableIdsAndLoadsCardsInSnapshotOrder",
+    "studyQueueSnapshotAppliesPresetFiltersAndModeOrderingInDatabase",
+    "forgottenRecoverySavedSessionPersistsAcrossRoomReopenAndRestoresFilters",
+    "openingForgottenQueueDoesNotChangeReviewOrSchedulingMetadata",
+)))
+check("FSRS reference vectors and scheduler transition tests remain", "longTermReviewTransitionsMatchFsrs6ReferenceVectors" in fsrs and "fsrs6UsesCompletedTwentyFourHourPeriodsNotCalendarMidnights" in scheduler)
+check("question-format Study/Practice regression matrix retains core formats", all(name in formats for name in (
+    "mcqPracticeChecksAnIncorrectChoiceAndRevealsTheCorrectAnswer",
+    "trueFalsePracticeSubmitsAnIncorrectChoiceAndRevealsTheCorrectAnswer",
+    "multiSelectPracticeChecksTheCompleteSelectedSet",
+    "clozePracticeRevealsTheDeletedAnswer",
+    "matchingPracticeSubmitsSelectedPairsAndReportsIncorrectMapping",
+    "orderingPracticeMovesItemsAndSubmitsTheCorrectSequence",
+    "multipartPracticeRevealsEveryPartAnswerAndExplanation",
+    "derivationPracticeChecksAnswersRevealsHintsAndCompletesEveryStep",
+    "imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback",
+)))
+check("Study Log keyset paging and UI interaction regression remain", "productionScreenLoadsFiftyRowsThenContinuesTheKeysetPage" in study_log and "studyLogInvestigationTimelinePreservesChronologyAndResolutionCounts" in formats)
+check("Android Room 10k/50k performance instrumentation is present", "v39AndroidRoomPerformanceRunsDeterministicTenAndFiftyThousandRowWorkloads" in db and "measureV39AndroidQuery" in db and "listOf(10_000, 50_000)" in db)
+check("Android Room benchmark records p50/p95, PSS, database pages, query plans and exact-once export", all(token in db for token in ("median_ms", "p95_ms", "pss_delta_kb", "page_count", "rows_exported", "unique_ids", "EXPLAIN QUERY PLAN", "query_plans")))
+check("Android Room benchmark clears stale output and persists a partial report after each dataset", 'deleteFile("v39-android-room-performance.json")' in db and 'openFileOutput("v39-android-room-performance.json"' in db and "report.put(\"datasets\", datasets)" in db)
+check("CI runs V3.9 checkpoint source guard", "python3 tools/verify_v39_regression_checkpoint.py" in workflow)
+for task in (":app:lintDebug", ":app:testDebugUnitTest", ":app:connectedDebugAndroidTest", ":app:assembleDebug", ":app:assembleRelease"):
+    check(f"CI retains {task} gate", task in workflow)
+check("10k/50k synthetic library benchmark remains explicitly host-only", "default=[10_000, 50_000]" in benchmark and "not Android Room/device measurements" in benchmark)
+check("Study Log benchmark remains explicitly host-only", "performance certification" in study_log_benchmark and "host-only evidence" in study_log_benchmark)
+local_benchmarks = ROOT / "evidence/V3_9_host_benchmarks_local.json"
+try:
+    local_data = json.loads(local_benchmarks.read_text())
+    local_benchmark_valid = (
+        "not Android Room or device performance" in local_data.get("evidence_type", "")
+        and {10_000, 50_000} <= {
+            item.get("questions", item.get("rows"))
+            for result in local_data.get("results", {}).values()
+            for item in result.get("results", [])
+        }
+    )
+except (OSError, ValueError, AttributeError, TypeError):
+    local_benchmark_valid = False
+check("fresh local host benchmark JSON records both 10k/50k datasets with explicit scope", local_benchmark_valid)
+check("CI captures host and Android Room benchmark JSON outputs", all(name in workflow for name in ("studyforge-v39-benchmarks/library-study-queue.json", "studyforge-v39-benchmarks/study-log.json", "android-room-performance.json", "v39-android-room-performance.json")))
+check("CI pulls Android Room report from the app sandbox before emulator shutdown", "adb shell run-as com.studyforge.app cat files/v39-android-room-performance.json" in workflow and "android-room-performance.json.tmp" in workflow and "test -s" in workflow)
+check("CI uploads V3.9 benchmark and JVM/lint evidence", "StudyForge-V3.9-regression-evidence" in workflow and "app/build/test-results/testDebugUnitTest" in workflow and "app/build/reports/lint-results-debug.html" in workflow)
+check("CI connected-test XML artifact upload remains present", "StudyForge-android-connected-test-reports" in workflow)
+check("V3.10 remains the only physical-device acceptance milestone", "V3.10" in checkpoint.read_text() and "physical-device" in checkpoint.read_text().lower())
+check("V3.9 is not declared accepted before its matching CI run", "V3.9 status: PREPARED — exact-source CI evidence pending" in checkpoint.read_text())
+
+for label, passed in checks:
+    print(f"{'PASS' if passed else 'FAIL'}: {label}")
+print(f"RESULT: {sum(p for _, p in checks)}/{len(checks)} checks passed")
+sys.exit(0 if all(p for _, p in checks) else 1)

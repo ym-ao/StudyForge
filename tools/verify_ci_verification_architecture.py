@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text(encoding="utf-8")
-commands = re.findall(r"^\s*python3 (tools/[^\s]+\.py)\s*$", workflow, re.MULTILINE)
+commands = re.findall(r"^\s*python3 (tools/[^\s|]+\.py)(?:\s*\|.*)?$", workflow, re.MULTILINE)
 
 def step_body(name: str) -> str:
     match = re.search(r"^      - name: " + re.escape(name) + r"\n(.*?)(?=^      - name: |\Z)", workflow, re.M | re.S)

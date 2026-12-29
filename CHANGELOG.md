@@ -1,4 +1,11 @@
-# Changelog — current source V3.2 Batch 42.74
+# Changelog — current source V3.2 Batch 42.77
+
+## V3.2 Batch 42.77 — V3.9 regression checkpoint preparation (2026-12-29)
+
+- Added a source-anchored V3.9 regression/performance checkpoint specification and a CI-wired readiness guard covering protected app identity, Room/backup lifecycle tests, question-format Study/Practice coverage, Study queue/FSRS, Study Log paging, and required Android CI tasks. Added Android Room 10k/50k instrumentation with query p50/p95, keyset export parity, SQLite page metadata and process PSS capture (one new connected test; expected suite total 117).
+- CI now captures both 10k/50k host benchmark reports as JSON and uploads them with JVM XML, lint HTML, APK outputs and the public release certificate SHA-256 fingerprint when signing is configured.
+- Reconciled full Batch 42.76 Actions evidence: run 52509671994 checked out commit `0565557dae6d380d53cc9b69c2dad32b8a984c3b`, passed lint, completed 116/116 Android 15 connected tests, and built/uploaded debug and signed release APKs. The JVM task was a cache hit.
+- Host SQLite results remain distinct from Android/Room/device profiling. Exact ZIP-to-commit identity and signing fingerprint continuity remain unverified. V3.9 awaits its own exact-source CI run; V3.10 remains physical-device acceptance.
 
 ## V3.2 Batch 42.74 — Image Occlusion submit interaction test (2026-12-29)
 

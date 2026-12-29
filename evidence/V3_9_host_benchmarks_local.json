@@ -1,0 +1,367 @@
+{
+  "evidence_type": "local host synthetic benchmark; not Android Room or device performance",
+  "source_batch": "V3.2 Batch 42.77",
+  "results": {
+    "library_study_queue": {
+      "benchmark": "StudyForge V3.0 synthetic SQLite workload",
+      "environment": "host Python sqlite3; not Android Room/device measurements",
+      "results": [
+        {
+          "questions": 10000,
+          "checks": {
+            "all_questions_present": true,
+            "unique_question_ids": true,
+            "bounded_content_rows": true,
+            "library_uses_sort_index": true,
+            "due_uses_order_index": true,
+            "collection_uses_ordered_question_scan": true,
+            "due_new_uses_order_index": true,
+            "due_review_uses_order_index": true,
+            "all_review_uses_updated_index": true,
+            "queue_is_bounded": true,
+            "queue_ids_unique": true,
+            "due_new_queue_snapshot_bounded": true,
+            "due_new_queue_snapshot_unique": true,
+            "due_review_queue_snapshot_bounded": true,
+            "due_review_queue_snapshot_unique": true,
+            "all_review_queue_snapshot_bounded": true,
+            "all_review_queue_snapshot_unique": true,
+            "all_checks_pass": true
+          },
+          "queries": {
+            "library_first_page": {
+              "median_ms": 0.046,
+              "rows_returned": 30
+            },
+            "due_queue_snapshot": {
+              "median_ms": 0.164,
+              "rows_returned": 500
+            },
+            "due_new_queue_snapshot": {
+              "median_ms": 2.313,
+              "rows_returned": 500
+            },
+            "due_review_queue_snapshot": {
+              "median_ms": 1.773,
+              "rows_returned": 500
+            },
+            "all_review_queue_snapshot": {
+              "median_ms": 1.095,
+              "rows_returned": 500
+            },
+            "collection_first_page": {
+              "median_ms": 0.052,
+              "rows_returned": 30
+            },
+            "recent_reviews": {
+              "median_ms": 0.022,
+              "rows_returned": 8
+            },
+            "active_card_content": {
+              "median_ms": 0.006,
+              "rows_returned": 1
+            }
+          },
+          "query_plans": {
+            "library_first_page": [
+              "SCAN questions USING INDEX index_questions_updatedAt_id"
+            ],
+            "due_queue_snapshot": [
+              "SCAN questions USING COVERING INDEX index_questions_dueAt_id"
+            ],
+            "due_new_queue_snapshot": [
+              "SCAN questions USING INDEX index_questions_dueAt_id"
+            ],
+            "due_review_queue_snapshot": [
+              "SCAN questions USING INDEX index_questions_dueAt_id"
+            ],
+            "all_review_queue_snapshot": [
+              "SCAN questions USING INDEX index_questions_updatedAt_id"
+            ],
+            "collection_first_page": [
+              "SCAN q USING INDEX index_questions_updatedAt_id",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH qc USING COVERING INDEX sqlite_autoindex_question_collection_1 (questionId=? AND collectionId=?)"
+            ],
+            "recent_reviews": [
+              "SCAN l USING INDEX index_review_logs_reviewedAt",
+              "SEARCH q USING INDEX sqlite_autoindex_questions_1 (id=?) LEFT-JOIN",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "active_card_content": [
+              "SEARCH question_content_blocks USING INDEX index_question_content_blocks_questionId_position (questionId=?)"
+            ]
+          }
+        },
+        {
+          "questions": 50000,
+          "checks": {
+            "all_questions_present": true,
+            "unique_question_ids": true,
+            "bounded_content_rows": true,
+            "library_uses_sort_index": true,
+            "due_uses_order_index": true,
+            "collection_uses_ordered_question_scan": true,
+            "due_new_uses_order_index": true,
+            "due_review_uses_order_index": true,
+            "all_review_uses_updated_index": true,
+            "queue_is_bounded": true,
+            "queue_ids_unique": true,
+            "due_new_queue_snapshot_bounded": true,
+            "due_new_queue_snapshot_unique": true,
+            "due_review_queue_snapshot_bounded": true,
+            "due_review_queue_snapshot_unique": true,
+            "all_review_queue_snapshot_bounded": true,
+            "all_review_queue_snapshot_unique": true,
+            "all_checks_pass": true
+          },
+          "queries": {
+            "library_first_page": {
+              "median_ms": 0.047,
+              "rows_returned": 30
+            },
+            "due_queue_snapshot": {
+              "median_ms": 0.18,
+              "rows_returned": 500
+            },
+            "due_new_queue_snapshot": {
+              "median_ms": 7.136,
+              "rows_returned": 500
+            },
+            "due_review_queue_snapshot": {
+              "median_ms": 4.142,
+              "rows_returned": 500
+            },
+            "all_review_queue_snapshot": {
+              "median_ms": 1.134,
+              "rows_returned": 500
+            },
+            "collection_first_page": {
+              "median_ms": 0.063,
+              "rows_returned": 30
+            },
+            "recent_reviews": {
+              "median_ms": 0.099,
+              "rows_returned": 8
+            },
+            "active_card_content": {
+              "median_ms": 0.006,
+              "rows_returned": 1
+            }
+          },
+          "query_plans": {
+            "library_first_page": [
+              "SCAN questions USING INDEX index_questions_updatedAt_id"
+            ],
+            "due_queue_snapshot": [
+              "SCAN questions USING COVERING INDEX index_questions_dueAt_id"
+            ],
+            "due_new_queue_snapshot": [
+              "SCAN questions USING INDEX index_questions_dueAt_id"
+            ],
+            "due_review_queue_snapshot": [
+              "SCAN questions USING INDEX index_questions_dueAt_id"
+            ],
+            "all_review_queue_snapshot": [
+              "SCAN questions USING INDEX index_questions_updatedAt_id"
+            ],
+            "collection_first_page": [
+              "SCAN q USING INDEX index_questions_updatedAt_id",
+              "CORRELATED SCALAR SUBQUERY 1",
+              "SEARCH qc USING COVERING INDEX sqlite_autoindex_question_collection_1 (questionId=? AND collectionId=?)"
+            ],
+            "recent_reviews": [
+              "SCAN l USING INDEX index_review_logs_reviewedAt",
+              "SEARCH q USING INDEX sqlite_autoindex_questions_1 (id=?) LEFT-JOIN",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "active_card_content": [
+              "SEARCH question_content_blocks USING INDEX index_question_content_blocks_questionId_position (questionId=?)"
+            ]
+          }
+        }
+      ]
+    },
+    "study_log": {
+      "benchmark": "StudyForge V3.2 Study Log keyset/aggregate/export workload",
+      "environment": "host Python sqlite3; synthetic rows; NOT Android Room/device measurements",
+      "index_model": "current Room entity indexes: occurredAt and isRead; no speculative composite index",
+      "results": [
+        {
+          "rows": 10000,
+          "page_size": 50,
+          "timings": {
+            "first_page": {
+              "median_ms": 0.125,
+              "rows_returned": 50
+            },
+            "next_page": {
+              "median_ms": 0.156,
+              "rows_returned": 50
+            },
+            "filtered_search_page": {
+              "median_ms": 4.13,
+              "rows_returned": 50
+            },
+            "global_aggregate": {
+              "median_ms": 2.813,
+              "rows_returned": 1
+            },
+            "category_aggregate": {
+              "median_ms": 2.942,
+              "rows_returned": 4
+            },
+            "incident_history": {
+              "median_ms": 3.418,
+              "rows_returned": 250
+            },
+            "incident_summary_lookup": {
+              "median_ms": 0.562,
+              "rows_returned": 1
+            }
+          },
+          "query_plans": {
+            "first_page": [
+              "SCAN study_failure_logs USING INDEX index_study_failure_logs_occurredAt",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "next_page": [
+              "SCAN study_failure_logs USING INDEX index_study_failure_logs_occurredAt",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "filtered_search_page": [
+              "SEARCH study_failure_logs USING INDEX index_study_failure_logs_isRead (isRead=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "global_aggregate": [
+              "SCAN study_failure_logs"
+            ],
+            "category_aggregate": [
+              "SCAN study_failure_logs",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "incident_history": [
+              "SCAN study_failure_logs USING INDEX index_study_failure_logs_occurredAt",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "incident_summary_lookup": [
+              "SCAN study_failure_logs",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "export": {
+            "rows_exported": 10000,
+            "unique_ids": 10000,
+            "chunk_size": 50
+          },
+          "bulk_resolve_mark_read": {
+            "matching_rows_updated": 2143,
+            "elapsed_ms": 5.614
+          },
+          "python_page_materialization_peak_bytes": 24581,
+          "checks": {
+            "dataset_count_exact": true,
+            "first_page_bounded": true,
+            "next_page_bounded": true,
+            "page_ids_unique": true,
+            "filtered_rows_obey_every_filter": true,
+            "incident_history_is_deterministically_ordered": true,
+            "export_complete_exact_once": true,
+            "aggregate_parity": true,
+            "bulk_update_touched_exact_matching_scope": true,
+            "python_page_peak_bytes_recorded": true
+          },
+          "all_checks_pass": true
+        },
+        {
+          "rows": 50000,
+          "page_size": 50,
+          "timings": {
+            "first_page": {
+              "median_ms": 0.148,
+              "rows_returned": 50
+            },
+            "next_page": {
+              "median_ms": 0.113,
+              "rows_returned": 50
+            },
+            "filtered_search_page": {
+              "median_ms": 17.869,
+              "rows_returned": 50
+            },
+            "global_aggregate": {
+              "median_ms": 12.041,
+              "rows_returned": 1
+            },
+            "category_aggregate": {
+              "median_ms": 18.269,
+              "rows_returned": 4
+            },
+            "incident_history": {
+              "median_ms": 18.293,
+              "rows_returned": 250
+            },
+            "incident_summary_lookup": {
+              "median_ms": 10.98,
+              "rows_returned": 1
+            }
+          },
+          "query_plans": {
+            "first_page": [
+              "SCAN study_failure_logs USING INDEX index_study_failure_logs_occurredAt",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "next_page": [
+              "SCAN study_failure_logs USING INDEX index_study_failure_logs_occurredAt",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "filtered_search_page": [
+              "SEARCH study_failure_logs USING INDEX index_study_failure_logs_isRead (isRead=?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "global_aggregate": [
+              "SCAN study_failure_logs"
+            ],
+            "category_aggregate": [
+              "SCAN study_failure_logs",
+              "USE TEMP B-TREE FOR GROUP BY",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ],
+            "incident_history": [
+              "SCAN study_failure_logs USING INDEX index_study_failure_logs_occurredAt",
+              "USE TEMP B-TREE FOR LAST TERM OF ORDER BY"
+            ],
+            "incident_summary_lookup": [
+              "SCAN study_failure_logs",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          },
+          "export": {
+            "rows_exported": 50000,
+            "unique_ids": 50000,
+            "chunk_size": 50
+          },
+          "bulk_resolve_mark_read": {
+            "matching_rows_updated": 10715,
+            "elapsed_ms": 65.314
+          },
+          "python_page_materialization_peak_bytes": 24590,
+          "checks": {
+            "dataset_count_exact": true,
+            "first_page_bounded": true,
+            "next_page_bounded": true,
+            "page_ids_unique": true,
+            "filtered_rows_obey_every_filter": true,
+            "incident_history_is_deterministically_ordered": true,
+            "export_complete_exact_once": true,
+            "aggregate_parity": true,
+            "bulk_update_touched_exact_matching_scope": true,
+            "python_page_peak_bytes_recorded": true
+          },
+          "all_checks_pass": true
+        }
+      ]
+    }
+  }
+}

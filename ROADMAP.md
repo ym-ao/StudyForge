@@ -1,4 +1,11 @@
-## Current focus — V3.2 Batch 42.76
+## Current focus — V3.2 Batch 42.77
+
+- Prepare the V3.9 broad regression checkpoint: preserve and run the full migration/backup, Room, Study/Exam/history, question-format, Study Log, accessibility, lint, JVM, APK and Android 15 connected-test gates on this exact cumulative source.
+- Added a CI-wired V3.9 readiness guard and machine-readable host benchmark/evidence artifact capture.
+- Prior Batch 42.76 Actions run 52509671994 passed lint, cached JVM task, 116/116 Android 15 connected tests, debug APK and signed release APK builds. Its checked-out commit is recorded, but ZIP-to-commit byte identity and signing certificate continuity remain unverified.
+- Host Python/SQLite 10k/50k results do not certify Android performance. A deterministic Android Room 10k/50k instrumentation benchmark now records query p50/p95, export parity, SQLite page metadata and process PSS; its exact-run JSON remains pending. Compose frame/jank profiling is still a separate open gate.
+- **V3.9 status: PREPARED — exact-source CI evidence pending.** Do not claim acceptance until the Batch 42.77 workflow is inspected. V3.10 remains physical-device acceptance.
+
 
 - Inspected the supplied Android 15 connected-test XML with the repository report inspector: **116 unique cases, 116 passed, 0 failed/errors/skipped/conflicts**, 0 duplicate records and 0 XML parse errors.
 - Category totals: Room/database 44/44; Compose question formats/Study 71/71; Study Log/navigation 1/1. Required real JSON backup-file round-trip, advanced Room reopen, editor/version and Exam-history coverage are present. All four Image Occlusion workspace/practice/render/submit tests passed.
