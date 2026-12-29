@@ -1,3 +1,11 @@
+## V3.2 Batch 42.76 — V3.5 integration closeout evidence (2026-12-29)
+
+- Inspected `StudyForge-android-connected-test-reports.zip` with the repository's report inspector: 116 records / 116 unique cases; 116 passed; 0 failed, errors, skipped, conflicts, duplicates or parse errors.
+- XML timestamp: 2026-12-29T10:08:46; Android 15 emulator. Breakdown: Room/database 44/44; Compose question formats/Study 71/71; Study Log/navigation 1/1.
+- Verified presence of the real JSON backup-file round-trip, advanced payload Room reopen, editor/version reopen, Exam-history snapshot round-trip and Image Occlusion submission/per-region feedback tests.
+- Recorded artifact SHA-256 and evidence limitations. The XML does not establish exact source commit identity or the other full-workflow gates. Added `verify_v35_integration_completion.py` and wired it into CI.
+- No production Kotlin changes. Overall V3.5 acceptance remains conditional on exact-commit, JVM/lint/APK/benchmark and signing evidence; V3.9/V3.10 remain distinct.
+
 ## V3.2 Batch 42.75 — V3.5 integration preparation (2026-12-29)
 Added `tools/inspect_v35_android_test_reports.py` to inspect connected-test JUnit XML from a ZIP, directory or single XML. It deduplicates by class/test identity, reports duplicate and mixed retry outcomes, and lists every failure/error. Added CI-wired `verify_v35_report_inspector.py` (8/8) and documented the report command and interpretation in `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`. Synthetic ZIP tests passed for duplicate deduplication, failure retention and mixed-outcome conflict detection. Selected V3.5 readiness, backup, bounded-query, history, Image Occlusion, release-integrity and Python compile checks passed. CI inventory now has 203 unique Python commands; a complete local sweep is not claimed due execution limits. Android Gradle/Kotlin/JUnit/Room/Compose/lint/APK/emulator checks remain pending exact-source GitHub Actions; no production behavior or protected version/schema/FSRS/signing/offline-first/original-plan invariant changed.
 

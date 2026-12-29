@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.75"
+BATCH = "V3.2 Batch 42.76"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -271,7 +271,10 @@ check("Batch 42.75 report inspector accepts CI ZIPs and extracted directories", 
 check("Batch 42.75 report inspector guard is wired into CI", "python3 tools/verify_v35_report_inspector.py" in workflow_text)
 check("Batch 42.75 handoff requires exact-run XML inspection", "inspect_v35_android_test_reports.py StudyForge-android-connected-test-reports.zip" in handoff)
 check("Batch 42.75 evidence checklist documents deduplicated retry conflicts", "mixed retry outcomes" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
-check("Batch 42.75 CI inventory is 203 unique commands", "203 unique commands" in handoff and "203 unique Python commands" in build)
+check("Batch 42.75 CI inventory is 203 unique commands", "204 unique Python commands" in handoff and "204 unique commands" in build)
+
+check("Batch 42.76 records 116/116 connected-test evidence", "Deduplicated unique cases" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text() and "116 passed" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
+check("Batch 42.76 does not infer overall V3.5 acceptance from connected tests", "Overall V3.5 acceptance remains conditional" in (ROOT / "docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md").read_text())
 
 for label, ok in checks:
     print(f"{'PASS' if ok else 'FAIL'}: {label}")

@@ -1,8 +1,10 @@
-## Current focus — V3.2 Batch 42.75
+## Current focus — V3.2 Batch 42.76
 
-- V3.5 integration preparation adds a deduplicating JUnit XML inspector and CI source guard so the exact Android connected-test artifact can be audited without counting duplicate retries as separate tests or silently treating mixed outcomes as passes.
-- Run GitHub Actions on the exact Batch 42.75 ZIP. Collect source ZIP SHA-256, commit SHA, workflow run ID, static/JVM/lint results, Room/Compose XML counts, APK artifacts and benchmark output in `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`.
-- No Android/phone acceptance is claimed locally. V3.9 remains the later Android regression checkpoint; physical-device acceptance remains V3.10.
+- Inspected the supplied Android 15 connected-test XML with the repository report inspector: **116 unique cases, 116 passed, 0 failed/errors/skipped/conflicts**, 0 duplicate records and 0 XML parse errors.
+- Category totals: Room/database 44/44; Compose question formats/Study 71/71; Study Log/navigation 1/1. Required real JSON backup-file round-trip, advanced Room reopen, editor/version and Exam-history coverage are present. All four Image Occlusion workspace/practice/render/submit tests passed.
+- Added a V3.5 evidence record with the report timestamp, device, category totals, artifact SHA-256 and explicit evidence boundaries. Added a CI-wired evidence-alignment source guard.
+- Overall V3.5 acceptance remains conditional: the supplied XML does not establish exact commit/archive identity or provide the full Actions log, JVM XML, lint report, APK artifacts, benchmark output or signing-certificate continuity. Do not infer those gates from connected tests.
+- V3.9 remains the later Android regression checkpoint; V3.10 remains physical-device acceptance.
 
 ## Current focus — V3.2 Batch 42.74
 

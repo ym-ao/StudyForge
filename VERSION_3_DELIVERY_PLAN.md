@@ -1,3 +1,7 @@
+## V3.2 Batch 42.76 — V3.5 integration closeout evidence (2026-12-29)
+
+Recorded the supplied Android 15 connected-test report: 116/116 unique cases passed, no failures/errors/skips/conflicts, with 44 Room/database, 71 Compose question-format/Study and one Study Log case. Added exact report metadata, SHA-256, required coverage checks and explicit evidence boundaries to the V3.5 evidence document. Added a CI-wired closeout source guard. Full workflow/commit identity and release-signing evidence remain conditional; no production behavior or protected version/schema/scheduling/signing invariant changed.
+
 ## V3.2 Batch 42.75 — V3.5 integration preparation (2026-12-29)
 
 Added a reusable JUnit XML report inspector for the exact connected-test artifact ZIP, extracted report directories and individual XML files. The inspector deduplicates by `(classname, test name)`, preserves failures, exposes mixed retry outcomes as conflicts, and reports malformed/no-test inputs. Added an 8/8 CI-wired source guard and expanded the V3.5 evidence checklist with the invocation and interpretation rules. No production behavior, persistence, scheduling or protected release identity changed. Exact-source GitHub Actions Android gates remain pending.

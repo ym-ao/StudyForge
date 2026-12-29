@@ -3,13 +3,13 @@
 **Current source version:** 2.1.24
 **Android versionCode:** 28
 
-**Current source development is V3.2 Batch 42.75 (2026-12-29).** This batch adds V3.5 connected-test report-inspection tooling and CI guardrails. No production runtime behavior changed. Exact Batch 42.75 GitHub Actions execution remains required; V3.5 is not yet accepted.
+**Current source development is V3.2 Batch 42.76 (2026-12-29).** This batch records the supplied Android 15 connected-test report (116/116 unique cases passed), adds an evidence-alignment source guard, and strengthens the V3.5 closeout record. Overall V3.5 acceptance remains conditional on exact-commit and remaining workflow evidence.
 
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  
 **Working style:** Develop in staged releases, with each ZIP containing the source and updated project records.
 
-> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.75; V3.5 report inspection now deduplicates XML test identities and exposes conflicting retries/failures. Exact-source Android CI remains pending; V3.9 is the later regression checkpoint and V3.10 is physical-device acceptance.
+> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.76; the supplied Android 15 connected-test XML contains 116/116 passing unique cases. Full workflow/commit/signing evidence remains to be attached; V3.9 is the later regression checkpoint and V3.10 is physical-device acceptance.
 
 ## Product vision
 

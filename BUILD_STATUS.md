@@ -1,12 +1,15 @@
-# Build and verification status — V3.2 Batch 42.75 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.76 (2026-12-29)
 
-## Batch 42.75 verification
+## Batch 42.76 verification
 
-- V3.5 report-inspector source guard: **8/8 passed**.
-- Synthetic report tests passed: repeated XML test cases deduplicate without losing failures; mixed pass/fail retry records are surfaced as conflicts, not passes.
-- Selected integration guards passed: V3.5 checkpoint readiness **22/22**; backup-file round-trip acceptance **35/35**; backup snapshot scalability **13/13**; bounded ID queries **15/15**; remaining full-scan budget **24/24**; Exam history parity **33/33**; version snapshot semantic completeness **15/15**; release/source integrity passed; Python `compileall` passed.
-- CI verifier inventory is now **203 unique Python commands** (202 prior commands plus the new report-inspector guard). The full 203-command local sweep is not claimed: earlier broad local sweeps exceeded the execution limit. The V3.0 host SQLite scalability benchmark also completed at both 10k and 50k questions with all 18 checks passing at each size; measurements are host-only and are not Android Room/device performance evidence.
-- Android Gradle/Kotlin/KSP, lint, JVM suite, Room/Compose connected instrumentation, APK assembly and emulator tests were not run locally because Gradle, Android SDK and ADB are unavailable. Exact Batch 42.75 GitHub Actions evidence is pending. No physical-device testing was performed.
+- Supplied Android 15 connected-test report inspected with the repository's deduplicating report inspector: **116 unique cases, 116 passed, 0 failed, 0 errors, 0 skipped, 0 conflicts**, 0 duplicate records and 0 XML parse errors.
+- Category breakdown: Room/database **44/44**; Compose question formats/Study **71/71**; Study Log/navigation **1/1**.
+- Required real JSON backup-file round-trip, advanced payload Room reopen, editor/version reopen, Exam-history snapshot round-trip and Image Occlusion submission/per-region feedback tests are present and passed.
+- Report timestamp: `2026-12-29T10:08:46`; device `emulator-5554 - 15`. Artifact SHA-256: `9e4a1ffcea987e718fd3fcb21ddc7c9bd16c4c8bde930fad19ab66818b1d8954`.
+- Added `tools/verify_v35_integration_completion.py` and wired it into CI. This guards evidence completeness and prevents connected-test evidence from being mistaken for full-workflow acceptance.
+- **Not independently verified from supplied artifacts:** exact Git commit/source ZIP relationship; full workflow log/run ID; complete static-stage run; JVM test XML; lint report; APK artifacts; benchmark output; signing-certificate continuity. No claims are made for these gates.
+- CI Python verifier inventory after adding the Batch 42.76 evidence guard: **204 unique commands**; inventory guard passed 4/4. This is an inventory result, not a completed 204-command local execution sweep.
+- V3.5 connected-test gate is satisfied; overall V3.5 acceptance remains conditional. No local Android Gradle/Kotlin build is claimed. No physical-device testing is claimed; V3.10 remains the physical-device checkpoint.
 - Protected app 2.1.24/code 28, Room 17, backup schema 15, signing/package identity, FSRS/scheduling, offline-first behavior and original plan checksum remain unchanged.
 
 ## Batch 42.74 source and CI status

@@ -1,3 +1,10 @@
+## V3.2 Batch 42.76 — V3.5 integration closeout evidence (2026-12-29)
+
+- Inspected the supplied Android 15 connected-test XML using `tools/inspect_v35_android_test_reports.py`: 116 XML records, 116 unique cases, 116 passed, 0 failed/errors/skipped/conflicts, 0 duplicates and 0 parse errors.
+- Coverage in the artifact: Room/database 44/44; Compose question formats/Study 71/71; Study Log/navigation 1/1. The required real JSON backup-file round-trip, advanced payload Room reopen, editor/version reopen, Exam-history snapshot round-trip and Image Occlusion submit/per-region feedback tests are present and passed.
+- Added the run-specific connected-test evidence and artifact SHA-256 to `docs/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`; added `tools/verify_v35_integration_completion.py` and wired it into CI.
+- This report does not prove exact source commit identity or the full Actions workflow's static/JVM/lint/APK/benchmark/signing gates. Overall V3.5 acceptance remains conditional on those artifacts. No production Kotlin behavior changed.
+
 ## V3.2 Batch 42.75 — V3.5 integration preparation (2026-12-29)
 
 - Added a reusable connected-test JUnit XML inspector for CI artifact ZIPs, extracted directories and individual XML files. It deduplicates `(classname, test name)` identities, surfaces mixed outcomes as conflicts, and prints all failures/errors.
