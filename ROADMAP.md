@@ -1,8 +1,8 @@
-## Current focus — V3.2 Batch 42.73
+## Current focus — V3.2 Batch 42.74
 
-- Batch 42.72 CI passed source gates, Kotlin compilation, lint, JVM tests and both debug APK assemblies; Android 15 connected tests were 115/116.
-- The sole failure was the Image Occlusion Practice menu interaction. Source comparison found the Compose test helper omitted the production `Column(Modifier.fillMaxSize())` host, so the test's root layout differed from the actual app and could allow full-size content to intercept the options-row pointer tap.
-- Batch 42.73 applies the production-equivalent parent layout to both direct StudyScreen instrumentation mounts, adds a source guard, and retains all interaction/grading assertions. Next: run exact Batch 42.73 CI and inspect the connected-test XML. Physical-device acceptance remains V3.10.
+- Batch 42.73 CI passed source gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly; Android 15 connected tests were 115/116.
+- The current workflow log shows the Image Occlusion Practice test passed the Study Options interaction and answer entry, but semantics `performClick()` on Check labels did not produce feedback. The separate report ZIP is stale relative to the workflow log and is not accepted as this run's XML evidence.
+- Batch 42.74 scrolls the submit Button into view and dispatches a real pointer tap, retaining strict per-region feedback assertions. Run the exact Batch 42.74 source through GitHub Actions and inspect the matching XML artifact. Physical-device acceptance remains V3.10.
 
 ## Current focus — V3.2 Batch 42.68
 

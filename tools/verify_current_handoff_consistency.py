@@ -5,7 +5,7 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.73"
+BATCH = "V3.2 Batch 42.74"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -93,7 +93,7 @@ check("Batch 42.61 historical trigger checkpoint remains documented and current 
 check("Batch 42.56 optional-content retry test waits for the asynchronous failure notice", 'waitUntil(timeoutMillis = 10_000L)' in ui_test_source and 'Some additional question content could not be loaded.' in ui_test_source and 'onNodeWithTag("study-question-content-retry").assertExists()' in ui_test_source)
 
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)
-check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.performClick()' in ui_test_source)
+check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.assertHasClickAction()' in ui_test_source and 'checkLabelsButton.performTouchInput { click() }' in ui_test_source)
 
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
 check("development log heading identifies current batch", log.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-29)" in log.splitlines()[0])

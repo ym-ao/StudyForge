@@ -1,28 +1,29 @@
-## Current handoff — V3.2 Batch 42.73 (2026-12-29)
+## Current handoff — V3.2 Batch 42.74 (2026-12-29)
 
-**Current source ZIP:** V3.2 Batch 42.73 — StudyScreen Compose Test Host Layout Fix (`StudyForge-V3.2-Batch-42.73-StudyScreen-Test-Host-Layout-Fix.zip`)
+**Current source ZIP:** V3.2 Batch 42.74 — Image Occlusion Submit Pointer-Tap Fix (`StudyForge-V3.2-Batch-42.74-Image-Occlusion-Submit-Pointer-Tap-Fix.zip`)
 
-### Batch 42.72 CI result and Batch 42.73 correction
-- The exact Batch 42.72 source passed the preceding Python/static gates, Kotlin compilation, lint, JVM unit tests, debug APK assembly and debug AndroidTest APK assembly. Android 15 then ran 116 connected tests: **115 passed, 1 failed**.
-- Sole failure: `StudyQuestionFormatRenderingTest.imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timing out while waiting for the Study options trigger to become Expanded. The trigger was present with click semantics but remained `Collapsed`; popup and Practice-item stages were never reached. The connected-test report artifact was uploaded by workflow run `52482826389` (artifact `18127459461`).
-- Root cause from source comparison: production `StudyForgeApp` hosts `StudyScreen` inside `Column(Modifier.fillMaxSize())`, but the instrumentation helper mounted it directly at the Compose root. `StudyScreen` emits its options row and full-size content as sibling layout nodes, so the test host did not reproduce production parent layout and could allow the later content to intercept pointer input. The separate direct Numerical Practice test had the same host mismatch.
-- Batch 42.73 wraps both direct StudyScreen instrumentation mounts in the production-equivalent parent Column and adds a CI source guard. It keeps the pointer-tap, Expanded-state, popup, actionable Practice item, Practice notice, answer-entry and per-region grading assertions intact. No production UI, persistence, scheduling or grading behavior is altered.
+### Batch 42.73 CI result and Batch 42.74 correction
+- The exact Batch 42.73 workflow completed static source gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly, then ran 116 Android 15 connected tests: **115 passed, 1 failed**. The current workflow log's failure is `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`: the test populated both region fields, attempted submission with `performClick()`, but the post-submit semantics still showed editable fields and the `Check labels` button instead of feedback.
+- The supplied `StudyForge-android-connected-test-reports.zip` does **not** match this workflow log: its XML timestamp is 08:43:03Z and its logcat is around 08:42Z, while the workflow in `StudyForge-full-log.txt` began at 08:55:19Z and connected tests ran around 09:00Z. Its earlier failure at the Study Options trigger is stale evidence for a previous run; use the current workflow log as the Batch 42.73 result.
+- Batch 42.73's production-equivalent parent Column change did move the test beyond the earlier Study Options checkpoint in the current workflow log. The earlier diagnosis that root-level sibling overlap explained the full failure was incomplete and is not treated as a confirmed production defect.
+- Batch 42.74 updates the Image Occlusion test to scroll the actual Check labels Button into the visible review viewport, assert its click action and enabled state, then dispatch a real pointer tap. It preserves strict feedback-count, per-region answer and button-removal assertions. The CI source verifier now guards this scroll-then-pointer interaction.
+- This is a test interaction/visibility correction; no production grading, answer persistence, queue, Room, backup, FSRS/scheduling, app version, package/signing or original plan content is changed.
 
 ### Latest source changes
 - Added a separate `Image Occlusion` destination in the app navigation, distinct from Review and Numerical Practice.
 - Added a dedicated workspace with All/Ready/Drafts grouping, prompt/topic/tag search, subject/chapter filters, region counts, bounded question/image-block loading and retry, diagram previews, card-to-editor routing, and create-card routing. `Start Image Occlusion practice` enters the existing Study queue in Practice mode with a type-only filter and a return-to-workspace action.
 - New cards open the existing Question Editor with `Image Occlusion` preselected. Existing cards open the same editor with their stored data and rich content blocks.
 - No new persistence model or review engine: preserve existing Image Occlusion payloads, embedded image blocks, region validation, overlap behavior, grading, exam history, JSON backup, and existing Study/FSRS scheduling.
-- Batch 42.68 instrumentation compile blocker (`Unresolved reference: click` in `StudyQuestionFormatRenderingTest.kt`) addressed by importing `androidx.compose.ui.test.click` for the existing pointer-tap test.
-- Batch 42.73 makes both direct StudyScreen instrumentation mounts use the production full-size parent Column; the Study options pointer-tap and full Image Occlusion grading assertions remain enabled.
+- Batch 42.68 instrumentation compile blocker (`Unresolved reference: click` in `StudyQuestionFormatRenderingTest.kt`) remains repaired by importing `androidx.compose.ui.test.click`.
+- Batch 42.73 aligns both direct StudyScreen instrumentation mounts with the production full-size parent Column. The current Batch 42.73 workflow log progressed beyond the Study Options interaction, populated both Image Occlusion answer fields, and exposed the remaining submit interaction failure.
 
-### Local verification summary
-- Batch 42.73 local source checks: Image Occlusion core **31/31**, per-region feedback **21/21**, geometry **11/11**, workspace **25/25**, Study format rendering **57/57**, canonical routing **9/9**, backup schema compatibility **30/30**, handoff consistency **168/168**, CI command inventory **4/4 (202 unique commands)**, CI verification architecture **9/9**, and Python `compileall` passed. SHA manifest and ZIP integrity are checked during packaging. These are static/source checks, not Android/Kotlin or emulator evidence.
-- These source checks do not substitute for Android/Kotlin compilation or connected-test execution. No Gradle wrapper, installed Gradle executable or Android SDK is available in this local environment.
-- The full 202-command local verifier sweep was attempted but exceeded the environment time limit at verifier 25; the first 24 passed. Do not describe the full local sweep as passed. The exact Batch 42.72 GitHub Actions run did pass its static gates.
+### Batch 42.74 local verification summary
+- Study format rendering: **58/58**; Image Occlusion core: **31/31**; per-region feedback: **21/21**; geometry: **11/11**; workspace: **25/25**; canonical routing: **9/9**; backup compatibility: **30/30**; handoff consistency: **168/168**; CI Python command inventory: **4/4 (202 unique commands)**; CI architecture: **9/9**; Python `compileall`: passed.
+- These are source/static checks only. No local Gradle/Kotlin compilation, APK assembly, JVM/Room execution, emulator or physical-device verification is claimed. The exact Batch 42.74 GitHub Actions run must validate the pointer-tap interaction and all connected tests.
+- The full 202-command local verifier sweep is not claimed; the earlier attempt exceeded the environment time limit. CI inventory and architecture checks pass, and the previous exact Batch 42.73 CI passed the static gates.
 
 ### Required next verification
-Run GitHub Actions on the exact Batch 42.73 ZIP. Confirm Android test Kotlin compilation and all 116 connected tests, especially `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`. Do not claim runtime closure until the XML report confirms it. Physical-device acceptance remains deferred to V3.10. Protected app version 2.1.24/versionCode 28, Room schema 17, backup schema 15, signing identity, original plan checksum and FSRS/scheduling invariants remain unchanged.
+Run GitHub Actions on the exact Batch 42.74 ZIP. Confirm Android test Kotlin compilation, APK assembly and all 116 connected tests, especially `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`. Inspect the connected-test XML artifact from that same workflow run; do not reuse the stale Batch 42.73 report ZIP. Physical-device acceptance remains deferred to V3.10. Protected app version 2.1.24/versionCode 28, Room schema 17, backup schema 15, signing identity, original plan checksum and FSRS/scheduling invariants remain unchanged.
 
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 

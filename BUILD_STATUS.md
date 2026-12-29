@@ -1,4 +1,14 @@
-# Build and verification status — V3.2 Batch 42.73 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.74 (2026-12-29)
+
+## Batch 42.74 source and CI status
+
+- Batch 42.73 GitHub Actions: Python/static source gates passed; Kotlin/test compilation, lint, JVM tests and debug APK assembly passed; Android 15 connected tests: **115/116**.
+- Sole failure in the current workflow log: `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`. The test entered `Wrong label` and `Cell membrane`; after the semantics `performClick()` attempt, the button and editable fields remained visible and feedback did not appear.
+- The separately uploaded `StudyForge-android-connected-test-reports.zip` is from an earlier run (XML timestamp 08:43:03Z); the current workflow log starts 08:55:19Z. Do not use that stale XML/logcat as Batch 42.73 evidence.
+- Batch 42.74 changes the test to `performScrollTo()` followed by a real pointer tap on the enabled Check labels Button, retaining feedback and region-level assertions. `verify_study_format_rendering.py`: **58/58** locally.
+- Local Android Gradle/Kotlin/emulator execution is unavailable. Batch 42.74 compilation, APK assembly and connected-test results are pending its exact GitHub Actions run. Physical-device acceptance remains deferred to V3.10.
+
+## Historical Batch 42.72 and Batch 42.73 records
 
 - Batch 42.72 exact CI evidence: source/static gates passed; `:app:lintDebug`, `:app:testDebugUnitTest`, Kotlin compilation, `:app:assembleDebug` and `:app:assembleDebugAndroidTest` passed. Android 15 started 116 connected tests and completed 115 pass / 1 fail.
 - Sole connected-test failure: `imageOcclusionPracticeSubmitsLabelsAndShowsPerRegionFeedback`, timeout at `study-options trigger expanded state`; the semantics snapshot still showed `Collapsed`. Report artifact: workflow `52482826389`, artifact `18127459461`.
@@ -6,6 +16,8 @@
 - Batch 42.73 local source checks: Image Occlusion core **31/31**, per-region feedback **21/21**, geometry **11/11**, workspace **25/25**, Study format rendering **57/57**, canonical routing **9/9**, backup schema compatibility **30/30**, handoff consistency **168/168**, CI inventory **4/4 (202 unique commands)**, CI architecture **9/9**, and Python `compileall` passed.
 - Local Gradle/Android execution is unavailable in this environment. Batch 42.73 Android-test Kotlin compilation, APK assembly and connected-test results are **pending**; do not treat the source-level host correction as runtime closure.
 - A full local attempt to execute all 202 CI Python verifiers exceeded the available command time limit at verifier 25 (`verify_v32_backup_restore_scoped_relationship_ids.py`); the first 24 completed and passed. The inventory/architecture guards passed, but a full local 202-command sweep is **not claimed**. Batch 42.72 GitHub Actions had already passed the CI static gates for its exact source.
+
+## Historical Image Occlusion workspace implementation baseline
 
 - Added a first-class `Image Occlusion` app destination (separate from Review and Numerical Practice) with a dedicated full-screen workspace.
 - Workspace supports loading the existing Image Occlusion question records, search across prompt/subject/chapter/topic/tags, subject and chapter filters, Draft/Ready grouping, region-count summaries, retry on bounded-load failure, and direct open/edit routing.

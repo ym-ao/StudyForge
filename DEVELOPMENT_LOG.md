@@ -1,3 +1,11 @@
+## V3.2 Batch 42.74 — scroll to and pointer-tap Image Occlusion submit (2026-12-29)
+
+- Inspected the Batch 42.73 workflow log and the separately uploaded connected-test report ZIP. The workflow log is the authoritative run evidence: it completed 116 Android 15 tests with 115 passing and one Image Occlusion Practice failure after both fields were populated; the Check labels button remained visible and feedback did not appear after `performClick()`.
+- The report ZIP is stale relative to that workflow: its XML timestamp is 08:43:03Z and logcat timestamps are around 08:42Z, while the supplied workflow began at 08:55:19Z and ran connected tests around 09:00Z. Its older Study Options trigger failure is not attributed to Batch 42.73.
+- The Batch 42.73 parent-Column test-host correction advanced the test beyond the earlier Study Options checkpoint, so the earlier root-layout explanation was incomplete. No production UI/grading defect is established by this evidence.
+- Batch 42.74 updates the test to assert the Check labels Button has click action and is enabled, scrolls it into the visible review viewport, then uses `performTouchInput { click() }`. Existing feedback count, button removal and per-region correctness/incorrect-answer assertions remain strict.
+- `verify_study_format_rendering.py` passes **58/58** locally. Android Gradle/Kotlin/emulator execution is unavailable here; exact Batch 42.74 CI is required. No production, DB/backup schema, FSRS/scheduling, version/signing or original plan changes.
+
 ## V3.2 Batch 42.73 — align Compose test host with production layout (2026-12-29)
 
 - Inspected the Batch 42.72 connected-test XML and logcat artifact: 115/116 Android 15 tests passed; the only failure was the Image Occlusion Practice Study options trigger remaining Collapsed after a pointer tap.

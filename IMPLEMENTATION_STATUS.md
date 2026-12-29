@@ -1,3 +1,11 @@
+## V3.2 Batch 42.74 — make Image Occlusion submission test user-visible (2026-12-29)
+
+- Batch 42.73 exact CI completed static gates, Kotlin/test compilation, lint, JVM tests and debug APK assembly; Android 15 ran 116 connected tests: 115 passed, 1 failed.
+- The current workflow log shows the Image Occlusion Practice test progressed beyond Study Options and populated both answer fields, but after `performClick()` the rendered semantics still contained editable fields and `Check labels`, with no feedback node. The previous parent-Column diagnosis did not explain this later failure.
+- The uploaded connected-test report ZIP is stale: its XML timestamp is 08:43:03Z, earlier than the workflow log's 08:55:19Z start. Its older Study Options trigger failure is not treated as the Batch 42.73 failure.
+- Batch 42.74 scrolls the Check labels Button into the visible review viewport, asserts clickability/enabled state, and dispatches a real pointer tap. Strict post-submit feedback and per-region assertions remain unchanged; a source-verifier guard protects the interaction.
+- Test-only change. Production grading, queue, persistence, schema, FSRS/scheduling, app version/code, signing and original plan remain unchanged. Exact Batch 42.74 Android CI is required; runtime closure is not claimed.
+
 ## V3.2 Batch 42.73 — StudyScreen Compose test host layout fix (2026-12-29)
 
 - Batch 42.72 CI passed source gates, lint, JVM unit tests, Kotlin compilation and debug app/instrumentation APK assembly. Android 15 ran 116 connected tests: 115 passed and one Image Occlusion Practice interaction test failed at the Study options trigger Expanded-state checkpoint.

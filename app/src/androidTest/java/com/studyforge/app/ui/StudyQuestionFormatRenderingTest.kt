@@ -731,10 +731,16 @@ class StudyQuestionFormatRenderingTest {
         composeRule.waitForIdle()
         firstAnswerField.assertTextContains("Wrong label", substring = true)
         secondAnswerField.assertTextContains("Cell membrane", substring = true)
-        // Target the actual clickable Button node, not its child Text semantics node.
+        // Bring the actual submit Button into the visible scroll viewport (the answer fields
+        // may have opened the IME), then dispatch a real pointer tap. A semantics performClick
+        // can report an action without proving that the learner-visible control was reachable.
         val checkLabelsButton = composeRule.onNodeWithTag("image-occlusion-check-labels")
+        checkLabelsButton.assertHasClickAction()
         checkLabelsButton.assertIsEnabled()
-        checkLabelsButton.performClick()
+        checkLabelsButton.performScrollTo()
+        composeRule.waitForIdle()
+        checkLabelsButton.performTouchInput { click() }
+        composeRule.waitForIdle()
         composeRule.onRoot().printToLog("IMAGE_OCCLUSION_IMMEDIATELY_AFTER_SUBMIT")
         // A merged ancestor can hide descendant test tags. Query the feedback node in the
         // unmerged tree and retain a semantic snapshot if the state transition still times out.

@@ -1,4 +1,10 @@
-# Changelog — current source V3.2 Batch 42.73
+# Changelog — current source V3.2 Batch 42.74
+
+## V3.2 Batch 42.74 — Image Occlusion submit interaction test (2026-12-29)
+
+- Batch 42.73 CI's current workflow log showed the Image Occlusion test reached answer entry but `performClick()` did not move the UI into feedback state. The separately uploaded report ZIP was stale (its XML timestamp predates the workflow).
+- Updated the test to scroll the enabled Check labels Button into view and dispatch a real pointer tap. Kept the strict feedback count, locked-field, submit-button removal and per-region grading assertions.
+- Added a CI source-verifier contract for the scroll-then-pointer interaction. Focused local verifier passes 58/58; exact Android runtime confirmation is pending Batch 42.74 CI. No production behavior changed.
 
 ## V3.2 Batch 42.73 — StudyScreen Compose test host layout fix (2026-12-29)
 
