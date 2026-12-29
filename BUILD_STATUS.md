@@ -1,3 +1,10 @@
+## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
+
+- Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
+- Root cause: `verify_v3_final_acceptance.py` still required `:app:connectedDebugAndroidTest` in workflow YAML. The current workflow delegates this task to `run_v39_connected_tests_and_collect.py`; the stale literal-path assertion rejected the valid workflow → collector → Gradle chain.
+- Fixed the legacy guard and added a V3.9 regression assertion. No production Kotlin, schema, version, package/signing, FSRS/scheduling or original plan changes.
+- The run stopped before Gradle; no new Android connected-test, Room benchmark, APK or signing result is claimed. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
 ## Batch 42.80 — V3.5 evidence-guard path correction
 
 - Inspected the supplied Actions log; checkout commit `43e2491cd51e278435353b69b57d0241cdb8da95`. V3.5 report-inspector guard passed 8/8. V3.5 integration guard failed 11/12 because it looked for historical Batch 42.78 in `PROJECT_PLAN.md`, while the authoritative historical entry is in `VERSION_3_DELIVERY_PLAN.md`.
@@ -5,7 +12,7 @@
 - **No Gradle build results were detected.** The connected-test artifact paths and V3.9 evidence paths contained no files. This run did not execute or verify connected tests, Room benchmarks, lint, JVM tests, debug/release APKs or signing.
 - Local source validation is not Android runtime evidence. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
 
-# Build and verification status — V3.2 Batch 42.80 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.81 (2026-12-29)
 
 ## Batch 42.80 — V3.5 evidence-guard path correction
 

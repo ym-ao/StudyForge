@@ -1,3 +1,10 @@
+## V3.2 Batch 42.81 — legacy V3 acceptance verifier follows collector wiring (2026-12-29)
+
+- Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
+- The legacy `verify_v3_final_acceptance.py` guard incorrectly required `:app:connectedDebugAndroidTest` in workflow YAML. The current emulator step invokes `tools/run_v39_connected_tests_and_collect.py`, which runs the Gradle task and collects the Room JSON. The old guard therefore rejected a valid workflow-to-collector-to-Gradle chain.
+- Batch 42.81 updates the legacy guard and adds a V3.9 regression assertion. The workflow stopped before Gradle, so no Android runtime, Room metrics, APK or signing result is claimed.
+- V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
 ## V3.2 Batch 42.80 — V3.5 evidence-guard path correction (2026-12-29)
 
 - Corrected `verify_v35_integration_completion.py` to check Batch 42.78 in the handoff and the historical Batch 42.79 heading in this chronological delivery plan, not `PROJECT_PLAN.md`.

@@ -10,6 +10,8 @@ def check(name: str, condition: bool) -> None:
 app_gradle = (ROOT / "app/build.gradle.kts").read_text()
 db = (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text()
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
+collector_path = ROOT / "tools/run_v39_connected_tests_and_collect.py"
+collector = collector_path.read_text() if collector_path.is_file() else ""
 runbook = (ROOT / "docs/reference/V3_FINAL_ACCEPTANCE_RUNBOOK.md").read_text()
 plan = ROOT / "StudyForge_Plan.txt"
 
@@ -19,7 +21,8 @@ check("16->17 migration is registered", "MIGRATION_16_17" in db and "Migration(1
 check("no destructive migration fallback", "fallbackToDestructiveMigration" not in db)
 backup_source = (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text()
 check("backup schema remains 15", '.put("schemaVersion", 15)' in backup_source and "schemaVersion in 1..15" in backup_source)
-check("CI includes Android lint, JUnit and emulator instrumentation", all(token in workflow for token in (":app:lintDebug", ":app:testDebugUnitTest", ":app:connectedDebugAndroidTest")))
+check("CI includes Android lint and JVM unit-test gates directly", all(token in workflow for token in (":app:lintDebug", ":app:testDebugUnitTest")))
+check("CI routes emulator instrumentation through the V3.9 collector to Gradle", "script: python3 tools/run_v39_connected_tests_and_collect.py" in workflow and ":app:connectedDebugAndroidTest" in collector)
 check("CI includes all current V3.0 readiness gates", all(f"verify_v3_batch{i}_readiness.py" in workflow for i in range(2, 9)))
 check("CI includes 10k/50k synthetic benchmark", "benchmark_v3_scalability.py" in workflow)
 check("final Android acceptance runbook exists", "Physical-device acceptance" in runbook and "populated" in runbook)

@@ -3,13 +3,13 @@
 **Current source version:** 2.1.24
 **Android versionCode:** 28
 
-**Current source development is V3.2 Batch 42.80 (2026-12-29).** This batch fixes the V3.9 CI report collector after run 52516832348 completed 117/117 Android 15 connected tests but failed in a multiline shell block while copying the Android Room benchmark JSON. V3.9 remains open: run 52526328845 stopped before Gradle on a stale V2 source-verifier assertion; the subsequent supplied run stopped before Gradle on a V3.5 evidence-guard history-path mismatch. Batch 42.80 fixes the latter. Exact-source CI and inspected 10k/50k Room metrics plus APK/release evidence remain pending.
+**Current source development is V3.2 Batch 42.81 (2026-12-29).** Batch 42.81 fixes a stale legacy V3 acceptance verifier that expected the connected-test Gradle task directly in workflow YAML, although the current workflow invokes the V3.9 collector, which runs that task. The supplied run 52534457533 stopped before Gradle; V3.9 Android Room metrics, connected-test evidence, APKs and signing continuity remain pending a clean exact-source rerun.
 
 **Plan status:** Living plan; original blueprint preserved in `StudyForge_Plan.txt`  
 **Platform:** Android (Kotlin + Jetpack Compose)  
 **Working style:** Develop in staged releases, with each ZIP containing the source and updated project records.
 
-> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.80. V3.9 Actions run 52516832348 checked out commit 4d78c88bc3307bfd5a593824973067e26062ff86, passed lint, cached JVM task and 117/117 Android 15 connected tests, but failed while collecting the Room benchmark JSON. Standalone debug/release APK and signing steps did not run. Exact ZIP-to-commit identity, Android Room measurements and trusted signing-certificate continuity remain open; V3.10 is physical-device acceptance.
+> **Current source status:** StudyForge 2.1.24 / versionCode 28, Room schema 17, JSON backup schema 15. Current source is V3.2 Batch 42.81. Actions run 52534457533 checked out `503f13c59babbeb67508de534e127871a0ccad50`; V3.5 and V3.9 source guards passed, then a stale legacy V3 acceptance verifier stopped the run before Gradle. Batch 42.81 updates the guard to follow workflow → collector → Gradle instrumentation wiring. V3.9 remains open; V3.10 is physical-device acceptance.
 
 ## Product vision
 

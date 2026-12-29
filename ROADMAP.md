@@ -1,17 +1,8 @@
-## Current focus — V3.2 Batch 42.80
+## Current focus — V3.2 Batch 42.81
 
-- V3.9 run 52516832348 checked out commit `4d78c88bc3307bfd5a593824973067e26062ff86`; source guards passed 27/27, lint passed, JVM task passed from cache, and Android 15 connected tests completed 117/117 with zero skips/failures.
-- The run failed after instrumentation because the emulator runner split a multiline shell `if/then/else/fi` report-collection block into separate commands. The Room JSON was not confirmed in the uploaded evidence artifact; no Android performance values are accepted from this run.
-- Batch 42.78 moved connected-test execution into a single Python collector; Batch 42.79 repaired the legacy source-integrity gate. The supplied follow-up Actions run then exposed a stale V3.5 evidence-guard path: Batch 42.80 makes the guard read historical batch headings from VERSION_3_DELIVERY_PLAN.md. The run stopped before Gradle execution.
-- Host Python/SQLite results do not certify Android performance. Compose frame/jank profiling and trusted signing-fingerprint continuity remain separate open gates. V3.10 remains physical-device acceptance.
-- **V3.9 status: OPEN — run 52516832348 passed 117/117 connected tests but failed report collection; subsequent runs stopped in static source guards before Gradle. Run the exact Batch 42.80 source through GitHub Actions.
-
-
-- Inspected the supplied Android 15 connected-test XML with the repository report inspector: **116 unique cases, 116 passed, 0 failed/errors/skipped/conflicts**, 0 duplicate records and 0 XML parse errors.
-- Category totals: Room/database 44/44; Compose question formats/Study 71/71; Study Log/navigation 1/1. Required real JSON backup-file round-trip, advanced Room reopen, editor/version and Exam-history coverage are present. All four Image Occlusion workspace/practice/render/submit tests passed.
-- Added a V3.5 evidence record with the report timestamp, device, category totals, artifact SHA-256 and explicit evidence boundaries. Added a CI-wired evidence-alignment source guard.
-- Overall V3.5 acceptance remains conditional: the supplied XML does not establish exact commit/archive identity or provide the full Actions log, JVM XML, lint report, APK artifacts, benchmark output or signing-certificate continuity. Do not infer those gates from connected tests.
-- V3.9 remains the later Android regression checkpoint; V3.10 remains physical-device acceptance.
+- Fix the legacy `verify_v3_final_acceptance.py` guard so it validates the workflow → V3.9 collector → Gradle connected-test chain rather than requiring the Gradle task literally in workflow YAML.
+- Latest Actions run 52534457533 passed V3.5 12/12 and V3.9 source guard 29/29, then stopped before Gradle at the stale legacy guard. No fresh Android runtime or APK evidence is available from that run.
+- V3.9 remains OPEN pending exact-source CI, connected-test XML, Android Room 10k/50k metrics, APK/release and signing evidence. V3.10 remains physical-device acceptance.
 
 ## Current focus — V3.2 Batch 42.74
 

@@ -1,9 +1,9 @@
 # V3.9 Android regression and performance checkpoint
 
-**Current source:** V3.2 Batch 42.78 — V3.9 Report Collection Fix (2026-12-29)  
-**Status:** OPEN — 117/117 connected tests passed, but benchmark report collection failed in CI. This is not a V3.9 acceptance declaration.
+**Current source:** V3.2 Batch 42.81 — legacy V3 acceptance guard collector-wiring fix (2026-12-29)  
+**Status:** OPEN — prior run 52516832348 passed 117/117 connected tests but report collection failed; later run 52534457533 stopped before Gradle on a stale legacy V3 acceptance guard. This is not a V3.9 acceptance declaration.
 
-**V3.9 status: OPEN — 117/117 connected tests passed; benchmark report collection failed.**
+**V3.9 status: OPEN — report collection remains unconfirmed; latest run 52534457533 stopped before Gradle because a legacy verifier rejected the collector-based instrumentation wiring.**
 
 ## Purpose
 
@@ -101,3 +101,8 @@ No production Kotlin, persistence schema, scheduler, or UI behavior is changed i
 ## Exit criteria
 
 V3.9 is accepted only after exact-source CI evidence is reconciled, all regression gates pass, any failure is resolved and rerun, the Android/Room 10k/50k report is inspected for both datasets and functional parity, any UI frame/jank follow-up is explicitly tracked, and release signing continuity is checked against a trusted prior fingerprint. Until then, status remains **OPEN — 117/117 connected tests passed; benchmark report collection failed**.
+
+
+## Latest run review — Actions run 52534457533 (Batch 42.81)
+
+The supplied log checked out commit `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 integration passed 12/12 and V3.9 source guard passed 29/29. The workflow then failed in `tools/verify_v3_final_acceptance.py` because it searched workflow YAML for `:app:connectedDebugAndroidTest`, although the current emulator step invokes `tools/run_v39_connected_tests_and_collect.py`, which runs that Gradle task and retrieves the Room JSON via ADB. This is a stale verifier contract, not a connected-test failure. The run stopped before Gradle; its connected-test artifact was empty and its V3.9 evidence artifact contained only two host benchmark files (2,202 bytes). No fresh Android Room metrics, connected-test results, APK outputs or signing evidence are accepted from this run. Batch 42.81 updates the legacy verifier to validate the complete workflow → collector → Gradle chain and adds a regression assertion. See `evidence/V3_9_stale_legacy_verifier_batch_42_81_review.md`.

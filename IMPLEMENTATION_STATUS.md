@@ -1,3 +1,10 @@
+## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
+
+- Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
+- Root cause: `verify_v3_final_acceptance.py` still required `:app:connectedDebugAndroidTest` in workflow YAML. The current workflow delegates this task to `run_v39_connected_tests_and_collect.py`; the stale literal-path assertion rejected the valid workflow → collector → Gradle chain.
+- Fixed the legacy guard and added a V3.9 regression assertion. No production Kotlin, schema, version, package/signing, FSRS/scheduling or original plan changes.
+- The run stopped before Gradle; no new Android connected-test, Room benchmark, APK or signing result is claimed. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
 ## V3.2 Batch 42.80 — correct V3.5 evidence guard history source (2026-12-29)
 
 - The supplied follow-up Actions log showed `verify_v35_integration_completion.py` at 11/12. The failed check searched `PROJECT_PLAN.md` for the Batch 42.78 historical heading, although that heading belongs to `VERSION_3_DELIVERY_PLAN.md`.
@@ -12,7 +19,7 @@
 - Preserved the complete log and review summary under `evidence/`. Connected-test artifact ID `18143661008`; V3.9 evidence artifact ID `18144225077`. Android Room metrics were not confirmed in the uploaded evidence. Standalone debug/release APK and release-signing steps did not run after the shell failure.
 - **V3.9 remains OPEN** pending corrected exact-source CI, inspection of Android Room performance JSON, standalone APK/release gates and trusted signing-fingerprint continuity. V3.10 remains physical-device acceptance.
 
-## V3.2 Batch 42.80 — V3.9 CI verifier compatibility fix (2026-12-29)
+## V3.2 Batch 42.79 — V3.9 CI verifier compatibility fix (2026-12-29)
 
 - Inspected the Batch 42.78 Actions run `52526328845`. The workflow stopped in `tools/verify_v2_source_integrity.py:134`: an outdated assertion expected `connectedDebugAndroidTest` in workflow YAML even though the task had moved into `tools/run_v39_connected_tests_and_collect.py`.
 - Updated the legacy verifier to validate both required wiring edges: the emulator workflow must invoke the Python collector as a single command, and the collector must invoke Gradle `:app:connectedDebugAndroidTest` and retrieve `v39-android-room-performance.json` through ADB.

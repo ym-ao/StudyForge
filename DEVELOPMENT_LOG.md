@@ -1,4 +1,11 @@
-## V3.2 Batch 42.80 — V3.5 evidence-guard path correction (2026-12-29)
+## V3.2 Batch 42.81 — legacy CI verifier follows V3.9 collector (2026-12-29)
+
+- Actions run `52534457533` checked out `503f13c59babbeb67508de534e127871a0ccad50`. V3.5 source guard passed 12/12 and V3.9 source guard passed 29/29.
+- Root cause: `verify_v3_final_acceptance.py` still required `:app:connectedDebugAndroidTest` in workflow YAML. The current workflow delegates this task to `run_v39_connected_tests_and_collect.py`; the stale literal-path assertion rejected the valid workflow → collector → Gradle chain.
+- Fixed the legacy guard and added a V3.9 regression assertion. No production Kotlin, schema, version, package/signing, FSRS/scheduling or original plan changes.
+- The run stopped before Gradle; no new Android connected-test, Room benchmark, APK or signing result is claimed. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
+
+## V3.2 Batch 42.81 — V3.5 evidence-guard path correction (2026-12-29)
 
 - Inspected the newly supplied `StudyForge-full-log.txt`. Actions checked out commit `43e2491cd51e278435353b69b57d0241cdb8da95`. `verify_v35_report_inspector.py` passed 8/8; `verify_v35_integration_completion.py` failed 11/12 because its historical Batch 42.78 assertion read `PROJECT_PLAN.md` instead of `VERSION_3_DELIVERY_PLAN.md`.
 - Corrected the guard to read the authoritative chronological delivery plan and require both Batch 42.78 and 42.79 history entries, while preserving the Batch 42.76 handoff/evidence checks. Added a confirmed regression-prevention entry to `COMMON_BUGS.md`.

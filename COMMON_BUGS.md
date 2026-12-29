@@ -1,3 +1,10 @@
+### 2026-12-29 — legacy V3 acceptance guard rejected collector-based instrumentation wiring (Batch 42.81)
+- **Symptom:** Actions run `52534457533`, checkout `503f13c59babbeb67508de534e127871a0ccad50`, failed `verify_v3_final_acceptance.py` at “CI includes Android lint, JUnit and emulator instrumentation” (10/11).
+- **Confirmed cause:** the old guard required `:app:connectedDebugAndroidTest` to appear literally in workflow YAML. The current workflow delegates that Gradle task to `tools/run_v39_connected_tests_and_collect.py`; the workflow-to-collector-to-Gradle chain is valid.
+- **Correction:** make the legacy guard validate lint/JUnit in workflow YAML and connected instrumentation in the referenced collector. Add a V3.9 regression assertion for this exact contract.
+- **Prevention:** when CI moves a task behind a helper/collector, update every legacy verifier to validate the complete invocation chain, not the old literal location. Inventory all guards that parse workflow YAML after orchestration changes.
+- **Verification boundary:** this failure occurred before Gradle. No Android runtime or APK result can be inferred from the run.
+
 ### 2026-12-29 — V3.5 evidence guard checked historical batch in the wrong plan file (Batch 42.80)
 - **Symptom:** The supplied Actions log checked out commit `43e2491cd51e278435353b69b57d0241cdb8da95`. `verify_v35_report_inspector.py` passed 8/8, but `verify_v35_integration_completion.py` failed 11/12 at “handoff preserves Batch 42.76 as prior V3.5 evidence”.
 - **Confirmed cause:** The guard loaded `PROJECT_PLAN.md` and expected the historical heading `V3.2 Batch 42.78` there. The historical per-batch record is correctly maintained in `VERSION_3_DELIVERY_PLAN.md`; `PROJECT_PLAN.md` is the current master plan and does not contain that historical heading. This was a verifier/document-location mismatch, not missing V3.5 evidence.
