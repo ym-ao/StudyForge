@@ -1,3 +1,9 @@
+## V3.2 Batch 42.72 — repair current-batch CI metadata (2026-12-29)
+
+- The uploaded Batch 42.71 workflow stopped at `verify_current_handoff_consistency.py`: 162/168 checks passed; six failures were current-batch metadata mismatches. The verifier still set `BATCH` to 42.69, and the handoff did not contain the required exact current source ZIP marker.
+- Updated the verifier constant to Batch 42.72, added the exact ZIP marker, and aligned the current headings/markers in the master plan, implementation status, build status, roadmap and development log.
+- The failure occurred before Gradle. This run supplies no Kotlin compilation, APK assembly, instrumentation or connected-test evidence. No production source or protected version/schema/signing/FSRS/scheduling invariant changed.
+
 ## V3.2 Batch 42.71 — fix workspace instrumentation fixture (2026-12-29)
 
 - The uploaded Batch 42.70 GitHub Actions log confirms the prior source-verifier gates passed and `:app:assembleDebug` completed. The build then stopped at Android test Kotlin compilation with `StudyQuestionFormatRenderingTest.kt:2062:17 No value passed for parameter 'answer'`.

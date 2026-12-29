@@ -1,9 +1,16 @@
-## Current handoff — V3.2 Batch 42.71 (2026-12-29)
+## Current handoff — V3.2 Batch 42.72 (2026-12-29)
+
+**Current source ZIP:** V3.2 Batch 42.72 — CI Documentation Consistency Fix (`StudyForge-V3.2-Batch-42.72-CI-Documentation-Consistency-Fix.zip`)
+
+### Batch 42.71 CI result and Batch 42.72 correction
+- The uploaded Batch 42.71 run stopped in `verify_current_handoff_consistency.py`: 162/168 checks passed and six current-batch metadata checks failed. The verifier still declared `BATCH = "V3.2 Batch 42.69"`, while the handoff, plan, implementation status, build status, roadmap and development log had advanced to Batch 42.71. The handoff also lacked the exact `Current source ZIP` marker required by that verifier.
+- Batch 42.72 updates the verifier target and aligns all current-batch markers, including the exact source ZIP marker. This is documentation/verification metadata only; it does not change app code, database, backup, scheduling, signing or runtime behavior.
+- The Batch 42.71 workflow stopped before any Gradle task, Kotlin compilation, APK assembly or Android test execution. Those stages remain unverified and must run after this static gate passes.
 
 ### Batch 42.70 CI failure and correction
 - The uploaded Batch 42.70 log passed its source-verifier gates and completed main `assembleDebug`, then failed at `:app:compileDebugAndroidTestKotlin`: `StudyQuestionFormatRenderingTest.kt:2062:17 No value passed for parameter 'answer'`.
 - The workspace test fixture omitted the required `QuestionEntity.answer` constructor argument. Batch 42.71 supplies the encoded R1/R2 region labels and strengthens the corresponding source verifier.
-- Run CI against the exact Batch 42.71 ZIP. Do not claim instrumentation compilation, connected-test execution or APK acceptance until the new log confirms them.
+- Batch 42.71 CI later stopped at the stale current-batch documentation verifier before Gradle. Run CI against the exact Batch 42.72 ZIP; do not claim instrumentation compilation, connected-test execution or APK acceptance until the new log confirms them.
 
 ### Latest source changes
 - Added a separate `Image Occlusion` destination in the app navigation, distinct from Review and Numerical Practice.
@@ -16,7 +23,7 @@
 - Image Occlusion core 31/31; per-region feedback 21/21; geometry 11/11; workspace contract 24/24; Study format rendering 54/54; current handoff consistency 168/168; CI inventory 4/4 (202 unique commands); CI architecture 9/9; Python compileall passed. These are static/source checks, not Android build or runtime evidence.
 
 ### Required next verification
-Run GitHub Actions on the exact Batch 42.71 ZIP. Report the precise failing stage and test count. Do not claim Android compilation, connected tests, APK assembly or device acceptance until the CI log confirms them. Physical-device acceptance remains deferred to V3.10. Protected app version, version code, Room schema, backup schema, signing identity, original plan checksum and FSRS invariants remain unchanged.
+Run GitHub Actions on the exact Batch 42.72 ZIP. Report the precise failing stage and test count. Do not claim Android compilation, connected tests, APK assembly or device acceptance until the CI log confirms them. Physical-device acceptance remains deferred to V3.10. Protected app version, version code, Room schema, backup schema, signing identity, original plan checksum and FSRS invariants remain unchanged.
 
 ## V3.2 Batch 42.68 — use pointer input for the Study options trigger interaction (2026-12-23)
 
@@ -170,7 +177,7 @@ Run GitHub Actions on the exact Batch 42.71 ZIP. Report the precise failing stag
 - Focused verification: format-rendering source verifier **48/48**; Image Occlusion feedback **21/21**; Image Occlusion source **31/31**. These are local static/source checks only. The supplied CI run did not execute Kotlin compilation, lint/JVM/Room/Compose tests, APK assembly, DEX inspection, or emulator tests. Run the exact Batch 42.54 ZIP through GitHub Actions to establish those results.
 - Protected values remain App 2.1.24/code 28, Room schema 17, backup schema 15, FSRS/scheduling, package/signing identity, offline-first behavior and original plan SHA-256 `8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc`. Physical-device acceptance remains deferred until V3.10.
 
-**Current source ZIP:** V3.2 Batch 42.71 (2026-12-29) — `StudyForge-V3.2-Batch-42.71-Image-Occlusion-Test-Fixture-Fix.zip`.
+**Previous source ZIP:** V3.2 Batch 42.71 (2026-12-29) — `StudyForge-V3.2-Batch-42.71-Image-Occlusion-Test-Fixture-Fix.zip`.
 
 **Mandatory regression-prevention reference:** Read `COMMON_BUGS.md` before every new batch. Apply its prevention rules when changing production code, Compose tests, fixtures, source verifiers, CI workflows or documentation. When a new bug is confirmed, add a dated entry to `COMMON_BUGS.md` and update this handoff if it changes the next-step instructions or a protected constraint. Do not add raw CI logs or downloaded ZIPs to the repository.
 

@@ -1,8 +1,12 @@
-## V3.2 Batch 42.71 — workspace test fixture correction (2026-12-29)
+## V3.2 Batch 42.72 — CI current-batch metadata consistency (2026-12-29)
 
 - Fixed the instrumentation fixture's missing required `QuestionEntity.answer` value using the encoded labels for both occlusion regions.
 - Added a source-verifier assertion that the fixture contains the encoded answer payload.
 - This is test-only; production behavior and protected database/backup/scheduling invariants are unchanged. Exact Batch 42.71 CI remains pending.
+
+- Repaired the CI handoff-consistency contract after Batch 42.71: its verifier constant still targeted Batch 42.69 and the handoff lacked the exact current source ZIP marker.
+- Updated the verifier to Batch 42.72 and synchronized the current batch headings/markers across the handoff, master plan, implementation status, build status, roadmap and development log.
+- Batch 42.71 CI failed at the static documentation gate (162/168); no Gradle build, Kotlin compilation, APK assembly or Android tests ran. Batch 42.72 requires a fresh exact-source CI run. No production code or protected invariant changed.
 
 ## V3.2 Batch 42.71 — Image Occlusion destination (2026-12-29)
 

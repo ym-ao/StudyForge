@@ -1,4 +1,4 @@
-# Build and verification status — V3.2 Batch 42.71 (2026-12-29)
+# Build and verification status — V3.2 Batch 42.72 (2026-12-29)
 
 - Added a first-class `Image Occlusion` app destination (separate from Review and Numerical Practice) with a dedicated full-screen workspace.
 - Workspace supports loading the existing Image Occlusion question records, search across prompt/subject/chapter/topic/tags, subject and chapter filters, Draft/Ready grouping, region-count summaries, retry on bounded-load failure, and direct open/edit routing.
@@ -6,6 +6,10 @@
 - Existing Image Occlusion question data, grading, exam-history and backup paths are reused. No new table, schema, backup format, scheduler or parallel review engine was introduced. `Start Image Occlusion practice` enters the existing Study queue in Practice mode with an Image Occlusion-only question-type filter; the learner can return to the workspace. Existing Practice-mode no-schedule semantics remain unchanged. The workspace explicitly routes actual reviews through the existing Study queue / FSRS scheduling path.
 - Added Compose instrumentation coverage for workspace listing and create/edit callbacks. Fixed the Batch 42.68 test compile blocker by importing the Compose test `click` touch-injection extension used by `performTouchInput { click() }`.
 - Local source verification: Image Occlusion core **31/31**, per-region feedback **21/21**, geometry **11/11**, Study format rendering **54/54**, new workspace contract **24/24**, current handoff consistency **168/168**, CI Python command inventory **4/4 (202 unique commands)**, CI verification architecture **9/9**, and Python `compileall` passed. `StudyForge_Plan.txt` retains its protected SHA-256. No Gradle wrapper, installed Gradle executable or Android SDK is available in this environment, so Android/Kotlin compilation, instrumentation execution, APK assembly and emulator runtime are not claimed. Run exact Batch 42.71 CI. Physical-device acceptance remains deferred to V3.10.
+
+- Batch 42.71 GitHub Actions reached the current-handoff consistency verifier and failed **162/168** checks. All six failures were stale current-batch metadata: the verifier constant remained Batch 42.69 and the handoff lacked the expected exact current ZIP marker; the other five current document markers were out of sync with the verifier target.
+- Batch 42.72 updates the verifier target and all current metadata markers. The failed workflow stopped before any Gradle task; no Kotlin compile, APK assembly or Android 15 connected-test result is available from that run.
+- This batch changes documentation and static-verifier metadata only. App version 2.1.24/versionCode 28, Room schema 17, backup schema 15, signing, FSRS and scheduling remain unchanged.
 
 ## V3.2 Batch 42.71 — repair Image Occlusion workspace test fixture (2026-12-29)
 

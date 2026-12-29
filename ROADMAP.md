@@ -1,6 +1,7 @@
-## Current focus — V3.2 Batch 42.71
+## Current focus — V3.2 Batch 42.72
 
-- Batch 42.71 fixes the missing encoded answer in the workspace instrumentation fixture identified by the Batch 42.70 CI log; rerun exact-source CI to verify test compilation and connected tests.
+- Batch 42.72 repairs the stale current-batch value in `verify_current_handoff_consistency.py` and adds the exact current source ZIP marker to the handoff. All current headings/markers now identify Batch 42.72.
+- Batch 42.71 CI stopped at the static documentation gate (162/168); Gradle compilation, APK assembly and Android 15 connected tests did not run. Next: run exact Batch 42.72 CI and only then evaluate Android test/runtime results.
 
 - A dedicated top-level Image Occlusion destination now sits beside Numerical Practice in app navigation.
 - The workspace provides a searchable/filterable index, Draft/Ready grouping, subject/chapter filtering, region counts, diagram previews, retryable loading, and direct edit/create entry points. `Start Image Occlusion practice` opens the existing Study queue in Practice mode with an Image Occlusion-only filter and a route back to the workspace.
