@@ -383,14 +383,16 @@ class StudyQuestionFormatRenderingTest {
         val attempts = AtomicInteger(0)
         val firstAttemptStarted = CompletableDeferred<Unit>()
         val releaseFirstAttemptFailure = CompletableDeferred<Unit>()
+        val failure = AtomicReference<StudyFailureLogEntity?>(null)
         val extra = QuestionContentBlockEntity(
             "ui-optional-content-retry-block", question.id, 0, "LIST", "Additional definition details loaded after retry."
         )
         renderReviewQuestion(
             question,
             "Show answer",
+            onStudyFailure = { failure.set(it) },
             contentLoader = { ids ->
-                check(ids == listOf(question.id))
+                check(ids == listOf(question.id)) { "Optional-content loader received unexpected IDs: $ids" }
                 if (attempts.incrementAndGet() == 1) {
                     firstAttemptStarted.complete(Unit)
                     releaseFirstAttemptFailure.await()
@@ -399,23 +401,54 @@ class StudyQuestionFormatRenderingTest {
                 listOf(extra)
             }
         )
-        composeRule.onNodeWithText("Show answer").assertExists()
 
-        // Coordinate the asynchronous read explicitly. This avoids relying on emulator
-        // scheduling to race the first failure against Compose's semantics polling.
-        composeRule.waitUntil(timeoutMillis = 10_000L) { firstAttemptStarted.isCompleted }
+        // Prove the base card remains usable while its supplemental content is pending.
+        composeRule.onNodeWithText("Show answer").assertExists()
+        composeRule.onNodeWithText("Show answer").performClick()
+        composeRule.onNodeWithText("Answer").assertExists()
+        composeRule.onNodeWithText("Mass multiplied by velocity.").assertExists()
+
+        fun collectRetrySemantics(node: SemanticsNode): List<String> = buildList {
+            runCatching { node.config[SemanticsProperties.Text].map { it.text } }
+                .getOrDefault(emptyList()).forEach { add("Text=$it") }
+            runCatching { node.config[SemanticsProperties.TestTag] }.getOrNull()?.let { add("TestTag=$it") }
+            runCatching { node.config[SemanticsProperties.StateDescription] }.getOrNull()?.let { add("State=$it") }
+            addAll(node.children.flatMap(::collectRetrySemantics))
+        }
+        fun waitForRetryStage(stage: String, condition: () -> Boolean) {
+            val result = runCatching { composeRule.waitUntil(timeoutMillis = 10_000L, condition = condition) }
+            if (result.isFailure) {
+                val snapshot = runCatching {
+                    composeRule.onAllNodes(isRoot(), useUnmergedTree = true)
+                        .fetchSemanticsNodes().flatMap(::collectRetrySemantics).distinct().joinToString(" | ")
+                }.getOrDefault("<semantics snapshot unavailable>")
+                throw AssertionError(
+                    "Optional-content retry timed out at '$stage'; attempts=${attempts.get()}, " +
+                        "loaderStarted=${firstAttemptStarted.isCompleted}, failure=${failure.get()?.failureCategory}, " +
+                        "retryRelease=${releaseFirstAttemptFailure.isCompleted}; semantics=$snapshot",
+                    result.exceptionOrNull()
+                )
+            }
+        }
+
+        // Coordinate the first asynchronous read and its controlled failure explicitly.
+        waitForRetryStage("first loader attempt started") { firstAttemptStarted.isCompleted }
         releaseFirstAttemptFailure.complete(Unit)
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
+        waitForRetryStage("first loader failure was recorded") { failure.get() != null }
+        assertEquals("LOAD_ERROR", requireNotNull(failure.get()).failureCategory)
+        waitForRetryStage("retry affordance became visible") {
             composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Retry additional content").performClick()
-        composeRule.waitUntil(timeoutMillis = 10_000L) {
+        composeRule.onNodeWithText("Retry additional content").assertHasClickAction().performClick()
+        waitForRetryStage("second loader attempt started") { attempts.get() == 2 }
+        waitForRetryStage("retried content became visible") {
             composeRule.onAllNodesWithText("Additional definition details loaded after retry.", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithText("Show answer").assertExists()
+        composeRule.onNodeWithText("Answer").assertExists()
+        composeRule.onNodeWithText("Mass multiplied by velocity.").assertExists()
         composeRule.onNodeWithTag("study-question-content-retry").assertDoesNotExist()
-        assertEquals(2, attempts.get())
+        assertEquals("Exactly one retry should follow the initial failed attempt.", 2, attempts.get())
     }
 
     @Test fun multipartPartsRenderBeforeSlowOptionalContentFinishes() {

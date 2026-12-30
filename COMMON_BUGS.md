@@ -1,3 +1,10 @@
+### 2026-12-30 — optional-content retry timeout lacked a failing-stage identity (Batch 43.05)
+- **Evidence:** Actions run checked out `977127e494e22f8a3172dbc77b9784070563a6da`; 116/117 Android 15 connected tests passed. The optional-content retry test failed with a generic 10-second `ComposeTimeoutException`. The supplied log archive did not include the XML report or a stack frame identifying which wait failed.
+- **Confirmed issue:** the test had several sequential `waitUntil` calls without stage labels or a semantics snapshot. This is a test-diagnostics defect. The log does not establish a production retry UI defect.
+- **Correction:** exercise the base Flashcard answer while optional content is pending; capture the expected `LOAD_ERROR`; name each asynchronous stage; and include loader attempts, failure state and recursive semantics in timeout diagnostics. Preserve the strict retry-success and exactly-two-attempt assertions.
+- **Prevention:** multi-stage asynchronous Compose tests must report the exact failed stage and relevant semantics. Do not change production UI or relax outcome assertions until a stage-specific failure establishes the cause.
+- **Verification boundary:** static source guards are not Android runtime evidence. Require a fresh exact-source emulator run before closing this issue.
+
 ### 2026-12-30 — stale CI acceptance assertions blocked Batch 43.04
 - **Evidence:** Actions run `52794650073`, checkout `e6e4db6e2783ea9b6d86f395497e4f259a2c165e`; V3.9 guard passed 36/36 while the final V3 acceptance verifier failed 2/179.
 - **Root causes:** current cumulative ZIP metadata was still pinned to Batch 42.86; a historical optional-content retry assertion still expected the old message-based wait instead of the current deterministic `CompletableDeferred` loader handshake.

@@ -5,8 +5,8 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.10 Batch 43.04"
-CURRENT_ZIP = "StudyForge-V3.10-Batch-43.04-CI-Verifier-Repair-and-Test-Review.zip"
+BATCH = "V3.10 Batch 43.05"
+CURRENT_ZIP = "StudyForge-V3.10-Batch-43.05-Optional-Content-Retry-Diagnostics.zip"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -92,14 +92,21 @@ check("Batch 42.56 popup-heading checkpoint remains documented historically and 
 check("Batch 42.60 records the invalid onAllNodes import compile failure and guards the rule-member fix", "Unresolved reference 'onAllNodes'" in handoff and "import androidx.compose.ui.test.onAllNodes\n" not in ui_test_source and "composeRule.onAllNodes(isRoot(), useUnmergedTree = true)" in ui_test_source and "Compose onAllNodes is called through the test rule" in (ROOT / "tools/verify_study_format_rendering.py").read_text())
 check("Batch 42.61 historical trigger checkpoint remains documented and current test uses a pointer tap with separate popup/item waits", all(term in ui_test_source for term in ("studyOptionsTrigger.assertHasClickAction()", "studyOptionsTrigger.performTouchInput { click() }", 'waitForImageOcclusionStage("study-options popup container")', 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")')) and all(term in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text() for term in ('testTag("study-options-overflow-trigger")', 'testTag("study-options-overflow-menu")')) and "Batch 42.61" in handoff)
 check(
-    "Batch 42.56 optional-content retry regression is deterministic in the current implementation",
+    "Batch 43.05 optional-content retry test verifies usable base answer and diagnoses every async stage",
     "failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry" in ui_test_source
     and "CompletableDeferred<Unit>()" in ui_test_source
     and "firstAttemptStarted.complete(Unit)" in ui_test_source
     and "releaseFirstAttemptFailure.await()" in ui_test_source
     and "releaseFirstAttemptFailure.complete(Unit)" in ui_test_source
+    and 'waitForRetryStage("first loader attempt started")' in ui_test_source
+    and 'waitForRetryStage("first loader failure was recorded")' in ui_test_source
+    and 'waitForRetryStage("retry affordance became visible")' in ui_test_source
+    and 'waitForRetryStage("second loader attempt started")' in ui_test_source
+    and 'waitForRetryStage("retried content became visible")' in ui_test_source
+    and 'onNodeWithText("Show answer").performClick()' in ui_test_source
+    and 'assertEquals("LOAD_ERROR", requireNotNull(failure.get()).failureCategory)' in ui_test_source
     and 'onNodeWithTag("study-question-content-retry").assertDoesNotExist()' in ui_test_source
-    and "assertEquals(2, attempts.get())" in ui_test_source
+    and 'assertEquals("Exactly one retry should follow the initial failed attempt.", 2, attempts.get())' in ui_test_source
 )
 
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)
