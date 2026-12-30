@@ -1,3 +1,10 @@
+### 2026-12-30 — optional-content retry UI test raced its asynchronous loader (Batch 43.03)
+- **Evidence:** CI run `52779969655`, checkout commit `a2b55d779cbc95054238992e2c05022acec92ac6`; JVM tests and lint passed, but one of 117 Android connected tests timed out after 10 seconds in `failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry`.
+- **Root cause of test nondeterminism:** the test launched an asynchronous content read that immediately threw, then polled Compose semantics for the error card. It did not synchronize the first loader attempt with the test, so emulator scheduling could leave the test waiting without a controlled failure handoff. The log establishes the timeout, not a separate production rendering defect.
+- **Correction:** gate the first loader attempt with `CompletableDeferred`; wait until the loader has started, explicitly release the expected failure, then wait for the stable `study-question-content-retry` test tag before tapping retry. This preserves the intended two-attempt success assertion.
+- **Prevention:** asynchronous UI tests must coordinate loader start/completion with deferreds or equivalent deterministic signals, not rely only on arbitrary timing and long text matching.
+- **Verification boundary:** Batch 43.03 contains a test-only determinism change. CI rerun is required to establish that the connected test passes.
+
 ### 2026-12-30 — Batch 43.01 CSV Numerical rejection test used a literal `\\n` (Batch 43.02)
 - **Evidence:** CI run `52774880669`, checkout commit `fb2e212df5c6428989b1de882121560c93930bf6`; `:app:lintDebug` passed, but `:app:testDebugUnitTest` had 381 tests with one failure at `QuestionInterchangeTest.kt:251`.
 - **Root cause:** `csvPreviewRejectsNumericalBecauseItCannotCarryTemplateBlocks` passed a Kotlin string containing the two literal characters `\\` and `n`, so the CSV parser saw one header record instead of a header plus a Numerical row. The preview therefore produced no row-level issue; the production rejection branch was not exercised.

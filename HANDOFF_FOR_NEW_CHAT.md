@@ -1,4 +1,16 @@
-## Current handoff — V3.2 Batch 42.86 (2026-12-30)
+## Current handoff — V3.2 Batch 43.03 (2026-12-30)
+
+## Current focus — V3.2 Batch 43.03
+
+- Base: Batch 43.02 cumulative ZIP. New CI log archive SHA-256: `e2bc3d3d38736d7dc23add9839357fa9d526c25695468a9ea9bbeacd220a533a`; run `52779969655`; checkout commit `a2b55d779cbc95054238992e2c05022acec92ac6`. Exact ZIP-to-commit mapping is not independently proven.
+- Batch 43.02 CI: lint and JVM unit tests passed. Android 15 connected suite ran 117 tests; 116 passed and one timed out in `StudyQuestionFormatRenderingTest.failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry`.
+- The failure was a 10-second Compose timeout waiting for the optional-content retry affordance. The test's first loader failure was not explicitly synchronized with the test. The log does not prove a separate production UI defect.
+- The Room benchmark collector recovered and validated both dataset sizes `[10000, 50000]`, although the connected-test Gradle task failed because of the UI test.
+- Batch 43.03 makes the retry test deterministic using `CompletableDeferred`: it waits for the first loader attempt to start, releases the controlled failure, and waits for the retry test tag before retrying. Production StudyScreen code is unchanged.
+- Debug and instrumentation APK assembly passed. Release APK/signing acceptance is not established by this run.
+- The Numerical CSV/Anki protection and 14-question `.sfq.json` test pack are unchanged.
+- No Batch 43.03 Android runtime pass is claimed until CI runs this exact ZIP. V3.10 physical-device acceptance remains pending.
+
 
 ## Current focus — V3.2 Batch 43.02
 
@@ -22,7 +34,7 @@
 - Physical-device acceptance remains V3.10.
 
 
-**Current source ZIP:** `StudyForge-V3.2-Batch-42.86-V39-Instrumentation-Context-Fix.zip`.
+**Current source ZIP:** `StudyForge-V3.10-Batch-43.03-Optional-Content-Retry-Test-Fix.zip`.
 
 ### Batch 42.86 — remove the failing instrumentation filesDir precondition
 - Latest supplied Actions log SHA-256: `6ae90297d0af1535282583dde1734185827daabb4a238c2b59921d756370fa08`.

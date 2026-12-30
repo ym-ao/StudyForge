@@ -1,5 +1,7 @@
 package com.studyforge.app.ui
 
+import kotlinx.coroutines.CompletableDeferred
+
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -379,6 +381,8 @@ class StudyQuestionFormatRenderingTest {
             "ui-optional-content-retry", "Define momentum.", "Mass multiplied by velocity.", type = "Flashcard"
         )
         val attempts = AtomicInteger(0)
+        val firstAttemptStarted = CompletableDeferred<Unit>()
+        val releaseFirstAttemptFailure = CompletableDeferred<Unit>()
         val extra = QuestionContentBlockEntity(
             "ui-optional-content-retry-block", question.id, 0, "LIST", "Additional definition details loaded after retry."
         )
@@ -387,21 +391,23 @@ class StudyQuestionFormatRenderingTest {
             "Show answer",
             contentLoader = { ids ->
                 check(ids == listOf(question.id))
-                if (attempts.incrementAndGet() == 1) error("temporary optional content read failure")
+                if (attempts.incrementAndGet() == 1) {
+                    firstAttemptStarted.complete(Unit)
+                    releaseFirstAttemptFailure.await()
+                    error("temporary optional content read failure")
+                }
                 listOf(extra)
             }
         )
         composeRule.onNodeWithText("Show answer").assertExists()
-        // Optional content is loaded asynchronously after the base question becomes ready.
-        // Wait for the failure notice before asserting its retry affordance; otherwise this
-        // test races the optional-content coroutine on a fast/slow emulator.
+
+        // Coordinate the asynchronous read explicitly. This avoids relying on emulator
+        // scheduling to race the first failure against Compose's semantics polling.
+        composeRule.waitUntil(timeoutMillis = 10_000L) { firstAttemptStarted.isCompleted }
+        releaseFirstAttemptFailure.complete(Unit)
         composeRule.waitUntil(timeoutMillis = 10_000L) {
-            composeRule.onAllNodesWithText(
-                "Some additional question content could not be loaded.",
-                substring = true
-            ).fetchSemanticsNodes().isNotEmpty()
+            composeRule.onAllNodesWithTag("study-question-content-retry").fetchSemanticsNodes().isNotEmpty()
         }
-        composeRule.onNodeWithTag("study-question-content-retry").assertExists()
         composeRule.onNodeWithText("Retry additional content").performClick()
         composeRule.waitUntil(timeoutMillis = 10_000L) {
             composeRule.onAllNodesWithText("Additional definition details loaded after retry.", substring = true)

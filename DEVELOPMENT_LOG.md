@@ -2066,3 +2066,12 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Root cause was a literal backslash-n in the new CSV test fixture, leaving no data row for the Numerical validator.
 - Replaced it with a real Kotlin newline escape. Production import/export behaviour is unchanged.
 - CI rerun is required; no JVM/Android pass is claimed.
+
+
+## 2026-12-30 — Batch 43.03 optional-content retry test determinism
+
+- Reviewed GitHub Actions run `52779969655` (checkout `a2b55d779cbc95054238992e2c05022acec92ac6`).
+- Lint and JVM unit tests passed; connected suite had 116/117 passing, with one 10-second Compose timeout in the optional-content retry test.
+- Collector validated Room benchmark datasets of 10,000 and 50,000 rows.
+- Made the test deterministic using `CompletableDeferred` to synchronize loader start and release the expected first-attempt failure; switched UI wait to the stable retry test tag.
+- Production StudyScreen behaviour unchanged. CI rerun is required; no Batch 43.03 runtime pass is claimed.

@@ -2155,3 +2155,10 @@ The screen-scoped collections observer already includes Image Occlusion tab 8. T
 - CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
 - Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
 - Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.
+
+### Batch 43.03 — optional-content retry test determinism (2026-12-30)
+
+- Latest CI run `52779969655`: lint and JVM tests passed; 116/117 Android connected tests passed.
+- Sole failure was a 10-second Compose timeout in the optional-content retry test. The test now coordinates its first loader failure with `CompletableDeferred`.
+- Room benchmark collector validated 10,000- and 50,000-row datasets.
+- Batch 43.03 requires an exact-ZIP CI rerun. No Android runtime pass is claimed yet.
