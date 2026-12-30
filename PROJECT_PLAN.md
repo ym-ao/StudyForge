@@ -243,3 +243,10 @@ Current source development is V3.2 Batch 42.84
 - Store Android Room benchmark JSON in the instrumentation APK's private files directory, not the target app's sandbox after connected-test cleanup.
 - Explicitly configure test application ID `com.studyforge.app.test`; collect through `run-as` for that package and print installed-package diagnostics on failure.
 - Preserve strict Android Room 10k/50k and exact-once export validation. Acceptance remains pending fresh exact-source CI evidence.
+
+### Batch 43.01 — Numerical interchange safety (2026-12-30)
+
+- CSV preview rejects Numerical rows because flat CSV/Anki interchange cannot serialize the required `numerical_template` content block.
+- CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
+- Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
+- Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.

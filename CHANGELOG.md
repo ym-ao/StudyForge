@@ -1512,3 +1512,10 @@ All notable StudyForge changes are recorded here. Newest release first.
 
 ## V3.2 Batch 42.82 — 2026-12-29
 - Hardened V3.9 Android Room benchmark report retrieval: resolve the app sandbox directory, read by absolute path, inspect file metadata, support UTF-8 BOM and emit bounded malformed-payload diagnostics. Dataset and export validation remain strict.
+
+### Batch 43.01 — Numerical interchange safety (2026-12-30)
+
+- CSV preview rejects Numerical rows because flat CSV/Anki interchange cannot serialize the required `numerical_template` content block.
+- CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
+- Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
+- Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.

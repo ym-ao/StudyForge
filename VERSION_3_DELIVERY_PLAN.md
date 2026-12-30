@@ -889,3 +889,10 @@ Once these checks are green or explicitly accepted as deferred, freeze V2 and de
 - Run `52544040201` completed 117/117 Android 15 connected tests, then failed because `run-as` could not resolve target package `com.studyforge.app`. The merged test manifest records instrumentation package `com.studyforge.app.test`.
 - Moved the benchmark JSON into the instrumentation package sandbox, explicitly configured its application ID, and changed the collector to read that package. Added installed-package diagnostics.
 - No Android runtime result is claimed for this source correction. V3.9 remains open pending exact-source CI report validation and APK/release/signing evidence.
+
+### Batch 43.01 — Numerical interchange safety (2026-12-30)
+
+- CSV preview rejects Numerical rows because flat CSV/Anki interchange cannot serialize the required `numerical_template` content block.
+- CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
+- Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
+- Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.

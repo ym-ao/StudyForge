@@ -409,3 +409,10 @@ CI checks are categorized and reported separately as static migration guards, st
 ### V3.9 — instrumentation report collection (Batch 42.83)
 - Benchmark output moved to the explicitly named instrumentation APK sandbox (`com.studyforge.app.test`) after run `52544040201` showed the target package unavailable to `run-as` after 117/117 tests.
 - Await fresh exact-source Actions evidence proving report retrieval, both 10k/50k datasets, connected-test XML and remaining build/release gates. V3.9 remains open.
+
+### Batch 43.01 — Numerical interchange safety (2026-12-30)
+
+- CSV preview rejects Numerical rows because flat CSV/Anki interchange cannot serialize the required `numerical_template` content block.
+- CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
+- Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
+- Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.

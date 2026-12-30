@@ -1,3 +1,10 @@
+### 2026-12-30 — CSV/Anki interchange could silently lose Numerical templates (Batch 43.01)
+- **Symptom:** CSV preview accepted the `Numerical` type, while the interchange row schema had no content-block field. CSV and Anki exports could also flatten a Numerical question to prompt/answer text, dropping its executable template.
+- **Confirmed cause:** `QuestionInterchange.Row` stores only portable scalar fields; `previewDelimited` admitted `Numerical` without a `numerical_template` block, and both export paths excluded Image Occlusion but not Numerical.
+- **Correction:** CSV preview now rejects Numerical rows with an explicit instruction to use `.sfq.json` or a full JSON backup. CSV and Anki TSV exports omit Numerical questions rather than producing lossy records. Added JVM regression tests for rejection and export omission.
+- **Prevention:** Any question format whose meaning depends on rich content blocks or structured child records must be excluded from flat interchange unless the format has a lossless, versioned serialization contract. Test both import and export boundaries.
+- **Verification boundary:** Source patch and test additions are delivered; Android/JVM execution still requires CI on the exact Batch 43.01 ZIP.
+
 ### 2026-12-29 — handoff ZIP guard compared a batch label instead of the filename (Batch 42.84)
 - **Symptom:** Actions run `52593057104`, checkout `21f86b66f2939c57fb34bdd1853322350558eddd`, failed `verify_current_handoff_consistency.py` at `handoff names current cumulative ZIP` (178/179).
 - **Confirmed cause:** the verifier built an expected string using the batch label, while `HANDOFF_FOR_NEW_CHAT.md` correctly stores the actual cumulative ZIP filename in Markdown backticks.

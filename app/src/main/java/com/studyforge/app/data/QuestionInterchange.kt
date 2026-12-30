@@ -45,7 +45,10 @@ object QuestionInterchange {
 
     fun exportCsvRows(questions: List<QuestionTableExportRow>): String = buildString {
         append(headers.joinToString(",") { cell(it) }).append('\n')
-        questions.filterNot { QuestionFormatRegistry.matches(it.type, "Image Occlusion") }.forEach { q ->
+        questions.filterNot {
+            QuestionFormatRegistry.matches(it.type, "Image Occlusion") ||
+                QuestionFormatRegistry.matches(it.type, "Numerical")
+        }.forEach { q ->
             val row = Row(q.id, q.type, q.prompt, q.answer, q.explanation,
                 parseOptions(q.optionsJson).joinToString(" | "), q.subject, q.chapter,
                 q.topic, q.tagsCsv, q.difficulty, q.exam, q.status, q.latex, q.sourceTitle, q.sourceDetail)
@@ -142,7 +145,14 @@ object QuestionInterchange {
                 issues += ImportIssue(rowNumber, "Image Occlusion includes embedded image media and region geometry; use a JSON backup instead of CSV/Anki interchange")
                 return@forEachIndexed
             }
-            if (canonicalType == null || canonicalType !in setOf("Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "True/False", "Numerical", "Cloze")) {
+            if (canonicalType == "Numerical") {
+                issues += ImportIssue(
+                    rowNumber,
+                    "Numerical questions require a numerical_template content block; CSV/Anki interchange cannot carry templates. Use .sfq.json or a full JSON backup."
+                )
+                return@forEachIndexed
+            }
+            if (canonicalType == null || canonicalType !in setOf("Flashcard", "MCQ", "Multi-select", "Matching", "Ordering", "True/False", "Cloze")) {
                 issues += ImportIssue(rowNumber, "Unsupported question type: ${row.type}")
                 return@forEachIndexed
             }
@@ -234,7 +244,10 @@ object QuestionInterchange {
     fun exportAnkiTsv(questions: List<QuestionEntity>): String = exportAnkiTsvRows(questions.map(::toExportRow))
 
     fun exportAnkiTsvRows(questions: List<QuestionTableExportRow>): String = buildString {
-        questions.filterNot { QuestionFormatRegistry.matches(it.type, "Image Occlusion") }.forEach { q ->
+        questions.filterNot {
+            QuestionFormatRegistry.matches(it.type, "Image Occlusion") ||
+                QuestionFormatRegistry.matches(it.type, "Numerical")
+        }.forEach { q ->
             append(tsvCell(q.prompt)).append('\t').append(tsvCell(q.answer + if (q.explanation.isBlank()) "" else "\n\n${q.explanation}"))
                 .append('\t').append(tsvCell(q.tagsCsv.replace(',', ' '))).append('\n')
         }

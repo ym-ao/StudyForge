@@ -2053,3 +2053,9 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 
 ## 2026-12-29 — V3.2 Batch 42.82
 - Reviewed Actions run 52539100937: 117/117 Android 15 connected tests passed; the report collector failed JSON parsing after tests. Corrected the collector's sandbox-path resolution and diagnostics without asserting an unproven deeper cause. V3.9 remains open pending exact-source CI rerun.
+## 2026-12-30 — Batch 43.01 Numerical interchange safety
+
+- Fixed lossy Numerical handling in flat CSV/Anki interchange: preview rejects Numerical rows with a format-specific explanation; exports omit Numerical records.
+- Added JVM regression tests covering both import rejection and CSV/Anki export omission.
+- Prepared a Question Pack v1 fixture with five numerical templates and one of every other supported format (15 total; Image Occlusion excluded by contract).
+- No Gradle/Kotlin/JVM/Android runtime tests were run locally. CI verification is required on the exact cumulative ZIP.

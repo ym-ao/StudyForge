@@ -618,3 +618,10 @@ The collections observer's production condition already included Image Occlusion
 
 ## Batch 42.82 status
 - V3.9 collector source fix implemented and statically verifiable. Android Room report retrieval is not yet runtime-verified; exact-source GitHub Actions rerun remains required.
+
+### Batch 43.01 — Numerical interchange safety (2026-12-30)
+
+- CSV preview rejects Numerical rows because flat CSV/Anki interchange cannot serialize the required `numerical_template` content block.
+- CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
+- Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
+- Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.

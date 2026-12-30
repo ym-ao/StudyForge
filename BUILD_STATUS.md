@@ -2148,3 +2148,10 @@ V3.2 Batch 27 source update: added 48dp clickable answer-card minimums and Exam 
 ## Batch 42.70 — CI verifier correction
 
 The screen-scoped collections observer already includes Image Occlusion tab 8. The CI source verifier was stale and expected the old condition. Its contract now explicitly checks both observer activation for tab 8 and the standalone destination mapping. This is a verifier-only correction; Android build/runtime status remains pending GitHub Actions.
+
+### Batch 43.01 — Numerical interchange safety (2026-12-30)
+
+- CSV preview rejects Numerical rows because flat CSV/Anki interchange cannot serialize the required `numerical_template` content block.
+- CSV and Anki TSV exports omit Numerical questions to prevent silent template loss.
+- Added regression tests and `testdata/V3_10_All_Question_Formats_5_Numerical.sfq.json` (14 questions: five Numerical plus one of each other Question Pack v1 format).
+- Kotlin/JVM/Android execution is pending exact-ZIP CI; no runtime pass is claimed.

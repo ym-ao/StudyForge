@@ -1,5 +1,17 @@
 ## Current handoff — V3.2 Batch 42.86 (2026-12-30)
 
+## Current focus — V3.2 Batch 43.01
+
+- Starting source: exact Batch 42.86 ZIP (`StudyForge.used.zip`), SHA-256 `32261f2ef1bba00395f44f476d8ec848fc6ea60690205a0da493d5d98e62ddca`.
+- Batch 43.01 fixes lossy Numerical CSV/Anki interchange: CSV preview rejects Numerical rows because the flat schema cannot carry `numerical_template` content blocks; CSV and Anki exports omit Numerical questions rather than silently flattening them.
+- Added JVM regression tests for the rejection and both export omissions. Added the prevention rule to `COMMON_BUGS.md`.
+- Delivered a `.sfq.json` Question Pack test fixture with 14 questions total: 5 Numerical and one each of Flashcard, MCQ, True/False, Multi-select, Matching, Ordering, Cloze, Derivation and Multipart. Image Occlusion is excluded by the existing Question Pack v1 contract.
+- Protected invariants retained: app version 2.1.24 / versionCode 28; Room schema 17; backup schema 15; package/signing identity; FSRS/scheduling; offline-first; original `StudyForge_Plan.txt` unchanged.
+- Verification boundary: source edits and regression tests are included, but no Kotlin compile, JVM execution, Android connected tests, APK build, signing check or physical-device acceptance is claimed. Run GitHub Actions on this exact ZIP before installing a build.
+- V3.9 remains functionally successful based on the prior 117/117 Android 15 connected tests and both Room benchmark workloads; the formal evidence qualifications recorded in the prior batch remain until exact ZIP/commit identity, fresh JVM execution and signing continuity are verified.
+- Physical-device acceptance remains V3.10.
+
+
 **Current source ZIP:** `StudyForge-V3.2-Batch-42.86-V39-Instrumentation-Context-Fix.zip`.
 
 ### Batch 42.86 — remove the failing instrumentation filesDir precondition
@@ -987,3 +999,5 @@ Mega Batch 2 is complete as a source/static-hardening workstream, not as Android
 ## Batch 42.70 — Image Occlusion observer verifier correction
 
 The standalone Image Occlusion destination is tab 8 and the production collections observer already includes `selectedTab == 8`. The supplied CI failure was caused by a stale exact-string assertion in `tools/verify_v32_screen_scoped_reference_observers.py`, which still expected only tabs 1–3 or an open editor. The verifier now explicitly requires tab 8 and checks the standalone destination mapping. Focused observer, Image Occlusion geometry/accessibility, format-routing, Kotlin compile-regression source checks, CI command inventory and Python compileall passed. A broad sweep of all 202 CI Python commands exceeded the local execution time limit; do not claim it passed. Android build/lint/JUnit/instrumentation/APK/device checks remain for GitHub Actions.
+
+- Corrected CSV boundary fixture: `testdata/V3_10_CSV_Validation_Limits.csv` includes exactly 100,000 and 100,001 character prompt cases plus a Numerical row that must now be rejected.

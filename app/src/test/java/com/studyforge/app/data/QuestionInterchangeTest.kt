@@ -241,4 +241,29 @@ class QuestionInterchangeTest {
         assertEquals(listOf(listOf("Front, part", "Back"), listOf("Next", "Answer")), rows)
     }
 
+
+    @Test fun csvPreviewRejectsNumericalBecauseItCannotCarryTemplateBlocks() {
+        val preview = QuestionInterchange.previewCsv(
+            "id,type,prompt,answer\\nnum-1,Numerical,Calculate speed,Generated answer",
+            emptyList()
+        )
+        assertTrue(preview.rows.isEmpty())
+        assertEquals(1, preview.issues.size)
+        assertTrue(preview.issues.single().message.contains("numerical_template"))
+        assertTrue(preview.issues.single().message.contains(".sfq.json"))
+    }
+
+    @Test fun csvAndAnkiExportsOmitNumericalQuestionsToPreventTemplateLoss() {
+        val questions = listOf(
+            QuestionEntity("num-export", "Calculate speed", "Generated", type = "Numerical"),
+            QuestionEntity("flash-export", "Front", "Back", type = "Flashcard")
+        )
+        val csv = QuestionInterchange.exportCsv(questions)
+        val anki = QuestionInterchange.exportAnkiTsv(questions)
+        assertFalse(csv.contains("num-export"))
+        assertFalse(csv.contains("Calculate speed"))
+        assertTrue(csv.contains("flash-export"))
+        assertFalse(anki.contains("Calculate speed"))
+        assertTrue(anki.contains("Front"))
+    }
 }
