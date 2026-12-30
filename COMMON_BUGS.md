@@ -1,3 +1,10 @@
+### 2026-12-30 — stale CI acceptance assertions blocked Batch 43.04
+- **Evidence:** Actions run `52794650073`, checkout `e6e4db6e2783ea9b6d86f395497e4f259a2c165e`; V3.9 guard passed 36/36 while the final V3 acceptance verifier failed 2/179.
+- **Root causes:** current cumulative ZIP metadata was still pinned to Batch 42.86; a historical optional-content retry assertion still expected the old message-based wait instead of the current deterministic `CompletableDeferred` loader handshake.
+- **Correction:** synchronize the verifier's exact batch/ZIP identity and assert loader-start signal, controlled failure release, successful retry cleanup and exactly two attempts. Add a focused CI regression guard for both contracts.
+- **Prevention:** when tests evolve, update historical source guards to validate the current behavior while retaining historical chronology. Do not assert incidental UI text when a deterministic state transition is the actual contract.
+- **Verification boundary:** local static validation only until CI reruns the exact Batch 43.04 ZIP.
+
 ### 2026-12-30 — optional-content retry UI test raced its asynchronous loader (Batch 43.03)
 - **Evidence:** CI run `52779969655`, checkout commit `a2b55d779cbc95054238992e2c05022acec92ac6`; JVM tests and lint passed, but one of 117 Android connected tests timed out after 10 seconds in `failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry`.
 - **Root cause of test nondeterminism:** the test launched an asynchronous content read that immediately threw, then polled Compose semantics for the error card. It did not synchronize the first loader attempt with the test, so emulator scheduling could leave the test waiting without a controlled failure handoff. The log establishes the timeout, not a separate production rendering defect.

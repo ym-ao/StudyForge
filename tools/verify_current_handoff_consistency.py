@@ -5,8 +5,8 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.2 Batch 42.86"
-CURRENT_ZIP = "StudyForge-V3.2-Batch-42.86-V39-Instrumentation-Context-Fix.zip"
+BATCH = "V3.10 Batch 43.04"
+CURRENT_ZIP = "StudyForge-V3.10-Batch-43.04-CI-Verifier-Repair-and-Test-Review.zip"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -91,7 +91,16 @@ check("Batch 42.55 handoff records the 113/114 connected-test result", "113 pass
 check("Batch 42.56 popup-heading checkpoint remains documented historically and current actionable-item wait uses unmerged semantics", 'Study mode popup heading' in common_bugs and 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")' in ui_test_source and 'onNodeWithTag("study-mode-option-Practice", useUnmergedTree = true).performClick()' in ui_test_source and 'onAllNodes(isRoot(), useUnmergedTree = true)' in ui_test_source)
 check("Batch 42.60 records the invalid onAllNodes import compile failure and guards the rule-member fix", "Unresolved reference 'onAllNodes'" in handoff and "import androidx.compose.ui.test.onAllNodes\n" not in ui_test_source and "composeRule.onAllNodes(isRoot(), useUnmergedTree = true)" in ui_test_source and "Compose onAllNodes is called through the test rule" in (ROOT / "tools/verify_study_format_rendering.py").read_text())
 check("Batch 42.61 historical trigger checkpoint remains documented and current test uses a pointer tap with separate popup/item waits", all(term in ui_test_source for term in ("studyOptionsTrigger.assertHasClickAction()", "studyOptionsTrigger.performTouchInput { click() }", 'waitForImageOcclusionStage("study-options popup container")', 'waitForImageOcclusionStage("tagged Practice menu item in study-options popup")')) and all(term in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyScreens.kt").read_text() for term in ('testTag("study-options-overflow-trigger")', 'testTag("study-options-overflow-menu")')) and "Batch 42.61" in handoff)
-check("Batch 42.56 optional-content retry test waits for the asynchronous failure notice", 'waitUntil(timeoutMillis = 10_000L)' in ui_test_source and 'Some additional question content could not be loaded.' in ui_test_source and 'onNodeWithTag("study-question-content-retry").assertExists()' in ui_test_source)
+check(
+    "Batch 42.56 optional-content retry regression is deterministic in the current implementation",
+    "failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry" in ui_test_source
+    and "CompletableDeferred<Unit>()" in ui_test_source
+    and "firstAttemptStarted.complete(Unit)" in ui_test_source
+    and "releaseFirstAttemptFailure.await()" in ui_test_source
+    and "releaseFirstAttemptFailure.complete(Unit)" in ui_test_source
+    and 'onNodeWithTag("study-question-content-retry").assertDoesNotExist()' in ui_test_source
+    and "assertEquals(2, attempts.get())" in ui_test_source
+)
 
 check("Batch 42.54 handoff distinguishes the static-verifier stop from Android runtime execution", "did **not** reach Gradle compilation, APK/DEX verification, or connected Android tests" in handoff and "47/48" in handoff)
 check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.assertHasClickAction()' in ui_test_source and 'checkLabelsButton.performTouchInput { click() }' in ui_test_source)
