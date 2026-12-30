@@ -1,3 +1,10 @@
+### 2026-12-30 — Batch 43.01 CSV Numerical rejection test used a literal `\\n` (Batch 43.02)
+- **Evidence:** CI run `52774880669`, checkout commit `fb2e212df5c6428989b1de882121560c93930bf6`; `:app:lintDebug` passed, but `:app:testDebugUnitTest` had 381 tests with one failure at `QuestionInterchangeTest.kt:251`.
+- **Root cause:** `csvPreviewRejectsNumericalBecauseItCannotCarryTemplateBlocks` passed a Kotlin string containing the two literal characters `\\` and `n`, so the CSV parser saw one header record instead of a header plus a Numerical row. The preview therefore produced no row-level issue; the production rejection branch was not exercised.
+- **Correction:** Use an actual Kotlin newline escape (`\\n` in source) between the header and Numerical row. Keep assertions on empty valid rows and the explicit `numerical_template`/`.sfq.json` diagnostic.
+- **Prevention:** For delimited-import tests, assert parsed record count or include a direct parser assertion before checking semantic validation. Distinguish a source escape from a literal backslash sequence.
+- **Verification boundary:** Batch 43.02 includes the test-fixture correction; CI must rerun the exact ZIP to prove the JVM suite passes.
+
 ### 2026-12-30 — CSV/Anki interchange could silently lose Numerical templates (Batch 43.01)
 - **Symptom:** CSV preview accepted the `Numerical` type, while the interchange row schema had no content-block field. CSV and Anki exports could also flatten a Numerical question to prompt/answer text, dropping its executable template.
 - **Confirmed cause:** `QuestionInterchange.Row` stores only portable scalar fields; `previewDelimited` admitted `Numerical` without a `numerical_template` block, and both export paths excluded Image Occlusion but not Numerical.

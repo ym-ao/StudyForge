@@ -2059,3 +2059,10 @@ Batch checks: closure 42/42; full-scan budget 24/24; backup snapshot 13/13; full
 - Added JVM regression tests covering both import rejection and CSV/Anki export omission.
 - Prepared a Question Pack v1 fixture with five numerical templates and one of every other supported format (15 total; Image Occlusion excluded by contract).
 - No Gradle/Kotlin/JVM/Android runtime tests were run locally. CI verification is required on the exact cumulative ZIP.
+
+## 2026-12-30 — Batch 43.02 CSV test-fixture correction
+
+- Reviewed CI run 52774880669: lint passed; 381 JVM tests ran with one failure at QuestionInterchangeTest.kt:251.
+- Root cause was a literal backslash-n in the new CSV test fixture, leaving no data row for the Numerical validator.
+- Replaced it with a real Kotlin newline escape. Production import/export behaviour is unchanged.
+- CI rerun is required; no JVM/Android pass is claimed.

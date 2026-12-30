@@ -2,9 +2,9 @@
 96fbc200a5a07445b6654fddff09ab0815f0551d57638f09bfa132dedf909f54  ./.gitignore
 e116ce6a1a1a925f03b57dd823863fca9823729c6beeb98d62951532d291a491  ./BUILD_STATUS.md
 ec4c02ea5f8063c24d586b05dc625bc5b3a5c1a8c5c309140d0494e3debb6dbc  ./CHANGELOG.md
-f4ab09f0cdd751b11a12291ace219a753d0fe784bda0ee793a074f7a56c83b9f  ./COMMON_BUGS.md
-e8c9e4310d0b540958bae82aa3fa3e8bfabc1f9ea2e322a416c912c5efdd1c9d  ./DEVELOPMENT_LOG.md
-42539c93f2204240516015a078a29c76d949a61d9e834c45d5bab21e9ace12fb  ./HANDOFF_FOR_NEW_CHAT.md
+fe9f2107c34b0cc74ce03035b6099ca5c5a415b7957564ad1406126e8ffe8297  ./COMMON_BUGS.md
+183343adbbedc7cb76d27e33b579f3f5fbdf814208faab45e944ba8d64590383  ./DEVELOPMENT_LOG.md
+802067ee3e252942ec1dc5b8e19ed0d357e3ce556ce9e91a5b769dc91cf8fd82  ./HANDOFF_FOR_NEW_CHAT.md
 b94bf8d03ae53c31db5eda20156f088ec48611a09fa4c77cc94054d1b5a39dda  ./IMPLEMENTATION_STATUS.md
 e2b5f7e12a092d75e3878c0e9b940fad8b85d90b37cb3196233799627d654e48  ./PROJECT_PLAN.md
 dcf6f782c3be89f98c6914a52de9076e2ea89cacc4a12d35de10a5a7a0c303cf  ./README.md
@@ -118,7 +118,7 @@ aef448ef3e010d9ed153f88acc1ba2e23c0545e2826ccbafcd51dacbf0afc945  ./app/src/test
 f7ad3cae4ccf3564bf355c29126115a8888b113e7e8014a163d2dc4480ef2d9f  ./app/src/test/java/com/studyforge/app/data/NumericalTemplateAttemptRulesTest.kt
 b6cda95cbd37a813c40c76160fb6418393f7b88e6ea2008c90989f569ec6512f  ./app/src/test/java/com/studyforge/app/data/NumericalTemplateEngineTest.kt
 876ec9c65879a224b49c6e3de78de6e3090f1052d107fd1c896cf33061f40028  ./app/src/test/java/com/studyforge/app/data/QuestionAuthoringRulesTest.kt
-d56b61d7640bfc21e2a52ba60877d98f1bb85b8c78d7af23ef957cdd3b29ec80  ./app/src/test/java/com/studyforge/app/data/QuestionInterchangeTest.kt
+2333f231681d855211655a286242a3f4e8427f942d15ee86eb903b6af379f037  ./app/src/test/java/com/studyforge/app/data/QuestionInterchangeTest.kt
 9229c5d046cbcdead60ba23a2c1ae6f1fe349e4ef1162a1e22064fc86f3ee3a9  ./app/src/test/java/com/studyforge/app/data/QuestionLibraryFilterTest.kt
 d2b595ad79a9691bc5c644d0f765dd308d4227ef7f2d757ca5bf6d60cf25ede4  ./app/src/test/java/com/studyforge/app/data/QuestionPackCodecTest.kt
 8aa8d68632e0bfc07cc3dbdc903d9d218f7aecab1dfcd389574e634177eed370  ./app/src/test/java/com/studyforge/app/data/QuestionSelectionRulesTest.kt
@@ -162,6 +162,7 @@ d05ee8a212813c907041130d498e096836664da99e8dc932361f71336b3e7405  ./evidence/Stu
 d16831068050c0a51221a3d55ba5e6a8318d844a430c787ab2569acdc8474ff1  ./evidence/StudyForge-full-log-batch-42-84-2026-12-29.txt
 d4ff3bbbba94fd936c1c29bbf7b61d67e04a4a22df6285237e4ba2720139852b  ./evidence/StudyForge-full-log-batch-42-85-2026-12-29.txt
 6ae90297d0af1535282583dde1734185827daabb4a238c2b59921d756370fa08  ./evidence/StudyForge-full-log-batch-42-86-2026-12-30.txt
+11776d7775877b3d6f14b6bb225c1e420b82520fc7d03358090dfaad1a108e76  ./evidence/V3_10_CI_run_52774880669_Batch_43_01_review.md
 21c5d5f901c4cefe9c4becb045a0a1bfde3773a978c267bb44d9a33398b9d061  ./evidence/V3_5_workflow_52509671994_summary.md
 f75f4f2aedd9ca503a11d21e1b48a89bfd83db582550814b97c099135671bca8  ./evidence/V3_5_workflow_guard_failure_batch_42_80_review.md
 d19b16831f504a48bcdca842645f72b07a91a5db255b3b4a4fc097b18218f1a4  ./evidence/V3_9_batch_42_78_local_validation.md

@@ -244,7 +244,7 @@ class QuestionInterchangeTest {
 
     @Test fun csvPreviewRejectsNumericalBecauseItCannotCarryTemplateBlocks() {
         val preview = QuestionInterchange.previewCsv(
-            "id,type,prompt,answer\\nnum-1,Numerical,Calculate speed,Generated answer",
+            "id,type,prompt,answer\nnum-1,Numerical,Calculate speed,Generated answer",
             emptyList()
         )
         assertTrue(preview.rows.isEmpty())

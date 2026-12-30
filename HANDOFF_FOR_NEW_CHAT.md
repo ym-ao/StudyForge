@@ -1,5 +1,15 @@
 ## Current handoff — V3.2 Batch 42.86 (2026-12-30)
 
+## Current focus — V3.2 Batch 43.02
+
+- Base: Batch 43.01 cumulative ZIP; the previous CI log is run `52774880669`, checkout `fb2e212df5c6428989b1de882121560c93930bf6`. Exact ZIP-to-checkout identity is not independently proven.
+- CI result: `:app:lintDebug` passed. `:app:testDebugUnitTest` compiled and ran 381 tests, with one failure in `csvPreviewRejectsNumericalBecauseItCannotCarryTemplateBlocks` at line 251.
+- Root cause confirmed in the test source: the CSV fixture used a literal `\\n`, so the parser received no data row. This is a test-fixture defect; the production Numerical rejection branch was not reached by that test.
+- Batch 43.02 changes the fixture to an actual newline escape and records the regression-prevention rule. No claim of JVM/Android success until CI reruns this exact ZIP.
+- Numerical CSV/Anki export omission and CSV preview rejection remain the intended production behaviour. The 14-question `.sfq.json` test pack from Batch 43.01 is unchanged.
+- Protected invariants remain unchanged; physical-device acceptance remains V3.10.
+
+
 ## Current focus — V3.2 Batch 43.01
 
 - Starting source: exact Batch 42.86 ZIP (`StudyForge.used.zip`), SHA-256 `32261f2ef1bba00395f44f476d8ec848fc6ea60690205a0da493d5d98e62ddca`.
