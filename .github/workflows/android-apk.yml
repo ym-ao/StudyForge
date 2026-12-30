@@ -38,8 +38,9 @@ jobs:
         run: |
           python3 tools/verify_v35_integration_completion.py
 
-      - name: Validate Batch 43.05 retry diagnostics
-        run: python3 tools/verify_batch_43_05_handoff_regressions.py
+      - name: Validate Batch 43.05 retry regression contract
+        run: |
+          python3 tools/verify_batch_43_05_handoff_regressions.py
           python3 tools/verify_batch_43_05_retry_diagnostics.py
 
       - name: Validate V3.9 regression checkpoint

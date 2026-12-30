@@ -1,4 +1,14 @@
+## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
+
+- Removed hardcoded ZIP identity from historical retry and current-handoff source verifiers. The current batch marker is now parsed from the handoff heading rather than duplicated in a Python constant.
+- Added an architecture-level regression check prohibiting ZIP/archive filename coupling in `tools/verify_*.py`.
+- Corrected the retry verifier workflow step so both scripts execute independently.
+- Updated the legacy V2 source-integrity guard to validate the connected-test runtime gate instead of requiring the removed forced DEX rebuild.
+- Preserved protected app-version/schema/signing checks and all runtime test gates.
+- Static checks are not a substitute for a fresh GitHub Actions run.
+
 ## V3.10 Batch 43.07 — CI build-time optimization (2026-12-31)
+
 
 - Starting source: cumulative Batch 43.05 ZIP. Latest supplied successful Actions log archive `logs_142838680132.zip`, SHA-256 `5bdfbddbc08481dcf43b7b3972de102e7f2a693353d59307cdb031a43e7ea85b`, preserved byte-for-byte at `evidence/Batch-43.07/logs_142838680132.zip`; extracted `0_build.txt` SHA-256 `a619be25f6035ccb3e2a51489084c439c385eeeb1e920f0aae7666a5681f2fa8`.
 - The supplied run checked out commit `081eef2d8ae37b161f172a2939e40bce2711315f`. It completed 117/117 Android 15 connected tests, lint, JVM unit tests, debug APK assembly and signed release APK assembly. Room benchmark evidence contained both 10,000 and 50,000 datasets.

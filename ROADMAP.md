@@ -1,4 +1,13 @@
-## Current focus — V3.10 Batch 43.07
+## Current focus — V3.10 Batch 43.08
+
+## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
+
+- Removed hardcoded ZIP identity from historical retry and current-handoff source verifiers. The current batch marker is now parsed from the handoff heading rather than duplicated in a Python constant.
+- Added an architecture-level regression check prohibiting ZIP/archive filename coupling in `tools/verify_*.py`.
+- Corrected the retry verifier workflow step so both scripts execute independently.
+- Updated the legacy V2 source-integrity guard to validate the connected-test runtime gate instead of requiring the removed forced DEX rebuild.
+- Preserved protected app-version/schema/signing checks and all runtime test gates.
+- Static checks are not a substitute for a fresh GitHub Actions run.
 
 ## V3.10 Batch 43.07 — CI build-time optimization (2026-12-31)
 

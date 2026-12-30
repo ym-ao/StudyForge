@@ -22,6 +22,19 @@ checks = {
     "general source guards are explicitly static": bool(step_body("Run general architecture and feature source-contract guards (static)")),
     "Study Log search verifier is isolated from migration and backup stages": "verify_v32_study_log_search.py" in study_log_step and "verify_v32_study_log_search.py" not in migration_step and "verify_v32_study_log_search.py" not in backup_step,
     "Python CI commands remain unique": len(commands) == len(set(commands)),
+    "current-handoff verifier derives its batch marker from the handoff instead of duplicating a batch constant": (
+        "current_batch_match = re.search" in (ROOT / "tools/verify_current_handoff_consistency.py").read_text(encoding="utf-8")
+        and 'BATCH = "V3.' not in (ROOT / "tools/verify_current_handoff_consistency.py").read_text(encoding="utf-8")
+    ),
+    "source verifiers do not depend on ZIP/archive identity or delivery filenames": all(
+        marker not in source
+        for path in (ROOT / "tools").glob("verify_*.py")
+        for source in [path.read_text(encoding="utf-8")]
+        for marker in ("Current source " + "ZIP", "CURRENT_" + "ZIP", "current " + "ZIP identity", "StudyForge-V3.10-Batch" + "-")
+    ),
+    "Batch 43.05 retry checks are separate executable workflow commands": (
+        "- name: Validate Batch 43.05 retry regression contract\n        run: |\n          python3 tools/verify_batch_43_05_handoff_regressions.py\n          python3 tools/verify_batch_43_05_retry_diagnostics.py" in workflow
+    ),
     "all registered Python commands exist": all((ROOT / command).is_file() for command in commands),
     "verification architecture guide exists": (ROOT / "docs/reference/CI_VERIFICATION_ARCHITECTURE.md").is_file(),
     "Android runtime stages remain distinct": "Run unit tests" in workflow and "Run Room runtime tests on Android emulator" in workflow,

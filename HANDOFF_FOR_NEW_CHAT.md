@@ -1,11 +1,18 @@
-## Current handoff — V3.10 Batch 43.07 (2026-12-31)
+## Current handoff — V3.10 Batch 43.08 (2026-12-31)
 
-**Current source ZIP:** `StudyForge-V3.10-Batch-43.07-CI-Build-Time-Optimization.zip`.
+CI source verification is independent of ZIP/archive filename. The archive name is delivery metadata only.
 
-**Current source ZIP:** `StudyForge-V3.10-Batch-43.07-CI-Build-Time-Optimization.zip`.
+## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
+
+- Root cause: `verify_batch_43_05_handoff_regressions.py` hardcoded the Batch 43.05 ZIP filename and required it to appear in the current handoff. `verify_current_handoff_consistency.py` also duplicated the current ZIP filename as a constant.
+- Permanent correction: removed ZIP/archive filename assertions from source verifiers. The current-handoff verifier derives its batch marker from the handoff heading instead of duplicating a batch constant, then checks project documentation. Actual app version, versionCode, Room schema, backup schema, package/signing and feature contracts remain protected by dedicated checks.
+- CI architecture guard now scans source verifiers to reject future archive-name coupling. ZIP structure/checksums remain a packaging concern, not a CI source acceptance condition.
+- The broad 207-command CI inventory exposed one additional stale assertion in `verify_v2_source_integrity.py` that still required the removed forced DEX rebuild. Replaced it with checks for the retained Android connected-test gate and continued absence of the redundant diagnostic.
+- Fixed the malformed retry-verifier workflow step: both Batch 43.05 scripts now execute as separate commands in a YAML block, rather than passing the second script path as an argument to the first.
+- Preserved all retry behavior assertions and runtime tests. No Android tests were removed or weakened.
+- Local validation only until GitHub Actions runs this exact source.
 
 ## V3.10 Batch 43.07 — CI build-time optimization (2026-12-31)
-
 - Starting source: cumulative Batch 43.05 ZIP. Latest supplied successful Actions log archive `logs_142838680132.zip`, SHA-256 `5bdfbddbc08481dcf43b7b3972de102e7f2a693353d59307cdb031a43e7ea85b`, preserved byte-for-byte at `evidence/Batch-43.07/logs_142838680132.zip`; extracted `0_build.txt` SHA-256 `a619be25f6035ccb3e2a51489084c439c385eeeb1e920f0aae7666a5681f2fa8`.
 - The supplied run checked out commit `081eef2d8ae37b161f172a2939e40bce2711315f`. It completed 117/117 Android 15 connected tests, lint, JVM unit tests, debug APK assembly and signed release APK assembly. Room benchmark evidence contained both 10,000 and 50,000 datasets.
 - Measured expensive diagnostic: the pre-emulator `:app:clean --no-build-cache` plus forced `:app:assembleDebug :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks --info` took about 1m42s Gradle build time (roughly 2m15s wall time including daemon/startup and surrounding checks). It was originally added to investigate Kotlin `Intrinsics` packaging. The successful connected suite itself now exercises the instrumentation runtime; the diagnostic's own output also confirmed `Intrinsics` in the instrumentation APK.

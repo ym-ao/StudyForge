@@ -2,11 +2,10 @@
 """Guard current batch metadata and chronological development-log continuity."""
 from pathlib import Path
 import hashlib
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.10 Batch 43.07"
-CURRENT_ZIP = "StudyForge-V3.10-Batch-43.07-CI-Build-Time-Optimization.zip"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -14,6 +13,8 @@ def check(label: str, condition: bool) -> None:
     checks.append((label, bool(condition)))
 
 handoff = (ROOT / "HANDOFF_FOR_NEW_CHAT.md").read_text()
+current_batch_match = re.search(r"^## Current handoff — (.+?) \(", handoff, re.MULTILINE)
+BATCH = current_batch_match.group(1) if current_batch_match else ""
 project = (ROOT / "PROJECT_PLAN.md").read_text()
 implementation = (ROOT / "IMPLEMENTATION_STATUS.md").read_text()
 build = (ROOT / "BUILD_STATUS.md").read_text()
@@ -21,7 +22,7 @@ roadmap = (ROOT / "ROADMAP.md").read_text()
 delivery = (ROOT / "VERSION_3_DELIVERY_PLAN.md").read_text()
 log = (ROOT / "DEVELOPMENT_LOG.md").read_text()
 
-check("handoff names current cumulative ZIP", f"**Current source ZIP:** `{CURRENT_ZIP}`." in handoff)
+check("handoff declares a parseable current source batch without making archive filename a CI input", bool(BATCH) and "CI source verification is independent of ZIP/archive filename" in handoff)
 common_bugs_path = ROOT / "COMMON_BUGS.md"
 common_bugs = common_bugs_path.read_text() if common_bugs_path.is_file() else ""
 check("COMMON_BUGS.md exists and is referenced as mandatory in handoff", common_bugs_path.is_file() and "Read `COMMON_BUGS.md` before every new batch" in handoff)

@@ -1,3 +1,12 @@
+### 2026-12-31 — historical CI regression guard depended on current ZIP filename (Batch 43.08)
+- **Symptom:** a source-only CI guard failed after each cumulative ZIP rename/version bump, even when the retry implementation was unchanged.
+- **Root cause:** the Batch 43.05 retry regression verifier hardcoded its historical ZIP filename and compared it with the current handoff. The current-handoff verifier separately duplicated the latest ZIP filename.
+- **Permanent correction:** source verifiers must validate source contracts and protected project invariants, never delivery archive names. The current-handoff verifier derives its batch marker from the handoff heading rather than duplicating a batch constant. ZIP structure and checksums belong to the packaging/manifest verification step. The CI architecture verifier rejects archive-name coupling in source guards.
+- **Related stale guard found during full inventory:** `verify_v2_source_integrity.py` still required the removed forced DEX rebuild. It now verifies the retained connected Android runtime gate and ensures the redundant diagnostic stays removed.
+- **Related workflow correction:** invoke each Python verifier as a separate shell command in a block scalar; never put a second script path on a continuation line after a single-line `run:` command.
+- **Prevention:** new source guards must not inspect `Current source ZIP`, hardcode archive filenames, or compare ZIP identity. Keep actual application version/schema/signing checks authoritative and independent.
+- **Verification boundary:** local static checks only until GitHub Actions validates this exact source.
+
 ### 2026-12-30 — optional-content retry timeout lacked a failing-stage identity (Batch 43.05)
 - **Evidence:** Actions run checked out `977127e494e22f8a3172dbc77b9784070563a6da`; 116/117 Android 15 connected tests passed. The optional-content retry test failed with a generic 10-second `ComposeTimeoutException`. The supplied log archive did not include the XML report or a stack frame identifying which wait failed.
 - **Confirmed issue:** the test had several sequential `waitUntil` calls without stage labels or a semantics snapshot. This is a test-diagnostics defect. The log does not establish a production retry UI defect.

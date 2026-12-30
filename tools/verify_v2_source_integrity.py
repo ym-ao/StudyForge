@@ -131,7 +131,8 @@ assert re.search(r'add\(androidTestKotlinStdlib\.name, "org\.jetbrains\.kotlin:k
 assert "androidTestImplementation(files(androidTestKotlinStdlib))" in app_gradle, "Instrumentation APK must receive Kotlin stdlib as an explicit local file dependency"
 assert 'androidTestRuntimeOnly("org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' not in app_gradle, "Do not reintroduce the module dependency that AGP omitted from the instrumentation DEX merge"
 workflow = (ROOT / ".github/workflows/android-apk.yml").read_text()
-assert "kotlin/jvm/internal/Intrinsics.class" in workflow and ":app:clean --no-build-cache" in workflow and ":app:assembleDebugAndroidTest --no-build-cache --rerun-tasks" in workflow, "Instrumentation DEX diagnostic must inspect the resolved JAR and force an uncached rebuild"
+assert "Run Room runtime tests on Android emulator" in workflow and "connectedDebugAndroidTest" in v39_runner, "Instrumentation runtime must be validated by the connected Android test gate; do not require the removed forced DEX rebuild diagnostic"
+assert "kotlin/jvm/internal/Intrinsics.class" not in workflow and ":app:clean --no-build-cache" not in workflow and "--rerun-tasks --info" not in workflow, "The obsolete forced DEX diagnostic must stay out of the default CI path"
 # The emulator-runner executes one script command. The connected-test Gradle
 # task intentionally lives in the Python collector, not in the workflow YAML.
 # Validate both edges so either a missing workflow invocation or a missing task
