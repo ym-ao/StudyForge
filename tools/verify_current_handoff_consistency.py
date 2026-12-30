@@ -5,8 +5,8 @@ import hashlib
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-BATCH = "V3.10 Batch 43.05"
-CURRENT_ZIP = "StudyForge-V3.10-Batch-43.05-Optional-Content-Retry-Diagnostics.zip"
+BATCH = "V3.10 Batch 43.07"
+CURRENT_ZIP = "StudyForge-V3.10-Batch-43.07-CI-Build-Time-Optimization.zip"
 EXPECTED_PLAN_SHA256 = "8d5bebe805901cae7d243c41595458ccbe2a288d7ec49b01129f5443e4981abc"
 checks = []
 
@@ -29,12 +29,12 @@ check("COMMON_BUGS.md preserves core Compose, fixture, async, verifier and evide
 app_gradle = (ROOT / "app/build.gradle.kts").read_text()
 check("instrumentation APK receives pinned Kotlin stdlib through a dedicated file dependency", 'val androidTestKotlinStdlib by configurations.creating' in app_gradle and 'add(androidTestKotlinStdlib.name, "org.jetbrains.kotlin:kotlin-stdlib:2.2.10")' in app_gradle and 'androidTestImplementation(files(androidTestKotlinStdlib))' in app_gradle and 'id("org.jetbrains.kotlin.android") version "2.2.10"' in (ROOT / "build.gradle.kts").read_text())
 workflow_text = (ROOT / ".github/workflows/android-apk.yml").read_text()
-check("CI traces external DEX merge and resolved stdlib artifact before final instrumentation APK DEX assertion", "mergeExtDexDebugAndroidTest" in workflow_text and "ANDROID_TEST_RESOLVED_STDLIB" in workflow_text and "ANDROID_TEST_RUNTIME_STDLIB_FILE" in workflow_text and "ANDROID_TEST_PACKAGING_INPUT" in workflow_text and "debugAndroidTestRuntimeClasspath" in workflow_text and "Lkotlin/jvm/internal/Intrinsics;" in workflow_text and workflow_text.index("Verify Kotlin runtime is packaged in instrumentation APK") < workflow_text.index("Run Room runtime tests on Android emulator"))
-check("CI clean-build comparison inspects Intrinsics in both target and instrumentation APK DEX files", "assembleDebug :app:assembleDebugAndroidTest" in workflow_text and "APK_COMPARISON target_has_intrinsics=" in workflow_text and "TARGET_APK=" in workflow_text and "TEST_APK=" in workflow_text and "dexBuilderDebug" in workflow_text and "mergeExtDexDebug" in workflow_text)
+check("Batch 43.07 removes the obsolete pre-emulator clean/rebuild DEX diagnostic", "Verify Kotlin runtime is packaged in instrumentation APK" not in workflow_text and ":app:clean --no-build-cache" not in workflow_text and "--rerun-tasks --info" not in workflow_text)
+check("Connected Android runtime suite remains the instrumentation runtime gate", "Run Room runtime tests on Android emulator" in workflow_text and "connectedDebugAndroidTest" in (ROOT / "tools/run_v39_connected_tests_and_collect.py").read_text())
 check("V2 source-integrity verifier protects the instrumentation stdlib file-dependency route", 'Instrumentation Kotlin stdlib must have a dedicated resolvable configuration' in (ROOT / "tools/verify_v2_source_integrity.py").read_text() and 'Instrumentation APK must receive Kotlin stdlib as an explicit local file dependency' in (ROOT / "tools/verify_v2_source_integrity.py").read_text())
 check("master plan current-source marker matches handoff", f"Current source development is {BATCH}" in project)
-check("implementation status heading matches", implementation.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-30)" in implementation.splitlines()[0])
-check("build status heading matches", next((line for line in build.splitlines() if line.startswith("# Build and verification status")), "").endswith(BATCH + " (2026-12-30)"))
+check("implementation status heading matches", implementation.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-31)" in implementation.splitlines()[0])
+check("build status heading matches", next((line for line in build.splitlines() if line.startswith("# Build and verification status")), "").endswith(BATCH + " (2026-12-31)"))
 check("roadmap current-focus heading matches", roadmap.splitlines()[0] == "## Current focus — " + BATCH)
 check("Batch 42.69 standalone Image Occlusion workspace verifier is registered in Android CI", "python3 tools/verify_v32_image_occlusion_workspace.py" in workflow_text and (ROOT / "tools/verify_v32_image_occlusion_workspace.py").is_file())
 check("Batch 42.69 workspace is an independent destination and uses the scoped Image Occlusion DAO query", '"Image Occlusion" to 8' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyForgeApp.kt").read_text() and "getImageOcclusionQuestions(limit: Int)" in (ROOT / "app/src/main/java/com/studyforge/app/data/StudyDatabase.kt").read_text())
@@ -113,7 +113,7 @@ check("Batch 42.54 handoff distinguishes the static-verifier stop from Android r
 check("Batch 42.53 submits through the tagged clickable Button node", 'onNodeWithTag("image-occlusion-check-labels")' in ui_test_source and 'checkLabelsButton.assertHasClickAction()' in ui_test_source and 'checkLabelsButton.performTouchInput { click() }' in ui_test_source)
 
 check("delivery plan preserves Batch 42.23 source-fix entry", "## V3.2 Batch 42.23 — connected-test follow-up: filter counts, dialog actions and investigation highlight (2026-12-12)" in delivery)
-check("development log heading identifies current batch", log.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-30)" in log.splitlines()[0])
+check("development log heading identifies current batch", log.splitlines()[0].startswith("## " + BATCH + " —") and "(2026-12-31)" in log.splitlines()[0])
 check("Batch 42.23 historical 100-test / 4-failure report remains accurate", "100 tests, 96 passed, 4 failed" in handoff and "100 connected tests, 96 passed and 4 failed" in build)
 check("Batch 42.23 retains direct dialog-button interactions", 'onNodeWithText("Cancel").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text() and 'onNodeWithText("Delete resolved").performClick()' in (ROOT / "app/src/androidTest/java/com/studyforge/app/ui/StudyQuestionFormatRenderingTest.kt").read_text())
 check("Batch 42.23 retains stable investigation highlight wrapper", 'Modifier.testTag("study-log-investigation-highlight-${log.id}")' in (ROOT / "app/src/main/java/com/studyforge/app/ui/StudyLogScreen.kt").read_text())
