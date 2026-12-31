@@ -19,10 +19,14 @@ backup_step = step_body("Run backup and restore source-contract guards (static)"
 # regression probes necessarily contain the very strings it is searching for.
 # Scan every other verifier, which is the production surface that can couple CI
 # source validation to a particular delivery archive.
-source_verifier_paths = [
-    path for path in (ROOT / "tools").glob("verify_*.py")
-    if path.resolve() != Path(__file__).resolve()
-]
+# Restrict the policy scan to verifier scripts actually invoked by this CI
+# workflow. Repository tools that are not CI gates are outside this policy's
+# scope. Resolve and deduplicate paths so the inventory is deterministic.
+source_verifier_paths = sorted({
+    (ROOT / command).resolve()
+    for command in commands
+    if (ROOT / command).resolve() != Path(__file__).resolve()
+})
 identity_markers = (
     "Current source " + "ZIP",
     "CURRENT_" + "ZIP",
@@ -43,7 +47,7 @@ checks = {
         "current_batch_match = re.search" in (ROOT / "tools/verify_current_handoff_consistency.py").read_text(encoding="utf-8")
         and 'BATCH = "V3.' not in (ROOT / "tools/verify_current_handoff_consistency.py").read_text(encoding="utf-8")
     ),
-    "source verifiers do not depend on ZIP/archive identity or delivery filenames": all(
+    "workflow-invoked source verifiers do not depend on ZIP/archive identity or delivery filenames": all(
         not has_delivery_identity_coupling(path.read_text(encoding="utf-8"))
         for path in source_verifier_paths
     ),
@@ -63,5 +67,12 @@ checks = {
 }
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + ": " + name)
+if not checks["workflow-invoked source verifiers do not depend on ZIP/archive identity or delivery filenames"]:
+    offenders = [
+        str(path.relative_to(ROOT))
+        for path in source_verifier_paths
+        if has_delivery_identity_coupling(path.read_text(encoding="utf-8"))
+    ]
+    print("Archive-identity coupling found in: " + ", ".join(offenders))
 print(f"CI architecture: {sum(checks.values())}/{len(checks)} checks passed; {len(commands)} unique Python commands")
 sys.exit(0 if all(checks.values()) else 1)

@@ -1,8 +1,16 @@
-## Current handoff — V3.10 Batch 43.09 (2026-12-31)
+## Current handoff — V3.10 Batch 43.10 (2026-12-31)
 
 CI source verification is independent of ZIP/archive filename. The archive name is delivery metadata only.
 
 
+
+## V3.10 Batch 43.10 — workflow-scoped archive-independence guard (2026-12-31)
+
+- Corrected the Batch 43.09 scan boundary after the supplied Actions log showed the archive-independence check still failing in CI despite a local 13/13 result.
+- The guard now derives its target set from the 207 Python verifier commands actually registered in `.github/workflows/android-apk.yml`, deduplicates resolved paths, and excludes only its own implementation. Non-CI `verify_*.py` utilities are no longer accidentally included.
+- Added actionable diagnostics listing every workflow-invoked verifier that contains a prohibited archive/delivery identity marker. Synthetic positive and negative probes remain in place.
+- Local results: architecture 13/13; current-handoff consistency 179/179; CI inventory 4/4 (207 commands). These are static checks only. Exact Batch 43.10 GitHub Actions, Gradle, Android connected tests, APK assembly and signing remain unverified.
+- Packaging is rebuilt and ZIP integrity/checksums are verified independently; the earlier Batch 43.10 delivery artifact was incomplete and must not be used.
 
 ## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
 

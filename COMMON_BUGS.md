@@ -1,3 +1,9 @@
+### 2026-12-31 — archive-identity scan scope did not match CI (Batch 43.10)
+- **Symptom:** Batch 43.09 local guard passed, but Actions still failed the archive-independence check.
+- **Correction:** derive the scan set from actual workflow-invoked Python verifier commands, deduplicate resolved paths, and print exact offenders.
+- **Prevention:** static policy scans must use the same authoritative execution inventory as CI; broad filename globs can create local/CI scope mismatch.
+- **Verification boundary:** local static checks only; exact-source Actions run is still required.
+
 ### 2026-12-31 — archive-independence guard scanned itself (Batch 43.09)
 - **Symptom:** CI architecture verification failed 11/12 at “source verifiers do not depend on ZIP/archive identity or delivery filenames,” even though delivery-name coupling had been removed from the other verifiers.
 - **Root cause:** the guard scanned every `verify_*.py`, including its own source file. Its own forbidden-marker definitions matched the patterns it was searching for.
