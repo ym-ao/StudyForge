@@ -1,4 +1,8 @@
-## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- Fixed the CI architecture guard false positive: it was scanning its own source and matching its own forbidden-marker definitions.
+- The guard now excludes only itself, scans all other `verify_*.py` source guards, and includes synthetic positive/negative probes to prevent regression.
+- No Android implementation or runtime tests changed. Local source checks are not a substitute for a fresh exact-source Actions run.
 
 - Removed hardcoded ZIP identity from historical retry and current-handoff source verifiers. The current batch marker is now parsed from the handoff heading rather than duplicated in a Python constant.
 - Added an architecture-level regression check prohibiting ZIP/archive filename coupling in `tools/verify_*.py`.

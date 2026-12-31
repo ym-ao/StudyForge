@@ -1,4 +1,11 @@
-# Build and verification status — V3.10 Batch 43.08 (2026-12-31)
+# Build and verification status — V3.10 Batch 43.09 (2026-12-31)
+
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- Supplied Actions log failed at the CI architecture static guard (11/12): the guard scanned its own source and matched its own marker definitions.
+- Corrected the guard to exclude only itself; all other Python source verifiers remain scanned. Added synthetic regression probes.
+- Local checks passed: CI architecture 13/13; current handoff 179/179; retry regression 4/4; retry diagnostics 8/8; CI inventory 4/4 (207 unique commands); V2 source-integrity; Batch 43.07 optimization 10/10; changed Python compilation. This is not a full execution of all 207 workflow commands.
+- This ZIP has not yet been validated by GitHub Actions. No Gradle, Android connected-test, APK or signing result is claimed for this batch.
 
 ## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
 

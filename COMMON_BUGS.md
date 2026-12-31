@@ -1,3 +1,10 @@
+### 2026-12-31 — archive-independence guard scanned itself (Batch 43.09)
+- **Symptom:** CI architecture verification failed 11/12 at “source verifiers do not depend on ZIP/archive identity or delivery filenames,” even though delivery-name coupling had been removed from the other verifiers.
+- **Root cause:** the guard scanned every `verify_*.py`, including its own source file. Its own forbidden-marker definitions matched the patterns it was searching for.
+- **Correction:** exclude only `verify_ci_verification_architecture.py` itself from the production-source scan. Keep every other verifier in scope and add synthetic positive/negative probes to prove stale ZIP identity and hardcoded delivery filenames are still detected.
+- **Prevention:** a source scanner must not scan its own implementation as if it were a target file when its implementation necessarily contains the detection patterns. Explicitly test both self-exclusion and detection of a synthetic bad target.
+- **Verification boundary:** this was a static CI guard failure before Gradle. It says nothing about Android compilation, connected tests, APK assembly or signing.
+
 ### 2026-12-31 — historical CI regression guard depended on current ZIP filename (Batch 43.08)
 - **Symptom:** a source-only CI guard failed after each cumulative ZIP rename/version bump, even when the retry implementation was unchanged.
 - **Root cause:** the Batch 43.05 retry regression verifier hardcoded its historical ZIP filename and compared it with the current handoff. The current-handoff verifier separately duplicated the latest ZIP filename.

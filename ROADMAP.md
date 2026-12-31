@@ -1,4 +1,10 @@
-## Current focus — V3.10 Batch 43.08
+## Current focus — V3.10 Batch 43.09
+
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- Repair the false positive in the archive-independence guard by excluding only its own file from the scan.
+- Keep synthetic tests proving that other source verifiers containing stale archive identity still fail.
+- Keep Android runtime validation pending the exact-source CI run.
 
 ## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
 

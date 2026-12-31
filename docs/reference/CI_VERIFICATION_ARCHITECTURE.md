@@ -27,6 +27,7 @@ CI output must identify the subsystem and verification layer that actually faile
 - Diagnose failures from the exact failing command, test name, stack trace and report. The workflow step title is only a grouping label.
 - Report each layer separately: static guards, JVM tests, Room/Compose connected tests, lint, and APK assembly.
 - Keep the CI command inventory unique; every Python command is executed exactly once.
+- A source scanner must exclude its own implementation when its detection markers are embedded in that implementation. Keep all other target files in scope and add synthetic positive/negative probes so self-exclusion cannot become a blanket bypass.
 
 ## Failure triage
 

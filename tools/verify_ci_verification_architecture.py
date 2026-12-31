@@ -15,6 +15,23 @@ def step_body(name: str) -> str:
 study_log_step = step_body("Run Study Log source-contract guards (static)")
 migration_step = step_body("Run migration source-contract guards (static)")
 backup_step = step_body("Run backup and restore source-contract guards (static)")
+# Do not scan this guard's own source text: its marker definitions and synthetic
+# regression probes necessarily contain the very strings it is searching for.
+# Scan every other verifier, which is the production surface that can couple CI
+# source validation to a particular delivery archive.
+source_verifier_paths = [
+    path for path in (ROOT / "tools").glob("verify_*.py")
+    if path.resolve() != Path(__file__).resolve()
+]
+identity_markers = (
+    "Current source " + "ZIP",
+    "CURRENT_" + "ZIP",
+    "current " + "ZIP identity",
+    "StudyForge-V3.10-Batch" + "-",
+)
+def has_delivery_identity_coupling(source: str) -> bool:
+    return any(marker in source for marker in identity_markers)
+
 checks = {
     "migration checks have a dedicated static stage": bool(migration_step),
     "backup checks have a dedicated static stage": bool(backup_step),
@@ -27,10 +44,15 @@ checks = {
         and 'BATCH = "V3.' not in (ROOT / "tools/verify_current_handoff_consistency.py").read_text(encoding="utf-8")
     ),
     "source verifiers do not depend on ZIP/archive identity or delivery filenames": all(
-        marker not in source
-        for path in (ROOT / "tools").glob("verify_*.py")
-        for source in [path.read_text(encoding="utf-8")]
-        for marker in ("Current source " + "ZIP", "CURRENT_" + "ZIP", "current " + "ZIP identity", "StudyForge-V3.10-Batch" + "-")
+        not has_delivery_identity_coupling(path.read_text(encoding="utf-8"))
+        for path in source_verifier_paths
+    ),
+    "archive-identity guard excludes only itself and detects a synthetic regression": (
+        Path(__file__).resolve() not in source_verifier_paths
+        and len(source_verifier_paths) > 0
+        and has_delivery_identity_coupling("assert current ZIP identity is exact")
+        and has_delivery_identity_coupling("StudyForge-V3.10-Batch-43.99.zip")
+        and not has_delivery_identity_coupling("check app version, Room schema and backup schema")
     ),
     "Batch 43.05 retry checks are separate executable workflow commands": (
         "- name: Validate Batch 43.05 retry regression contract\n        run: |\n          python3 tools/verify_batch_43_05_handoff_regressions.py\n          python3 tools/verify_batch_43_05_retry_diagnostics.py" in workflow

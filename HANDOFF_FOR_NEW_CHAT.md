@@ -1,6 +1,17 @@
-## Current handoff — V3.10 Batch 43.08 (2026-12-31)
+## Current handoff — V3.10 Batch 43.09 (2026-12-31)
 
 CI source verification is independent of ZIP/archive filename. The archive name is delivery metadata only.
+
+
+
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- Latest supplied GitHub Actions log checked out commit `7acaa7b986d24b1cb4af1fbb3f254b82b4a5b471`. All earlier static checks passed, including the 179/179 current-handoff checks, retry diagnostics, migration/backup source guards and the 207-command inventory.
+- The run then failed only at `verify_ci_verification_architecture.py`: 11/12 checks passed. The failing check was the new archive-independence rule, before Gradle, Android tests or APK assembly.
+- Confirmed root cause: the archive-independence guard scanned every `verify_*.py` file including its own source. Its own marker definitions necessarily contained the forbidden strings, so the guard detected itself and failed even though the other source verifiers no longer depended on delivery ZIP names.
+- Permanent correction: exclude only the architecture guard's own file from the production-source scan; continue scanning every other verifier. Added an in-script synthetic regression probe proving the guard still detects both a stale ZIP-identity assertion and a hardcoded delivery filename, while accepting unrelated app/schema checks.
+- No source verifier, app behavior, runtime test, app version, Room schema, backup schema, signing path or workflow runtime gate was removed or weakened. The check count increases by one because the self-exclusion/regression behavior is now explicitly guarded.
+- Local validation on this cumulative source: CI architecture guard **13/13**; current-handoff consistency **179/179**; retry handoff regression **4/4**; retry diagnostics **8/8**; CI command inventory **4/4** with 207 unique commands; V2 source-integrity guard passed; Batch 43.07 optimization guard **10/10**; changed Python files compile. These are local static checks, not a full execution of all 207 workflow commands. The supplied Actions run stopped before Gradle, so Android connected tests, APK assembly and signing for Batch 43.09 remain unverified until GitHub Actions runs this exact source.
 
 ## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
 

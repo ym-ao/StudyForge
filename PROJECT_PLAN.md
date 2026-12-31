@@ -1,4 +1,7 @@
-## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- CI source-guard maintenance: prevent the archive-independence checker from scanning itself while retaining coverage of all other verifiers and synthetic regression cases.
+- No V4 work is started in this batch.
 
 - Removed hardcoded ZIP identity from historical retry and current-handoff source verifiers. The current batch marker is now parsed from the handoff heading rather than duplicated in a Python constant.
 - Added an architecture-level regression check prohibiting ZIP/archive filename coupling in `tools/verify_*.py`.
@@ -19,7 +22,7 @@
 - Expected saving is approximately 1–2 minutes, subject to runner variance. This is a source/workflow change only: the optimized workflow has not yet run in CI. Do not claim a measured post-change speedup or fresh APK build until the exact Batch 43.07 source completes GitHub Actions.
 - V3.9 remains open for exact-source acceptance of this new workflow. User-reported full format testing is recorded separately and does not replace CI evidence.
 
-Current source development is V3.10 Batch 43.08.
+Current source development is V3.10 Batch 43.09.
 
 ## V3.10 Batch 43.05 — optional-content retry test diagnostics (2026-12-30)
 

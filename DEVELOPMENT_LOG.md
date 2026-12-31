@@ -1,3 +1,11 @@
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- Diagnosed the supplied Actions failure at `verify_ci_verification_architecture.py` (11/12): its archive-independence scan included the guard's own source and matched its own marker definitions.
+- Excluded only the architecture guard from its scan of other source verifiers and added synthetic probes for stale ZIP-identity and hardcoded delivery-filename regressions.
+- Preserved the full CI verifier inventory and Android runtime gates. No app behavior or runtime tests changed.
+- Local checks: architecture guard 13/13; current-handoff consistency 179/179; Batch 43.05 handoff regression 4/4; retry diagnostics 8/8; CI inventory 4/4 with 207 unique commands; V2 source-integrity and Batch 43.07 optimization 10/10; changed Python compilation. The full 207-command workflow sweep was not completed locally.
+- The supplied Actions run stopped before Gradle; no Android test, APK or signing result is claimed for this batch.
+
 ## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
 
 - Removed hardcoded ZIP identity from historical retry and current-handoff source verifiers. The current batch marker is now parsed from the handoff heading rather than duplicated in a Python constant.

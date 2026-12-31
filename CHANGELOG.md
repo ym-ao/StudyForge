@@ -1,3 +1,9 @@
+## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
+
+- Fixed the archive-independence guard's self-match false positive.
+- Added synthetic regression probes for stale ZIP identity and hardcoded delivery filenames.
+- No app/runtime behavior changed.
+
 ## V3.10 Batch 43.08 — permanent archive-independent CI source guards (2026-12-31)
 
 - Removed hardcoded ZIP identity from historical retry and current-handoff source verifiers. The current batch marker is now parsed from the handoff heading rather than duplicated in a Python constant.
