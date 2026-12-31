@@ -1,16 +1,10 @@
 ## Current handoff — V3.10 Batch 43.10 (2026-12-31)
 
-CI source verification is independent of ZIP/archive filename. The archive name is delivery metadata only.
-
-
-
-## V3.10 Batch 43.10 — workflow-scoped archive-independence guard (2026-12-31)
-
-- Corrected the Batch 43.09 scan boundary after the supplied Actions log showed the archive-independence check still failing in CI despite a local 13/13 result.
-- The guard now derives its target set from the 207 Python verifier commands actually registered in `.github/workflows/android-apk.yml`, deduplicates resolved paths, and excludes only its own implementation. Non-CI `verify_*.py` utilities are no longer accidentally included.
-- Added actionable diagnostics listing every workflow-invoked verifier that contains a prohibited archive/delivery identity marker. Synthetic positive and negative probes remain in place.
-- Local results: architecture 13/13; current-handoff consistency 179/179; CI inventory 4/4 (207 commands). These are static checks only. Exact Batch 43.10 GitHub Actions, Gradle, Android connected tests, APK assembly and signing remain unverified.
-- Packaging is rebuilt and ZIP integrity/checksums are verified independently; the earlier Batch 43.10 delivery artifact was incomplete and must not be used.
+- GitHub Actions run `52956894754`: user-reported **success**, with build duration **5m27s**. The run confirms the corrected Batch 43.10 source passed the reported CI build. Individual test counts, APK artifact details, signing evidence and physical-device results are not inferred from the short result message.
+- CI source verification is independent of ZIP/archive filename. The archive-independence guard scans only Python verifier commands actually invoked by `.github/workflows/android-apk.yml`; its actionable diagnostics and synthetic positive/negative probes remain.
+- Local static checks: architecture 13/13; current-handoff consistency 179/179; retry handoff regressions 4/4; retry diagnostics 8/8; Batch 43.07 optimization 10/10; CI inventory 4/4 (207 unique commands); changed Python compilation passed.
+- Raw historical build logs and archived CI bundles have been removed from this clean delivery. Concise Markdown reviews and benchmark JSON remain. The latest CI result is summarized in `evidence/V3_10_CI_run_52956894754_review.md`.
+- No app version, Room schema, backup schema, FSRS/scheduling, package/signing identity or protected original plan changes.
 
 ## V3.10 Batch 43.09 — self-excluding archive-identity guard (2026-12-31)
 
@@ -32,7 +26,7 @@ CI source verification is independent of ZIP/archive filename. The archive name 
 - Local validation only until GitHub Actions runs this exact source.
 
 ## V3.10 Batch 43.07 — CI build-time optimization (2026-12-31)
-- Starting source: cumulative Batch 43.05 ZIP. Latest supplied successful Actions log archive `logs_142838680132.zip`, SHA-256 `5bdfbddbc08481dcf43b7b3972de102e7f2a693353d59307cdb031a43e7ea85b`, preserved byte-for-byte at `evidence/Batch-43.07/logs_142838680132.zip`; extracted `0_build.txt` SHA-256 `a619be25f6035ccb3e2a51489084c439c385eeeb1e920f0aae7666a5681f2fa8`.
+- Starting source: cumulative Batch 43.05 ZIP. Latest supplied successful Actions log archive `logs_142838680132.zip`, SHA-256 `5bdfbddbc08481dcf43b7b3972de102e7f2a693353d59307cdb031a43e7ea85b`, preserved byte-for-byte at `raw CI log/artifact (not bundled; see the retained review summary)`; extracted `0_build.txt` SHA-256 `a619be25f6035ccb3e2a51489084c439c385eeeb1e920f0aae7666a5681f2fa8`.
 - The supplied run checked out commit `081eef2d8ae37b161f172a2939e40bce2711315f`. It completed 117/117 Android 15 connected tests, lint, JVM unit tests, debug APK assembly and signed release APK assembly. Room benchmark evidence contained both 10,000 and 50,000 datasets.
 - Measured expensive diagnostic: the pre-emulator `:app:clean --no-build-cache` plus forced `:app:assembleDebug :app:assembleDebugAndroidTest --no-build-cache --rerun-tasks --info` took about 1m42s Gradle build time (roughly 2m15s wall time including daemon/startup and surrounding checks). It was originally added to investigate Kotlin `Intrinsics` packaging. The successful connected suite itself now exercises the instrumentation runtime; the diagnostic's own output also confirmed `Intrinsics` in the instrumentation APK.
 - Removed only that redundant forced clean/rebuild DEX diagnostic from the default CI path. Kept the Android 15 connected suite (all 117 tests), lint, JVM tests, debug APK build/upload, conditional signed release APK build/upload, Room 10k/50k evidence collection, and Gradle enhanced caching.
@@ -45,7 +39,7 @@ CI source verification is independent of ZIP/archive filename. The archive name 
 
 ## V3.10 Batch 43.05 — optional-content retry test diagnostics (2026-12-30)
 
-- Latest supplied Actions log archive: `logs_142801156872.zip`, SHA-256 `d519cf9932fd4c2dd8692cc4ac57f27b387f6d81a35bc19cd1ad52054fe8004a`; preserved byte-for-byte at `evidence/Batch-43.05/logs_142801156872.zip`.
+- Latest supplied Actions log archive: `logs_142801156872.zip`, SHA-256 `d519cf9932fd4c2dd8692cc4ac57f27b387f6d81a35bc19cd1ad52054fe8004a`; preserved byte-for-byte at `raw CI log/artifact (not bundled; see the retained review summary)`.
 - CI run checked out commit `977127e494e22f8a3172dbc77b9784070563a6da`. Android 15 connected suite ran 117 tests: 116 passed, 1 failed in `failedOptionalContentLoadKeepsBaseQuestionAvailableAndCanRetry` with a generic 10-second Compose timeout. The uploaded archive did not include the XML test report or a stack frame identifying which wait failed. Do not infer a production UI defect from this evidence.
 - Updated the focused Compose regression to exercise the actual Flashcard answer while optional content is pending; capture the expected `LOAD_ERROR`; name each asynchronous checkpoint (loader start, failure recorded, retry affordance, second attempt, successful content); and include attempt/failure state plus a recursive semantics snapshot in timeout diagnostics.
 - Preserved the controlled first-failure gate and strict success checks: the retry must load the supplemental block, remove the retry affordance, preserve the revealed answer, and result in exactly two loader attempts.
@@ -58,7 +52,7 @@ CI source verification is independent of ZIP/archive filename. The archive name 
 ## V3.10 Batch 43.04 — CI verifier repair and test-suite review (2026-12-30)
 
 - Latest supplied Actions run: `52794650073`; checkout `e6e4db6e2783ea9b6d86f395497e4f259a2c165e`.
-- Exact supplied log is preserved at `evidence/Batch-43.04/StudyForge-full-log-run-52794650073.txt` (SHA-256 `e5be22febad0b624eec397e69f3d1bd99449d7c20925feff19d1235393571911`).
+- Exact supplied log is preserved at `raw CI log/artifact (not bundled; see the retained review summary)` (SHA-256 `e5be22febad0b624eec397e69f3d1bd99449d7c20925feff19d1235393571911`).
 - CI reached the static verifier stage. The V3.9 checkpoint passed **36/36**. The final V3 acceptance verifier failed **2/179**: stale current ZIP identity and an obsolete optional-content retry assertion that still expected the old message-only `waitUntil` implementation.
 - Corrected the handoff verifier's batch/ZIP identity to this cumulative delivery and updated the retry regression assertion to verify the current `CompletableDeferred` handshake, explicit failure release, retry disappearance, and exactly two loader attempts.
 - Added `verify_batch_43_04_regressions.py` and registered it in CI to prevent either stale-verifier regression.
@@ -111,7 +105,7 @@ CI source verification is independent of ZIP/archive filename. The archive name 
 - Early source guards passed: report inspector 8/8, V3.5 integration guard 12/12, V3.9 guard 35/35, CI inventory 4/4 (205 commands).
 - Android 15 started 117 connected tests. Fifteen `StudyDatabaseRuntimeTest` cases failed in the shared `@Before` setup because `InstrumentationRegistry.getInstrumentation().context.filesDir` could not be created. The benchmark body did not execute, so no JSON marker or Android Room 10k/50k report was produced. The post-task instrumentation package was also unavailable.
 - Root cause: Batch 42.85 made the instrumentation APK's `filesDir` a hard setup precondition. Batch 42.86 removes that dependency, writes the optional report through the target-app Context while the test runs, retains marker-first capture, and tries both target/instrumentation package sandboxes for fallback diagnostics.
-- Exact log preserved at `evidence/StudyForge-full-log-batch-42-86-2026-12-30.txt` (SHA-256 above). Review: `evidence/V3_9_instrumentation_setup_batch_42_86_review.md`.
+- Exact log preserved at `raw CI log/artifact (not bundled; see the retained review summary)` (SHA-256 above). Review: `evidence/V3_9_instrumentation_setup_batch_42_86_review.md`.
 - Local static checks only; no Batch 42.86 Android runtime result is claimed. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
 
 Next: run this exact Batch 42.86 ZIP through GitHub Actions. Confirm the 117-test connected suite is clean, the marker is captured and validates both 10k/50k datasets, inspect matching connected-test XML, then inspect JVM/lint/APK/release/signing evidence. Do not close V3.9 from source guards alone.
@@ -131,7 +125,7 @@ Next: run this exact Batch 42.86 ZIP through GitHub Actions. Confirm the 117-tes
 - `lintDebug` passed; `testDebugUnitTest` passed from cache.
 - Connected tests: 117 started, one failed. The V3.9 Room benchmark test reported `FileNotFoundException` for `v39-android-room-performance.json`; post-task `run-as com.studyforge.app.test` then reported unknown package.
 - Batch 42.85 creates the instrumentation `filesDir` before writing and captures the compact benchmark JSON marker from Gradle output before the instrumentation APK is removed. The app-private file collector remains a fallback/diagnostic path.
-- Exact log preserved at `evidence/StudyForge-full-log-batch-42-85-2026-12-29.txt` (SHA-256 `d4ff3bbbba94fd936c1c29bbf7b61d67e04a4a22df6285237e4ba2720139852b`). Review: `evidence/V3_9_report_capture_batch_42_85_review.md`.
+- Exact log preserved at `raw CI log/artifact (not bundled; see the retained review summary)` (SHA-256 `d4ff3bbbba94fd936c1c29bbf7b61d67e04a4a22df6285237e4ba2720139852b`). Review: `evidence/V3_9_report_capture_batch_42_85_review.md`.
 - Local source/static checks only; Batch 42.85 has not yet been run in GitHub Actions. V3.9 remains OPEN; V3.10 remains physical-device acceptance.
 
 Next: run this exact Batch 42.85 ZIP through GitHub Actions. Verify the connected suite passes, the compact marker is captured and validates both 10k/50k datasets, the exact connected-test XML is clean, and JVM/lint/APK/release/signing evidence is inspected. Do not close V3.9 based on source guards alone.
@@ -148,7 +142,7 @@ Next: run this exact Batch 42.85 ZIP through GitHub Actions. Verify the connecte
 - Confirmed cause: the verifier expected the literal batch label after the `Current source ZIP` field, but the handoff correctly records the concrete ZIP filename in backticks.
 - Correction: compare the exact current cumulative ZIP filename, including Markdown code formatting, and advance the current batch constant to Batch 42.84.
 - The V3.9 evidence artifact for this run was only 1,175 bytes. The workflow stopped at the source verifier before Android Gradle stages; no connected-test execution, Room JSON, JVM/lint outputs, APKs or signing evidence are claimed.
-- Full supplied log is preserved at `evidence/StudyForge-full-log-batch-42-84-2026-12-29.txt` (SHA-256 `d16831068050c0a51221a3d55ba5e6a8318d844a430c787ab2569acdc8474ff1`). Review: `evidence/V3_9_handoff_zip_guard_batch_42_84_review.md`.
+- Full supplied log is preserved at `raw CI log/artifact (not bundled; see the retained review summary)` (SHA-256 `d16831068050c0a51221a3d55ba5e6a8318d844a430c787ab2569acdc8474ff1`). Review: `evidence/V3_9_handoff_zip_guard_batch_42_84_review.md`.
 - **V3.9 remains OPEN** pending a clean exact-source CI run with inspected Android Room 10k/50k JSON, connected-test XML, JVM/lint outputs, debug/release APKs and signing evidence. V3.10 remains physical-device acceptance.
 
 ### Protected invariants
@@ -173,7 +167,7 @@ Run the exact Batch 42.84 source through GitHub Actions. Confirm the source veri
 - Production app package remains `com.studyforge.app`; no production runtime behavior, Room/backup schema, app version, signing identity, FSRS/scheduling or original plan changed.
 - Local source/static checks do not prove that the test APK remains installed after the suite or that the report is successfully collected. A fresh exact-source Actions rerun is required. **V3.9 remains OPEN**; V3.10 remains physical-device acceptance.
 - Historical V3.5 baseline from Batch 42.76 remains preserved in `VERSION_3_DELIVERY_PLAN.md` and `evidence/V3_5_ANDROID_INTEGRATION_EVIDENCE.md`; its exact ZIP-to-commit identity and trusted signing-certificate continuity remain caveats.
-- Batch 42.82 remains historical: its path/BOM diagnostics did not address the missing target package. The latest connected-test artifact for run `52544040201` is artifact `18155042116` (368,557 bytes; SHA-256 `c814e1a00f531aae8b20779f8fb78070bde23d33e32d3418fa0bea19a657920d`). Full log and review are preserved in `evidence/StudyForge-full-log-batch-42-83-2026-12-29.txt` (SHA-256 `637a870ec53d6cc0b99986b7bc4e71f6168b0548b71383b5f293c9fe200bcb2f`) and `evidence/V3_9_run_52544040201_review.md`.
+- Batch 42.82 remains historical: its path/BOM diagnostics did not address the missing target package. The latest connected-test artifact for run `52544040201` is artifact `18155042116` (368,557 bytes; SHA-256 `c814e1a00f531aae8b20779f8fb78070bde23d33e32d3418fa0bea19a657920d`). Full log and review are preserved in `raw CI log/artifact (not bundled; see the retained review summary)` (SHA-256 `637a870ec53d6cc0b99986b7bc4e71f6168b0548b71383b5f293c9fe200bcb2f`) and `evidence/V3_9_run_52544040201_review.md`.
 - Historical blockers remain documented: run `52516832348` exposed the multiline-shell collector issue; run `52526328845` stopped before Gradle on the stale V2 verifier. The CI inventory contains 205 unique Python commands; this is an inventory result, not a claim that all were locally executed. Batch 42.78 introduced the one-command V3.9 collector; Batch 42.79 repaired the workflow-to-collector source-integrity verifier.
 
 ### Protected invariants

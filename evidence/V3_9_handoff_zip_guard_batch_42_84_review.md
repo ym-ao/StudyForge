@@ -4,7 +4,7 @@
 
 - Actions run: `52593057104`
 - Checkout commit: `21f86b66f2939c57fb34bdd1853322350558eddd`
-- Full log: `evidence/StudyForge-full-log-batch-42-84-2026-12-29.txt`
+- Full log: `raw CI log/artifact (not bundled; see the retained review summary)`
 - Log SHA-256: `d16831068050c0a51221a3d55ba5e6a8318d844a430c787ab2569acdc8474ff1`
 
 ## Confirmed failure

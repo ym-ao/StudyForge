@@ -3,7 +3,7 @@
 - Workflow: https://github.com/ym-ao/StudyForge/actions/runs/52516832348
 - Repository checkout: `ym-ao/StudyForge`, branch `main`
 - Checked-out commit: `4d78c88bc3307bfd5a593824973067e26062ff86`
-- Full supplied log: `evidence/StudyForge-full-log-52516832348.txt`
+- Full supplied log: `raw CI log/artifact (not bundled; see the retained review summary)`
 
 ## Confirmed successful gates
 

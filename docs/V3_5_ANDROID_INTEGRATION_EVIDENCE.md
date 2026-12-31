@@ -4,7 +4,7 @@
 
 ## Batch 42.76 connected-test evidence — 2026-12-29
 
-**Evidence source:** user-supplied `StudyForge-android-connected-test-reports.zip`, preserved in `evidence/StudyForge-android-connected-test-reports.zip` and inspected from the contained Android 15 JUnit XML report.
+**Evidence source:** user-supplied `StudyForge-android-connected-test-reports.zip`, preserved in `raw CI log/artifact (not bundled; see the retained review summary)` and inspected from the contained Android 15 JUnit XML report.
 
 - XML report: `outputs/androidTest-results/connected/debug/TEST-emulator-5554 - 15-_app-.xml`
 - XML timestamp: `2026-12-29T10:08:46`

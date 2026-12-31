@@ -2,7 +2,7 @@
 
 - **Date:** 2026-12-29
 - **Checked-out commit:** `43e2491cd51e278435353b69b57d0241cdb8da95`
-- **Supplied log:** `StudyForge-full-log.txt` (preserved as `evidence/StudyForge-full-log-batch-42-80-2026-12-29.txt`)
+- **Supplied log:** `StudyForge-full-log.txt` (preserved as `raw CI log/artifact (not bundled; see the retained review summary)`)
 - **Preserved log SHA-256:** `de1f8f4feeb4fe83692c46f89502037f6acf483702d8e2abdf274c012427cb65`
 
 ## Findings
